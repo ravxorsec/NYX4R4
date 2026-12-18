@@ -5,7 +5,7 @@
 # Required-Stop:     $network $local_fs $remote_fs
 # Default-Start:     2 3 4 5
 # Default-Stop:      0 1 6
-# Short-Description: RAVXOR NYX4R4 security operations platform
+# Short-Description: RAVXOR NYXARA security operations platform
 ### END INIT INFO
 # SysV init script. Used when neither systemd, OpenRC, nor runit is present.
 PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin

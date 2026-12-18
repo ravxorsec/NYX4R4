@@ -92,7 +92,7 @@ def totp_now(secret: str, at: float | None = None) -> str:
 
 
 def totp_verify(secret: str, code: str, window: int = 1) -> bool:
-    if not code or not code.strip().isdigit():
+    if not secret or not code or not code.isascii() or len(code.strip()) != TOTP_DIGITS or not code.strip().isdigit():
         return False
     code = code.strip()
     counter = int(time.time() // TOTP_STEP)
@@ -102,7 +102,7 @@ def totp_verify(secret: str, code: str, window: int = 1) -> bool:
     return False
 
 
-def totp_uri(secret: str, account: str, issuer: str = "RAVXOR NYX4R4") -> str:
+def totp_uri(secret: str, account: str, issuer: str = "RAVXOR NYXARA") -> str:
     from urllib.parse import quote
     label = quote(f"{issuer}:{account}")
     return f"otpauth://totp/{label}?secret={secret}&issuer={quote(issuer)}&period={TOTP_STEP}&digits={TOTP_DIGITS}"

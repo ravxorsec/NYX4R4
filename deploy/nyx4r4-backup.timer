@@ -1,5 +1,5 @@
 [Unit]
-Description=Daily RAVXOR NYX4R4 backup
+Description=Daily RAVXOR NYXARA backup
 
 [Timer]
 OnCalendar=*-*-* 02:30:00

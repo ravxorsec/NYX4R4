@@ -13,65 +13,70 @@ All under `NYX4R4_DATA` (default `/var/lib/nyx4r4`):
 - `certs/` — TLS certificate and key, if the installer created them
 - `/etc/nyx4r4.env` — environment configuration
 
-## Backup procedure (consistent copy)
+## Create and verify the application backup
+
+The service timer and `python -m nyx4r4 backup` create ZIP archives. The SQLite snapshot includes every tenant. The ZIP contains a checksum manifest, the database, local secret and network policy when present, and regular files in the evidence and report directories. Symlinks are skipped. TLS certificates, the service environment, pending imports and external secrets need separate encrypted backups. Quiesce writes for a coordinated snapshot of database and evidence.
+
+Store the ZIP digest printed by the backup command separately from the archive in trusted storage. Encrypt archives before moving them off the host. To restore, first obtain the expected SHA-256 through that trusted channel. An internal manifest alone cannot establish authenticity.
+
+## Restore drill or recovery
+
+Use a private, empty staging directory. Run the following as the account responsible for recovery with access to the ZIP. Replace the two example values with your archive path and trusted digest. Use the same software version as the backup.
 
 ```bash
-sudo systemctl stop nyx4r4
-STAMP=$(date -u +%Y%m%dT%H%M%SZ)
-DEST=/var/backups/nyx4r4/$STAMP
-sudo install -d -m 0700 "$DEST"
-sudo tar -czf "$DEST/nyx4r4-data.tar.gz" -C /var/lib/nyx4r4 nyx4r4.db secret.key evidence reports certs
-sudo cp /etc/nyx4r4.env "$DEST/nyx4r4.env"
-sudo sha256sum "$DEST"/* > "$DEST/SHA256SUMS"
-sudo systemctl start nyx4r4
-curl -fsS http://127.0.0.1:9999/healthz && echo " service healthy"
+set -eu
+umask 077
+archive=/path/to/nyx4r4-backup-TIMESTAMP.zip
+expected=REPLACE_WITH_TRUSTED_SHA256
+printf '%s  %s\n' "$expected" "$archive" | sha256sum --check -
+restore=$(mktemp -d)
+python3 - "$archive" "$restore" <<'PYVERIFY'
+import hashlib, json, sqlite3, sys, zipfile
+from pathlib import Path
+
+root = Path(sys.argv[2])
+with zipfile.ZipFile(sys.argv[1]) as z:
+    files = json.loads(z.read("manifest.json"))["files"]
+    if "nyx4r4.db" not in files:
+        raise SystemExit("Database missing")
+    for name, digest in files.items():
+        target = (root / name).resolve()
+        if root not in target.parents:
+            raise SystemExit("Invalid archive path")
+        h = hashlib.sha256()
+        with z.open(name) as src:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as dst:
+                for data in iter(lambda: src.read(1048576), b""):
+                    h.update(data)
+                    dst.write(data)
+        if h.hexdigest() != digest:
+            raise SystemExit(f"Checksum mismatch for {name}")
+with sqlite3.connect(root / "nyx4r4.db") as db:
+    if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise SystemExit("Database integrity check failed")
+PYVERIFY
+chmod 0600 "$restore/secret.key"
+cd /opt/nyx4r4/app
+NYX4R4_DATA="$restore" PYTHONPATH=backend /opt/nyx4r4/venv/bin/python tools/doctor.py
 ```
 
-Then copy `$DEST` to encrypted off-host storage. Encrypt before leaving the host (for example `age` or `gpg` with a key held offline).
+If your installation uses an external application secret, restore it separately before testing. A general ZIP extractor can restore files with broader permissions. Always verify that the secret has mode `0600`. For a drill use isolated storage and disable scheduled updates. Never connect the test instance to production agents or integrations.
 
-Alternative online copy with SQLite backup API:
-
-```bash
-sqlite3 /var/lib/nyx4r4/nyx4r4.db ".backup '/var/backups/nyx4r4/nyx4r4-online.db'"
-```
-
-## Restore procedure
-
-```bash
-sudo systemctl stop nyx4r4
-STAMP=<backup stamp>
-sudo sha256sum -c /var/backups/nyx4r4/$STAMP/SHA256SUMS
-sudo mv /var/lib/nyx4r4 /var/lib/nyx4r4.before-restore
-sudo install -d -m 0750 -o nyx4r4 -g nyx4r4 /var/lib/nyx4r4
-sudo tar -xzf /var/backups/nyx4r4/$STAMP/nyx4r4-data.tar.gz -C /var/lib/nyx4r4
-sudo chown -R nyx4r4:nyx4r4 /var/lib/nyx4r4
-sudo chmod 0600 /var/lib/nyx4r4/secret.key
-sudo systemctl start nyx4r4
-```
+For production recovery, stop the service and backup timer. Preserve the current data directory as a rollback copy. Restore into a fresh data directory without stale WAL or SHM files. Restore the environment and TLS material from their separate backups. Review the restored network policy before opening the listener. Set ownership to the service user for the application data, restrict the directory to `0750` or tighter, and keep the secret and TLS key at `0600`. Start the service, verify it, then resume backups.
 
 ## Verify after restore
 
-1. `curl -fsS http://127.0.0.1:9999/healthz`.
+1. Under the default TLS configuration run `curl -fsS --cacert /var/lib/nyx4r4/certs/nyx4r4.crt https://127.0.0.1:9999/healthz` as an account with certificate access.
 2. Sign in; confirm alerts, cases, and evidence from before the backup are present.
 3. `GET /api/audit/verify` must return `valid: true`.
 4. Send a test event and confirm an alert is raised.
 
-## Restore drill (quarterly)
-
-Restore into a temporary data directory on a non-production host:
-
-```bash
-mkdir /tmp/nyx-restore && tar -xzf ... -C /tmp/nyx-restore
-cd /opt/nyx4r4/app/backend
-NYX4R4_DATA=/tmp/nyx-restore PYTHONPATH=. /opt/nyx4r4/venv/bin/python -m nyx4r4 verify
-NYX4R4_DATA=/tmp/nyx-restore PYTHONPATH=. /opt/nyx4r4/venv/bin/python -m nyx4r4 serve --port 9998
-```
-
-Log in, check alerts and audit verification, then stop the instance and delete the temporary copy. Record the date, duration, and result.
+Run a drill quarterly. Record the date, software version, duration and outcome. Securely retire the temporary copy when finished.
 
 ## Tenant-level restore
 
-Not supported automatically in 0.1.0. Restore the full backup to a staging host and export the tenant's cases and reports for the requester. Never delete rows by hand on production.
+Automatic per-tenant restore is unavailable. Restore the full backup to a staging host and export the tenant's cases and reports for the requester. Never delete rows by hand on production.
 
 ## Failure notes
 

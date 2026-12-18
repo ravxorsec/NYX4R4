@@ -1,4 +1,4 @@
-/* NYX4R4 console views — agents, purple, deception, compliance, reports, users, audit, settings, help */
+/* NYXARA console views — agents, purple, deception, compliance, reports, users, audit, settings, help */
 (function () {
   'use strict';
   const N = window.N; const V = N.views;
@@ -24,8 +24,9 @@
     document.getElementById('ag-install').addEventListener('click', () => N.openAgentInstall());
     document.getElementById('ag-install2').addEventListener('click', () => N.openAgentInstall());
     on(root, '[data-revoke]', (e) => {
+      const targetId = e.currentTarget.dataset.revoke;
       N.confirm('Revoke agent?', '<p>This clears the agent token. The host must enrol again to send telemetry.</p>', 'Revoke', async () => {
-        try { await api('/agents/' + e.currentTarget.dataset.revoke + '/revoke', { method: 'POST', body: {} }); N.toast('Agent revoked', 'ok'); N.reload(); }
+        try { await api('/agents/' + encodeURIComponent(targetId) + '/revoke', { method: 'POST', body: {} }); N.toast('Agent revoked', 'ok'); N.reload(); }
         catch (err) { N.toast(err.message, 'bad'); }
       });
     });
@@ -66,7 +67,7 @@
           <div class="small" style="margin-top:4px">${esc(t.name)}</div><div class="hint-inline">${esc(t.tactic)} · rules: ${esc(t.rules.join(', ') || 'none')}</div>
           <input type="checkbox" data-tech="${esc(t.id)}" style="display:none"></label>`).join('')}</div></div>
         <div class="card"><h3>Plan safe emulation</h3>
-          <p class="small muted">Select techniques on the left, state the written scope, and generate a reviewed checklist. NYX4R4 does not execute offensive techniques in this build.</p>
+          <p class="small muted">Select techniques on the left, state the written scope, and generate a reviewed checklist. NYXARA does not execute offensive techniques in this build.</p>
           <label>Selected techniques</label><input id="pl-tech" placeholder="T1059.004, T1110.003" class="mono">
           <label>Authorised scope statement</label><textarea id="pl-scope" placeholder="Test window 02:00–04:00 UTC; targets demo-ws-01, demo-web-01; owner: security lead; ref: RT-2026-01"></textarea>
           <button class="btn primary" id="pl-go" style="margin-top:10px" ${mode !== 'purple' ? 'disabled' : ''}>Generate plan</button>
@@ -97,7 +98,7 @@
           <td class="small muted">${fmtTime(t.created_at)}</td><td><button class="btn tiny danger" data-del-token="${esc(t.id)}">Remove</button></td></tr>`).join('')
         : `<tr><td colspan="6">${empty('No deception assets', 'Create a canary URL and place it in a file, document, or vault that only an intruder would touch.')}</td></tr>`}
       </tbody></table></div></div>
-      <div class="callout" style="margin-top:12px">A canary URL looks like a normal application path. When anyone opens it, NYX4R4 records a <span class="mono">honeytoken_access</span> event and raises the honeytoken rule.</div>`;
+      <div class="callout" style="margin-top:12px">A canary URL looks like a normal application path. When anyone opens it, NYXARA records a <span class="mono">honeytoken_access</span> event and raises the honeytoken rule.</div>`;
     document.getElementById('tkn-add').addEventListener('click', () => {
       N.modal('New deception token', `<label>Label</label><input id="tk-label" placeholder="finance-share-vault">
         <label>Kind</label><select id="tk-kind"><option value="canary_url">Canary URL</option><option value="canary_file">Canary file marker</option><option value="fake_credential">Fake credential</option><option value="decoy_service">Decoy service</option></select>`, [
@@ -118,7 +119,7 @@
     root.innerHTML = N.pageHead('Compliance evidence', 'Control mappings with live evidence from this tenant. These are informational aids, not certifications or audit opinions.') + `
       <div class="grid cols-4">${data.frameworks.map((f) => `<div class="card kpi"><div class="label">${esc(f.framework)}</div><div class="value">${f.percent}%</div>
         <div class="sub">${f.supported} of ${f.controls} controls supported</div><div class="progress" style="margin-top:8px"><span style="width:${f.percent}%"></span></div></div>`).join('')}</div>
-      <div class="card" style="margin-top:14px"><div class="table-wrap"><table><thead><tr><th>Framework</th><th>Control</th><th>Requirement</th><th>Evidence in NYX4R4</th><th>Status</th></tr></thead><tbody>
+      <div class="card" style="margin-top:14px"><div class="table-wrap"><table><thead><tr><th>Framework</th><th>Control</th><th>Requirement</th><th>Evidence in NYXARA</th><th>Status</th></tr></thead><tbody>
         ${data.rows.map((r) => `<tr><td class="small">${esc(r.framework)}</td><td class="mono small">${esc(r.control)}</td><td class="small">${esc(r.title)}</td>
           <td class="small muted">${esc(r.evidence)}</td><td><span class="chip ${r.status === 'supported' ? 'cyan' : ''}">${esc(r.status)}</span></td></tr>`).join('')}
       </tbody></table></div>
@@ -193,8 +194,9 @@
       catch (e) { N.toast(e.message, 'bad'); N.reload(); }
     }));
     on(root, '[data-reset]', (e) => {
+      const targetId = e.currentTarget.dataset.reset;
       N.confirm('Reset password?', '<p>The user is signed out and must set a new password at next login.</p>', 'Reset', async () => {
-        try { const r = await api('/users/' + e.currentTarget.dataset.reset + '/reset', { method: 'POST', body: {} }); N.modal('Temporary password', `${pre(r.temporary_password)}<p class="small muted">Give it to the user out of band.</p>`, [{ label: 'Close', kind: 'primary' }]); }
+        try { const r = await api('/users/' + encodeURIComponent(targetId) + '/reset', { method: 'POST', body: {} }); N.modal('Temporary password', `${pre(r.temporary_password)}<p class="small muted">Give it to the user out of band.</p>`, [{ label: 'Close', kind: 'primary' }]); }
         catch (err) { N.toast(err.message, 'bad'); }
       });
     });
@@ -227,9 +229,10 @@
   V.settings = { title: 'Settings', async render(root) {
     const [st, sys, keys, tenants, backups, sessions, aiRt, health, net] = await Promise.all([
       api('/settings'), api('/system'), api('/api-keys'), api('/tenants').catch(() => ({ tenants: [] })),
-      api('/backups').catch(() => ({ backups: [], directory: '' })), api('/sessions').catch(() => ({ sessions: [] })),
+      N.state.user.role !== 'super_admin' ? { backups: [], directory: '' } : api('/backups').catch(() => ({ backups: [], directory: '' })), api('/sessions').catch(() => ({ sessions: [] })),
       api('/ai/runtime').catch(() => ({})), api('/health').catch(() => ({})), api('/network').catch(() => ({}))]);
     const t = st.settings; const nc = net.config || {};
+    const serverControl = N.state.user.role === 'super_admin' ? '' : 'disabled title="Super administrator required"';
     root.innerHTML = N.pageHead('Settings & operations', 'Tenant configuration, API keys for ingestion, agent fleet, system health, and update status.') + `
       <div class="split"><div class="stack">
         <div class="card"><h3>Tenant</h3>
@@ -238,12 +241,12 @@
           <div class="spread small"><span class="muted">Profile</span><span>${esc(st.runtime.profile)}</span></div>
           <div class="spread small"><span class="muted">TLS</span><span>${st.runtime.tls ? 'enabled' : 'not configured (loopback only)'}</span></div>
           <label style="margin-top:12px">Retention (days)</label><input id="set-ret" type="number" min="1" max="3650" value="${esc(t.retention_days || 90)}">
-          <label>Backup schedule (hot)</label><input id="set-bksched" value="${esc(t.backup_schedule || '')}" placeholder="Daily at 02:30 (system backup timer)">
-          <label>Cold backup folder (off-server copy, optional)</label><input id="set-cold" value="${esc(t.cold_backup_dir || '')}" placeholder="/mnt/usb-backup/nyx4r4">
+          <label>Backup schedule label</label><input id="set-bksched" value="${esc(t.backup_schedule || '')}" placeholder="Daily at 02:30 (system backup timer)">
+          <label>Cold backup folder to monitor (optional)</label><input id="set-cold" value="${esc(t.cold_backup_dir || '')}" placeholder="/mnt/usb-backup/nyx4r4">
           <label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="set-ueba" ${t.ueba_enabled !== false ? 'checked' : ''} style="width:auto"> Behavior analytics (UEBA-lite)</label>
           <label class="row" style="margin-top:6px;gap:8px"><input type="checkbox" id="set-aipro" ${t.ai_proactive_hunting !== false ? 'checked' : ''} style="width:auto"> AI proactive hunting (review suggestions only)</label>
           <button class="btn primary" id="set-save" style="margin-top:10px">Save settings</button>
-          <p class="hint-inline" style="margin-top:6px">Hot backups stay on the server for quick restore. Cold backups are copied to the folder you set here. The scheduler purges events and closed alerts older than the retention period. Legal hold is manual in this build.</p></div>
+          <p class="hint-inline" style="margin-top:6px">Hot backups stay on the server for quick restore. The cold folder is monitored only. Configure encrypted copies separately. The schedule label does not change the service timer. The scheduler purges events and closed alerts older than the retention period. Legal hold is manual in this build.</p></div>
         <div class="card"><div class="spread"><h3>Network &amp; LAN reachability</h3><span class="chip ${net.lan_reachable ? 'cyan' : ''}">${net.lan_reachable ? 'LAN reachable' : (net.bind && net.bind.loopback_only ? 'loopback only' : 'LAN disabled')}</span></div>
           <div class="spread small"><span class="muted">Bind address</span><span class="mono">${esc((net.bind || {}).host || '—')}:${esc((net.bind || {}).port || '')}</span></div>
           <div class="spread small"><span class="muted">Detected address</span><span class="mono">${esc((net.detected || {}).primary_ip || '—')} · ${esc((net.detected || {}).subnet || '')}</span></div>
@@ -252,7 +255,7 @@
           <label class="row" style="margin-top:6px;gap:8px"><input type="checkbox" id="net-allow" ${nc.allowlist_enabled ? 'checked' : ''} style="width:auto"> Enforce IP allowlist (block other source addresses)</label>
           <label>Allowed CIDRs (comma separated)</label><input id="net-cidrs" value="${esc((nc.allowed_cidrs || []).join(', '))}" placeholder="127.0.0.1/32, ::1/128, 192.168.1.0/24">
           <label>Server URL shown to agents (auto-detected if empty)</label><input id="net-url" value="${esc(nc.server_url || '')}" placeholder="${esc(net.server_url || 'http://192.168.1.10:9999')}">
-          <div class="row" style="margin-top:10px"><button class="btn primary" id="net-save">Save network</button><button class="btn tiny" id="net-detect">Detect now</button></div>
+          <div class="row" style="margin-top:10px"><button class="btn primary" id="net-save" ${serverControl}>Save network</button><button class="btn tiny" id="net-detect">Detect now</button></div>
           ${net.restart_hint ? `<div class="callout warn" style="margin-top:8px">${esc(net.restart_hint)}</div>` : ''}
           <p class="hint-inline" style="margin-top:6px">The server must listen on 0.0.0.0 for LAN access. If it is set to loopback only, change NYX4R4_HOST and NYX4R4_ALLOW_PUBLIC_BIND in /etc/nyx4r4.env and restart. Use the allowlist on untrusted networks.</p></div>
         <div class="card"><h3>API keys for ingestion</h3>
@@ -272,10 +275,10 @@
           <div class="spread small"><span class="muted">Model</span><span class="mono">${esc(aiRt.configured_model || 'none')}</span></div>
           <div class="spread small"><span class="muted">Scheduler</span><span class="small">${health.scheduler && health.scheduler.enabled ? 'on · every ' + health.scheduler.interval + 's' : 'off'}</span></div>
           <p class="hint-inline" style="margin-top:8px">Optional, free, local by default. Set the model and test it in <a href="#/ai">AI &amp; MCP</a>.</p></div>
-        <div class="card"><div class="spread"><h3>Backups</h3><button class="btn tiny primary" id="bk-create">Create backup</button></div>
+        <div class="card"><div class="spread"><h3>Backups</h3><button class="btn tiny primary" id="bk-create" ${serverControl}>Create backup</button></div>
           ${backups.backups.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Size</th><th>Created</th><th></th></tr></thead><tbody>
             ${backups.backups.map((b) => `<tr><td class="mono small">${esc(b.name)}</td><td class="small">${(b.size / 1e6).toFixed(1)} MB</td><td class="small muted">${fmtTime(b.created_at)}</td>
-              <td><button class="btn tiny" data-bk="${esc(b.name)}">Download</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">No backups yet. Create one before upgrades.</p>'}
+              <td><button class="btn tiny" data-bk="${esc(b.name)}">Download</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">' + (serverControl ? 'Only super administrators can manage server backups.' : 'No backups yet. Create one before upgrades.') + '</p>'}
           <p class="hint-inline" style="margin-top:8px">Archive contains a consistent SQLite copy, the application secret, reports, and a SHA-256 manifest. Encrypt it before moving it off the host.</p></div>
         <div class="card"><div class="spread"><h3>Active sessions</h3><span class="hint-inline">${sessions.sessions.length} session(s)</span></div>
           ${sessions.sessions.length ? `<div class="table-wrap"><table><thead><tr><th>IP</th><th>Started</th><th>Last seen</th><th></th></tr></thead><tbody>
@@ -284,7 +287,7 @@
         <div class="card"><h3>Exports &amp; maintenance</h3>
           <div class="row"><button class="btn tiny" data-exp="alerts">Alerts CSV</button><button class="btn tiny" data-exp="events">Events CSV</button>
             <button class="btn tiny" data-exp="cases">Cases CSV</button><button class="btn tiny" data-exp="audit">Audit CSV</button></div>
-          <div class="row" style="margin-top:10px"><button class="btn tiny ghost" id="mt-run">Run maintenance now</button></div>
+          <div class="row" style="margin-top:10px"><button class="btn tiny ghost" id="mt-run" ${serverControl}>Run maintenance now</button></div>
           <div id="mt-out" style="margin-top:8px"></div>
           <p class="hint-inline" style="margin-top:8px">Maintenance applies retention, expires red authorisations, and clears expired sessions. The scheduler runs it every ${esc(String((health.scheduler || {}).interval || 300))} seconds when enabled.</p></div>
         <div class="card"><h3>Tenants</h3>
@@ -380,7 +383,7 @@
         ['Hunting', 'field=value, field~substring, severity>=5, -field=value, free text. Save queries for repeat use.'],
         ['Risk scores', 'Base severity × confidence × asset criticality × identity privilege × exposure × threat-intel × corroboration. Every alert shows its factors.'],
         ['Behavior analytics', 'Deterministic checks: new source IP, off-hours login, dormant account, one user on many hosts, first-seen process, and event-rate spike. Each finding explains itself.'],
-        ['Artifact import', 'Paste or load output from 21 security tools (nmap, Wireshark, tcpdump, Zeek, Suricata, Snort, OSSEC/Wazuh, Security Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, Metasploit). Auto-detect picks the parser. Files in /var/lib/nyx4r4/import are imported by the scheduler. NYX4R4 parses the data and runs the normal detections. It never runs those tools.'],
+        ['Artifact import', 'Paste or load output from 21 security tools (nmap, Wireshark, tcpdump, Zeek, Suricata, Snort, OSSEC/Wazuh, Security Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, Metasploit). Auto-detect picks the parser. Files in /var/lib/nyx4r4/import are imported by the scheduler. NYXARA parses the data and runs the normal detections. It never runs those tools.'],
       ]],
       ['Respond', [
         ['Cases', 'Tasks, evidence hashes with chain of custody, a shared timeline, comments, and closure with lessons learned.'],
@@ -395,14 +398,14 @@
         ['DLP host policies', 'Per-host file-type policies flag names and extensions reported by agents (for example .pdf, .xlsx, .sql). Contents are not read by the agent in this build.'],
         ['Threat-intel providers', 'API feeds (URLhaus, OTX, AbuseIPDB, MISP, custom CSV) are disabled by default in air-gap mode. Turn air-gap off, set an https feed URL and key, then Sync.'],
         ['Take Action', 'On any alert drawer: Isolate host (marks asset isolated), Block IP (adds a block indicator), Open case, or Assign to me. Each action is audit-logged.'],
-        ['Local AI runtime', 'Optional and free. Point NYX4R4 at Ollama (default 127.0.0.1:11434), set a model such as qwen2.5:3b-instruct, and use Explain with AI or Ask NYX4R4. Without a model, deterministic summaries still work. AI output is a suggestion and cannot run actions.'],
+        ['Local AI runtime', 'Optional and free. Point NYXARA at Ollama (default 127.0.0.1:11434), set a model such as qwen2.5:3b-instruct, and use Explain with AI or Ask NYXARA. Without a model, deterministic summaries still work. AI output is a suggestion and cannot run actions.'],
         ['Purple', 'Coverage is mapped from published rules to the technique catalog. Planning needs purple mode and a written scope. It does not run offensive actions.'],
         ['Red', 'Ships disabled. Needs a signed capability pack, the red-team operator role, and an active written authorisation. No active exploitation is implemented.'],
       ]],
       ['Administer', [
         ['Users & roles', 'Super admin, security admin, SOC manager, threat hunter, IR lead, compliance officer, endpoint admin, network analyst, responder, analyst, auditor, read-only, red-team operator.'],
         ['Audit', 'Append-only hash chain; verify at any time. Any tampering breaks the chain and is shown as BROKEN.'],
-        ['Backup', 'Settings → Create backup writes a hot backup zip with a consistent SQLite copy, the secret, reports, and a SHA-256 manifest. Set a cold backup folder to keep an off-server copy; the telemetry strip shows hot and cold status. Download and encrypt archives before moving them off the host. See docs/runbooks/backup-restore.md.'],
+        ['Backup', 'Settings → Create backup writes a hot backup zip with a consistent SQLite copy, the secret, reports, and a SHA-256 manifest. Use a separate encrypted backup job for off-server copies. the telemetry strip shows hot and cold status. Download and encrypt archives before moving them off the host. See docs/runbooks/backup-restore.md.'],
         ['Network settings', 'Settings → Network & LAN sets LAN reachability, IP allowlist with CIDRs, and the server URL that agents use. The server still needs NYX4R4_HOST=0.0.0.0 and NYX4R4_ALLOW_PUBLIC_BIND=1 to listen beyond loopback.'],
         ['Maintenance', 'The scheduler applies retention, expires red authorisations, and clears expired sessions. Run it manually in Settings. Sessions can be revoked there too.'],
         ['Updates', 'Manual from a verified bundle in this build. Signed automatic rollout is on the roadmap.'],

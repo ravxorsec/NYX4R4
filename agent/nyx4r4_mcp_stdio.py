@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""RAVXOR NYX4R4 MCP stdio bridge.
+"""RAVXOR NYXARA MCP stdio bridge.
 
 Lets a desktop AI agent that speaks MCP over stdio (Claude Desktop, Cursor,
-Continue, and others) use a running NYX4R4 server. The bridge forwards each
+Continue, and others) use a running NYXARA server. The bridge forwards each
 JSON-RPC message to the server's `/mcp` endpoint and writes the reply back.
 
 No third-party package is needed. Standard library only.
@@ -12,7 +12,6 @@ Environment
 NYX4R4_URL      Base URL of the server, default http://127.0.0.1:9999
 NYX4R4_API_KEY  Scoped API key (nyx_...), required
 NYX4R4_CA_BUNDLE  Optional CA file for a self-signed TLS certificate
-NYX4R4_INSECURE   Set to 1 to skip TLS verification (loopback testing only)
 
 Usage
 -----
@@ -29,9 +28,29 @@ import ssl
 import sys
 import urllib.error
 import urllib.request
+import urllib.parse
 
 DEFAULT_URL = "http://127.0.0.1:9999"
 TIMEOUT = 120
+
+
+class _RejectRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _validate_origin(url: str) -> None:
+    parts = urllib.parse.urlsplit(url)
+    if (not parts.hostname or parts.username is not None or parts.password is not None
+            or parts.path not in ("", "/") or parts.query or parts.fragment
+            or parts.scheme not in ("http", "https") or parts.port == 0
+            or (parts.scheme == "http" and parts.hostname not in {"localhost", "127.0.0.1", "::1"})):
+        raise ValueError("use an HTTPS server origin or loopback HTTP")
+
+
+def _transport(context):
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _RejectRedirects(),
+                                       urllib.request.HTTPSHandler(context=context))
 
 
 def _endpoint() -> str:
@@ -42,11 +61,6 @@ def _endpoint() -> str:
 def _context() -> ssl.SSLContext | None:
     if not _endpoint().startswith("https://"):
         return None
-    if os.environ.get("NYX4R4_INSECURE") == "1":
-        ctx = ssl.create_default_context()
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-        return ctx
     bundle = os.environ.get("NYX4R4_CA_BUNDLE")
     return ssl.create_default_context(cafile=bundle) if bundle else ssl.create_default_context()
 
@@ -56,13 +70,18 @@ def post(message: dict) -> dict | None:
     if not key:
         return {"jsonrpc": "2.0", "id": message.get("id"),
                 "error": {"code": -32001, "message": "NYX4R4_API_KEY is not set"}}
+    try:
+        _validate_origin(os.environ.get("NYX4R4_URL", DEFAULT_URL))
+    except ValueError:
+        return {"jsonrpc": "2.0", "id": message.get("id"),
+                "error": {"code": -32603, "message": "invalid or insecure server origin"}}
     body = json.dumps(message).encode()
     request = urllib.request.Request(
         _endpoint(), data=body, method="POST",
         headers={"Content-Type": "application/json", "Accept": "application/json",
                  "Authorization": f"Bearer {key}"})
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT, context=_context()) as response:
+        with _transport(_context()).open(request, timeout=TIMEOUT) as response:
             if response.status == 202:
                 return None
             return json.loads(response.read() or b"null")
@@ -75,7 +94,7 @@ def post(message: dict) -> dict | None:
                     "error": {"code": -32603, "message": f"server returned HTTP {exc.code}"}}
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         return {"jsonrpc": "2.0", "id": message.get("id"),
-                "error": {"code": -32603, "message": f"cannot reach NYX4R4 at {_endpoint()}: {exc}"}}
+                "error": {"code": -32603, "message": f"cannot reach NYXARA at {_endpoint()}: {exc}"}}
 
 
 def _write(payload: dict) -> None:

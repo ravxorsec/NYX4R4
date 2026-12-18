@@ -40,19 +40,26 @@ class Settings:
     tls_key: str = field(default_factory=lambda: _env("NYX4R4_TLS_KEY"))
     secret_key: str = field(default_factory=lambda: _env("NYX4R4_SECRET_KEY"))
     session_hours: int = field(default_factory=lambda: _env_int("NYX4R4_SESSION_HOURS", 12))
+    require_mfa: bool = field(default_factory=lambda: _env("NYX4R4_REQUIRE_MFA", "1") != "0")
     demo_mode: bool = field(default_factory=lambda: _env_bool("NYX4R4_DEMO_MODE", False))
     allow_public_bind: bool = field(default_factory=lambda: _env_bool("NYX4R4_ALLOW_PUBLIC_BIND", False))
+    syslog_enabled: bool = field(default_factory=lambda: _env_bool("NYX4R4_SYSLOG_ENABLED", False))
+    syslog_host: str = field(default_factory=lambda: _env("NYX4R4_SYSLOG_HOST", "127.0.0.1"))
+    syslog_port: int = field(default_factory=lambda: int(_env("NYX4R4_SYSLOG_PORT", "5514")))
+    syslog_sources: str = field(default_factory=lambda: _env("NYX4R4_SYSLOG_SOURCES", "{}"))
+    syslog_queue_limit: int = field(default_factory=lambda: int(_env("NYX4R4_SYSLOG_QUEUE_LIMIT", "1024")))
     ingest_queue_limit: int = field(default_factory=lambda: _env_int("NYX4R4_INGEST_QUEUE_LIMIT", 10000))
     rate_limit_login: int = field(default_factory=lambda: _env_int("NYX4R4_LOGIN_RATE_LIMIT", 10))
     retention_days: int = field(default_factory=lambda: _env_int("NYX4R4_RETENTION_DAYS", 90))
     red_enabled: bool = field(default_factory=lambda: _env_bool("NYX4R4_RED_CAPABILITY_PACK", False))
     ollama_url: str = field(default_factory=lambda: _env("NYX4R4_OLLAMA_URL", "http://127.0.0.1:11434"))
     llm_model: str = field(default_factory=lambda: _env("NYX4R4_LLM_MODEL", ""))
+    check_updates: bool = field(default_factory=lambda: _env_bool("NYX4R4_CHECK_UPDATES", True))
     scheduler_enabled: bool = field(default_factory=lambda: _env_bool("NYX4R4_SCHEDULER", False))
     maintenance_interval: int = field(default_factory=lambda: _env_int("NYX4R4_MAINTENANCE_INTERVAL", 300))
     backup_dir_override: str = field(default_factory=lambda: _env("NYX4R4_BACKUP_DIR"))
     backup_keep: int = field(default_factory=lambda: _env_int("NYX4R4_BACKUP_KEEP", 14))
-    build: str = "1.0.0"
+    build: str = "1.1.0-dev"
 
     def __post_init__(self) -> None:
         self.data_dir = Path(self.data_dir).expanduser().resolve()

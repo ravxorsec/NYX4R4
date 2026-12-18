@@ -1,0 +1,16 @@
+key: pb-exfiltration
+name: Suspected data exfiltration triage
+version: 1
+trigger: alert
+description: "Compare transfer volume with the baseline and check approved destinations. Preserve flow metadata."
+steps:
+  - id: record
+    action: create_case
+    params:
+      title: "Suspected data exfiltration - {{alert.title}}"
+      severity: high
+  - id: notify
+    action: notify
+    params:
+      channel: in_app
+      message: "Suspected data exfiltration ({{alert.id}}). Compare transfer volume with the baseline and check approved destinations. Preserve flow metadata."

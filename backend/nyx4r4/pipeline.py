@@ -28,10 +28,19 @@ class Metrics:
         self._lock = threading.Lock()
         self.ingested = 0
         self.dropped = 0
+        self.syslog_queue_depth = 0
+        self.syslog_queue_capacity = 0
+        self.syslog_drops = dict.fromkeys(("unknown_source", "oversize", "malformed", "queue_full",
+                                         "connections", "inactive_tenant", "ingest_error"), 0)
         self.alerts_created = 0
         self.alerts_grouped = 0
         self.queue_depth = 0
         self.detection_errors = 0
+
+    def drop_syslog(self, reason: str) -> None:
+        with self._lock:
+            self.syslog_drops[reason] += 1
+            self.dropped += 1
 
     def bump(self, name: str, by: int = 1) -> None:
         with self._lock:
@@ -42,6 +51,9 @@ class Metrics:
             return {
                 "ingested": self.ingested,
                 "dropped": self.dropped,
+                "syslog_queue_depth": self.syslog_queue_depth,
+                "syslog_queue_capacity": self.syslog_queue_capacity,
+                **{f"syslog_dropped_{k}": v for k, v in self.syslog_drops.items()},
                 "alerts_created": self.alerts_created,
                 "alerts_grouped": self.alerts_grouped,
                 "queue_depth": self.queue_depth,
@@ -227,6 +239,7 @@ def ingest_event(tenant_id: str, source: str, payload: dict[str, Any], *, actor:
         if asset_id:
             normalized.setdefault("asset", {})["id"] = asset_id
 
+    metrics.bump("ingested")
     matches = _detect(tenant_id, normalized, row_id, event_id)
     audit(tenant_id, actor or f"source:{source}", "event.ingest", target=event_id, detail={
         "source": source, "event_type": event_type, "matches": len(matches)})

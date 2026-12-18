@@ -1,6 +1,6 @@
 """Parsers for output from common security tools.
 
-NYX4R4 does NOT execute these tools. It parses artifacts you already have
+NYXARA does NOT execute these tools. It parses artifacts you already have
 (nmap, tcpdump, Wireshark/tshark, Zeek, Suricata, Snort, OSSEC/Wazuh,
 Security Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo,
 Velociraptor, Autopsy, Ghidra, Metasploit) and turns them into events for the
@@ -88,11 +88,21 @@ def _event(event_type: str, source: str, data: dict[str, Any], severity: int = 0
 
 
 # ------------------------------------------------------------------ nmap
+def _parse_xml(content: str) -> ET.Element:
+    # Nmap routinely emits a bare nmaprun declaration. Permit no external or internal subsets.
+    if len(content) > MAX_TEXT or "\x00" in content:
+        raise ValueError("invalid XML size or encoding")
+    content = re.sub(r"<!DOCTYPE\s+nmaprun\s*>", "", content, count=1)
+    if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", content, re.IGNORECASE):
+        raise ValueError("XML entities and DTDs are disabled")
+    return ET.fromstring(content)
+
+
 def parse_nmap_xml(content: str, target: str | None = None) -> tuple[list[dict], list[str]]:
     events: list[dict] = []
     notes: list[str] = []
     try:
-        root = ET.fromstring(content)
+        root = _parse_xml(content)
     except ET.ParseError as exc:
         raise ValueError(f"invalid nmap XML: {exc}")
     for host in root.findall("host"):
@@ -678,7 +688,7 @@ def _flatten_row(row: dict[str, Any], prefix: str = "", depth: int = 0) -> dict[
 
 
 def _siem_row(row: dict[str, Any], source_tool: str, target: str | None) -> dict[str, Any] | None:
-    """Turn one flattened SIEM/ECS row into a NYX4R4 event. Returns None when empty."""
+    """Turn one flattened SIEM/ECS row into a NYXARA event. Returns None when empty."""
     if not isinstance(row, dict):
         return None
     flat = {str(k).strip().lower(): v for k, v in _flatten_row(row).items() if not isinstance(v, (dict, list))}
@@ -838,7 +848,7 @@ def parse_openvas(content: str, target: str | None = None) -> tuple[list[dict], 
 
     if "<report" in content or "<results" in content:
         try:
-            root = ET.fromstring(content)
+            root = _parse_xml(content)
         except ET.ParseError as exc:
             raise ValueError(f"invalid OpenVAS XML: {exc}")
         scan_ts = None

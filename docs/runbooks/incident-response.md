@@ -1,6 +1,6 @@
-# Runbook: incident response with NYX4R4
+# Runbook: incident response with NYXARA
 
-This runbook uses NYX4R4 itself for a suspected incident. Adapt names to your organisation.
+This runbook uses NYXARA itself for a suspected incident. Adapt names to your organisation.
 
 ## 0. Prepare
 
@@ -47,7 +47,7 @@ This runbook uses NYX4R4 itself for a suspected incident. Adapt names to your or
 3. Export evidence hashes and audit extract with the report.
 4. Schedule follow-up: new detection rule, suppression review, tuning, or playbook update.
 
-## 6. If the NYX4R4 host itself is suspected
+## 6. If the NYXARA host itself is suspected
 
 1. Do not trust console output until verified. Check `GET /api/audit/verify` from a trusted client.
 2. Take an offline copy of `nyx4r4.db` and logs before changes.

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/ravxorsec/NYX4R4/security/policy
+    about: Read the private reporting instructions before sharing sensitive details.
+  - name: Troubleshooting
+    url: https://github.com/ravxorsec/NYX4R4/blob/main/docs/troubleshooting.md
+    about: Check installation, login, and service issues.

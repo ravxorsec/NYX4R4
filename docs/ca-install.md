@@ -1,4 +1,4 @@
-# Install the NYX4R4 certificate in browsers
+# Install the NYXARA certificate in browsers
 
 When the installer creates a self-signed TLS certificate, browsers show a warning until they trust
 it. Download the certificate from the console (**Defense & zero trust → CA certificate**) or from

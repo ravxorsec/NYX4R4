@@ -110,6 +110,7 @@ class Scheduler:
     def start(self) -> None:
         if self._thread and self._thread.is_alive():
             return
+        self._stop.clear()
         self._thread = threading.Thread(target=self._loop, name="nyx4r4-scheduler", daemon=True)
         self._thread.start()
 
@@ -117,13 +118,15 @@ class Scheduler:
         # Wait one interval first so startup is never blocked by cleanup.
         while not self._stop.wait(self.interval):
             try:
-                self.last_summary = run_maintenance(check_updates=True)
+                self.last_summary = run_maintenance(check_updates=settings.check_updates)
                 self.last_run = utcnow()
             except Exception as exc:  # never kill the scheduler loop
                 print(f"[scheduler] maintenance failed: {exc}")
 
     def stop(self) -> None:
         self._stop.set()
+        if self._thread and self._thread is not threading.current_thread():
+            self._thread.join(timeout=2)
 
 
 scheduler = Scheduler()

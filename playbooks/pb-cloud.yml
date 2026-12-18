@@ -1,0 +1,16 @@
+key: pb-cloud
+name: Cloud exposure triage
+version: 1
+trigger: alert
+description: "Review the resource policy and confirm intended access with the owner."
+steps:
+  - id: record
+    action: create_case
+    params:
+      title: "Cloud exposure - {{alert.title}}"
+      severity: high
+  - id: notify
+    action: notify
+    params:
+      channel: in_app
+      message: "Cloud exposure ({{alert.id}}). Review the resource policy and confirm intended access with the owner."

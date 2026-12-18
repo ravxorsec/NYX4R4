@@ -1,5 +1,5 @@
 [Unit]
-Description=RAVXOR NYX4R4 scheduled backup
+Description=RAVXOR NYXARA scheduled backup
 After=nyx4r4.service
 Requires=nyx4r4.service
 

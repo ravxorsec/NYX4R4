@@ -5,10 +5,12 @@ title: "[bug] "
 labels: bug
 ---
 
+This issue is public. Follow the [security policy](https://github.com/ravxorsec/NYX4R4/security/policy) for suspected vulnerabilities. Remove credentials, tokens, personal data and internal addresses from all examples.
+
 **Version** (from `GET /api/health`):
 **OS and install method** (installer, venv, Docker/WSL2):
 **What you did** (steps):
 **What you expected**:
 **What happened** (exact error text; remove secrets and personal data):
-**Logs** (`journalctl -u nyx4r4 -n 50` or console output):
+**Relevant log excerpt** (redacted, no full logs):
 **Checks tried** (from `docs/troubleshooting.md`):

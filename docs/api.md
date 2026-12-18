@@ -10,14 +10,14 @@ No OpenAPI document is served at runtime (disabled for attack-surface reduction)
 |---|---|---|
 | GET | `/setup/state` | Public. Setup completeness and organization |
 | POST | `/auth/login` | `{email, password}` → `{mfa_required, challenge}` or `{csrf, user}` |
-| POST | `/auth/mfa` | `{challenge, code}` → session cookie + `{csrf, user}` |
+| POST | `/auth/mfa` | `{challenge, code} (authenticator or single-use recovery code)` → session cookie + `{csrf, user}` |
 | POST | `/auth/recovery` | `{challenge, code}` → session with a recovery code |
 | POST | `/auth/logout` | Revoke session |
 | GET | `/auth/me` | Current user and CSRF token |
 | POST | `/auth/password` | `{current_password, new_password}` |
-| POST | `/auth/mfa/enroll` | Start TOTP enrolment → `{secret, otpauth}` |
+| POST | `/auth/mfa/enroll` | Start TOTP enrolment when MFA is off → `{secret, otpauth}` |
 | POST | `/auth/mfa/confirm` | `{code}` → `{recovery_codes}` (shown once) |
-| POST | `/auth/mfa/disable` | `{code}` (capability `admin`) |
+| POST | `/auth/mfa/disable` | Only when server policy permits optional MFA. `{code}` (current authenticator code for the signed-in user) |
 | GET | `/onboarding/status` | Checklist and live status |
 | POST | `/setup/complete` | `{organization, admin_email, admin_name, password}` (once) |
 
@@ -128,7 +128,7 @@ Hunt syntax: `field=value`, `field:value`, `field~substring`, `severity>=5`, `-f
 | POST `/agents/enroll` · POST `/agents/heartbeat` | public with token / `X-API-Key` agent token |
 | GET `/overview` · GET `/system` · GET `/capacity` | read |
 | GET/POST `/tenants` | read / `manage_tenants` |
-| GET `/healthz` · GET `/api/health` · GET `/api/metrics` | public (monitoring; keep on a trusted network) |
+| GET `/healthz` · GET `/readyz` (503 on database or disk pressure) · GET `/api/health` · GET `/api/metrics` | public (monitoring; keep on a trusted network) |
 
 Tenant context: a super admin can send `X-Tenant-Id: <tenant-id>` to act in another tenant. Every response and audit record is scoped to that tenant. Non-super-admins get 403.
 
@@ -143,6 +143,7 @@ those routes and work only on `/mcp`. An empty scope list is treated as a legacy
 `GET /api/stream` — Server-sent events (session cookie required; a user who must change the password gets 403). Sends `event: alert` with
 `id, title, severity, risk_score, rule_key, created_at` for each new alert, and `event: stats`
 with `open_alerts, events, metrics` every few seconds. Header `Cache-Control: no-store`.
+The stream sends `event: session-ended` when the session becomes invalid. Refresh the alert list after a disconnect to see missed events.
 
 ### MCP (AI agents)
 
@@ -173,9 +174,13 @@ imported by the maintenance scheduler. Results: `POST /api/maintenance/run` summ
 `.result.json`; failures move to `import/failed/` with a `.error.txt`. Audit events:
 `artifact.drop.import`, `artifact.drop.failed`.
 
-### Backups (admin)
+### Server operations
 
-- `POST /api/backups` — creates `nyx4r4-backup-YYYYMMDDTHHMMSSZ.zip` with `nyx4r4.db`, `secret.key`, reports, evidence, and `manifest.json` (SHA-256 per file). Returns `name, size, sha256`.
+Only a super administrator with `manage_tenants` can change shared network settings through `PATCH /api/network`, run platform maintenance or manage backups. Archives include all tenants and the application secret. The cold backup folder is monitored for status. Configure encrypted transfer separately.
+
+### Backups (super admin)
+
+- `POST /api/backups` — creates `nyx4r4-backup-YYYYMMDDTHHMMSSZ.zip` with `nyx4r4.db`, `secret.key`, `network.json` when present, reports, evidence, and `manifest.json` (SHA-256 per file). Returns `name, size, sha256`.
 - `GET /api/backups` — lists backups in the backup directory.
 - `GET /api/backups/{name}` — downloads the zip (audited). Invalid name → 400; missing → 404.
 
@@ -200,7 +205,7 @@ Returns `imported, skipped, errors`. Limit 5000 rows. Invalid rows are skipped w
 
 ### Maintenance and red authorisation
 
-- `POST /api/maintenance/run` — admin; runs retention purge, expires red authorisations, clears expired sessions. Returns the summary counts.
+- `POST /api/maintenance/run` — super admin; runs retention purge, expires red authorisations, clears expired sessions. Returns the summary counts.
 - `PATCH /api/red/authorizations/{id}` — admin; body `{"status": "revoked"}` or `"expired"`.
 
 ### AI runtime (optional, local by default)

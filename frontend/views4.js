@@ -1,4 +1,4 @@
-/* RAVXOR NYX4R4 console views — active network monitor and built-in honeypot */
+/* RAVXOR NYXARA console views — active network monitor and built-in honeypot */
 (function () {
   'use strict';
   const N = window.N; const V = N.views;

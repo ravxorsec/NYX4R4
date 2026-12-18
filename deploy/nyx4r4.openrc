@@ -1,7 +1,7 @@
 #!/sbin/openrc-run
-# OpenRC service for RAVXOR NYX4R4 (Alpine, Gentoo, Artix-OpenRC).
+# OpenRC service for RAVXOR NYXARA (Alpine, Gentoo, Artix-OpenRC).
 name="nyx4r4"
-description="RAVXOR NYX4R4 security operations platform"
+description="RAVXOR NYXARA security operations platform"
 command="/opt/nyx4r4/venv/bin/python"
 command_args="-m nyx4r4 serve"
 command_user="nyx4r4:nyx4r4"

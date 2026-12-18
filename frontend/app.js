@@ -1,4 +1,4 @@
-/* RAVXOR NYX4R4 console — core, auth, router, shell, command/alert/case views */
+/* RAVXOR NYXARA console — core, auth, router, shell, command/alert/case views */
 (function () {
   'use strict';
   const N = window.N = { views: {} };
@@ -56,9 +56,16 @@
     $('#drawer-body').innerHTML = html;
     $('#drawer').hidden = false;
   };
-  N.closeDrawer = () => { $('#drawer').hidden = true; };
+  N.closeDrawer = () => { $('#drawer').hidden = true; $('#drawer-body').replaceChildren(); };
 
-  N.modal = function (title, bodyHtml, actions = []) {
+  let modalGeneration = 0;
+  let modalRequired = false;
+  let modalBusy = false;
+  N.modal = function (title, bodyHtml, actions = [], required = false) {
+    const generation = ++modalGeneration;
+    modalRequired = required;
+    modalBusy = false;
+    $('#modal-close').hidden = required;
     $('#modal-title').textContent = title;
     $('#modal-body').innerHTML = bodyHtml;
     const box = $('#modal-actions'); box.innerHTML = '';
@@ -66,14 +73,35 @@
       const b = document.createElement('button');
       b.className = 'btn ' + (a.kind || ''); b.textContent = a.label;
       b.addEventListener('click', async () => {
-        if (a.onClick) { const keep = await a.onClick(); if (keep === true) return; }
-        N.closeModal();
+        if (modalBusy || generation !== modalGeneration) return;
+        modalBusy = true;
+        b.disabled = true;
+        let keep = false;
+        try {
+          if (a.onClick) keep = await a.onClick() === true;
+        } catch (err) {
+          N.toast(err.message, 'bad');
+          keep = true;
+        } finally {
+          // A confirmation can open a new dialog containing a one-time credential.
+          if (generation === modalGeneration) {
+            modalBusy = false;
+            b.disabled = false;
+            if (!keep) { modalRequired = false; N.closeModal(); }
+          }
+        }
       });
       box.appendChild(b);
     });
     $('#modal').hidden = false;
   };
-  N.closeModal = () => { $('#modal').hidden = true; };
+  N.closeModal = () => {
+    if (modalRequired || modalBusy) return;
+    modalGeneration++;
+    $('#modal').hidden = true;
+    $('#modal-body').replaceChildren();
+    $('#modal-actions').replaceChildren();
+  };
 
   N.confirm = function (title, bodyHtml, label, onConfirm, kind = 'danger') {
     N.modal(title, bodyHtml, [
@@ -109,7 +137,7 @@
     if (!rs) return;
     rs.innerHTML = on
       ? `<span class="dot live"></span> ${esc(text || 'Live stream connected')}`
-      : `<span class="dot warn"></span> ${esc(text || 'Live stream offline — polling')}`;
+      : `<span class="dot warn"></span> ${esc(text || 'Live stream offline — reconnecting')}`;
   }
   N.connectStream = function () {
     if (!window.EventSource) return;
@@ -117,7 +145,14 @@
     try {
       const es = new EventSource('/api/stream'); state.stream = es;
       es.addEventListener('open', () => setLive(true, 'Live · waiting for events'));
-      es.addEventListener('error', () => setLive(false));
+      es.addEventListener('error', () => {
+        if (state.stream !== es) return;
+        setLive(false);
+        N.api('/auth/me').catch(err => {
+          if (err.status === 401 && state.stream === es) endSession();
+        });
+      });
+      es.addEventListener('session-ended', () => { if (state.stream === es) endSession(); });
       es.addEventListener('alert', (ev) => {
         let a = {}; try { a = JSON.parse(ev.data); } catch (e) { return; }
         N.toast('New alert: ' + (a.title || 'detection') + ' [' + (a.severity || '') + ']', 'warn');
@@ -203,16 +238,16 @@
     renderNav();
     const meta = N.views[view];
     $('#crumb-section').textContent = meta.title || view;
-    const main = $('#main');
+    // Late responses must write only to the view that started the request.
+    const previous = $('#main');
+    const main = previous.cloneNode(false);
+    previous.replaceWith(main);
     main.innerHTML = `<div class="card"><span class="muted">Loading…</span></div>`;
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
-    Promise.resolve(meta.render(main, state.params)).then(() => {
-      if (meta.poll) state.timer = setInterval(() => {
-        if (document.hidden || state.view !== view) return;
-        const root = $('#main'); if (!root) return;
-      }, 15000);
-      main.focus({ preventScroll: true });
+    Promise.resolve().then(() => meta.render(main, state.params)).then(() => {
+      if (main.isConnected && $('#modal').hidden) main.focus({ preventScroll: true });
     }).catch((err) => {
+      if (!main.isConnected) return;
       main.innerHTML = `<div class="card"><h2>Could not load this view</h2><p class="muted">${esc(err.message)}</p>
         <button class="btn" data-retry>Retry</button></div>`;
       const b = main.querySelector('[data-retry]'); if (b) b.addEventListener('click', () => setView(view, params));
@@ -262,9 +297,11 @@
 
   // ---------------- live telemetry strip ----------------
   function fmtBytes(n) {
-    const v = Number(n || 0); if (!isFinite(v) || v <= 0) return '0 B';
-    const units = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (v >= 1024 && i < units.length - 1) { i++; }
-    return (v / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+    let v = Number(n || 0); if (!Number.isFinite(v) || v <= 0) return '0 B';
+    const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+    let i = 0;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+    return v.toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
   }
   N.loadTelemetry = async function () {
     const el = document.getElementById('telemetry-strip'); if (!el || !state.user) return;
@@ -320,7 +357,7 @@
   // ---------------- install agent (works before sign-in) ----------------
   N.openAgentInstall = function () {
     const server = location.origin;
-    N.modal('Install RAVXOR NYX4R4 Agent', `
+    N.modal('Install RAVXOR NYXARA Agent', `
       <p class="small muted">Choose the endpoint operating system. The installer downloads the agent from this server, enrols this host with a single-use token, and starts the agent service. The token cannot be used on a second device.</p>
       <label>Operating system</label><select id="ai-os"><option value="linux">Linux</option><option value="windows">Windows</option><option value="macos">macOS</option></select>
       <label>Server address (auto-detected)</label><input id="ai-url" value="${esc(server)}" placeholder="http://192.168.1.10:9999">
@@ -371,6 +408,7 @@
 
   // ---------------- auth ----------------
   function showAuth(mode) {
+    $('#auth-hint').classList.add('hidden');
     $('#app').classList.add('hidden'); $('#auth-screen').classList.remove('hidden');
     $('#login-form').classList.toggle('hidden', mode === 'mfa');
     $('#mfa-form').classList.toggle('hidden', mode !== 'mfa');
@@ -382,7 +420,7 @@
 
   async function afterLogin(data) {
     state.csrf = data.csrf; state.user = data.user;
-    if (data.must_change_password) {
+    if (data.must_change_password || data.user.must_change_password) {
       showAuth('login'); $('#auth-screen').classList.add('hidden');
       passwordModal(true);
       return;
@@ -391,8 +429,8 @@
   }
 
   function passwordModal(forced) {
-    N.modal(forced ? 'Set a new administrator password' : 'Change password', `
-      <p class="muted">${forced ? 'The one-time installer password must be replaced before you continue.' : 'Use at least 12 characters with upper case, lower case, and a digit.'}</p>
+    N.modal(forced ? 'Set a new password' : 'Change password', `
+      <p class="muted">${forced ? 'Replace your temporary password before continuing.' : 'Use at least 12 characters with upper case, lower case, and a digit.'}</p>
       <label>Current password</label><input id="pw-cur" type="password" autocomplete="current-password">
       <label>New password</label><input id="pw-new" type="password" autocomplete="new-password">
       <div class="strength" aria-hidden="true"><span id="pw-bar"></span></div>
@@ -409,7 +447,9 @@
           await enterApp();
         } catch (e) { $('#pw-msg').textContent = e.message; return true; }
       } },
-    ]);
+      ...(forced ? [{ label: 'Sign out', kind: 'ghost', onClick: signOut }] : []),
+    ], forced);
+    $('#pw-cur').focus();
     const pw = $('#pw-new');
     if (pw) pw.addEventListener('input', () => {
       const v = pw.value; let score = 0;
@@ -425,8 +465,8 @@
   }
 
   function mfaSetupModal(force) {
-    if (force) { /* handled in onboarding */ }
-    N.api('/auth/mfa/enroll', { method: 'POST', body: {} }).then((d) => {
+    force = Boolean(force && state.user.require_mfa);
+    return N.api('/auth/mfa/enroll', { method: 'POST', body: {} }).then((d) => {
       N.modal('Enrol TOTP MFA', `
         <p class="muted">Add this secret to your authenticator app (Google Authenticator, Aegis, 1Password, or any TOTP app). Then enter the current 6-digit code.</p>
         <div class="callout"><strong>Secret:</strong> <span class="mono" id="mfa-secret">${esc(d.secret)}</span>
@@ -435,19 +475,25 @@
         <pre class="pre">${esc(d.otpauth)}</pre>
         <label>Code from authenticator</label><input id="mfa-confirm-code" inputmode="numeric" placeholder="123456">
         <div id="mfa-recovery"></div>`, [
-        { label: 'Cancel', kind: 'ghost' },
+        force ? { label: 'Sign out', onClick: signOut } : { label: 'Cancel', kind: 'ghost' },
         { label: 'Confirm enrolment', kind: 'primary', onClick: async () => {
           try {
             const r = await N.api('/auth/mfa/confirm', { method: 'POST', body: { code: $('#mfa-confirm-code').value } });
-            $('#mfa-recovery').innerHTML = `<div class="callout warn"><strong>Recovery codes (shown once):</strong><br><span class="mono">${r.recovery_codes.map(esc).join('<br>')}</span></div>`;
+            N.modal('Save your recovery codes', `<div class="callout warn"><strong>Recovery codes (shown once):</strong><br><span class="mono">${r.recovery_codes.map(esc).join('<br>')}</span></div>`, [{ label: 'Done', kind: 'primary', onClick: () => force ? enterApp() : N.reload() }], true);
             N.toast('MFA enabled. Store the recovery codes now.', 'ok');
             state.user.mfa_enabled = true;
             return true;
           } catch (e) { N.toast(e.message, 'bad'); return true; }
         } },
-      ]);
+      ], force);
       const c = $('#mfa-copy'); if (c) c.addEventListener('click', () => N.copy(d.secret));
-    }).catch((e) => N.toast(e.message, 'bad'));
+    }).catch((e) => {
+      if (!force) return N.toast(e.message, 'bad');
+      N.modal('MFA setup unavailable', '<p>' + esc(e.message) + '</p>', [
+        { label: 'Sign out', onClick: signOut },
+        { label: 'Retry', onClick: () => mfaSetupModal(true) },
+      ], true);
+    });
   }
 
   async function enterApp() {
@@ -456,6 +502,10 @@
       const me = await N.api('/auth/me'); state.user = me.user; state.csrf = me.csrf;
     } catch (e) { showAuth('login'); return; }
     const u = state.user;
+    if (u.require_mfa && !u.mfa_enabled) {
+      $('#app').classList.add('hidden');
+      return mfaSetupModal(true);
+    }
     $('#user-label').textContent = u.email.split('@')[0];
     $('#avatar').textContent = (u.email[0] || 'A').toUpperCase();
     const set = await N.api('/setup/state').catch(() => null); state.setup = set;
@@ -465,10 +515,14 @@
     await refreshCounts(); paintMode(); N.connectStream(); N.loadTelemetry();
     const sb = document.getElementById('sound-btn'); if (sb) sb.textContent = N.soundEnabled() ? '🔔' : '🔕';
     if (!set || !set.setup_complete) { setView('onboarding'); return; }
-    if (!u.mfa_enabled && sessionStorage.getItem('nyx4r4.mfa.later') !== '1') {
+    if (state.view === 'onboarding') {
+      state.view = 'overview';
+      history.replaceState(null, '', '#/overview');
+    }
+    if (!u.mfa_enabled && sessionStorage.getItem('nyx4r4.mfa.later.' + u.id) !== '1') {
       N.modal('Protect your account', `<p class="muted">MFA is not enabled on your account. Enrol an authenticator now to protect the console.</p>`, [
-        { label: 'Later', kind: 'ghost', onClick: () => { try { sessionStorage.setItem('nyx4r4.mfa.later', '1'); } catch (e) { /* private mode */ } } },
-        { label: 'Enrol MFA', kind: 'primary', onClick: () => { mfaSetupModal(); } },
+        { label: 'Later', kind: 'ghost', onClick: () => { try { sessionStorage.setItem('nyx4r4.mfa.later.' + u.id, '1'); } catch (e) { /* private mode */ } } },
+        { label: 'Enrol MFA', kind: 'primary', onClick: () => mfaSetupModal() },
       ]);
     }
     setView(state.view);
@@ -485,7 +539,7 @@
       ['Review the baseline detections', s.detections_published, 'btn-rules', 'Open detections'],
       ['Set retention and notifications', true, 'btn-settings', 'Open settings'],
     ];
-    root.innerHTML = N.pageHead('Welcome to RAVXOR NYX4R4', 'Six short steps take you from a fresh install to a monitored environment.') + `
+    root.innerHTML = N.pageHead('Welcome to RAVXOR NYXARA', 'Six short steps take you from a fresh install to a monitored environment.') + `
       <div class="split"><div class="card hero">
         <div class="eyebrow">Onboarding checklist</div>
         <div class="step-list" style="margin-top:14px">
@@ -508,7 +562,6 @@
             <li>No telemetry leaves this server by default.</li>
           </ul></div>
       </div></div>`;
-    const open = (fn) => fn;
     root.querySelectorAll('[data-onboard]').forEach((b) => b.addEventListener('click', async () => {
       const a = b.dataset.onboard;
       if (a === 'btn-pw') passwordModal(true);
@@ -830,6 +883,51 @@
   N.openCase = openCase;
 
   // ---------------- auth event wiring ----------------
+  function endSession() {
+    N.disconnectStream();
+    state.user = null; state.csrf = null; state.setup = null;
+    state.counts = {}; state.huntSeed = null; state.assetSeed = null;
+    modalBusy = modalRequired = false;
+    N.closeModal(); N.closeDrawer();
+    $('#main').replaceWith($('#main').cloneNode(false));
+    $('#telemetry-strip').replaceChildren();
+    $('#toasts').replaceChildren();
+    $('#mfa-code').value = $('#password').value = '';
+    showAuth('login');
+  }
+
+  async function signOut() {
+    try { await N.api('/auth/logout', { method: 'POST', body: {} }); }
+    catch (err) {
+      if (err.status !== 401) {
+        N.toast('Sign out failed. Check the connection and retry.', 'bad');
+        return true;
+      }
+    }
+    endSession();
+  }
+
+  function accountSettings() {
+    const user = state.user;
+    if (!user) return;
+    const actions = [
+      { label: 'Change password', onClick: () => passwordModal(false) },
+      user.mfa_enabled ? { label: 'Disable MFA', onClick: () => {
+        N.modal('Disable MFA', '<label for="disable-code">Current authenticator code</label><input id="disable-code" inputmode="numeric" autocomplete="one-time-code">', [
+          { label: 'Cancel', kind: 'ghost' },
+          { label: 'Disable MFA', kind: 'danger', onClick: async () => {
+            await N.api('/auth/mfa/disable', {method: 'POST', body: {code: $('#disable-code').value}});
+            user.mfa_enabled = false;
+            N.toast('MFA disabled', 'warn');
+            N.reload();
+          } },
+        ]);
+      } } : { label: 'Enrol MFA', kind: 'primary', onClick: () => mfaSetupModal() },
+    ];
+    if (user.require_mfa) actions.pop();
+    N.modal('Account security', '<p>' + esc(user.email) + '</p><p>MFA is ' + (user.mfa_enabled ? 'enabled' : 'disabled') + '.</p>', actions);
+  }
+
   function wireAuth() {
     let challenge = null;
     $('#login-form').addEventListener('submit', async (e) => {
@@ -837,8 +935,8 @@
       const btn = $('#login-btn'); btn.disabled = true;
       try {
         const d = await N.api('/auth/login', { method: 'POST', body: { email: $('#email').value, password: $('#password').value } });
-        if (d.mfa_required) { challenge = d.challenge; showAuth('mfa'); $('#mfa-code').focus(); return; }
         $('#password').value = '';
+        if (d.mfa_required) { challenge = d.challenge; showAuth('mfa'); $('#mfa-code').focus(); return; }
         await afterLogin(d);
       } catch (err) { $('#auth-hint').textContent = err.message; $('#auth-hint').classList.remove('hidden'); }
       finally { btn.disabled = false; }
@@ -846,28 +944,39 @@
     $('#mfa-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const code = $('#mfa-code').value;
-        let d;
-        try { d = await N.api('/auth/mfa', { method: 'POST', body: { challenge, code } }); }
-        catch (err) { d = await N.api('/auth/recovery', { method: 'POST', body: { challenge, code } }); }
+        const code = $('#mfa-code').value.trim();
+        const d = await N.api('/auth/mfa', { method: 'POST', body: { challenge, code } });
+        challenge = null;
+        $('#mfa-code').value = '';
         await afterLogin(d);
       } catch (err) { $('#auth-hint').textContent = err.message; $('#auth-hint').classList.remove('hidden'); }
     });
-    $('#mfa-cancel').addEventListener('click', () => { challenge = null; showAuth('login'); });
+    $('#mfa-cancel').addEventListener('click', () => { challenge = null; $('#mfa-code').value = ''; showAuth('login'); });
     const agentBtn = $('#agent-install-btn'); if (agentBtn) agentBtn.addEventListener('click', () => N.openAgentInstall());
-    $('#logout-btn').addEventListener('click', async () => {
-      try { await N.api('/auth/logout', { method: 'POST', body: {} }); } catch (e) { /* ignore */ }
-      N.disconnectStream();
-      state.user = null; state.csrf = null; showAuth('login');
-    });
+    $('#logout-btn').addEventListener('click', signOut);
+    $('#user-chip').addEventListener('click', accountSettings);
   }
 
   function wireShell() {
     $('#mode-switch').addEventListener('click', (e) => { const b = e.target.closest('button[data-mode]'); if (b) switchMode(b.dataset.mode); });
     const monBtn = $('#monitor-btn'); if (monBtn) monBtn.addEventListener('click', () => N.openMonitors());
     const sndBtn = $('#sound-btn'); if (sndBtn) sndBtn.addEventListener('click', () => N.toggleSound());
-    $('#menu-btn').addEventListener('click', () => $('.rail').classList.toggle('open'));
-    $('#nav').addEventListener('click', () => $('.rail').classList.remove('open'));
+    const menu = $('#menu-btn'), rail = $('#navigation');
+    function navigation(open, restoreFocus = false) {
+      rail.classList.toggle('open', open);
+      menu.setAttribute('aria-expanded', String(open));
+      if (open) $('#nav-close').focus();
+      else if (restoreFocus) menu.focus();
+    }
+    menu.addEventListener('click', () => navigation(!rail.classList.contains('open')));
+    $('#nav-close').addEventListener('click', () => navigation(false, true));
+    rail.addEventListener('click', e => {
+      if (e.target.closest('#nav, #help-btn')) navigation(false);
+    });
+    document.addEventListener('pointerdown', e => {
+      if (rail.classList.contains('open') && !rail.contains(e.target) && !menu.contains(e.target)) navigation(false);
+    });
+    window.matchMedia('(max-width: 860px)').addEventListener('change', () => navigation(false));
     $('#drawer-close').addEventListener('click', N.closeDrawer);
     $('#modal-close').addEventListener('click', N.closeModal);
     $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') N.closeModal(); });
@@ -880,7 +989,7 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $('#global-search').focus(); }
-      if (e.key === 'Escape') { N.closeModal(); N.closeDrawer(); }
+      if (e.key === 'Escape') { if (rail.classList.contains('open')) navigation(false, true); N.closeModal(); N.closeDrawer(); }
     });
     window.addEventListener('hashchange', () => {
       if (!state.user || state.user.must_change_password) return;
@@ -901,8 +1010,7 @@
     }).catch(() => {});
     try {
       const me = await N.api('/auth/me');
-      state.user = me.user; state.csrf = me.csrf;
-      enterApp();
+      await afterLogin(me);
     } catch (e) { showAuth('login'); }
   });
 })();

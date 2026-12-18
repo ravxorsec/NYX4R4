@@ -69,7 +69,7 @@ def get_network(request: Request) -> dict:
 
 @router.patch("/network")
 def patch_network(payload: dict, request: Request) -> dict:
-    user = require("admin")(request)
+    user = require("manage_tenants")(request)
     patch = {k: payload[k] for k in ("lan_enabled", "allowlist_enabled", "allowed_cidrs",
                                      "client_mode", "server_url") if k in payload}
     if not patch:
@@ -97,7 +97,7 @@ def public_network_info(request: Request) -> dict:
     if base.endswith("testserver"):
         base = detected["suggested_server_url"]
     return {
-        "product": "RAVXOR NYX4R4", "version": __version__,
+        "product": "RAVXOR NYXARA", "version": __version__,
         "server_url": config.get("server_url") or base,
         "lan_enabled": bool(config.get("lan_enabled")),
         "allowlist_enabled": bool(config.get("allowlist_enabled")),
@@ -156,10 +156,10 @@ def build_installer(platform: str, server_url: str, token: str, hostname: str, m
         q_host = shlex.quote(hostname) if hostname else '"$(hostname)"'
         if platform == "linux":
             default_dir = "$HOME/.nyx4r4-agent"
-            header = "#!/usr/bin/env bash\n# RAVXOR NYX4R4 Linux agent installer\n"
+            header = "#!/usr/bin/env bash\n# RAVXOR NYXARA Linux agent installer\n"
         else:
             default_dir = "$HOME/Library/Application Support/NYX4R4-Agent"
-            header = "#!/usr/bin/env bash\n# RAVXOR NYX4R4 macOS agent installer\n"
+            header = "#!/usr/bin/env bash\n# RAVXOR NYXARA macOS agent installer\n"
         script = header + f"""set -euo pipefail
 SERVER_URL={q_url}
 ENROLL_TOKEN={q_tok}
@@ -184,7 +184,7 @@ open(sys.argv[1], "wb").write(base64.b64decode(sys.argv[2]))
 PY
   chmod 600 "$CA_FILE"
 fi
-echo "Downloading RAVXOR NYX4R4 agent from $SERVER_URL ..."
+echo "Downloading RAVXOR NYXARA agent from $SERVER_URL ..."
 if command -v curl >/dev/null 2>&1; then
   if [ -n "$CA_FILE" ]; then
     curl -fsSL --cacert "$CA_FILE" "$SERVER_URL/agent/nyx4r4_agent.py" -o "$AGENT"
@@ -210,7 +210,7 @@ python3 "$AGENT" enroll --url "$SERVER_URL" --token "$ENROLL_TOKEN"
 nohup env NYX4R4_HOSTNAME="$HOSTNAME_TARGET" NYX4R4_AGENT_STATE="$STATE_DIR" NYX4R4_CA_CERT="${{CA_FILE:-}}" \\
   python3 "$AGENT" run --url "$SERVER_URL" >"$DIR/agent.log" 2>&1 &
 echo $! > "$DIR/agent.pid"
-echo "RAVXOR NYX4R4 agent installed for host $HOSTNAME_TARGET (mode $MODE)."
+echo "RAVXOR NYXARA agent installed for host $HOSTNAME_TARGET (mode $MODE)."
 echo "It is running in the background. Log: $DIR/agent.log"
 """
         return {"platform": platform, "filename": f"nyx4r4-agent-install-{platform}.sh", "script": script,
@@ -221,7 +221,7 @@ echo "It is running in the background. Log: $DIR/agent.log"
     ps_host = hostname.replace("'", "''") or "$env:COMPUTERNAME"
     ps_ca = ca_b64 or ""
     script = f"""$ErrorActionPreference = "Stop"
-# RAVXOR NYX4R4 Windows agent installer
+# RAVXOR NYXARA Windows agent installer
 $Server = '{ps_url}'
 $EnrollToken = '{ps_token}'
 $TargetHost = '{ps_host}'
@@ -248,7 +248,7 @@ if len(sys.argv) > 3 and sys.argv[3]:
 with urllib.request.urlopen(sys.argv[1], timeout=60, context=ctx) as resp, open(sys.argv[2], "wb") as fh:
     fh.write(resp.read())
 '@ | Set-Content -Encoding ASCII (Join-Path $Dir "download_agent.py")
-Write-Host "Downloading RAVXOR NYX4R4 agent from $Server ..."
+Write-Host "Downloading RAVXOR NYXARA agent from $Server ..."
 & $Python (Join-Path $Dir "download_agent.py") "$Server/agent/nyx4r4_agent.py" $Agent $CaArg
 $env:NYX4R4_HOSTNAME = $TargetHost
 $env:NYX4R4_AGENT_STATE = $StateDir
@@ -262,7 +262,7 @@ $Trigger = New-ScheduledTaskTrigger -AtStartup
 $Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
 Register-ScheduledTask -TaskName "RAVXOR-NYX4R4-Agent" -Action $Action -Trigger $Trigger -Settings $Settings -User "SYSTEM" -RunLevel Highest -Force | Out-Null
 Start-ScheduledTask -TaskName "RAVXOR-NYX4R4-Agent"
-Write-Host "RAVXOR NYX4R4 agent installed and started for host $TargetHost."
+Write-Host "RAVXOR NYXARA agent installed and started for host $TargetHost."
 """
     return {"platform": "windows", "filename": "Install-NYX4R4-Agent.ps1", "script": script,
             "command": "powershell -ExecutionPolicy Bypass -File .\\Install-NYX4R4-Agent.ps1"}
@@ -383,7 +383,7 @@ def telemetry(request: Request) -> dict:
         process_memory = rss_pages * os.sysconf("SC_PAGE_SIZE")
     except (OSError, ValueError, IndexError):
         process_memory = 0
-    hot_items = backups.list_backups(limit=10)
+    hot_items = backups.list_backups(limit=None)
     cold_dir_raw = str(tenant_settings.get("cold_backup_dir") or os.environ.get("NYX4R4_COLD_BACKUP_DIR") or "").strip()
     cold_count = 0
     cold_exists = False
@@ -744,7 +744,7 @@ def sync_ti_provider(provider_id: str, request: Request) -> dict:
         if isinstance(candidate, dict):
             saved_row = candidate
     api_key = str(saved_row.get("api_key") or "")
-    headers = {"User-Agent": "RAVXOR-NYX4R4/1.0", "Accept": "text/csv,application/json"}
+    headers = {"User-Agent": "RAVXOR-NYXARA/1.0", "Accept": "text/csv,application/json"}
     if api_key:
         if provider_id == "otx":
             headers["X-OTX-API-KEY"] = api_key

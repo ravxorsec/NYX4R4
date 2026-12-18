@@ -38,7 +38,7 @@ CRITICALITIES = ("informational", "low", "medium", "high", "critical")
 # ------------------------------------------------------------------ catalogs
 ASSET_TYPES: dict[str, dict[str, Any]] = {
     "workstation": {"label": "Workstation", "agent": True,
-                    "guide": "Install the NYX4R4 agent. Add the host IP and site. Tag the zone (lan, dmz, internet)."},
+                    "guide": "Install the NYXARA agent. Add the host IP and site. Tag the zone (lan, dmz, internet)."},
     "server": {"label": "Server", "agent": True,
                "guide": "Install the agent. Set criticality and tags for exposed services. Add the public IP if any."},
     "network_device": {"label": "Network device (router / switch / firewall / AP)", "agent": False,
@@ -51,7 +51,7 @@ ASSET_TYPES: dict[str, dict[str, Any]] = {
     "mobile": {"label": "Mobile device (Android / iPhone / iPad)", "agent": False,
                "guide": "Add the employee, platform (android or ios), and device name. Send MDM or EMM audit events "
                         "to /api/ingest with event_type mobile_event. Keep the device on a managed profile. "
-                        "Full device control needs an MDM connector; NYX4R4 monitors the events you send."},
+                        "Full device control needs an MDM connector; NYXARA monitors the events you send."},
     "camera": {"label": "IP camera / NVR", "agent": False,
                "guide": "Add the management IP. Tag the asset iot. Isolate on a camera VLAN and forward gateway "
                         "flow records to /api/network/flows."},
@@ -165,7 +165,7 @@ INTEGRATIONS: dict[str, dict[str, Any]] = {
     "github_api": {"name": "GitHub API", "category": "social", "requires_key": True,
                    "setup": "Use a read-only GitHub token to check public profile and repo exposure."},
     "custom_osint": {"name": "Custom OSINT webhook", "category": "social", "requires_key": False,
-                     "setup": "Send OSINT findings to NYX4R4 with event_type exposure_found."},
+                     "setup": "Send OSINT findings to NYXARA with event_type exposure_found."},
 }
 
 SOCIAL_PLATFORMS = {
@@ -1184,7 +1184,7 @@ class _SafeRedirect(urllib.request.HTTPRedirectHandler):
 def _fetch_public_page(url: str, timeout: float = 5.0) -> tuple[bool, str, str]:
     if not _valid_public_url(url):
         return False, "URL is not public", ""
-    req = urllib.request.Request(url, headers={"User-Agent": "RAVXOR-NYX4R4-OSINT/1.0", "Accept": "text/html"})
+    req = urllib.request.Request(url, headers={"User-Agent": "RAVXOR-NYXARA-OSINT/1.0", "Accept": "text/html"})
     try:
         opener = urllib.request.build_opener(_SafeRedirect())
         with opener.open(req, timeout=timeout) as resp:
@@ -1470,7 +1470,7 @@ def import_breach_records(tenant_id: str, payload: Any, actor: str) -> dict[str,
 
 def _hibp_lookup(api_key: str, account: str) -> dict[str, Any]:
     url = "https://haveibeenpwned.com/api/v3/breachedaccount/" + quote(account, safe="") + "?truncateResponse=false"
-    req = urllib.request.Request(url, headers={"hibp-api-key": api_key, "User-Agent": "RAVXOR-NYX4R4/1.0"})
+    req = urllib.request.Request(url, headers={"hibp-api-key": api_key, "User-Agent": "RAVXOR-NYXARA/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=6) as resp:  # noqa: S310 - fixed public API URL
             data = resp.read(2 * 1024 * 1024).decode("utf-8", "ignore")

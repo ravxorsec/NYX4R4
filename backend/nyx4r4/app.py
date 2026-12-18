@@ -4,6 +4,8 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import shutil
+import sqlite3
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -20,7 +22,8 @@ from .maintenance import scheduler
 from .network_settings import client_allowed
 from .pipeline import metrics, stats
 from .seed import ensure_bootstrap
-from .security import audit, verify_audit_chain
+from .syslog import syslog_listener
+from .security import audit, utcnow, verify_audit_chain
 
 logger = logging.getLogger("nyx4r4")
 
@@ -96,17 +99,34 @@ EXEMPT_CSRF = {
 @asynccontextmanager
 async def _lifespan(app: FastAPI):
     ensure_bootstrap()
-    if settings.scheduler_enabled:
-        scheduler.start()
-    try:
-        yield
-    finally:
-        scheduler.stop()
+    async with syslog_listener(settings):
+        if settings.scheduler_enabled:
+            scheduler.start()
+        try:
+            yield
+        finally:
+            scheduler.stop()
+
+
+def _stream_authorized(user: dict) -> bool:
+    # Do not extend idle sessions merely because a tab has a live stream.
+    return bool(get_db().one(
+        "SELECT 1 FROM sessions s JOIN users u ON u.id=s.user_id JOIN tenants t ON t.id=u.tenant_id"
+        " WHERE s.id=? AND s.user_id=? AND s.tenant_id=? AND u.tenant_id=s.tenant_id"
+        " AND s.revoked=0 AND s.expires_at>? AND u.status='active' AND u.must_change_password=0"
+        " AND t.status='active'", (user["session_id"], user["id"], user["tenant_id"], utcnow())))
+
+
+def _stream_batch(tenant_id: str, cursor: int) -> list[dict]:
+    # Alert timestamps have one-second precision and cannot identify a page boundary.
+    return get_db().query(
+        "SELECT rowid AS cursor, id, title, severity, risk_score, rule_key, created_at FROM alerts"
+        " WHERE tenant_id=? AND rowid>? ORDER BY rowid LIMIT 20", (tenant_id, cursor))
 
 
 def create_app() -> FastAPI:
     settings.ensure_dirs()
-    app = FastAPI(lifespan=_lifespan, title="RAVXOR NYX4R4", version=__version__, docs_url=None, redoc_url=None,
+    app = FastAPI(lifespan=_lifespan, title="RAVXOR NYXARA", version=__version__, docs_url=None, redoc_url=None,
                   openapi_url=None)
     app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 
@@ -188,6 +208,16 @@ def create_app() -> FastAPI:
     def healthz() -> str:
         return "ok"
 
+    @app.get("/readyz")
+    def readiness() -> JSONResponse:
+        try:
+            available = shutil.disk_usage(settings.data_dir).free
+            database = bool(get_db().one("SELECT id FROM tenants LIMIT 1"))
+        except (OSError, sqlite3.Error):
+            return JSONResponse({"ready": False}, status_code=503)
+        ready = database and available >= 512 * 1024 ** 2
+        return JSONResponse({"ready": ready}, status_code=200 if ready else 503)
+
     @app.get("/api/health")
     def health() -> dict:
         db = get_db()
@@ -217,8 +247,7 @@ def create_app() -> FastAPI:
 
         async def event_generator():
             db = get_db()
-            row = db.one("SELECT MAX(created_at) AS m FROM alerts WHERE tenant_id=?", (tenant_id,))
-            last_ts = (row or {}).get("m") or ""
+            cursor = db.one("SELECT COALESCE(MAX(rowid),0) AS n FROM alerts")["n"]
             ticks = 0
             try:
                 yield "retry: 5000\n\n"
@@ -229,14 +258,13 @@ def create_app() -> FastAPI:
                     ticks += 1
                     try:
                         db = get_db()
-                        fresh = db.query(
-                            "SELECT id, title, severity, risk_score, rule_key, created_at FROM alerts"
-                            " WHERE tenant_id=? AND created_at > ? ORDER BY created_at ASC LIMIT 20",
-                            (tenant_id, last_ts))
+                        if not _stream_authorized(user):
+                            yield "event: session-ended\ndata: {}\n\n"
+                            return
+                        fresh = _stream_batch(tenant_id, cursor)
                         for alert in fresh:
-                            last_ts = max(last_ts, alert["created_at"])
-                            payload = {k: alert[k] for k in ("id", "title", "severity", "risk_score", "rule_key", "created_at")}
-                            yield f"event: alert\ndata: {json.dumps(payload)}\n\n"
+                            cursor = alert.pop("cursor")
+                            yield f"event: alert\ndata: {json.dumps(alert)}\n\n"
                         if ticks % 3 == 0:
                             open_alerts = db.one(
                                 "SELECT COUNT(*) c FROM alerts WHERE tenant_id=? AND status IN ('new','triaged','investigating')",
@@ -257,7 +285,10 @@ def create_app() -> FastAPI:
     @app.get("/api/metrics", response_class=PlainTextResponse)
     def prometheus_metrics() -> str:
         snap = metrics.snapshot()
-        lines = [f"nyx4r4_{key}_total {value}" for key, value in snap.items()]
+        gauges = {"syslog_queue_depth", "syslog_queue_capacity"}
+        lines = [f"nyx4r4_{key} {value}" if key in gauges else f"nyx4r4_{key}_total {value}"
+                 for key, value in snap.items()]
+        lines.append(f"nyx4r4_disk_free_bytes {shutil.disk_usage(settings.data_dir).free}")
         lines.append("nyx4r4_up 1")
         return "\n".join(lines) + "\n"
 

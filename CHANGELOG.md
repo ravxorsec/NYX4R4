@@ -2,9 +2,19 @@
 
 ## Unreleased
 
+- NYXARA development branch with Apache-2.0 core, Go inventory collector, capacity probes, expanded triage playbooks and a reduced-motion interface. See [release gates](docs/production-review.md).
+
+- Optional [UDP and TCP syslog](docs/syslog.md) routes mapped senders through the existing ingest pipeline and counts drops. It is disabled by default.
+- Login now consumes recovery codes once. Console fixes preserve generated credentials until dismissed and stop live updates for revoked sessions.
+- The installer defaults to loopback. Remote agents require `--lan` with TLS. Offline setup verifies the bundle and disables scheduled GitHub checks.
+- The updater requires both the operator digest and the release manifest. It checks destinations before replacing files.
+- Account setup now updates the administrator and organization together. Password changes revoke other sessions.
+- Backups include network settings and large evidence files. The console displays correct storage units and retained archive counts.
+- Mobile navigation, narrow layouts, website license information and installation instructions were corrected.
+
 - **Local AI automation**: new tenant policy and console view. New alerts are evaluated at once. Detect mode records decisions and recommended actions. Admin-granted protect mode blocks validated IPs, domains, email senders and hashes, isolates hosts, disables identities, and opens a linked case. Adds local-loopback guard, per-action switches, threshold, idempotent re-runs, optional advisory model review, schema v8 `ai_decisions` table, and tests. Defense edge-case fixes and owner-only branding cleanup are also included.
 
-All notable changes to RAVXOR NYX4R4 are listed here. The format follows Keep a Changelog and the project uses semantic versioning.
+All notable changes to RAVXOR NYXARA are listed here. The format follows Keep a Changelog and the project uses semantic versioning.
 
 ## v1.0.0 — defense and OSINT update
 
@@ -21,11 +31,11 @@ All notable changes to RAVXOR NYX4R4 are listed here. The format follows Keep a 
 
 ## [1.0.0] — 2026-12-18
 
-First public release of **RAVXOR NYX4R4** (source-available, single-node Linux) under Ravzor Sec (owner and maintainer: Eftekhar Alam Pranto).
+First public release of **RAVXOR NYXARA** (Apache-2.0, single-node Linux) under Ravxor (owner and maintainer: Eftekhar Alam Pranto).
 
 ### Included
 
-- **RAVXOR NYX4R4 name and paths**: new product name, Python package `nyx4r4`, CLI `python -m nyx4r4`, environment variables `NYX4R4_*`, service units `nyx4r4.service` / `nyx4r4-backup.*`, `X-Nyx4r4-Signature` ingest header, data paths and default login `admin@nyx4r4.local`.
+- **RAVXOR NYXARA name and paths**: new product name, Python package `nyx4r4`, CLI `python -m nyx4r4`, environment variables `NYX4R4_*`, service units `nyx4r4.service` / `nyx4r4-backup.*`, `X-Nyx4r4-Signature` ingest header, data paths and default login `admin@nyx4r4.local`.
 - **Ingest and detection**: API and agent ingestion with scoped keys, raw-event retention, ECS-style normalisation, asset and identity enrichment; Sigma-subset YAML engine with matchers, thresholds, ordered sequences, ATT&CK mapping, and positive/negative tests before publish.
 - **Triage and response**: explainable risk score with factor breakdown, dedup, grouping, expiring suppressions, alert queue, hunting language with saved hunts, asset/identity graph, cases with tasks and evidence hashes, YAML SOAR playbooks with typed actions, dry-run preview, and second-person approval for high-impact steps.
 - **AI and MCP security**: AI-BOM, MCP allowlist with per-tool permissions, agent call trail, deterministic prompt-injection and secret guardrail with alerts on blocked calls, AI proactive hunt, AI-drafted playbooks with validation, DLP text classification and per-host file-type DLP policies, optional local Ollama-compatible AI runtime (default server-side Ollama in the installer) with deterministic fallback, and a real MCP server at `POST /mcp` (Streamable HTTP, JSON-RPC 2.0, revision 2025-06-18) with 8 scoped tools and a stdlib-only stdio bridge.

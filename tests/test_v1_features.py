@@ -45,7 +45,7 @@ def test_public_network_info(admin):
     r = raw.get("/api/setup/network-info")
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["product"] == "RAVXOR NYX4R4"
+    assert body["product"] == "RAVXOR NYXARA"
     assert set(body["agent_platforms"]) == {"linux", "macos", "windows"}
 
 

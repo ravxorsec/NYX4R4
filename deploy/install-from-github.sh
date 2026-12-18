@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install RAVXOR NYX4R4 from the official GitHub repository.
+# Install RAVXOR NYXARA from the official GitHub repository.
 # Usage: bash deploy/install-from-github.sh [install.sh options]
 set -euo pipefail
 

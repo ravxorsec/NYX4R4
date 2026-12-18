@@ -1,0 +1,16 @@
+key: pb-mcp
+name: MCP server anomaly triage
+version: 1
+trigger: alert
+description: "Compare the tool manifest with approved scopes. Review recent tool calls and their destinations."
+steps:
+  - id: record
+    action: create_case
+    params:
+      title: "MCP server anomaly - {{alert.title}}"
+      severity: high
+  - id: notify
+    action: notify
+    params:
+      channel: in_app
+      message: "MCP server anomaly ({{alert.id}}). Compare the tool manifest with approved scopes. Review recent tool calls and their destinations."

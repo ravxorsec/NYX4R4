@@ -1,0 +1,14 @@
+.git
+.venv
+.pytest_cache
+**/__pycache__
+**/*.pyc
+data
+dist
+.env
+**/.env
+**/*.db*
+**/*.pem
+**/*.key
+**/initial-admin.txt
+**/*.log

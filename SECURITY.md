@@ -11,7 +11,7 @@ Maintainer: **Eftekhar Alam Pranto** ([@ravxorsec](https://github.com/ravxorsec)
 
 ## Report a vulnerability
 
-Do **not** open a public issue for a vulnerability. Use GitHub private vulnerability reporting on this repository:
+Do **not** open a public issue for a vulnerability. Use the private contact in [security.txt](docs/.well-known/security.txt). GitHub private reporting is enabled for this repository.
 
 https://github.com/ravxorsec/NYX4R4/security/advisories/new
 

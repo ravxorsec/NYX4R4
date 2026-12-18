@@ -1,15 +1,15 @@
-# Bangladesh Bank ICT Security Guidelines: mapping in NYX4R4
+# Bangladesh Bank ICT Security Guidelines: mapping in NYXARA
 
 The compliance page (`GET /api/compliance`) includes a framework named
 **Bangladesh Bank ICT Security Guidelines (readiness)**. It maps guidelines themes to evidence
-that NYX4R4 can show from live data.
+that NYXARA can show from live data.
 
 This is a readiness mapping only. It is not a certification, an audit opinion, or a statement that
 your institution meets Bangladesh Bank requirements. Your bank, auditor, and Bangladesh Bank
 decide what is required. Check the current circulars and guidelines from Bangladesh Bank before an
 audit.
 
-| Guideline theme | Control in mapping | NYX4R4 evidence |
+| Guideline theme | Control in mapping | NYXARA evidence |
 |---|---|---|
 | Asset inventory and classification | 2.1 | Asset list with type, criticality, site, tags |
 | Network segmentation and access | 2.6 | Zero-trust decisions, default deny, asset tags |
@@ -36,9 +36,9 @@ audit.
 7. Keep the audit chain verified and export reports for the audit file.
 8. Leave the weekly update check on and apply updates only after SHA256 verification.
 
-## Gaps NYX4R4 does not cover
+## Gaps NYXARA does not cover
 
-- Core banking, ATM switch, and card management systems are external. NYX4R4 monitors the events
+- Core banking, ATM switch, and card management systems are external. NYXARA monitors the events
   you send and does not replace those systems' controls.
 - No certified HSM, no PCI PIN assessment, no formal SOC 2 or ISO 27001 certificate.
-- NYX4R4 is single-node SQLite in this build. Use tested backups and a hardened server.
+- NYXARA is single-node SQLite in this build. Use tested backups and a hardened server.

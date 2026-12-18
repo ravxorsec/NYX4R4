@@ -2,7 +2,7 @@
 
 ## 1. Why this module exists
 
-AI agents act with credentials, call tools, read documents, and write data. Prompt monitoring alone does not show the agent, the tool, the MCP server, and the data destination together. NYX4R4 treats AI activity as a first-class signal and keeps the controls deterministic and explainable.
+AI agents act with credentials, call tools, read documents, and write data. Prompt monitoring alone does not show the agent, the tool, the MCP server, and the data destination together. NYXARA treats AI activity as a first-class signal and keeps the controls deterministic and explainable.
 
 ## 2. AI-BOM (inventory)
 
@@ -23,7 +23,7 @@ Every recorded AI call that names an MCP server is checked before it is accepted
 
 Denied calls return verdict `block`, a reason, and raise an audit event. A rule (`nyx-1016`) lets you alert on manifest changes sent as events.
 
-Limits: this is a policy and recording gateway, not a network proxy in 0.1.0. A call made directly to an unregistered server is not stopped by NYX4R4; it is visible only if you route the call record to `/api/ai/calls` or send endpoint/network telemetry. Runtime enforcement proxy is on the roadmap.
+Limits: this is a policy and recording gateway, not a network proxy in 0.1.0. A call made directly to an unregistered server is not stopped by NYXARA; it is visible only if you route the call record to `/api/ai/calls` or send endpoint/network telemetry. Runtime enforcement proxy is on the roadmap.
 
 ## 4. Agent call trail
 

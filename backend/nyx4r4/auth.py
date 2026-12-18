@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import secrets
+import sqlite3
 import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -30,16 +31,22 @@ def _parse(ts: str) -> datetime:
 
 
 def create_session(user: dict[str, Any], *, ip: str | None, user_agent: str | None) -> tuple[str, str]:
-    db = get_db()
+    with get_db().tx() as conn:
+        return issue_session(conn, user, ip=ip, user_agent=user_agent)
+
+
+def issue_session(conn: sqlite3.Connection, user: dict[str, Any], *, ip: str | None,
+                  user_agent: str | None) -> tuple[str, str]:
+    """Write a session within the caller's transaction."""
     token = new_token(32)
     csrf = new_token(24)
-    db.execute(
+    conn.execute(
         "INSERT INTO sessions (id, user_id, tenant_id, token_hash, csrf_token, ip, user_agent,"
         " created_at, expires_at, last_seen) VALUES (?,?,?,?,?,?,?,?,?,?)",
         (new_token(12), user["id"], user["tenant_id"], token_hash(token), csrf, ip,
          (user_agent or "")[:200], utcnow(), iso_in(settings.session_hours * 3600), utcnow()),
     )
-    db.execute("UPDATE users SET last_login=?, updated_at=? WHERE id=?", (utcnow(), utcnow(), user["id"]))
+    conn.execute("UPDATE users SET last_login=?, updated_at=? WHERE id=?", (utcnow(), utcnow(), user["id"]))
     return token, csrf
 
 
@@ -75,6 +82,13 @@ def resolve_session(request: Request) -> dict[str, Any] | None:
         return None
     if row["user_status"] != "active":
         return None
+    if settings.require_mfa and not row["mfa_enabled"]:
+        allowed = {"/api/auth/me", "/api/auth/logout", "/api/auth/password", "/api/auth/login",
+                   "/api/auth/mfa", "/api/auth/recovery"}
+        if not row["must_change_password"]:
+            allowed.update({"/api/auth/mfa/enroll", "/api/auth/mfa/confirm"})
+        if request.url.path not in allowed:
+            raise HTTPException(status_code=403, detail="Password change and MFA enrolment required")
     if expires - datetime.now(timezone.utc) < timedelta(hours=1):
         db.execute("UPDATE sessions SET expires_at=? WHERE id=?", (iso_in(settings.session_hours * 3600), row["id"]))
     db.execute("UPDATE sessions SET last_seen=? WHERE id=?", (utcnow(), row["id"]))
@@ -191,34 +205,6 @@ def peek_challenge(challenge: str) -> dict[str, Any] | None:
         return None
     user = db.one("SELECT * FROM users WHERE id=?", (row["user_id"],))
     return user if user and user["status"] == "active" else None
-
-
-def consume_challenge(challenge: str) -> dict[str, Any] | None:
-    """Consume a pending challenge exactly once. Returns the user on success.
-
-    The check and the update share one SQLite transaction so two concurrent
-    logins with the same challenge cannot both succeed.
-    """
-    db = get_db()
-    with db.tx() as conn:
-        row = conn.execute("SELECT * FROM login_challenges WHERE id=? AND consumed=0",
-                          (token_hash(challenge),)).fetchone()
-        if not row:
-            return None
-        try:
-            expires = _parse(row["expires_at"])
-        except (TypeError, ValueError):
-            return None
-        if expires < datetime.now(timezone.utc):
-            return None
-        user = conn.execute("SELECT * FROM users WHERE id=?", (row["user_id"],)).fetchone()
-        if not user or user["status"] != "active":
-            return None
-        cur = conn.execute("UPDATE login_challenges SET consumed=1 WHERE id=? AND consumed=0",
-                          (row["id"],))
-        if (cur.rowcount or 0) != 1:
-            return None
-        return dict(user)
 
 
 def cleanup_sessions() -> int:

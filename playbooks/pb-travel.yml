@@ -1,0 +1,16 @@
+key: pb-travel
+name: Impossible travel triage
+version: 1
+trigger: alert
+description: "Compare login timestamps, device identifiers and known VPN exits with the user."
+steps:
+  - id: record
+    action: create_case
+    params:
+      title: "Impossible travel - {{alert.title}}"
+      severity: medium
+  - id: notify
+    action: notify
+    params:
+      channel: in_app
+      message: "Impossible travel ({{alert.id}}). Compare login timestamps, device identifiers and known VPN exits with the user."

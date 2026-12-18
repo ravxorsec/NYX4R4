@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>RAVXOR NYX4R4</title>
+<title>RAVXOR NYXARA</title>
 <link rel="icon" href="/static/brand/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/static/styles.css">
 <meta name="theme-color" content="#07080a">
@@ -28,20 +28,19 @@
     </div>
     <div class="brand-lockup">
       <img class="brand-wordmark" src="/static/brand/wordmark.svg" alt="RAVXOR">
-      <div class="eyebrow">RAVXOR NYX4R4 · SECURITY OPERATIONS</div>
-      <h1>See every signal.<br>Decide with evidence.</h1>
-      <p>Unified security operations: SIEM, XDR, SOAR, UEBA, DLP, AI/MCP security and
-        authorised purple-team measurement in one self-hosted platform.</p>
+      <div class="eyebrow">RAVXOR NYXARA · SECURITY OPERATIONS</div>
+      <h1>Follow the signal.<br>Review the evidence.</h1>
+      <p>Trace an alert to its source, check the risk factors and preview a response before anyone acts.</p>
       <ul class="auth-points">
         <li>Offline-first, air-gap capable</li>
-        <li>Explainable risk, no black boxes</li>
+        <li>Risk scores with a factor breakdown</li>
         <li>Typed actions with human approval</li>
       </ul>
     </div>
   </div>
   <div class="auth-panel">
     <div class="auth-card" id="auth-card">
-      <div class="brand-line"><img class="logo-mark-img" src="/static/brand/mark.svg" alt=""><span>RAVXOR NYX4R4</span><span class="tag">v1.0</span></div>
+      <div class="brand-line"><img class="logo-mark-img" src="/static/brand/mark.svg" alt=""><span>RAVXOR NYXARA</span><span class="tag">v1.1 dev</span></div>
       <h2 id="auth-title">Sign in</h2>
       <p class="muted" id="auth-sub">Use the administrator credentials printed by the installer.</p>
       <form id="login-form" autocomplete="on">
@@ -52,8 +51,8 @@
         <button class="btn primary full" type="submit" id="login-btn">Sign in</button>
       </form>
       <form id="mfa-form" class="hidden">
-        <label for="mfa-code">Authenticator code</label>
-        <input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required>
+        <label for="mfa-code">Authenticator or recovery code</label>
+        <input id="mfa-code" autocapitalize="none" spellcheck="false" autocomplete="one-time-code" placeholder="123456" required>
         <button class="btn primary full" type="submit">Verify</button>
         <button class="btn ghost full" type="button" id="mfa-cancel">Back</button>
       </form>
@@ -64,7 +63,7 @@
         <p class="small muted">MFA adds a 6-digit code from an authenticator app after your password. After sign-in, open the MFA prompt, add the shown secret to any TOTP app (Aegis, Google Authenticator, 1Password), enter the current code, and save the recovery codes offline. Each recovery code works once if you lose the app.</p>
       </details>
       <div class="auth-foot">
-        <span>Self-hosted · Source-available · Ravzor Sec by Eftekhar Alam Pranto</span>
+        <span>Self-hosted · Apache-2.0</span>
         <span id="auth-build"></span>
       </div>
     </div>
@@ -73,10 +72,11 @@
 
 <!-- Application -->
 <div id="app" class="app hidden">
-  <aside class="rail" aria-label="Main navigation">
+  <aside id="navigation" class="rail" aria-label="Main navigation">
     <div class="rail-brand">
       <img class="logo-mark-img" src="/static/brand/mark.svg" alt="RAVXOR">
-      <div><strong>NYX4R4</strong><span class="rail-org" id="org-name">RAVXOR</span></div>
+      <div><strong>NYXARA</strong><span class="rail-org" id="org-name">RAVXOR</span></div>
+      <button class="icon-btn" id="nav-close" aria-label="Close navigation">×</button>
     </div>
     <nav id="nav" class="nav"></nav>
     <div class="rail-foot">
@@ -87,7 +87,7 @@
 
   <div class="work">
     <header class="topbar">
-      <button class="icon-btn" id="menu-btn" aria-label="Toggle navigation">☰</button>
+      <button class="icon-btn" id="menu-btn" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">☰</button>
               <div class="crumbs"><span class="eyebrow" id="crumb-section">Command center</span></div>
       <div class="topbar-right">
         <button class="btn tiny ghost" id="monitor-btn" title="Multi-monitor command center">▣ Displays</button>
@@ -101,10 +101,10 @@
           <input id="global-search" placeholder="Search / jump to view…" aria-label="Global search">
           <kbd>/</kbd>
         </div>
-        <div class="user-chip" id="user-chip" tabindex="0">
+        <button type="button" class="user-chip" id="user-chip" aria-label="Account security" title="Account security">
           <span class="avatar" id="avatar">A</span>
           <span id="user-label">admin</span>
-        </div>
+        </button>
         <button class="icon-btn" id="logout-btn" title="Sign out" aria-label="Sign out">⏻</button>
       </div>
     </header>

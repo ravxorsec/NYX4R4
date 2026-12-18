@@ -2,24 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-DIGW0+cNEtakzMM8sCHfKCDCa7JTTEmYgf4ah5wUHLE='; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RAVXOR NYX4R4 — Free Open-Source Self-Hosted SIEM, SOAR &amp; Security Operations Platform</title>
-  <meta name="description" content="RAVXOR NYX4R4 is a self-hosted SIEM and SOAR platform for security operations (SOC) by Eftekhar Alam Pranto. Log ingest, Sigma-style detection rules, alert triage, threat hunting, case management, approval-gated playbooks, MITRE ATT&amp;CK coverage, endpoint agent, and a scoped MCP server for AI assistants. Runs on one Linux server. Offline-first. Source-available license: use allowed, copying and redistribution not allowed.">
-  <meta name="keywords" content="RAVXOR NYX4R4, RAVXOR, NYX4R4, open source SIEM, free SIEM, self-hosted SIEM, self hosted SOAR, security operations platform, SOC platform, security operations center, threat hunting, detection engineering, MITRE ATT&CK, Sigma rules, log management, incident response, case management, threat intelligence, UEBA, MCP server, MCP security, AI security, local AI, Ollama, FastAPI, Python, Linux security, homelab SIEM, Splunk alternative, Elastic alternative, Wazuh alternative, open source security">
+  <title>RAVXOR NYXARA — Self-Hosted SIEM, SOAR &amp; Security Operations Platform</title>
+  <meta name="description" content="RAVXOR NYXARA is a self-hosted SIEM and SOAR platform for security operations (SOC) by Eftekhar Alam Pranto. Log ingest, Sigma-style detection rules, alert triage, threat hunting, case management, approval-gated playbooks, MITRE ATT&amp;CK coverage, endpoint agent, and a scoped MCP server for AI assistants. Runs on one Linux server. Offline-first. Apache-2.0 core.">
   <meta name="author" content="Eftekhar Alam Pranto">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#060709">
+  <meta name="theme-color" content="#060c16">
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="canonical" href="https://ravxorsec.github.io/NYX4R4/">
   <link rel="sitemap" type="application/xml" href="https://ravxorsec.github.io/NYX4R4/sitemap.xml">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="RAVXOR NYX4R4">
-  <meta property="og:title" content="RAVXOR NYX4R4 — Free Open-Source Self-Hosted SIEM, SOAR &amp; SOC Platform">
-  <meta property="og:description" content="Open-source security operations platform you run on your own Linux server: detection, triage, hunting, SOAR playbooks, threat intel, endpoint agent, and AI/MCP support.">
+  <meta property="og:site_name" content="RAVXOR NYXARA">
+  <meta property="og:title" content="RAVXOR NYXARA — Self-Hosted SIEM, SOAR &amp; SOC Platform">
+  <meta property="og:description" content="Apache-2.0 security operations platform you run on your own Linux server: detection, triage, hunting, SOAR playbooks, threat intel, endpoint agent, and AI/MCP support.">
   <meta property="og:url" content="https://ravxorsec.github.io/NYX4R4/">
   <meta property="og:locale" content="en_US">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="RAVXOR NYX4R4 — Free Open-Source Self-Hosted SIEM &amp; SOAR">
-  <meta name="twitter:description" content="Self-hosted SIEM, SOAR, threat hunting, and MCP security for one Linux server. Self-hosted, offline-first, source-available license.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="RAVXOR NYXARA — Self-Hosted SIEM &amp; SOAR">
+  <meta name="twitter:description" content="Self-hosted SIEM, SOAR, threat hunting, and MCP security for one Linux server. Self-hosted, offline-first, Apache-2.0 license.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -28,7 +30,7 @@
         "@type": "WebSite",
         "@id": "https://ravxorsec.github.io/NYX4R4/#website",
         "url": "https://ravxorsec.github.io/NYX4R4/",
-        "name": "RAVXOR NYX4R4",
+        "name": "RAVXOR NYXARA",
         "description": "Self-hosted SIEM and SOAR platform for security operations.",
         "inLanguage": "en",
         "author": {"@id": "https://ravxorsec.github.io/NYX4R4/#author"}
@@ -43,20 +45,20 @@
       {
         "@type": "SoftwareApplication",
         "@id": "https://ravxorsec.github.io/NYX4R4/#software",
-        "name": "RAVXOR NYX4R4",
-        "alternateName": ["NYX4R4", "RAVXOR NYX4R4 Security Operations Platform"],
+        "name": "RAVXOR NYXARA",
+        "alternateName": ["NYXARA", "RAVXOR NYXARA Security Operations Platform"],
         "applicationCategory": "SecurityApplication",
         "applicationSubCategory": "SIEM and SOAR",
         "operatingSystem": "Linux",
-        "softwareVersion": "1.0.0",
+        "softwareVersion": "1.1.0-dev",
         "url": "https://ravxorsec.github.io/NYX4R4/",
         "codeRepository": "https://github.com/ravxorsec/NYX4R4",
-        "downloadUrl": "https://github.com/ravxorsec/NYX4R4/releases/latest",
-        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "downloadUrl": "https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip",
+        "license": "https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE",
         "isAccessibleForFree": true,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "author": {"@id": "https://ravxorsec.github.io/NYX4R4/#author"},
-        "keywords": "open source SIEM, self-hosted SIEM, SOAR, security operations platform, SOC, threat hunting, detection engineering, MITRE ATT&CK, MCP, AI security",
+        "keywords": "Apache-2.0 SIEM, self-hosted SIEM, SOAR, security operations platform, SOC, threat hunting, detection engineering, MITRE ATT&CK, MCP, AI security",
         "featureList": [
           "Log ingestion and ECS-style normalisation",
           "Sigma-style detection rules with tests",
@@ -73,7 +75,7 @@
           "Hash-chained audit log"
         ],
         "releaseNotes": "https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md",
-        "privacyPolicy": "https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md"
+        "publishingPrinciples": "https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md"
       },
       {
         "@type": "FAQPage",
@@ -81,27 +83,27 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What is RAVXOR NYX4R4?",
-            "acceptedAnswer": {"@type": "Answer", "text": "RAVXOR NYX4R4 is a self-hosted security operations platform. It combines log ingestion, SIEM-style detection rules, alert triage, threat hunting, case management, SOAR playbooks, threat intelligence, an endpoint agent, and an MCP server for AI assistants in one Python application."}
+            "name": "What is RAVXOR NYXARA?",
+            "acceptedAnswer": {"@type": "Answer", "text": "RAVXOR NYXARA is a self-hosted security operations platform. It combines log ingestion, SIEM-style detection rules, alert triage, threat hunting, case management, SOAR playbooks, threat intelligence, an endpoint agent, and an MCP server for AI assistants in one Python application."}
           },
           {
             "@type": "Question",
-            "name": "Is NYX4R4 a free alternative to paid SIEM and SOAR tools?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Yes. NYX4R4 is free to use under its source-available license and needs no paid license or cloud service. You may use it, but you may not copy or redistribute it. It is built for one Linux server: a homelab, a small SOC, a university lab, or an isolated network. It is not a drop-in replacement for a large enterprise SIEM cluster."}
+            "name": "Is NYXARA a free alternative to paid SIEM and SOAR tools?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Yes. NYXARA is free to use under its Apache-2.0 license and needs no paid license or cloud service. The Apache license permits modification and redistribution under its terms. It is built for one Linux server: a homelab, a small SOC, a university lab, or an isolated network. It is not a drop-in replacement for a large enterprise SIEM cluster."}
           },
           {
             "@type": "Question",
-            "name": "Does NYX4R4 work offline?",
+            "name": "Does NYXARA work offline?",
             "acceptedAnswer": {"@type": "Answer", "text": "Yes. The runtime, detection content, and offline bundle work without internet access. The default installer does download Ollama and a small model; use <code>--offline</code> or <code>--no-ai</code> to skip that. Core functions make no outbound call, and external threat-intel providers are off by default in air-gap mode."}
           },
           {
             "@type": "Question",
-            "name": "How is RAVXOR NYX4R4 secured?",
+            "name": "How is RAVXOR NYXARA secured?",
             "acceptedAnswer": {"@type": "Answer", "text": "It uses Argon2id password hashing, TOTP MFA with recovery codes, role-based access control, tenant isolation, CSRF tokens, a strict Content-Security-Policy, rate-limited login, hash-chained audit logs, and second-person approval for high-impact playbook steps. Offensive features are off by default."}
           },
           {
             "@type": "Question",
-            "name": "Does NYX4R4 run security tools like nmap or Metasploit?",
+            "name": "Does NYXARA run security tools like nmap or Metasploit?",
             "acceptedAnswer": {"@type": "Answer", "text": "No. It parses captured output from 21 tools and imports it as events. It never runs those tools or a shell command."}
           },
           {
@@ -117,90 +119,182 @@
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #060709; color: #f0e9e9; line-height: 1.65; background-image: radial-gradient(1000px 600px at 85% -10%, rgba(237,27,46,.16), transparent 60%); }
+    body { margin: 0; font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #060c16; color: #ebf6ff; line-height: 1.65; background-image: radial-gradient(1000px 600px at 85% -10%, rgba(38,190,231,.16), transparent 60%); }
     main { max-width: 880px; margin: 0 auto; padding: 56px 22px 72px; }
-    .tag { display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #ff8a95; border: 1px solid #5a1a22; border-radius: 999px; padding: 3px 12px; margin-bottom: 18px; }
+    .tag { display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b8a5ff; border: 1px solid #394575; border-radius: 999px; padding: 3px 12px; margin-bottom: 18px; }
     h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
-    h1 span { color: #ed1b2e; }
-    .lead { font-size: 19px; color: #b6abad; max-width: 720px; }
+    .lead { font-size: 19px; color: #adbed1; max-width: 720px; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 40px; }
     a.btn { display: inline-block; text-decoration: none; padding: 11px 20px; border-radius: 8px; font-weight: 600; }
-    a.primary { background: linear-gradient(140deg, #c41424, #7a0c17); color: #fff; border: 1px solid #ff4655; }
-    a.secondary { border: 1px solid #3a262b; color: #f0e9e9; }
-    h2 { margin-top: 42px; font-size: 23px; border-bottom: 1px solid #241b1e; padding-bottom: 8px; }
+    a.primary { background: linear-gradient(140deg, #075978, #5232a1); color: #fff; border: 1px solid #51e0ff; }
+    a.secondary { border: 1px solid #354c68; color: #ebf6ff; }
+    h2 { margin-top: 42px; font-size: 23px; border-bottom: 1px solid #21344b; padding-bottom: 8px; }
     h3 { font-size: 17px; margin-bottom: 4px; }
     ul { padding-left: 20px; }
     li { margin: 6px 0; }
-    code, pre { font-family: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #14181d; color: #e8dedf; border-radius: 6px; }
+    code, pre { font-family: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #111f30; color: #e8dedf; border-radius: 6px; }
     code { padding: 2px 6px; font-size: 14px; }
-    pre { padding: 14px 16px; overflow-x: auto; border: 1px solid #241b1e; }
-    a { color: #ff8a95; }
+    pre { padding: 14px 16px; overflow-x: auto; border: 1px solid #21344b; }
+    a { color: #b8a5ff; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .card { border: 1px solid #241b1e; border-radius: 10px; padding: 14px 16px; background: #0d1013; }
-    .card p { margin: 0; color: #b6abad; font-size: 15px; }
-    details { border: 1px solid #241b1e; border-radius: 8px; padding: 10px 14px; margin: 10px 0; background: #0d1013; }
+    .card { border: 1px solid #21344b; border-radius: 10px; padding: 14px 16px; background: #0c1726; }
+    .card p { margin: 0; color: #adbed1; font-size: 15px; }
+    details { border: 1px solid #21344b; border-radius: 8px; padding: 10px 14px; margin: 10px 0; background: #0c1726; }
     summary { cursor: pointer; font-weight: 600; }
-    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #241b1e; color: #a39799; font-size: 14px; }
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #21344b; color: #a4b8ce; font-size: 14px; }
+    html { scroll-padding-top: 1rem; }
+    body { overflow-wrap: anywhere; }
+    main { max-width: 1080px; padding-top: 22px; }
+    .mast, .mast nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .mast { padding-bottom: 20px; border-bottom: 1px solid #243449; margin-bottom: 42px; }
+    .mast nav a { color: #d4e4fa; font-size: .95rem; text-decoration: none; }
+    .mast nav a:hover, footer a:hover { text-decoration: underline; }
+    .mast img { display: block; max-width: 100%; }
+    .hero { display: grid; grid-template-columns: 1.9fr 1fr; align-items: center; gap: 36px; }
+    aside { border: 1px solid #324b6a; border-radius: 14px; padding: 22px; background: #0c1625; }
+    aside strong { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #6ce3ff; }
+    aside ol { list-style: none; padding: 0; margin: 18px 0 0 6px; }
+    aside li { position: relative; padding: 0 0 15px 20px; margin: 0; font-size: 14px; color: #c2d2e3; }
+    aside li:not(:last-child) { border-left: 1px solid #345477; }
+    aside li:last-child { padding-bottom: 0; }
+    aside li::before { content: ""; position: absolute; top: 7px; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: #69eafa; box-shadow: 0 0 0 4px #19324b; }
+    aside b { display: block; color: #fff; font-size: 16px; }
+    .guides a { display: block; padding: 6px 0; text-underline-offset: .2em; }
+    .guides h3 { margin-bottom: 10px; }
+    @media (max-width: 960px) { .hero { grid-template-columns: minmax(0,1fr); gap: 0; } }
+    .lead { max-width: 68ch; color: #c2d2e3; }
+    h1 { font-size: clamp(30px,5vw,60px); }
+    h1 span { color: #51e0ff; }
+    .card h3 { margin-top: 0; }
+    .card { padding: 20px; }
+    .grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .btn:hover { border-color: #b8a5ff; }
+    :focus-visible { outline: 3px solid #80edff; outline-offset: 4px; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 12px; top: 10px; padding: 10px; background: #060c16; }
+    pre { overflow-wrap: normal; }
+    @media (max-width: 820px) { .grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 560px) {
+      main { padding: 20px 16px 48px; }
+      .mast { margin-bottom: 24px; }
+      .mast nav { width: 100%; gap: 8px; }
+      .grid { grid-template-columns: minmax(0,1fr); }
+      .actions { gap: 8px; }
+      .actions a { text-align: center; flex: 1 1 auto; }
+      .lead { font-size: 17px; }
+    }
+    .hero { position: relative; isolation: isolate; }
+    .hero::before { content: ""; position: absolute; inset: -25px 0; z-index: -1; background: repeating-linear-gradient(90deg,#6acaff0a 0 1px,transparent 1px 34px),repeating-linear-gradient(#6acaff0a 0 1px,transparent 1px 34px); mask-image: linear-gradient(110deg,transparent,#000); }
+    aside { background: radial-gradient(ellipse at top,#132f49,#0a1423 68%); }
+    .scope { position: relative; width: 138px; aspect-ratio: 1; margin: 0 auto 18px; border: 1px solid #52dfff87; border-radius: 50%; background: repeating-radial-gradient(circle,transparent 0 20px,#52dfff49 21px 22px), linear-gradient(90deg,transparent 49.5%,#adc9ff55 50%,transparent 50.5%),linear-gradient(transparent 49.5%,#adc9ff55 50%,transparent 50.5%); }
+    .scope::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: conic-gradient(from 20deg,transparent 74%,#50deff75); }
+    .scope i { position:absolute; top:28%; left:67%; width:6px; height:6px; border-radius: 50%; background:#85faff; box-shadow:0 0 10px #50deff; }
+    .scope i:nth-child(2) { top:59%; left:22%; }
+    .scope i:last-child { top:72%; left:61%; background:#beabff; }
+    @media (prefers-reduced-motion: no-preference) { .scope::before { animation: sweep 4.5s ease-out 1; } }
+    @keyframes sweep { to { transform:rotate(360deg); } }
+    @media (max-width:960px) { .scope { float:right; margin:0 0 12px 18px; } }
+    @media (max-width:560px) { .scope { display:none; } }
+    @media (prefers-contrast:more) { aside,.card,details { border-color:#abddff; } .card p,.lead,aside li { color:white; } }
+    .inventory { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:32px; border-block:1px solid #28415a; }
+    .inventory a { display:flex; align-items:center; gap:12px; padding:18px 12px; color:#c8d9ee; text-decoration:none; }
+    .inventory a:hover { background:#102138; text-decoration:underline; }
+    .inventory b { font:600 20px ui-monospace,monospace; color:#75e6ff; white-space:nowrap; }
+    .inventory a:nth-child(2) b { color:#b8a5ff; }
+    .card { background:linear-gradient(145deg,#101f33,#09121f); border-color:#253952; }
+    .card h3 { color:#dceaff; }
+    .scope { box-shadow:0 0 44px #45d5ff1f,inset 0 0 20px #50aaff14; }
+    @media(max-width:760px) { .inventory { grid-template-columns:1fr; } .inventory a { padding:10px 6px; } .inventory b { min-width:112px; } }
+    @media(max-width:560px) { .tag { font-size:10px; letter-spacing:.04em; } .actions a { padding:11px 12px; } }
   </style>
 </head>
 <body>
+<a class="skip" href="#features">Skip to features</a>
 <main>
-  <img src="assets/wordmark.svg" alt="RAVXOR" style="width:300px;max-width:80%;height:auto;display:block;margin-bottom:14px">
-  <div class="tag">Self-hosted · Source-available · v1.0.0</div>
-  <h1>RAVXOR <span>NYX4R4</span></h1>
-  <p class="lead"><strong>Self-hosted SIEM and SOAR.</strong> RAVXOR NYX4R4 is a security operations platform for one Linux server. Ingest logs, run detection rules, triage alerts with an explainable risk score, hunt threats, manage cases, run approval-gated response playbooks, and connect an AI assistant through a scoped MCP server. No paid service is required.</p>
-  <div class="actions">
-    <a class="btn primary" href="https://github.com/ravxorsec/NYX4R4">Download on GitHub</a>
-    <a class="btn secondary" href="https://github.com/ravxorsec/NYX4R4/releases/latest">Latest release</a>
-    <a class="btn secondary" href="https://github.com/ravxorsec/NYX4R4#quick-start-linux-one-command">Install guide</a>
+  <header class="mast">
+    <img src="assets/wordmark.svg" alt="RAVXOR" width="166" height="27">
+    <nav aria-label="Page navigation">
+      <a href="#features">Features</a><a href="#install">Install</a><a href="#docs">Guides</a><a href="#faq">FAQ</a>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">Security</a>
+    </nav>
+  </header>
+  <section class="hero" aria-labelledby="product">
+    <div class="intro">
+    <div class="tag">Self-hosted · Apache-2.0 · Evaluation</div>
+    <h1 id="product">RAVXOR <span>NYXARA</span></h1>
+    <p class="lead"><strong>Investigate alerts on one Linux server.</strong> Connect endpoint and network logs, see why a detection fired and preview a response playbook before you approve it.</p>
+    <div class="actions">
+      <a class="btn primary" href="#install">Get started</a>
+      <a class="btn secondary" href="#docs">Read the guides</a>
+      <a class="btn secondary" href="https://github.com/ravxorsec/NYX4R4">GitHub ↗</a>
+    </div>
+    </div>
+    <aside aria-label="Example incident workflow">
+      <div class="scope" aria-hidden="true"><i></i><i></i><i></i></div>
+      <strong>Example investigation</strong>
+      <ol>
+        <li><b>Detect</b>Repeated login failures trigger an alert.</li>
+        <li><b>Investigate</b>Compare source IPs and affected accounts.</li>
+        <li><b>Respond</b>Preview a playbook and request approval.</li>
+      </ol>
+    </aside>
+  </section>
+  <div class="inventory" aria-label="Included tools">
+    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/detections"><b>37</b> detection rules</a>
+    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/playbooks"><b>13</b> response playbooks</a>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/syslog.md"><b>UDP / TCP</b> syslog ingestion</a>
   </div>
-
-  <h2>What NYX4R4 does</h2>
+  <h2 id="features">From event to response</h2>
   <div class="grid">
-    <div class="card"><h3>Detect</h3><p>Sigma-style YAML rules with thresholds, ordered sequences, MITRE ATT&amp;CK mapping, and positive/negative tests before publish. 32 bundled rules including honeypot, AI guardrail, beaconing, port scan, DNS tunnel, and exfiltration.</p></div>
+    <div class="card"><h3>Detect</h3><p>Explore 37 bundled rules. Test a threshold or sequence against sample events and review the ATT&amp;CK mapping before publishing.</p></div>
     <div class="card"><h3>Triage and hunt</h3><p>Alert queue, transparent risk breakdown, cases with tasks and evidence, entity graph, and a safe structured hunt query language.</p></div>
-    <div class="card"><h3>Respond</h3><p>SOAR playbooks in YAML. Typed actions only, dry-run preview, and a second person must approve high-impact steps. No shell.</p></div>
-    <div class="card"><h3>Collect and import</h3><p>Parse captured output from 21 tools: nmap, Zeek, Suricata, Snort, Splunk, ELK, MISP, Velociraptor, and more. NYX4R4 parses artifacts; it never runs security tools.</p></div>
-    <div class="card"><h3>AI and MCP security</h3><p>Optional local AI (Ollama-compatible), prompt-injection guardrail, DLP, AI-BOM, and a real MCP server with scoped keys and an audit trail.</p></div>
+    <div class="card"><h3>Respond</h3><p>Preview a playbook, review its targets and request a second approval for high-impact steps. Each run records the outcome.</p></div>
+    <div class="card"><h3>Collect and import</h3><p>Parse captured output from 21 tools: nmap, Zeek, Suricata, Snort, Splunk, ELK, MISP, Velociraptor, and more. NYXARA parses artifacts; it never runs security tools.</p></div>
+    <div class="card"><h3>AI and MCP security</h3><p>Optional local AI (Ollama-compatible), prompt-injection guardrail, DLP, AI-BOM, and an MCP server with scoped keys and an audit trail.</p></div>
     <div class="card"><h3>Audit and operations</h3><p>Hash-chained audit log, Argon2id, TOTP MFA, RBAC, tenant isolation, backups with SHA-256 manifest, CSV export, and an offline-first design.</p></div>
   </div>
 
-  <h2>Who it is for</h2>
-  <ul>
-    <li><strong>Homelab and small SOC teams</strong> that need a real SIEM and SOAR without a license or cloud bill.</li>
-    <li><strong>Students and detection engineers</strong> who want to write, test, and publish rules against real events.</li>
-    <li><strong>Air-gapped and privacy-first sites</strong> that must keep security data on their own hardware.</li>
-    <li><strong>AI security teams</strong> that need a governed MCP endpoint with scoped read and write tools.</li>
-  </ul>
-
-  <h2>Quick start</h2>
-  <pre>git clone https://github.com/ravxorsec/NYX4R4.git
+  <h2 id="install">Evaluate on Linux</h2>
+  <p>Start on a private test host with 4 CPU cores, 8 GB of RAM and 50 GB of disk space. This single-node build uses SQLite. Review the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/production-review.md">deployment limits</a> and the installer before granting root access.</p>
+  <pre tabindex="0" aria-label="Linux installation commands">git clone https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
-sudo ./install.sh</pre>
-  <p>The installer checks the host, installs dependencies, creates a service, starts the console on <code>0.0.0.0:9999</code> for LAN agents (use <code>--loopback</code> for localhost only), installs Ollama unless <code>--no-ai</code>, and prints the first-time admin login. See the <a href="https://github.com/ravxorsec/NYX4R4#quick-start-linux-one-command">README</a> for manual install, Docker, offline bundle, and configuration.</p>
+./install.sh --check
+sudo ./install.sh --loopback</pre>
+  <p>Open <code>https://127.0.0.1:9999</code> on the server, change the one-time password and enrol MFA. Add <code>--no-ai</code> to skip the local model download. For remote access, review the hardening guide first.</p>
 
-  <h2>Why NYX4R4 is different</h2>
-  <ul>
-    <li><strong>Honest by design.</strong> The verification report lists what is tested and what is not built. No claim of being unhackable.</li>
-    <li><strong>Safe by default.</strong> Offensive features ship disabled. High-impact response steps need a different approver. The platform makes no outbound call by default.</li>
-    <li><strong>AI with limits.</strong> Local AI explains and drafts. Local AI automation can detect and contain alerts only after an admin grants protect mode, with a local-only guard and full audit trail. MCP keys are scoped and every call is recorded.</li>
-    <li><strong>One server, one process.</strong> Python, FastAPI, SQLite, and a zero-build web console. Easy to read, run, and audit.</li>
-  </ul>
+  <h2 id="docs">Guides and references</h2>
+  <div class="grid guides">
+    <div class="card"><h3>Set up</h3>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/installation.md">Installation and offline bundles</a>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/runbooks/hardening.md">Server hardening</a>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/syslog.md">Connect a syslog sender</a>
+    </div>
+    <div class="card"><h3>Investigate</h3>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/user-manual.md">Console manual</a>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/detection-guide.md">Detection rules</a>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/soar-guide.md">Response playbooks</a>
+    </div>
+    <div class="card"><h3>Maintain</h3>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/runbooks/backup-restore.md">Backup and restore</a>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/runbooks/upgrade.md">Upgrade safely</a>
+      <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/troubleshooting.md">Troubleshooting</a>
+    </div>
+  </div>
 
-  <h2>Frequently asked questions</h2>
-  <details open><summary>What is RAVXOR NYX4R4?</summary><p>RAVXOR NYX4R4 is a self-hosted security operations platform. It combines log ingestion, SIEM-style detection rules, alert triage, threat hunting, case management, SOAR playbooks, threat intelligence, an endpoint agent, and an MCP server for AI assistants in one Python application.</p></details>
-  <details><summary>Is NYX4R4 a free alternative to paid SIEM and SOAR tools?</summary><p>Yes. NYX4R4 is free to use under its source-available license and needs no paid license or cloud service. You may use it, but you may not copy or redistribute it. It is built for one Linux server: a homelab, a small SOC, a university lab, or an isolated network. It is not a drop-in replacement for a large enterprise SIEM cluster. See the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/VERIFICATION.md">verification report</a> for limits.</p></details>
-  <details><summary>Does NYX4R4 work offline?</summary><p>Yes. The runtime, detection content, and offline bundle work without internet access. The default installer does download Ollama and a small model; use <code>--offline</code> or <code>--no-ai</code> to skip that. Core functions make no outbound call, and external threat-intel providers are off by default in air-gap mode.</p></details>
-  <details><summary>How is RAVXOR NYX4R4 secured?</summary><p>It uses Argon2id password hashing, TOTP MFA with recovery codes, role-based access control, tenant isolation, CSRF tokens, a strict Content-Security-Policy, rate-limited login, hash-chained audit logs, and second-person approval for high-impact playbook steps. Offensive features are off by default. See the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">security policy</a>.</p></details>
-  <details><summary>Does NYX4R4 run security tools like nmap or Metasploit?</summary><p>No. It parses captured output from 21 tools and imports it as events. It never runs those tools or a shell command.</p></details>
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open><summary>What is RAVXOR NYXARA?</summary><p>RAVXOR NYXARA is a self-hosted security operations platform. It combines log ingestion, SIEM-style detection rules, alert triage, threat hunting, case management, SOAR playbooks, threat intelligence, an endpoint agent, and an MCP server for AI assistants in one Python application.</p></details>
+  <details><summary>Is NYXARA a free alternative to paid SIEM and SOAR tools?</summary><p>Yes. NYXARA is free to use under its Apache-2.0 license and needs no paid license or cloud service. The Apache license permits modification and redistribution under its terms. It is built for one Linux server: a homelab, a small SOC, a university lab, or an isolated network. It is not a drop-in replacement for a large enterprise SIEM cluster. See the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/production-review.md">verification report</a> for limits.</p></details>
+  <details><summary>Does NYXARA work offline?</summary><p>Yes. The runtime, detection content, and offline bundle work without internet access. The default installer does download Ollama and a small model; use <code>--offline</code> or <code>--no-ai</code> to skip that. Core functions make no outbound call, and external threat-intel providers are off by default in air-gap mode.</p></details>
+  <details><summary>How is RAVXOR NYXARA secured?</summary><p>It uses Argon2id password hashing, TOTP MFA with recovery codes, role-based access control, tenant isolation, CSRF tokens, a strict Content-Security-Policy, rate-limited login, hash-chained audit logs, and second-person approval for high-impact playbook steps. Offensive features are off by default. See the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">security policy</a>.</p></details>
+  <details><summary>Does NYXARA run security tools like nmap or Metasploit?</summary><p>No. It parses captured output from 21 tools and imports it as events. It never runs those tools or a shell command.</p></details>
   <details><summary>Which platforms are supported?</summary><p>Linux. The installer supports Debian, Ubuntu, Fedora, RHEL, Rocky, Alma, Arch, openSUSE, SLES, and Alpine with systemd, OpenRC, runit, or SysV init. A Dockerfile and docker-compose file are included.</p></details>
-  <details><summary>How do I report a security issue?</summary><p>Use GitHub private vulnerability reporting on the repository. Do not open a public issue for a vulnerability. See <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">SECURITY.md</a>.</p></details>
+  <details><summary>How do I report a security issue?</summary><p>Follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">private reporting instructions</a>. Do not open a public issue for a vulnerability. See <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">SECURITY.md</a>.</p></details>
 
-  <h2>Honest scope</h2>
-  <p>NYX4R4 is a real, tested single-node implementation, not an independently audited enterprise product. Read the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/VERIFICATION.md">verification report</a> for what is tested and what is not built yet. Offensive testing features are off by default and must be used only with written authorisation.</p>
+  <h2>Test coverage and limitations</h2>
+  <p>NYXARA runs on a single node. It has not undergone an independent security audit. Read the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/production-review.md">verification report</a> for what is tested and what is not built yet. Offensive testing features are off by default and must be used only with written authorisation.</p>
 
   <footer>
-    Maintained by Eftekhar Alam Pranto · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Source-available License</a>
+    Maintained by Eftekhar Alam Pranto · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Apache-2.0 License</a>
   </footer>
 </main>
 </body>
