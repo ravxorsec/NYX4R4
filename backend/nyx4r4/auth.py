@@ -82,6 +82,13 @@ def resolve_session(request: Request) -> dict[str, Any] | None:
         return None
     if row["user_status"] != "active":
         return None
+    if settings.require_mfa and not row["mfa_enabled"]:
+        allowed = {"/api/auth/me", "/api/auth/logout", "/api/auth/password", "/api/auth/login",
+                   "/api/auth/mfa", "/api/auth/recovery"}
+        if not row["must_change_password"]:
+            allowed.update({"/api/auth/mfa/enroll", "/api/auth/mfa/confirm"})
+        if request.url.path not in allowed:
+            raise HTTPException(status_code=403, detail="Password change and MFA enrolment required")
     if expires - datetime.now(timezone.utc) < timedelta(hours=1):
         db.execute("UPDATE sessions SET expires_at=? WHERE id=?", (iso_in(settings.session_hours * 3600), row["id"]))
     db.execute("UPDATE sessions SET last_seen=? WHERE id=?", (utcnow(), row["id"]))

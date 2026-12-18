@@ -465,7 +465,7 @@
   }
 
   function mfaSetupModal(force) {
-    if (force) { /* handled in onboarding */ }
+    force = Boolean(force && state.user.require_mfa);
     return N.api('/auth/mfa/enroll', { method: 'POST', body: {} }).then((d) => {
       N.modal('Enrol TOTP MFA', `
         <p class="muted">Add this secret to your authenticator app (Google Authenticator, Aegis, 1Password, or any TOTP app). Then enter the current 6-digit code.</p>
@@ -475,19 +475,25 @@
         <pre class="pre">${esc(d.otpauth)}</pre>
         <label>Code from authenticator</label><input id="mfa-confirm-code" inputmode="numeric" placeholder="123456">
         <div id="mfa-recovery"></div>`, [
-        { label: 'Cancel', kind: 'ghost' },
+        force ? { label: 'Sign out', onClick: signOut } : { label: 'Cancel', kind: 'ghost' },
         { label: 'Confirm enrolment', kind: 'primary', onClick: async () => {
           try {
             const r = await N.api('/auth/mfa/confirm', { method: 'POST', body: { code: $('#mfa-confirm-code').value } });
-            N.modal('Save your recovery codes', `<div class="callout warn"><strong>Recovery codes (shown once):</strong><br><span class="mono">${r.recovery_codes.map(esc).join('<br>')}</span></div>`, [{ label: 'Done', kind: 'primary', onClick: () => N.reload() }]);
+            N.modal('Save your recovery codes', `<div class="callout warn"><strong>Recovery codes (shown once):</strong><br><span class="mono">${r.recovery_codes.map(esc).join('<br>')}</span></div>`, [{ label: 'Done', kind: 'primary', onClick: () => force ? enterApp() : N.reload() }], true);
             N.toast('MFA enabled. Store the recovery codes now.', 'ok');
             state.user.mfa_enabled = true;
             return true;
           } catch (e) { N.toast(e.message, 'bad'); return true; }
         } },
-      ]);
+      ], force);
       const c = $('#mfa-copy'); if (c) c.addEventListener('click', () => N.copy(d.secret));
-    }).catch((e) => N.toast(e.message, 'bad'));
+    }).catch((e) => {
+      if (!force) return N.toast(e.message, 'bad');
+      N.modal('MFA setup unavailable', '<p>' + esc(e.message) + '</p>', [
+        { label: 'Sign out', onClick: signOut },
+        { label: 'Retry', onClick: () => mfaSetupModal(true) },
+      ], true);
+    });
   }
 
   async function enterApp() {
@@ -496,6 +502,10 @@
       const me = await N.api('/auth/me'); state.user = me.user; state.csrf = me.csrf;
     } catch (e) { showAuth('login'); return; }
     const u = state.user;
+    if (u.require_mfa && !u.mfa_enabled) {
+      $('#app').classList.add('hidden');
+      return mfaSetupModal(true);
+    }
     $('#user-label').textContent = u.email.split('@')[0];
     $('#avatar').textContent = (u.email[0] || 'A').toUpperCase();
     const set = await N.api('/setup/state').catch(() => null); state.setup = set;
@@ -914,6 +924,7 @@
         ]);
       } } : { label: 'Enrol MFA', kind: 'primary', onClick: () => mfaSetupModal() },
     ];
+    if (user.require_mfa) actions.pop();
     N.modal('Account security', '<p>' + esc(user.email) + '</p><p>MFA is ' + (user.mfa_enabled ? 'enabled' : 'disabled') + '.</p>', actions);
   }
 

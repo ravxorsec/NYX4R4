@@ -40,6 +40,7 @@ class Settings:
     tls_key: str = field(default_factory=lambda: _env("NYX4R4_TLS_KEY"))
     secret_key: str = field(default_factory=lambda: _env("NYX4R4_SECRET_KEY"))
     session_hours: int = field(default_factory=lambda: _env_int("NYX4R4_SESSION_HOURS", 12))
+    require_mfa: bool = field(default_factory=lambda: _env("NYX4R4_REQUIRE_MFA", "1") != "0")
     demo_mode: bool = field(default_factory=lambda: _env_bool("NYX4R4_DEMO_MODE", False))
     allow_public_bind: bool = field(default_factory=lambda: _env_bool("NYX4R4_ALLOW_PUBLIC_BIND", False))
     syslog_enabled: bool = field(default_factory=lambda: _env_bool("NYX4R4_SYSLOG_ENABLED", False))

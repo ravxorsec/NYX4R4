@@ -28,7 +28,7 @@ def _public_user(row: dict) -> dict:
     return {
         "id": row["id"], "email": row["email"], "username": row["username"],
         "role": row["role"], "tenant_id": row["tenant_id"], "mfa_enabled": bool(row["mfa_enabled"]),
-        "must_change_password": bool(row["must_change_password"]),
+        "must_change_password": bool(row["must_change_password"]), "require_mfa": settings.require_mfa,
     }
 
 
@@ -197,6 +197,8 @@ def mfa_confirm(payload: dict, request: Request) -> dict:
 @router.post("/auth/mfa/disable")
 def mfa_disable(payload: dict, request: Request) -> dict:
     user = require()(request)
+    if settings.require_mfa:
+        raise HTTPException(status_code=403, detail="MFA is required by server policy")
     code = str(payload.get("code", ""))
     db = get_db()
     row = db.one("SELECT * FROM users WHERE id=?", (user["id"],))

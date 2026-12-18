@@ -17,7 +17,7 @@ No OpenAPI document is served at runtime (disabled for attack-surface reduction)
 | POST | `/auth/password` | `{current_password, new_password}` |
 | POST | `/auth/mfa/enroll` | Start TOTP enrolment when MFA is off → `{secret, otpauth}` |
 | POST | `/auth/mfa/confirm` | `{code}` → `{recovery_codes}` (shown once) |
-| POST | `/auth/mfa/disable` | `{code}` (current authenticator code for the signed-in user) |
+| POST | `/auth/mfa/disable` | Only when server policy permits optional MFA. `{code}` (current authenticator code for the signed-in user) |
 | GET | `/onboarding/status` | Checklist and live status |
 | POST | `/setup/complete` | `{organization, admin_email, admin_name, password}` (once) |
 
@@ -128,7 +128,7 @@ Hunt syntax: `field=value`, `field:value`, `field~substring`, `severity>=5`, `-f
 | POST `/agents/enroll` · POST `/agents/heartbeat` | public with token / `X-API-Key` agent token |
 | GET `/overview` · GET `/system` · GET `/capacity` | read |
 | GET/POST `/tenants` | read / `manage_tenants` |
-| GET `/healthz` · GET `/api/health` · GET `/api/metrics` | public (monitoring; keep on a trusted network) |
+| GET `/healthz` · GET `/readyz` (503 on database or disk pressure) · GET `/api/health` · GET `/api/metrics` | public (monitoring; keep on a trusted network) |
 
 Tenant context: a super admin can send `X-Tenant-Id: <tenant-id>` to act in another tenant. Every response and audit record is scoped to that tenant. Non-super-admins get 403.
 

@@ -29,6 +29,8 @@ def login_raw(client: TestClient, password: str) -> dict:
 
 @pytest.fixture()
 def ctx(tmp_path, monkeypatch):
+    # Exercise legacy optional-MFA workflows. Strict policy has dedicated first-run tests.
+    monkeypatch.setattr(config.settings, "require_mfa", False)
     monkeypatch.setattr(config.settings, "data_dir", tmp_path)
     monkeypatch.setattr(config.settings, "tls_cert", "")
     monkeypatch.setattr(config.settings, "red_enabled", False)

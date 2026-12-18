@@ -96,7 +96,7 @@ Minimal: 4 CPU, 8 GB RAM, 50 GB disk, Linux with systemd, Python 3.11+. Standard
 
 **Purpose:** Protect the account with a password and TOTP, and recover access.
 **Audience:** All users.
-1. On the onboarding checklist choose **Enrol MFA** (or later in the session prompt).
+1. After changing the temporary password, complete the mandatory MFA prompt before opening the console.
 2. Add the secret or provisioning URI to your authenticator.
 3. Enter the 6-digit code and confirm.
 4. Store the 10 recovery codes offline. They are shown once.

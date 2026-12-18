@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAVXOR NYXARA installer v1.0.0 (single node, Linux).
+# RAVXOR NYXARA installer v1.1.0-dev (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
@@ -255,7 +255,7 @@ esac
 say "Installing application files to ${APP_DIR}…"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"
-for item in backend frontend agent detections playbooks deploy tools requirements.txt LICENSE README.md; do
+for item in backend frontend agent detections playbooks deploy tools requirements.txt LICENSE NOTICE README.md; do
   if [ -e "$SRC_DIR/$item" ]; then cp -r "$SRC_DIR/$item" "$APP_DIR/"; fi
 done
 chmod 0755 "$APP_DIR/agent/nyx4r4_mcp_stdio.py" 2>/dev/null || true
@@ -505,7 +505,7 @@ fi
 
 # ---------------------------------------------------------------- finish
 echo
-say "RAVXOR NYXARA 1.0.0 is installed and running."
+say "RAVXOR NYXARA 1.1.0-dev is installed and running."
 echo "  Console:  ${SCHEME}://localhost:${PORT}"
 echo "  Admin:    admin@nyx4r4.local"
 if [ -f "$DATA_DIR/initial-admin.txt" ]; then

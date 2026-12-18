@@ -285,7 +285,9 @@ def create_app() -> FastAPI:
     @app.get("/api/metrics", response_class=PlainTextResponse)
     def prometheus_metrics() -> str:
         snap = metrics.snapshot()
-        lines = [f"nyx4r4_{key}_total {value}" for key, value in snap.items()]
+        gauges = {"syslog_queue_depth", "syslog_queue_capacity"}
+        lines = [f"nyx4r4_{key} {value}" if key in gauges else f"nyx4r4_{key}_total {value}"
+                 for key, value in snap.items()]
         lines.append(f"nyx4r4_disk_free_bytes {shutil.disk_usage(settings.data_dir).free}")
         lines.append("nyx4r4_up 1")
         return "\n".join(lines) + "\n"

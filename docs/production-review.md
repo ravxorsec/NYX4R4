@@ -11,6 +11,10 @@ Use the [Linux quick start](../README.md#quick-start-on-linux) on a disposable m
 - Seven additional playbooks create a case and send a triage instruction for unusual travel, cloud exposure, exfiltration, credential compromise, ransomware, MCP drift and shadow AI. Review the preview before execution. They only coordinate investigation.
 - For a passive OT evaluation, use a local relay receiving existing device logs. Do not install endpoint software on controllers or transmit test traffic to industrial networks. Review asset enrichment and offline inventory with the operator. OT safety validation and automated CVE matching are outside this build.
 
+## MFA policy
+
+Interactive sessions require TOTP enrollment after the initial password change. The server blocks protected API operations until enrollment completes. Store single-use recovery codes offline. Existing password-only accounts must enroll at their next access. The operator can explicitly select legacy optional MFA with `NYX4R4_REQUIRE_MFA=0` for isolated evaluation. This weakens access controls for all tenants. Agent tokens use a separate authentication path.
+
 ## Migration and recovery
 
 The product name changes to RAVXOR NYXARA. The repository URL, `nyx4r4` service, module, data paths, environment prefix and endpoint identifiers stay stable. No migration to another engine is automatic. Keep a verified version-matched snapshot of application, database, evidence, keys and configuration. Use the [restore runbook](runbooks/backup-restore.md) on an isolated host before attempting an upgrade. Never point an older server at a newer database. Do not use the unsigned updater to promote a production build.
@@ -20,7 +24,7 @@ The product name changes to RAVXOR NYXARA. The repository URL, `nyx4r4` service,
 | Area | Remaining evidence or implementation |
 |---|---|
 | Storage and scale | SQLite is for evaluation. PostgreSQL, ClickHouse, replicated messaging, durable server queues, encrypted storage, HA, Helm, tenant restore and MSSP isolation assurance remain open. |
-| Identity and fleet | Mandatory MFA enforcement, federation, managed mTLS enrollment, certificate rotation, kernel sensors, tamper resistance, signed policy, reliable deduplication and fleet upgrades remain open. |
+| Identity and fleet | Federation, managed mTLS enrollment, certificate rotation, kernel sensors, tamper resistance, signed policy, reliable deduplication and fleet upgrades remain open. |
 | Detection and response | Existing YAML subsets, imported artifacts and local response state have limited scope. No full EDR, live cloud connectors, CSPM/CWPP suite, autonomous AI workforce or external containment guarantee. |
 | Protection | Isolate the deployment. The hash chain needs external anchoring. Separate high-impact changes from automated modes. No offensive execution pack, credential capture or phishing delivery. |
 | Quality | Accessibility conformance, sustained latency and availability, recovery targets, independent review, container and infrastructure scans, disaster drills and live provider testing are outstanding. |

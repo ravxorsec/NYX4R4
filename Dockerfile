@@ -14,7 +14,7 @@ COPY agent ./agent
 COPY detections ./detections
 COPY playbooks ./playbooks
 COPY deploy ./deploy
-COPY LICENSE README.md ./
+COPY LICENSE NOTICE README.md ./
 USER nyx4r4
 VOLUME ["/data"]
 EXPOSE 9999

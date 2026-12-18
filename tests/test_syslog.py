@@ -49,6 +49,7 @@ def test_unknown_oversize_and_queue_overflow(ctx):
     listener.datagram_received(NEW, (IP, 123))
     assert listener.queue.get_nowait() == ("tenant", IP, OLD.ljust(MAX_BYTES))
     metrics = ctx[0].get("/api/metrics").text
+    assert "nyx4r4_syslog_queue_capacity 1\n" in metrics
     for reason in ("unknown_source", "oversize", "queue_full"):
         assert f"nyx4r4_syslog_dropped_{reason}_total 1\n" in metrics
     assert pipeline.metrics.snapshot()["dropped"] == 3
