@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>RAVXOR NYX4R4</title>
+<link rel="icon" href="/static/brand/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/static/styles.css">
+<meta name="theme-color" content="#07080a">
+</head>
+<body>
+<div class="grid-overlay" aria-hidden="true"></div>
+<div class="scanline" aria-hidden="true"></div>
+
+<!-- Login / first-run -->
+<section id="auth-screen" class="auth-screen">
+  <div class="auth-visual" aria-hidden="true">
+    <div class="radar">
+      <div class="radar-ring r1"></div>
+      <div class="radar-ring r2"></div>
+      <div class="radar-ring r3"></div>
+      <div class="radar-sweep"></div>
+      <div class="radar-blip b1"></div>
+      <div class="radar-blip b2"></div>
+      <div class="radar-blip b3"></div>
+      <div class="radar-core"></div>
+    </div>
+    <div class="brand-lockup">
+      <img class="brand-wordmark" src="/static/brand/wordmark.svg" alt="RAVXOR">
+      <div class="eyebrow">RAVXOR NYX4R4 · SECURITY OPERATIONS</div>
+      <h1>See every signal.<br>Decide with evidence.</h1>
+      <p>Unified security operations: SIEM, XDR, SOAR, UEBA, DLP, AI/MCP security and
+        authorised purple-team measurement in one self-hosted platform.</p>
+      <ul class="auth-points">
+        <li>Offline-first, air-gap capable</li>
+        <li>Explainable risk, no black boxes</li>
+        <li>Typed actions with human approval</li>
+      </ul>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-card" id="auth-card">
+      <div class="brand-line"><img class="logo-mark-img" src="/static/brand/mark.svg" alt=""><span>RAVXOR NYX4R4</span><span class="tag">v1.0</span></div>
+      <h2 id="auth-title">Sign in</h2>
+      <p class="muted" id="auth-sub">Use the administrator credentials printed by the installer.</p>
+      <form id="login-form" autocomplete="on">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="btn primary full" type="submit" id="login-btn">Sign in</button>
+      </form>
+      <form id="mfa-form" class="hidden">
+        <label for="mfa-code">Authenticator code</label>
+        <input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required>
+        <button class="btn primary full" type="submit">Verify</button>
+        <button class="btn ghost full" type="button" id="mfa-cancel">Back</button>
+      </form>
+      <p class="hint hidden" id="auth-hint"></p>
+      <button class="btn ghost full" type="button" id="agent-install-btn">⬡ Install Agent</button>
+      <details class="auth-help">
+        <summary>How does Multi-Factor Authentication (MFA) work?</summary>
+        <p class="small muted">MFA adds a 6-digit code from an authenticator app after your password. After sign-in, open the MFA prompt, add the shown secret to any TOTP app (Aegis, Google Authenticator, 1Password), enter the current code, and save the recovery codes offline. Each recovery code works once if you lose the app.</p>
+      </details>
+      <div class="auth-foot">
+        <span>Self-hosted · Source-available · Ravzor Sec by Eftekhar Alam Pranto</span>
+        <span id="auth-build"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Application -->
+<div id="app" class="app hidden">
+  <aside class="rail" aria-label="Main navigation">
+    <div class="rail-brand">
+      <img class="logo-mark-img" src="/static/brand/mark.svg" alt="RAVXOR">
+      <div><strong>NYX4R4</strong><span class="rail-org" id="org-name">RAVXOR</span></div>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="rail-foot">
+      <div class="rail-status" id="rail-status"><span class="dot ok"></span> Platform healthy</div>
+      <button class="btn ghost tiny" id="help-btn">Manual &amp; shortcuts</button>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="icon-btn" id="menu-btn" aria-label="Toggle navigation">☰</button>
+              <div class="crumbs"><span class="eyebrow" id="crumb-section">Command center</span></div>
+      <div class="topbar-right">
+        <button class="btn tiny ghost" id="monitor-btn" title="Multi-monitor command center">▣ Displays</button>
+        <button class="icon-btn" id="sound-btn" title="Alert sound on/off" aria-label="Toggle alert sound">🔔</button>
+        <div class="mode-switch" id="mode-switch" role="group" aria-label="Operations mode">
+          <button data-mode="blue" class="active">Blue</button>
+          <button data-mode="purple">Purple</button>
+          <button data-mode="red">Red</button>
+        </div>
+        <div class="searchbox">
+          <input id="global-search" placeholder="Search / jump to view…" aria-label="Global search">
+          <kbd>/</kbd>
+        </div>
+        <div class="user-chip" id="user-chip" tabindex="0">
+          <span class="avatar" id="avatar">A</span>
+          <span id="user-label">admin</span>
+        </div>
+        <button class="icon-btn" id="logout-btn" title="Sign out" aria-label="Sign out">⏻</button>
+      </div>
+    </header>
+    <div id="telemetry-strip" class="telemetry-strip" aria-live="polite"></div>
+    <main id="main" class="main" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="drawer" class="drawer" hidden aria-live="polite">
+  <div class="drawer-head"><h3 id="drawer-title">Details</h3>
+    <button class="icon-btn" id="drawer-close" aria-label="Close">✕</button></div>
+  <div id="drawer-body" class="drawer-body"></div>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head"><h3 id="modal-title">Confirm</h3>
+      <button class="icon-btn" id="modal-close" aria-label="Close">✕</button></div>
+    <div id="modal-body" class="modal-body"></div>
+    <div id="modal-actions" class="modal-actions"></div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+<script src="/static/views2.js"></script>
+<script src="/static/views3.js"></script>
+<script src="/static/views4.js"></script>
+<script src="/static/views5.js"></script>
+</body>
+</html>

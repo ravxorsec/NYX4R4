@@ -1,0 +1,23 @@
+key: nyx-1036
+name: Suspicious ERP activity
+level: high
+confidence: 0.75
+status: published
+description: >-
+  An ERP event matched a risk rule such as privilege change, role change, bulk
+  export, vendor change, mass delete, or audit clear.
+logsource:
+  category: application
+  product: nyx4r4
+detection:
+  selection:
+    event.type: erp_threat
+  condition: selection
+attack:
+  - T1078
+  - T1567
+falsepositives:
+  - A scheduled admin change or an approved report export.
+response: >-
+  Confirm the change with the application owner, check the account that made it,
+  and revert it if it was not approved.

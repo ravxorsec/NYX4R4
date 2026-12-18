@@ -1,0 +1,23 @@
+key: nyx-1032
+name: Large outbound data transfer detected
+level: high
+confidence: 0.7
+status: published
+description: >-
+  Active network monitoring saw a host send a large outbound transfer to an
+  external destination, a possible data exfiltration event.
+logsource:
+  category: network
+  product: nyx4r4
+detection:
+  selection:
+    event.type: network_exfil
+  condition: selection
+attack:
+  - T1041
+  - T1048
+falsepositives:
+  - Approved backups, cloud sync, and bulk uploads.
+response: >-
+  Check the destination and the process, verify whether the transfer is
+  approved, and block the destination if it is not.

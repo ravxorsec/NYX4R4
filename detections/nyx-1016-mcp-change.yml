@@ -1,0 +1,24 @@
+key: nyx-1016
+name: MCP server or tool definition changed
+level: high
+confidence: 0.8
+status: published
+description: >-
+  An MCP server was added or its tool definitions changed. Tool poisoning can
+  hide new capabilities behind an unchanged server name.
+logsource:
+  category: ai
+  product: nyx4r4
+detection:
+  selection:
+    event.type:
+      - mcp_manifest_change
+      - mcp_server_added
+      - mcp_tool_changed
+  condition: selection
+attack:
+  - T1195.002
+  - T1546
+falsepositives:
+  - A planned upgrade by the platform team.
+response: Diff the manifest, verify the signing key, and block the server until the change is approved.

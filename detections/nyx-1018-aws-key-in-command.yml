@@ -1,0 +1,19 @@
+key: nyx-1018
+name: Cloud access key used in a command line
+level: high
+confidence: 0.9
+status: published
+description: An AWS access key identifier appears in a process command line.
+logsource:
+  category: process
+  product: any
+detection:
+  selection:
+    process.command_line:
+      re: "AKIA[0-9A-Z]{16}"
+  condition: selection
+attack:
+  - T1552.001
+falsepositives:
+  - Example text in documentation builds.
+response: Rotate the key, find every use of it in cloud audit logs, and check for new IAM principals.

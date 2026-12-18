@@ -1,0 +1,23 @@
+key: nyx-1033
+name: Email security check found a threat
+level: high
+confidence: 0.78
+status: published
+description: >-
+  The email monitor saw authentication failure, phishing wording, a suspicious
+  link, a risky attachment, or a blocked sender on an inbound message.
+logsource:
+  category: email
+  product: nyx4r4
+detection:
+  selection:
+    event.type: email_threat
+  condition: selection
+attack:
+  - T1566
+  - T1585
+falsepositives:
+  - A marketing message or a misconfigured sender domain during a mail migration.
+response: >-
+  Review the sender, the authentication headers, and the links. Keep the block if
+  the message is malicious, and tell the recipient not to open attachments.

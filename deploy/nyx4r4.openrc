@@ -1,0 +1,25 @@
+#!/sbin/openrc-run
+# OpenRC service for RAVXOR NYX4R4 (Alpine, Gentoo, Artix-OpenRC).
+name="nyx4r4"
+description="RAVXOR NYX4R4 security operations platform"
+command="/opt/nyx4r4/venv/bin/python"
+command_args="-m nyx4r4 serve"
+command_user="nyx4r4:nyx4r4"
+command_background="yes"
+pidfile="/run/nyx4r4.pid"
+directory="/opt/nyx4r4/app"
+export PYTHONPATH="/opt/nyx4r4/app/backend"
+
+depend() {
+    need net
+    after firewall
+}
+
+start_pre() {
+    # The env file is root:nyx4r4 0640; keep the mode, do not change the group.
+    checkpath --file --mode 0640 /etc/nyx4r4.env
+    set -a
+    # shellcheck disable=SC1091
+    . /etc/nyx4r4.env
+    set +a
+}

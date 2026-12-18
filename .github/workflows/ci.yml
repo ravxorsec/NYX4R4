@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest httpx
+      - name: Platform tests
+        run: python -m pytest tests -q
+      - name: Content and documentation checks
+        run: python tools/validate_content.py
+      - name: Shell syntax
+        run: |
+          bash -n install.sh uninstall.sh deploy/install-from-github.sh deploy/make_offline_bundle.sh deploy/setup-ai.sh deploy/nyx4r4.openrc
+          sh -n deploy/nyx4r4.initd
+      - name: JavaScript syntax
+        run: |
+          node --check frontend/app.js
+          node --check frontend/views2.js
+          node --check frontend/views3.js
+          node --check frontend/views4.js
+          node --check frontend/views5.js
+      - name: Rule and playbook parse
+        run: |
+          cd backend
+          NYX4R4_DATA=/tmp/nyx-ci PYTHONPATH=. python -m nyx4r4 init
+          NYX4R4_DATA=/tmp/nyx-ci PYTHONPATH=. python -m nyx4r4 verify
+      - name: Self-check
+        run: |
+          PYTHONPATH=backend NYX4R4_DATA=/tmp/nyx-ci python tools/doctor.py
+      - name: MCP token and CLI import smoke
+        run: |
+          cd backend
+          NYX4R4_DATA=/tmp/nyx-ci PYTHONPATH=. python -m nyx4r4 mcp-token --name ci-agent
+          printf '/tmp/eicar.com: Eicar-Test-Signature FOUND\n' > /tmp/ci-clam.txt
+          NYX4R4_DATA=/tmp/nyx-ci PYTHONPATH=. python -m nyx4r4 import-artifact --file /tmp/ci-clam.txt

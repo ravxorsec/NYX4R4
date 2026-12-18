@@ -1,0 +1,25 @@
+key: nyx-1011
+name: Rapid file modification burst
+level: high
+confidence: 0.55
+status: published
+description: >-
+  Many file changes in one minute. This is a weak signal on purpose; it needs
+  corroboration (encoding tools, backup deletion, ransom notes) before action.
+logsource:
+  category: file
+  product: any
+detection:
+  selection:
+    event.category: file
+  condition: selection
+threshold:
+  count: 60
+  timeframe: 60
+  group_by:
+    - host.name
+attack:
+  - T1486
+falsepositives:
+  - Build servers, log rotation, and bulk deployments.
+response: Check for known ransomware extensions, delete-volume or shadow-copy commands, and isolate the host if confirmed.

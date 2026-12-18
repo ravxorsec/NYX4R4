@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily RAVXOR NYX4R4 backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=600
+Persistent=true
+Unit=nyx4r4-backup.service
+
+[Install]
+WantedBy=timers.target

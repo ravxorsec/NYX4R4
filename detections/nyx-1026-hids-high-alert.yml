@@ -1,0 +1,24 @@
+key: nyx-1026
+name: Host intrusion detection raised a high-level alert
+level: high
+confidence: 0.75
+status: published
+description: >-
+  An OSSEC or Wazuh alert with rule level 10 or higher was imported. The rule
+  description, source IP, and host are in the event. Check what triggered it.
+logsource:
+  category: hids
+  product: ossec|wazuh
+detection:
+  selection:
+    event.type: hids_alert
+    raw.hids.level:
+      gte: 10
+  condition: selection
+attack:
+  - T1078
+  - T1110
+  - T1098
+falsepositives:
+  - A tuning rule that is noisy on this host, or an approved administrative action.
+response: Read the full alert on the host, check the user and source IP, and tune the rule if it is a known false positive.

@@ -1,0 +1,35 @@
+key: nyx-1008
+name: Critical system file changed
+level: high
+confidence: 0.7
+status: published
+description: A file integrity event touched a file under a critical system path.
+logsource:
+  category: file
+  product: any
+detection:
+  selection_type:
+    event.type:
+      - file_change
+      - file_modified
+  selection_path:
+    file.path:
+      - /etc/passwd
+      - /etc/shadow
+      - /etc/sudoers
+      - /etc/ssh/sshd_config
+      - /etc/cron.d/
+      - /boot/
+      - C:\Windows\System32\drivers\etc\hosts
+  selection_contains:
+    file.path:
+      contains:
+        - /etc/sudoers.d/
+        - /etc/systemd/system/
+  condition: selection_type and (selection_path or selection_contains)
+attack:
+  - T1565.001
+  - T1543.002
+falsepositives:
+  - Approved package upgrades and configuration management runs.
+response: Compare the file hash with the baseline, identify the writing process, and restore if unapproved.

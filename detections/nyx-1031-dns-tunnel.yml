@@ -1,0 +1,23 @@
+key: nyx-1031
+name: Possible DNS tunneling or DGA domain
+level: high
+confidence: 0.8
+status: published
+description: >-
+  A DNS query has an unusually long encoded label or a high-entropy domain,
+  which can indicate DNS tunneling or domain-generation-algorithm malware.
+logsource:
+  category: network
+  product: nyx4r4
+detection:
+  selection:
+    event.type: network_dns_tunnel
+  condition: selection
+attack:
+  - T1071.004
+  - T1568
+falsepositives:
+  - Content delivery networks and some tracking domains with long labels.
+response: >-
+  Resolve the domain in an isolated sandbox, review the querying host, and add
+  confirmed indicators to threat intelligence.

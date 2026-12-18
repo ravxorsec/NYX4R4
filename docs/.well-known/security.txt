@@ -1,0 +1,6 @@
+Contact: https://github.com/ravxorsec/NYX4R4/security/advisories/new
+Contact: mailto:ravxorsec@gmail.com
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://ravxorsec.github.io/NYX4R4/.well-known/security.txt
+Policy: https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md

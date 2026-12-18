@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.nyx4r4-agent/
+.nyx4r4-agent-state/
+dist/
+build/
+node_modules/
+*.log
+.DS_Store

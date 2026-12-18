@@ -1,0 +1,55 @@
+# Contributing to RAVXOR NYX4R4
+
+Thank you for helping. Please read this short guide first.
+
+## Ground rules
+
+- Be respectful. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Never include credentials, customer data, or personal data in issues, commits, or test fixtures.
+- Do not claim a security property that a test does not demonstrate.
+- Offensive features must ship disabled and stay behind written authorisation checks.
+
+## Development setup
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt pytest httpx
+cd backend && NYX4R4_DATA=../data ../.venv/bin/python -m nyx4r4 init
+cd backend && NYX4R4_DATA=../data ../.venv/bin/python -m nyx4r4 serve --port 9999
+```
+
+Run the tests from the repository root:
+
+```bash
+.venv/bin/python -m pytest tests -q
+```
+
+Validate content and the audit chain:
+
+```bash
+cd backend && NYX4R4_DATA=../data ../.venv/bin/python -m nyx4r4 verify
+```
+
+## Pull requests
+
+1. One change per pull request. Say what it changes and why.
+2. Add or update a test for behaviour changes.
+3. Update docs when you change a rule format, playbook step, API route, or default.
+4. Run `pytest tests -q`; all tests must pass.
+5. Keep the code style consistent with the existing modules (type hints, small functions, no new dependency without a note in the pull request).
+
+## Adding a detection
+
+Create `detections/nyx-<number>-<slug>.yml`. Follow `docs/detection-guide.md`. Add positive and negative tests. Map to ATT&CK. State false positives and response guidance.
+
+## Adding a playbook
+
+Create `playbooks/pb-<slug>.yml`. Use only actions from the typed catalog. Mark high-impact steps with `approval: required`. Add a dry-run example to `docs/soar-guide.md`.
+
+## Reporting security issues
+
+Follow [SECURITY.md](SECURITY.md). Do not use public issues.
+
+## AI attribution
+
+If you use AI assistance, review every line yourself and say so in the pull request description.

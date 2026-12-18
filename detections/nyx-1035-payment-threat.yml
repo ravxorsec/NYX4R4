@@ -1,0 +1,23 @@
+key: nyx-1035
+name: Suspicious payment gateway event
+level: high
+confidence: 0.75
+status: published
+description: >-
+  A payment gateway webhook matched a risk rule such as a refund, chargeback,
+  override, amount above threshold, blocked IP, or blocked actor.
+logsource:
+  category: application
+  product: nyx4r4
+detection:
+  selection:
+    event.type: payment_threat
+  condition: selection
+attack:
+  - T1657
+  - T1078
+falsepositives:
+  - A planned refund or a large approved payout.
+response: >-
+  Verify the transaction with the finance team. Keep the block if the event is
+  not approved.

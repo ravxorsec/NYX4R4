@@ -1,0 +1,25 @@
+key: nyx-1023
+name: Sandbox marked a sample as malicious or suspicious
+level: high
+confidence: 0.8
+status: published
+description: >-
+  An Any.run or Cuckoo Sandbox report marks the sample as malicious or
+  suspicious. A sandbox verdict is one signal; correlate the hash and the
+  signatures with the hosts that saw the file.
+logsource:
+  category: sandbox
+  product: anyrun|cuckoo
+detection:
+  selection:
+    event.type: sandbox_report
+    raw.sandbox.verdict:
+      - malicious
+      - suspicious
+  condition: selection
+attack:
+  - T1204
+  - T1059
+falsepositives:
+  - A penetration-testing sample or a security test submitted on purpose.
+response: Check the sample hash, the signatures and network indicators, and search for the hash on real hosts.

@@ -1,0 +1,25 @@
+key: nyx-1027
+name: Built-in honeypot was touched
+level: high
+confidence: 0.95
+status: published
+description: >-
+  A request reached a built-in honeypot decoy path. No legitimate user or
+  service should open these decoy records. The interaction is logged with the
+  configured decoy scenario.
+logsource:
+  category: deception
+  product: nyx4r4
+detection:
+  selection:
+    event.type: honeypot_hit
+  condition: selection
+attack:
+  - T1078
+  - T1595
+  - T1552.001
+falsepositives:
+  - An authorised deception test or a crawler that visits every URL.
+response: >-
+  Treat the source address as suspect. Preserve the request metadata, check
+  which credentials or files were reachable from that host, and open a case.

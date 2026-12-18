@@ -1,0 +1,22 @@
+key: nyx-1020
+name: IDS reported a high-severity signature
+level: high
+confidence: 0.8
+status: published
+description: >-
+  A Suricata alert with severity 1 (high) was imported. The signature name and
+  the flow are in the event; confirm the traffic was not blocked.
+logsource:
+  category: network
+  product: suricata
+detection:
+  selection:
+    event.type: ids_alert
+    raw.ids.severity: 1
+  condition: selection
+attack:
+  - T1190
+  - T1046
+falsepositives:
+  - A signature that matches a known internal scanner.
+response: Check whether the flow was blocked, identify the internal host, and review the service the signature targets.

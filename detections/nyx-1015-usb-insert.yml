@@ -1,0 +1,20 @@
+key: nyx-1015
+name: Removable media connected
+level: low
+confidence: 0.5
+status: published
+description: A USB or removable device was attached to an endpoint.
+logsource:
+  category: device
+  product: any
+detection:
+  selection:
+    event.type:
+      - usb_insert
+      - removable_media
+  condition: selection
+attack:
+  - T1052.001
+falsepositives:
+  - Approved removable media use.
+response: Confirm the device owner and scan the media before use.

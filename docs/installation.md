@@ -1,0 +1,180 @@
+# Installation guide
+
+> For a step-by-step walkthrough from a clean host to a working instance, see [SETUP-GUIDE.md](SETUP-GUIDE.md). This page is the full installation reference.
+
+## 1. Requirements
+
+| Profile | CPU | RAM | Disk | Notes |
+|---|---|---|---|---|
+| Minimal | 4 cores | 8 GB | 50 GB | Single node, SQLite, default retention 90 days |
+| Standard | 8 cores | 16 GB | 200 GB | Same process; higher retention and ingest rate |
+| Performance | 16+ cores | 32+ GB | 500 GB | Reserved for the 0.2 data plane and local models |
+
+- Linux on x86_64 or arm64: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf or yum), Arch/Manjaro (pacman), openSUSE/SLES (zypper), Alpine (apk). Other distributions work if you install the packages yourself and pass `--skip-deps`.
+- Init system: systemd, OpenRC, runit, or SysV. The installer picks the right service script.
+- Python 3.11 or newer, the venv module, `openssl` for TLS. The installer installs these OS packages when they are missing.
+- Port 9999 by default (change with `--port`).
+- No paid account and no outbound internet access is needed after installation.
+
+## 2. One-command installation (Linux)
+
+```bash
+git clone https://github.com/ravxorsec/NYX4R4.git && cd NYX4R4
+sudo ./install.sh --check     # optional: report only, changes nothing
+sudo ./install.sh
+```
+
+Options: `--port 8443`, `--profile minimal|standard|performance`, `--offline <bundle-dir>`,
+`--no-tls`, `--skip-deps` (do not install OS packages), `--mcp` (create a read+write MCP
+token for AI agents), `--no-ai` (skip Ollama install), `--loopback` (listen on 127.0.0.1
+only; default is 0.0.0.0 for LAN agents), `--check` (report only, changes nothing).
+
+What the installer does and explains before it starts:
+
+1. Detects OS, package manager, init system, architecture, CPU, RAM, free disk, Python, and port availability. Selects a profile and warns when resources are below the profile.
+2. Installs missing OS packages with the detected package manager (python3, venv/pip, openssl, curl, CA certificates, iproute2).
+3. Creates the `nyx4r4` system user and `/var/lib/nyx4r4` (0750).
+4. Copies the application to `/opt/nyx4r4/app` and builds a virtual environment in `/opt/nyx4r4/venv`.
+5. Installs the pinned requirements from `requirements.txt` (offline mode installs from `wheels/`). The MCP bridge and the endpoint agent need only the standard library.
+6. Creates `secret.key` (0600) and, unless `--no-tls`, a self-signed certificate for localhost and the detected LAN IP.
+7. Writes `/etc/nyx4r4.env` (0640), initialises the database, and loads 32 rules and 6 playbooks.
+8. Installs and starts the `nyx4r4` service with systemd, OpenRC, runit, or SysV; waits for `/healthz`; and prints the URL and one-time password.
+9. Unless `--no-ai` or `--offline` is set, installs Ollama, enables it, and pulls `qwen2.5:3b-instruct` (best effort; a failure does not stop the install). Set `NYX4R4_LLM_MODEL` to change the model.
+10. Schedules a daily backup at 02:30 (systemd timer, or `/etc/cron.d/nyx4r4-backup` when cron exists). Old archives are pruned to `NYX4R4_BACKUP_KEEP` (default 14).
+11. Creates the artifact drop folder `${DATA_DIR}/import`. Any supported export copied there is auto-detected and imported by the scheduler.
+12. With `--mcp`, creates a read+write MCP agent token and prints it once.
+
+### Distribution matrix
+
+| Family | Package manager | Init (typical) | OS packages installed |
+|---|---|---|---|
+| Debian, Ubuntu, Mint | apt | systemd | python3, python3-venv, python3-pip, openssl, curl, ca-certificates, iproute2 |
+| Fedora, RHEL, Rocky, Alma | dnf or yum | systemd | python3, python3-pip, openssl, curl, ca-certificates, iproute |
+| Arch, Manjaro, EndeavourOS | pacman | systemd (OpenRC on Artix) | python, python-pip, openssl, curl, ca-certificates, iproute2 |
+| openSUSE, SLES | zypper | systemd | python3, python3-pip, openssl, curl, ca-certificates, iproute2 |
+| Alpine | apk | OpenRC | python3, py3-pip, openssl, curl, ca-certificates, iproute2 |
+| Void, Devuan (runit) | xbps / apt | runit or SysV | install Python 3.11+, venv, openssl first, then `--skip-deps` |
+
+Notes for specific systems:
+
+- **Alpine**: the service user is created with `adduser -S`; the service uses OpenRC (`deploy/nyx4r4.openrc`). `runuser` may be absent, so the scripts fall back to `su -s /bin/sh`.
+- **OpenRC (Gentoo, Artix)**: `rc-update add nyx4r4 default` and `rc-service nyx4r4 start` are done by the installer.
+- **runit (Void)**: the installer writes `/etc/sv/nyx4r4/run` and links it into the active service directory.
+- **SysV only**: `deploy/nyx4r4.initd` is installed to `/etc/init.d/nyx4r4`.
+- **No systemd**: backups use `/etc/cron.d/nyx4r4-backup` when `/etc/cron.d` exists. Without cron, run `python -m nyx4r4 backup` from your own timer.
+
+### Expected result
+
+`https://localhost:9999` (or `http://` with `--no-tls`) shows the sign-in screen. `data/initial-admin.txt` contains the one-time password for `admin@nyx4r4.local`. The file is deleted after the first password change.
+
+### Common mistakes
+
+- Running as a non-root user: use `sudo`, or the manual flow below.
+- Port already used: the installer stops and tells you. Pick another with `--port`.
+- Browsing to `http://` while TLS is on: use `https://` and accept the self-signed warning only on localhost.
+- Using a distribution Python older than 3.11: install a newer Python first.
+
+## 3. Manual flow (no root, evaluation)
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt pytest httpx
+cd backend
+NYX4R4_DATA="$PWD/../data" ../.venv/bin/python -m nyx4r4 init
+NYX4R4_DATA="$PWD/../data" ../.venv/bin/python -m nyx4r4 serve --host 127.0.0.1 --port 9999
+```
+
+Optional synthetic demo data (never automatic): `NYX4R4_DEMO_MODE=1 ../.venv/bin/python -m nyx4r4 seed-demo`, or Settings → seed is off by default.
+
+Run the self-check (read-only) at any time:
+
+```bash
+PYTHONPATH=backend NYX4R4_DATA="$PWD/data" .venv/bin/python tools/doctor.py --url http://127.0.0.1:9999
+```
+
+Create an MCP token for an AI agent:
+
+```bash
+cd backend
+NYX4R4_DATA="$PWD/../data" ../.venv/bin/python -m nyx4r4 mcp-token --name my-agent --write
+```
+
+## 4. Docker and Windows
+
+Docker Compose (Linux with Docker access):
+
+```bash
+docker compose up -d --build
+```
+
+Notes:
+
+- The container names and volumes are in `docker-compose.yml`. The port is published on `127.0.0.1:9999` only.
+- The Dockerfile binds inside the container (`0.0.0.0`), so `NYX4R4_ALLOW_PUBLIC_BIND=1` is set there (fixed in 1.0.0; earlier images refused to start). Do not expose the port to a public network without a TLS proxy.
+- Backups inside the container: `docker compose exec nyx4r4 sh -c 'PYTHONPATH=/app/backend python -m nyx4r4 backup'`. The archive lands in the `/data` volume.
+- Read the printed one-time password with `docker compose logs nyx4r4` or from the volume at `/data/initial-admin.txt`.
+- Docker requires socket permission for your user or `sudo`. This environment did not grant Docker access during the test run, so the Compose path is provided but not verified in the verification report.
+
+**Windows:** use WSL2 with an Ubuntu distribution and follow the Linux flow. Or run Docker Desktop and `docker compose up`. Telemetry coverage on Windows is reduced: the Python agent is Linux-first. Windows-specific collectors (registry, ETW, Windows event log) are on the roadmap. Do not expect Windows API visibility from this build.
+
+## 5. Air-gapped installation
+
+On a connected machine with the same Python major version:
+
+```bash
+bash deploy/make_offline_bundle.sh
+sha256sum dist/nyx4r4-offline-*/SHA256SUMS       # record the value
+```
+
+Copy the `.tar.gz` to the target host, verify `sha256sum -c SHA256SUMS`, then:
+
+```bash
+tar xzf nyx4r4-offline-*.tar.gz
+sudo ./nyx4r4-offline-*/install.sh --offline "$(basename nyx4r4-offline-*)"
+```
+
+The running service makes no outbound call. Update bundles use the same pattern (see `docs/runbooks/upgrade.md`).
+
+## 6. TLS
+
+- Automatic: installer creates a self-signed certificate for localhost. Browsers warn until you trust it or replace it.
+- Production: put a real certificate on the host and set `NYX4R4_TLS_CERT` and `NYX4R4_TLS_KEY` in `/etc/nyx4r4.env`, then restart the service. Or run the console on loopback and terminate TLS in nginx (`deploy/nginx.conf.example`).
+- HSTS is sent only when TLS is configured.
+
+## 7. First start checklist
+
+1. Open the console and sign in with the one-time password.
+2. Set a password of at least 12 characters with upper, lower, and a digit.
+3. Enrol TOTP MFA and store the recovery codes offline.
+4. Confirm organization and site in the onboarding wizard.
+5. Create an API key (Settings) or an agent enrollment token (Agents) and send a test event.
+6. Confirm the alert appears, open it, and read the risk breakdown.
+7. Set retention and confirm the audit chain verifies.
+
+## 8. Uninstall
+
+```bash
+sudo ./uninstall.sh          # removes the app and service; keeps /var/lib/nyx4r4 (evidence, audit, backups)
+sudo ./uninstall.sh --purge  # also deletes /var/lib/nyx4r4 and the service user
+```
+
+## Install from GitHub
+
+```bash
+sudo bash deploy/install-from-github.sh
+```
+
+The helper clones `https://github.com/ravxorsec/NYX4R4.git` to `/opt/nyx4r4/src` and runs
+`install.sh`. Pass installer flags after the command, for example `--check`, `--no-ai`, or
+`--loopback`. You can also clone the repository yourself and run `sudo ./install.sh`.
+
+## Update (optional, SHA256 checked)
+
+Run `sudo ./install.sh --update` or `python3 tools/update.py`. The tool shows the latest GitHub
+release and asks for the SHA256 value shown on the release page. It downloads the source archive,
+hashes it, compares the hash with your input and with the release `SHA256SUMS`, and applies the
+files only when the hashes match. A mismatch stops the update. Data, database, and certificates in
+the data folder are not changed. Restart the service after an update.
+
+The scheduler also checks GitHub for a newer release at most once every seven days. Check the
+result in **Defense & zero trust → Updates** or with `python3 -m nyx4r4 update-check`.

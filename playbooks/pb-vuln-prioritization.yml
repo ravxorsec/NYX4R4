@@ -1,0 +1,22 @@
+key: pb-vuln-prioritization
+name: Vulnerability prioritization
+version: 1
+trigger: schedule
+description: >-
+  Prioritize an asset by criticality and exposure, then open a remediation case.
+  A human confirms the CVSS and EPSS data before the case is assigned.
+steps:
+  - id: lookup
+    action: lookup_asset
+    params:
+      host: "{{params.host}}"
+  - id: case
+    action: create_case
+    params:
+      title: "Vulnerability remediation - {{params.host}}"
+      severity: medium
+  - id: notify
+    action: notify
+    params:
+      channel: in_app
+      message: "Remediation case opened for {{params.host}}"

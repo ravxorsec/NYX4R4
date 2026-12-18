@@ -1,0 +1,39 @@
+[Unit]
+Description=RAVXOR NYX4R4 security operations platform
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nyx4r4
+Group=nyx4r4
+EnvironmentFile=/etc/nyx4r4.env
+WorkingDirectory=/opt/nyx4r4/app
+Environment=PYTHONPATH=/opt/nyx4r4/app/backend
+ExecStart=/opt/nyx4r4/venv/bin/python -m nyx4r4 serve --host 127.0.0.1 --port ${NYX4R4_PORT}
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+# Hardening: no privilege escalation, private temp, read-only system.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/nyx4r4
+MemoryMax=4G
+TasksMax=512
+
+[Install]
+WantedBy=multi-user.target

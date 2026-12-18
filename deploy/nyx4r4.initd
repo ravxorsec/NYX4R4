@@ -1,0 +1,58 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          nyx4r4
+# Required-Start:    $network $local_fs $remote_fs
+# Required-Stop:     $network $local_fs $remote_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: RAVXOR NYX4R4 security operations platform
+### END INIT INFO
+# SysV init script. Used when neither systemd, OpenRC, nor runit is present.
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+NAME=nyx4r4
+DAEMON=/opt/nyx4r4/venv/bin/python
+PIDFILE=/run/nyx4r4.pid
+USER=nyx4r4
+APP_DIR=/opt/nyx4r4/app
+
+start() {
+    if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+        echo "$NAME is already running"
+        return 0
+    fi
+    echo "Starting $NAME"
+    cd "$APP_DIR" || exit 1
+    if command -v runuser >/dev/null 2>&1; then
+        runuser -u "$USER" -- sh -c "set -a; . /etc/nyx4r4.env; set +a; PYTHONPATH=$APP_DIR/backend exec $DAEMON -m nyx4r4 serve" &
+    else
+        su -s /bin/sh "$USER" -c "set -a; . /etc/nyx4r4.env; set +a; PYTHONPATH=$APP_DIR/backend exec $DAEMON -m nyx4r4 serve" &
+    fi
+    echo $! > "$PIDFILE"
+}
+
+stop() {
+    if [ -f "$PIDFILE" ]; then
+        PID="$(cat "$PIDFILE")"
+        kill "$PID" 2>/dev/null && echo "Stopped $NAME"
+        rm -f "$PIDFILE"
+    else
+        echo "$NAME is not running"
+    fi
+}
+
+status() {
+    if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+        echo "$NAME is running (pid $(cat "$PIDFILE"))"
+    else
+        echo "$NAME is stopped"
+    fi
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop; sleep 1; start ;;
+    status) status ;;
+    *) echo "Usage: $0 {start|stop|restart|status}"; exit 2 ;;
+esac
+exit 0

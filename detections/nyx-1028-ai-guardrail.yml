@@ -1,0 +1,24 @@
+key: nyx-1028
+name: AI guardrail blocked a call or output
+level: high
+confidence: 0.9
+status: published
+description: >-
+  The AI guardrail detected prompt injection, secret exfiltration, or an
+  unapproved MCP tool call. The model may be manipulated or misbehaving.
+logsource:
+  category: ai_security
+  product: nyx4r4
+detection:
+  selection:
+    event.type: ai_guardrail_violation
+  condition: selection
+attack:
+  - T1566
+  - T1059
+  - T1048
+falsepositives:
+  - Security testing of the guardrail itself.
+response: >-
+  Review the flagged AI call, confirm whether the prompt or output was
+  adversarial, and disable the affected AI asset or MCP server if needed.

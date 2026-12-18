@@ -1,0 +1,21 @@
+key: nyx-1007
+name: Honeytoken or canary was accessed
+level: high
+confidence: 0.95
+status: published
+description: >-
+  A deception asset was touched. No legitimate user has a reason to open a
+  canary file, URL, or credential.
+logsource:
+  category: deception
+  product: nyx4r4
+detection:
+  selection:
+    event.type: honeytoken_access
+  condition: selection
+attack:
+  - T1078
+  - T1552.001
+falsepositives:
+  - A vulnerability scanner or backup job that crawls every URL on a host.
+response: Treat the source host as suspect, preserve evidence, and check which credentials were reachable from it.

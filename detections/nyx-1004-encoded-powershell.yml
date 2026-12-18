@@ -1,0 +1,28 @@
+key: nyx-1004
+name: PowerShell with encoded or hidden arguments
+level: high
+confidence: 0.7
+status: published
+description: PowerShell starts with encoded command or hidden window flags, a common loader pattern.
+logsource:
+  category: process
+  product: windows
+detection:
+  selection_pwsh:
+    process.name:
+      - powershell.exe
+      - pwsh.exe
+  selection_flags:
+    process.command_line:
+      contains:
+        - " -enc"
+        - " -encodedcommand"
+        - " -w hidden"
+        - " -nop"
+  condition: selection_pwsh and selection_flags
+attack:
+  - T1059.001
+  - T1027
+falsepositives:
+  - Management tooling that uses encoded commands for quoting.
+response: Decode the command, check the parent process, and review outbound connections from the host.

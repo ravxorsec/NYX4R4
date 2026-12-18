@@ -1,0 +1,30 @@
+key: nyx-1014
+name: Cloud storage ACL made public
+level: high
+confidence: 0.75
+status: published
+description: A cloud audit event changed a bucket or object ACL to allow public access.
+logsource:
+  category: cloud
+  product: any
+detection:
+  selection_provider:
+    cloud.provider:
+      - aws
+      - azure
+      - gcp
+  selection_action:
+    event.action:
+      contains:
+        - PutBucketAcl
+        - put-bucket-acl
+        - setIamPolicy
+        - public-access
+        - set-public
+  condition: selection_provider and selection_action
+attack:
+  - T1567.002
+  - T1530
+falsepositives:
+  - A deliberate public website bucket with an approved change record.
+response: Check whether the bucket holds sensitive data, revert the ACL, and review access logs for reads.

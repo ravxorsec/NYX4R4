@@ -1,0 +1,32 @@
+[Unit]
+Description=RAVXOR NYX4R4 scheduled backup
+After=nyx4r4.service
+Requires=nyx4r4.service
+
+[Service]
+Type=oneshot
+User=nyx4r4
+Group=nyx4r4
+EnvironmentFile=/etc/nyx4r4.env
+WorkingDirectory=/opt/nyx4r4/app
+Environment=PYTHONPATH=/opt/nyx4r4/app/backend
+ExecStart=/opt/nyx4r4/venv/bin/python -m nyx4r4 backup
+# Backup archives contain tenant data and the app secret. Keep them private.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/nyx4r4

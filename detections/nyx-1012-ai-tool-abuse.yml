@@ -1,0 +1,31 @@
+key: nyx-1012
+name: AI agent called a sensitive tool
+level: high
+confidence: 0.7
+status: published
+description: >-
+  An AI agent invoked a tool that exports or deletes data. Approval and a written
+  reason are expected for these tools.
+logsource:
+  category: ai
+  product: nyx4r4
+detection:
+  selection_type:
+    event.type:
+      - ai_tool_call
+      - mcp_tool_call
+  selection_tool:
+    event.action:
+      contains:
+        - export_all
+        - drop_table
+        - delete_all
+        - transfer_funds
+        - send_email_bulk
+        - shell_exec
+  condition: selection_type and selection_tool
+attack:
+  - T1656
+falsepositives:
+  - An approved batch job that uses the same tool.
+response: Check the approval record, the agent owner, and the destination of the data.

@@ -1,0 +1,22 @@
+key: pb-honeytoken
+name: Honeytoken response
+version: 1
+trigger: alert
+description: A deception asset was touched. Collect context and open a case before any containment.
+steps:
+  - id: lookup_host
+    action: lookup_asset
+    params:
+      host: "{{entity.host}}"
+  - id: open_case
+    action: create_case
+    params:
+      title: "Honeytoken touched - {{entity.host}}"
+      severity: high
+  - id: collect
+    action: collect_artifact
+    approval: required
+    params:
+      host: "{{entity.host}}"
+      artifact: process-and-network-snapshot
+      reason: "Honeytoken access; preserve evidence first"

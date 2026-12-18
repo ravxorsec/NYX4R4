@@ -1,0 +1,29 @@
+key: nyx-1009
+name: Endpoint contacted an unapproved AI service
+level: medium
+confidence: 0.6
+status: published
+description: A DNS query or connection went to a well-known AI provider that is not in the approved AI inventory.
+logsource:
+  category: network
+  product: any
+detection:
+  selection_type:
+    event.type:
+      - dns_query
+      - network_connection
+  selection_provider:
+    dns.question.name:
+      contains:
+        - api.openai.com
+        - api.anthropic.com
+        - generativelanguage.googleapis.com
+        - api.cohere.ai
+        - huggingface.co
+        - openrouter.ai
+  condition: selection_type and selection_provider
+attack:
+  - T1567.002
+falsepositives:
+  - A sanctioned browser extension or approved integration.
+response: Identify the user and process, compare with the AI-BOM, and either approve the tool or block the destination.

@@ -1,0 +1,23 @@
+key: nyx-1029
+name: Possible C2 beaconing detected
+level: high
+confidence: 0.8
+status: published
+description: >-
+  Active network monitoring found a host sending repeated flows to the same
+  destination with a regular interval, a common command-and-control pattern.
+logsource:
+  category: network
+  product: nyx4r4
+detection:
+  selection:
+    event.type: network_beacon
+  condition: selection
+attack:
+  - T1071
+  - T1571
+falsepositives:
+  - Software update checks and telemetry agents with a fixed interval.
+response: >-
+  Compare the destination with threat intelligence, inspect the process that
+  opened the connection, and isolate the host if the destination is unknown.

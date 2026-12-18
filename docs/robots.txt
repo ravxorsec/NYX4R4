@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ravxorsec.github.io/NYX4R4/sitemap.xml

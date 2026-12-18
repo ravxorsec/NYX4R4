@@ -1,0 +1,33 @@
+key: nyx-1017
+name: Mass deletion or backup removal
+level: critical
+confidence: 0.8
+status: published
+description: A command line removes many files or deletes backups and shadow copies.
+logsource:
+  category: process
+  product: any
+detection:
+  selection_rm:
+    process.command_line:
+      contains|all:
+        - rm
+        - "-rf"
+  selection_backup:
+    process.command_line:
+      contains:
+        - vssadmin delete shadows
+        - wbadmin delete catalog
+        - bcdedit /set {default} recoveryenabled no
+  selection_sql:
+    process.command_line:
+      contains:
+        - DROP TABLE
+        - DROP DATABASE
+  condition: selection_rm or selection_backup or selection_sql
+attack:
+  - T1490
+  - T1485
+falsepositives:
+  - Approved clean-up scripts on disposable hosts.
+response: Stop the process if authorised, isolate the host, and verify backups are intact before anything else.

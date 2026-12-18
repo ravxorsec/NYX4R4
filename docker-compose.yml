@@ -1,0 +1,30 @@
+# Single-node stack for local evaluation.
+# Production hardening notes: run behind a TLS proxy, keep the port bound to loopback,
+# and read docs/installation.md before exposing it to any network.
+services:
+  nyx4r4:
+    build: .
+    image: ravxor/nyx4r4:1.0.0
+    container_name: nyx4r4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9999:9999"
+    environment:
+      NYX4R4_DATA: /data
+      NYX4R4_PROFILE: minimal
+      NYX4R4_DEMO_MODE: "0"   # set to 1 only for synthetic demo data
+      NYX4R4_ALLOW_PUBLIC_BIND: "1"  # required because the container binds 0.0.0.0 internally
+    volumes:
+      - nyx4r4-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 4G
+volumes:
+  nyx4r4-data:

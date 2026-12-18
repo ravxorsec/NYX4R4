@@ -1,0 +1,23 @@
+key: nyx-1034
+name: Zero-trust policy denied access
+level: high
+confidence: 0.8
+status: published
+description: >-
+  A zero-trust check denied an unmanaged, isolated, untrusted, or blocked asset
+  or identity. Review the trust score factors and the asset record.
+logsource:
+  category: network
+  product: nyx4r4
+detection:
+  selection:
+    event.type: zero_trust_denied
+  condition: selection
+attack:
+  - T1078
+  - T1133
+falsepositives:
+  - A new device that was not added to the asset inventory yet.
+response: >-
+  Check the factors, add the asset to the inventory if it is legitimate, and
+  keep the host isolated if the posture is compromised.

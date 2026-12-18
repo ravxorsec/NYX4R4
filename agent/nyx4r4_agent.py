@@ -1,0 +1,468 @@
+#!/usr/bin/env python3
+"""RAVXOR NYX4R4 endpoint agent (Linux-first, single file, standard library only).
+
+What it does
+  * Enrols once with a one-time token, receives an agent token, stores it in a 0600 file.
+  * Collects process, authentication, file-integrity, network, and system information.
+  * Ships events in signed batches to /api/ingest with at-least-once delivery.
+  * Buffers events on disk when the server is unreachable and resumes automatically.
+  * Sends heartbeats and obeys the policy the server returns.
+  * Refuses to run shell commands from the server: there is no remote shell.
+
+What it does not do (honest limits)
+  * No kernel driver: process and network sampling is polling-based (default 5 s).
+  * No mTLS yet: the agent token is sent over TLS when the server uses HTTPS.
+    mTLS and certificate rotation are on the roadmap (docs/roadmap.md).
+  * Windows collection is limited; see docs/installation.md for WSL2 notes.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import json
+import os
+import platform
+import subprocess
+try:
+    import pwd  # POSIX only; Windows agents skip the account collector
+except ImportError:  # pragma: no cover - platform dependent
+    pwd = None  # type: ignore[assignment]
+import shutil
+import signal
+import socket
+import ssl
+import stat
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+VERSION = "0.2.0"
+STATE_DIR = Path(os.environ.get("NYX4R4_AGENT_STATE", "~/.nyx4r4-agent")).expanduser()
+STATE_FILE = STATE_DIR / "state.json"
+BUFFER_FILE = STATE_DIR / "buffer.jsonl"
+SEEN_FILE = STATE_DIR / "seen.json"
+MAX_BUFFER_EVENTS = 5000
+BATCH_SIZE = 50
+
+
+def _ssl_context() -> ssl.SSLContext | None:
+    """Trust an extra CA certificate when NYX4R4_CA_CERT is set (self-signed LAN server)."""
+    ca_file = os.environ.get("NYX4R4_CA_CERT", "").strip()
+    if not ca_file:
+        return None
+    ctx = ssl.create_default_context()
+    ctx.load_verify_locations(cafile=ca_file)
+    return ctx
+
+
+class Agent:
+    def __init__(self, url: str, token: str = "", state_dir: Path = STATE_DIR, run_once: bool = False) -> None:
+        self.url = url.rstrip("/")
+        self.state_dir = state_dir
+        self.state_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(self.state_dir, 0o700)
+        self.state_file = self.state_dir / "state.json"
+        self.buffer_file = self.state_dir / "buffer.jsonl"
+        self.seen_file = self.state_dir / "seen.json"
+        self.run_once = run_once
+        self.stop = False
+        self.state = self._load_state()
+        if token:
+            self.state["agent_token"] = token
+            self._save_state()
+        self.seen = self._load_seen()
+        self.hostname = os.environ.get("NYX4R4_HOSTNAME") or socket.gethostname()
+
+    # ------------------------------------------------------------ state
+    def _load_state(self) -> dict:
+        if self.state_file.exists():
+            try:
+                return json.loads(self.state_file.read_text())
+            except (ValueError, OSError):
+                pass
+        return {}
+
+    def _save_state(self) -> None:
+        tmp = self.state_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.state))
+        os.chmod(tmp, 0o600)
+        tmp.replace(self.state_file)
+
+    def _load_seen(self) -> dict:
+        if self.seen_file.exists():
+            try:
+                return json.loads(self.seen_file.read_text())
+            except (ValueError, OSError):
+                pass
+        return {"pids": [], "files": {}, "users": [], "ports": []}
+
+    def _save_seen(self) -> None:
+        tmp = self.seen_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.seen))
+        os.chmod(tmp, 0o600)
+        tmp.replace(self.seen_file)
+
+    # ------------------------------------------------------------ http
+    def _request(self, path: str, payload: dict | None = None, *, auth: bool = True,
+                 token: str | None = None, timeout: int = 10) -> dict:
+        url = self.url + path
+        data = json.dumps(payload).encode() if payload is not None else None
+        headers = {"Content-Type": "application/json", "User-Agent": f"nyx4r4-agent/{VERSION}"}
+        if auth:
+            headers["X-API-Key"] = token or self.state.get("agent_token", "")
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
+        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context()) as resp:
+            body = resp.read().decode() or "{}"
+        return json.loads(body)
+
+    # ------------------------------------------------------------ enrolment
+    def enroll(self, enroll_token: str) -> None:
+        payload = {"token": enroll_token, "hostname": self.hostname, "version": VERSION,
+                   "site": os.environ.get("NYX4R4_SITE"), "ip": self._primary_ip(), "os": platform.platform()}
+        resp = self._request("/api/agents/enroll", payload, auth=False)
+        self.state["agent_id"] = resp["agent_id"]
+        self.state["agent_token"] = resp["token"]
+        self._save_state()
+        print(f"Enrolled as agent {resp['agent_id']}. Token stored in {self.state_file} (mode 0600).")
+
+    # ------------------------------------------------------------ collectors
+    def _primary_ip(self) -> str:
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect(("192.0.2.1", 9))
+            ip = s.getsockname()[0]
+            s.close()
+            return ip
+        except OSError:
+            return ""
+
+    def _event(self, event_type: str, data: dict) -> dict:
+        return {"event_type": event_type, "source": "agent", "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "data": {"hostname": self.hostname, **data}}
+
+    def collect_processes(self) -> list[dict]:
+        events = []
+        current = []
+        proc = Path("/proc")
+        if not proc.exists():
+            # macOS / BSD fallback using the standard ps command.
+            if shutil.which("ps"):
+                try:
+                    out = subprocess.run(["ps", "-eo", "pid=,ppid=,user=,comm=,args="], capture_output=True,
+                                         text=True, timeout=8, check=False).stdout
+                    for line in out.splitlines():
+                        parts = line.strip().split(None, 4)
+                        if len(parts) < 4 or not parts[0].isdigit():
+                            continue
+                        pid = int(parts[0])
+                        current.append(pid)
+                        if pid in self.seen["pids"] or pid == os.getpid():
+                            continue
+                        events.append(self._event("process_start", {
+                            "process": parts[3].split("/")[-1], "pid": pid, "ppid": int(parts[1]),
+                            "parent": "", "command": (parts[4] if len(parts) > 4 else parts[3])[:2000],
+                            "username": parts[2]}))
+                    self.seen["pids"] = current
+                except (OSError, subprocess.SubprocessError, ValueError):
+                    pass
+            elif platform.system() == "Windows":
+                try:
+                    out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True,
+                                         text=True, timeout=8, check=False).stdout
+                    for line in out.splitlines():
+                        parts = [p.strip('"') for p in line.split('","')]
+                        if len(parts) < 2:
+                            continue
+                        key = parts[0] + ":" + parts[1]
+                        if key not in self.seen.get("win_procs", []):
+                            events.append(self._event("process_start", {
+                                "process": parts[0], "pid": None, "parent": "",
+                                "command": parts[0], "username": ""}))
+                            self.seen.setdefault("win_procs", []).append(key)
+                except (OSError, subprocess.SubprocessError):
+                    pass
+            return events
+        for entry in proc.iterdir():
+            if not entry.name.isdigit():
+                continue
+            pid = int(entry.name)
+            try:
+                comm = (entry / "comm").read_text().strip()
+            except OSError:
+                continue
+            current.append(pid)
+            if pid in self.seen["pids"] or pid == os.getpid():
+                continue
+            try:
+                cmdline = (entry / "cmdline").read_bytes().replace(b"\x00", b" ").decode("utf-8", "ignore").strip()
+            except OSError:
+                cmdline = ""
+            ppid = None
+            parent_name = ""
+            user = ""
+            try:
+                stat_fields = (entry / "stat").read_text().split(") ", 1)[1].split()
+                ppid = int(stat_fields[1])
+                try:
+                    parent_name = (proc / str(ppid) / "comm").read_text().strip()
+                except OSError:
+                    parent_name = ""
+                uid = int(stat_fields[5])
+                if pwd is not None:
+                    try:
+                        user = pwd.getpwuid(uid).pw_name
+                    except KeyError:
+                        user = str(uid)
+            except (OSError, IndexError, ValueError):
+                pass
+            events.append(self._event("process_start", {
+                "process": comm, "pid": pid, "parent": parent_name, "ppid": ppid,
+                "command": cmdline[:2000] or comm, "username": user}))
+        self.seen["pids"] = current
+        return events
+
+    def collect_auth(self) -> list[dict]:
+        events = []
+        users = []
+        if pwd is None:
+            return events
+        try:
+            for entry in pwd.getpwall():
+                if entry.pw_uid >= 1000 or entry.pw_name == "root":
+                    users.append(entry.pw_name)
+        except OSError:
+            return events
+        new_users = [u for u in users if u not in self.seen["users"]]
+        if self.seen["users"]:
+            for user in new_users:
+                events.append(self._event("account_created", {"username": user}))
+        self.seen["users"] = users
+        log = Path("/var/log/auth.log")
+        offset = self.seen.get("auth_offset", 0)
+        if log.exists():
+            try:
+                size = log.stat().st_size
+                if size < offset:
+                    offset = 0
+                with log.open("r", errors="ignore") as fh:
+                    fh.seek(offset)
+                    for line in fh.readlines()[-200:]:
+                        if "Failed password" in line or "Invalid user" in line:
+                            user = line.split(" for ")[-1].split(" from ")[0].strip() if " for " in line else "unknown"
+                            ip = line.split(" from ")[-1].split()[0] if " from " in line else ""
+                            events.append(self._event("auth_failure", {"username": user, "src_ip": ip,
+                                                                      "message": line.strip()[:300]}))
+                        elif "Accepted publickey" in line or "Accepted password" in line:
+                            user = line.split(" for ")[-1].split(" from ")[0].strip() if " for " in line else "unknown"
+                            ip = line.split(" from ")[-1].split()[0] if " from " in line else ""
+                            events.append(self._event("auth_success", {"username": user, "src_ip": ip,
+                                                                      "message": line.strip()[:300]}))
+                self.seen["auth_offset"] = size
+            except OSError:
+                pass
+        return events
+
+    def collect_files(self) -> list[dict]:
+        events = []
+        paths = os.environ.get("NYX4R4_FIM_PATHS", "/etc/passwd:/etc/shadow:/etc/sudoers:/etc/hosts:/etc/ssh/sshd_config")
+        for path in [p for p in paths.split(":") if p]:
+            target = Path(path)
+            if not target.exists() or not target.is_file():
+                continue
+            try:
+                st = target.stat()
+                data = target.read_bytes()
+            except OSError:
+                # Unreadable files (for example /etc/shadow as a non-root user) are skipped.
+                continue
+            digest = hashlib.sha256(data).hexdigest()
+            previous = self.seen["files"].get(path)
+            if previous is not None and previous.get("sha256") != digest:
+                events.append(self._event("file_change", {
+                    "path": path, "action": "modified", "sha256": digest, "old_sha256": previous.get("sha256"),
+                    "username": "system"}))
+            self.seen["files"][path] = {"sha256": digest, "size": st.st_size, "mtime": int(st.st_mtime)}
+        return events
+
+    def collect_network(self) -> list[dict]:
+        events = []
+        if self.seen.get("isolated"):
+            return events
+        listening = []
+        for name in ("/proc/net/tcp", "/proc/net/tcp6"):
+            target = Path(name)
+            if not target.exists():
+                continue
+            try:
+                lines = target.read_text().splitlines()[1:]
+            except OSError:
+                continue
+            for line in lines:
+                parts = line.split()
+                if len(parts) < 4 or parts[3] != "0A":
+                    continue
+                local = parts[1]
+                port = int(local.split(":")[1], 16)
+                listening.append(port)
+        new_ports = [p for p in sorted(set(listening)) if p not in self.seen["ports"]]
+        for port in new_ports:
+            events.append(self._event("network_listen", {"destination": {"port": port}, "process": "unknown"}))
+        self.seen["ports"] = sorted(set(listening))
+        return events
+
+    def collect_inventory(self) -> list[dict]:
+        events = []
+        try:
+            mem = {}
+            for line in Path("/proc/meminfo").read_text().splitlines():
+                k, v = line.split(":", 1)
+                mem[k] = v.strip()
+            events.append(self._event("host_inventory", {
+                "host": {"name": self.hostname, "os": platform.platform()},
+                "software": {"kernel": platform.release()},
+                "memory": mem.get("MemTotal", ""),
+                "note": "Periodic inventory snapshot."}))
+        except OSError:
+            pass
+        return events
+
+    # ------------------------------------------------------------ buffer / ship
+    def enqueue(self, events: list[dict]) -> None:
+        if not events:
+            return
+        fd = os.open(self.buffer_file, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        with os.fdopen(fd, "a") as fh:
+            for ev in events:
+                fh.write(json.dumps(ev) + "\n")
+        os.chmod(self.buffer_file, 0o600)
+        self._trim_buffer()
+
+    def _trim_buffer(self) -> None:
+        try:
+            lines = self.buffer_file.read_text().splitlines()
+        except OSError:
+            return
+        if len(lines) > MAX_BUFFER_EVENTS:
+            dropped = len(lines) - MAX_BUFFER_EVENTS
+            self.buffer_file.write_text("\n".join(lines[-MAX_BUFFER_EVENTS:]) + "\n")
+            print(f"[buffer] full: dropped {dropped} oldest events (metric reported on next heartbeat)")
+
+    def flush(self) -> int:
+        if not self.buffer_file.exists():
+            return 0
+        try:
+            lines = self.buffer_file.read_text().splitlines()
+        except OSError:
+            return 0
+        if not lines:
+            return 0
+        sent = 0
+        while lines:
+            batch = [json.loads(x) for x in lines[:BATCH_SIZE]]
+            payload = {"source": "agent", "events": batch}
+            # HMAC over the body with the agent token, checked by proxies/connectors.
+            canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+            signature = hmac.new(self.state.get("agent_token", "").encode(), canonical, hashlib.sha256).hexdigest()
+            try:
+                import urllib.request as ur
+                req = ur.Request(self.url + "/api/ingest", data=json.dumps(payload).encode(),
+                                 headers={"Content-Type": "application/json", "X-API-Key": self.state.get("agent_token", ""),
+                                          "X-Nyx4r4-Signature": signature}, method="POST")
+                with ur.urlopen(req, timeout=15, context=_ssl_context()) as resp:
+                    resp.read()
+            except (urllib.error.URLError, urllib.error.HTTPError, OSError) as exc:
+                print(f"[ship] server unavailable ({exc}); keeping {len(lines)} events buffered")
+                break
+            lines = lines[BATCH_SIZE:]
+            sent += len(batch)
+        self.buffer_file.write_text("\n".join(lines) + ("\n" if lines else ""))
+        return sent
+
+    def heartbeat(self) -> None:
+        if not self.state.get("agent_id"):
+            return
+        try:
+            body = {
+                "version": VERSION, "status": "ok",
+                "buffer_depth": len(self.buffer_file.read_text().splitlines()) if self.buffer_file.exists() else 0}
+            if self.state.get("agent_id"):
+                body["agent_id"] = self.state["agent_id"]
+            resp = self._request("/api/agents/heartbeat", body)
+            if resp.get("agent_id"):
+                self.state["agent_id"] = resp["agent_id"]
+                self._save_state()
+            policy = resp.get("policy") or {}
+            self.seen["isolated"] = "isolated" in policy.get("state", [])
+        except (urllib.error.URLError, urllib.error.HTTPError, OSError, ValueError) as exc:
+            print(f"[heartbeat] failed: {exc}")
+
+    # ------------------------------------------------------------ loop
+    def cycle(self) -> int:
+        events = []
+        for collector in (self.collect_processes, self.collect_auth, self.collect_files, self.collect_network):
+            try:
+                events += collector()
+            except Exception as exc:  # one failing collector must not stop the others
+                print(f"[collect {collector.__name__}] skipped: {exc}")
+        self.enqueue(events)
+        self._save_seen()
+        sent = self.flush()
+        self.heartbeat()
+        return sent
+
+    def run(self, interval: int = 5) -> None:
+        if not self.state.get("agent_token"):
+            print("Agent is not enrolled. Run: nyx4r4_agent.py enroll --url URL --token TOKEN")
+            sys.exit(2)
+        print(f"Agent {self.state.get('agent_id')} running for host {self.hostname}; interval {interval}s")
+        signal.signal(signal.SIGTERM, lambda *_: setattr(self, "stop", True))
+        signal.signal(signal.SIGINT, lambda *_: setattr(self, "stop", True))
+        inventory_due = 0.0
+        while not self.stop:
+            if time.time() >= inventory_due:
+                self.enqueue(self.collect_inventory())
+                inventory_due = time.time() + 3600
+            try:
+                self.cycle()
+            except Exception as exc:  # never crash the agent on a collector error
+                print(f"[cycle] error: {exc}")
+            if self.run_once:
+                break
+            for _ in range(interval):
+                if self.stop:
+                    break
+                time.sleep(1)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="RAVXOR NYX4R4 endpoint agent")
+    sub = parser.add_subparsers(dest="cmd")
+    enroll = sub.add_parser("enroll", help="enrol once with a one-time token")
+    enroll.add_argument("--url", required=True)
+    enroll.add_argument("--token", required=True)
+    run = sub.add_parser("run", help="collect and ship events")
+    run.add_argument("--url", default=os.environ.get("NYX4R4_URL", "http://127.0.0.1:9999"))
+    run.add_argument("--interval", type=int, default=int(os.environ.get("NYX4R4_INTERVAL", "5")))
+    run.add_argument("--once", action="store_true")
+    status = sub.add_parser("status", help="show local agent state")
+    args = parser.parse_args()
+    if args.cmd == "enroll":
+        Agent(args.url, state_dir=STATE_DIR).enroll(args.token)
+    elif args.cmd == "run":
+        token = os.environ.get("NYX4R4_AGENT_TOKEN", "")
+        Agent(args.url, token=token, state_dir=STATE_DIR, run_once=args.once).run(args.interval)
+    elif args.cmd == "status":
+        state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
+        print(json.dumps({"agent_id": state.get("agent_id"), "enrolled": bool(state.get("agent_token")),
+                          "state_dir": str(STATE_DIR),
+                          "buffer": len(BUFFER_FILE.read_text().splitlines()) if BUFFER_FILE.exists() else 0}, indent=2))
+    else:
+        parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

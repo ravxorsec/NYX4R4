@@ -1,0 +1,29 @@
+key: nyx-1001
+name: Repeated authentication failures for one account
+level: medium
+confidence: 0.75
+status: published
+description: >-
+  Five failed authentications for one user inside five minutes. The pattern fits
+  password guessing against a single account. Correlate with source IP and the
+  success that follows.
+logsource:
+  category: authentication
+  product: any
+detection:
+  selection:
+    event.type: auth_failure
+  condition: selection
+threshold:
+  count: 5
+  timeframe: 300
+  group_by:
+    - user.name
+attack:
+  - T1110.001
+falsepositives:
+  - A user with a stale saved password on several devices.
+  - A service account with a rotated credential that was not updated.
+response: >-
+  Confirm the source IP, check for a success after the failures, and reset the
+  credential if a login succeeded from an untrusted network.

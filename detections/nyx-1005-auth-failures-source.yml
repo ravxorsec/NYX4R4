@@ -1,0 +1,24 @@
+key: nyx-1005
+name: Many accounts fail from one source address
+level: high
+confidence: 0.8
+status: published
+description: Ten failed logins from one source inside a minute suggests spraying or credential stuffing.
+logsource:
+  category: authentication
+  product: any
+detection:
+  selection:
+    event.type: auth_failure
+  condition: selection
+threshold:
+  count: 10
+  timeframe: 60
+  group_by:
+    - source.ip
+attack:
+  - T1110.003
+  - T1110.004
+falsepositives:
+  - A broken client or monitor with an old password.
+response: Block the source at the edge if it is not authorised, and review successful logins from the same address.

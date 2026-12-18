@@ -1,0 +1,18 @@
+key: nyx-1006
+name: Local account created
+level: medium
+confidence: 0.6
+status: published
+description: A new local user account was created. Verify it against a change record.
+logsource:
+  category: identity
+  product: any
+detection:
+  selection:
+    event.type: account_created
+  condition: selection
+attack:
+  - T1136.001
+falsepositives:
+  - Automated provisioning of service accounts.
+response: Check the creating account, the group membership, and whether the account was used immediately.

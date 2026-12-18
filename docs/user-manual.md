@@ -1,0 +1,493 @@
+# RAVXOR NYX4R4 — User manual
+
+This manual is for administrators and analysts. Each chapter gives the purpose, who it is for, what you need, the steps, the expected result, common mistakes, safety notes, and related chapters. The same guidance is available in the console under **Manual**.
+
+Conventions: **Bold** is a console label. `Code` is a value or command. Times are UTC unless stated.
+
+---
+
+## 1. Welcome to RAVXOR NYX4R4
+
+**Purpose:** Understand what the platform does and what it does not do.
+**Audience:** Everyone.
+NYX4R4 collects security events, normalises them, detects patterns, scores risk with an explanation, and helps you investigate and respond with typed, audited actions. It includes AI/MCP oversight, purple-team coverage, and a gated red mode. It does not claim to be unhackable or complete; `docs/VERIFICATION.md` lists current limits.
+**Expected result:** You know that Blue mode is the default, that no telemetry leaves your server, and that every high-impact action needs approval.
+**Related:** 2, 3, 27, 28.
+
+## 2. Key concepts
+
+**Purpose:** Learn the words the console uses.
+**Audience:** Everyone.
+- **Event:** one raw record (process start, login failure, file change, AI call) plus its normalised view.
+- **Detection rule:** YAML logic that matches events. Status draft/test/review/published/deprecated.
+- **Alert:** a fused match with an explainable risk score, deduplicated by rule and entity.
+- **Case:** the investigation container with tasks, evidence, timeline, comments.
+- **Playbook:** a SOAR workflow of typed actions.
+- **Run:** one execution of a playbook (dry-run or real).
+- **AI-BOM:** the inventory of models, agents, and tools.
+- **MCP:** Model Context Protocol; a standard way for AI agents to call tools. NYX4R4 keeps an allowlist of servers.
+- **Mode:** Blue (defensive, default), Purple (coverage and safe emulation planning), Red (authorised testing, disabled).
+**Common mistakes:** Calling a rule an alert, or assuming a dry run changes something.
+**Related:** 14, 18, 19.
+
+## 3. System requirements
+
+**Purpose:** Know what hardware and software you need.
+**Audience:** Administrators.
+Minimal: 4 CPU, 8 GB RAM, 50 GB disk, Linux with systemd, Python 3.11+. Standard: 8 CPU, 16 GB, 200 GB. Performance: 16+ CPU, 32+ GB. Browser: a current Chromium or Firefox.
+**Expected result:** The installer selects a profile and warns if resources are below it.
+**Common mistakes:** Using a Python older than 3.11; ignoring free-disk warnings.
+**Related:** 4, 5, 6.
+
+## 4. Linux installation
+
+**Purpose:** Install on a Linux server with one command.
+**Audience:** Administrators with sudo.
+**Prerequisites:** The repository and port 9999 free.
+1. `git clone https://github.com/ravxorsec/NYX4R4.git && cd NYX4R4`
+2. `sudo ./install.sh` (options: `--port`, `--profile`, `--no-tls`, `--offline`, `--no-ai`, `--loopback`, `--check`). By default it listens on `0.0.0.0` for LAN agents and installs Ollama with a small model.
+3. Read the change summary. The installer creates the `nyx4r4` user, `/opt/nyx4r4`, `/var/lib/nyx4r4`, a virtual environment, a certificate, `/etc/nyx4r4.env`, the database, and a systemd service.
+4. Wait for the health check.
+**Expected result:** The console URL and the one-time password appear. `systemctl status nyx4r4` is active.
+**Common mistakes:** Running without sudo; using an occupied port; browsing `http://` while TLS is on.
+**Safety:** The default bind is `0.0.0.0` so LAN agents can connect. On an untrusted LAN, enable the IP allowlist in Settings → Network, use TLS, and choose `--loopback` if you do not need agents on other hosts.
+**Related:** 6, 7, 30.
+
+## 5. Windows installation
+
+**Purpose:** Run NYX4R4 from a Windows workstation for evaluation.
+**Audience:** Administrators evaluating the platform.
+**Prerequisites:** WSL2 with an Ubuntu distribution, or Docker Desktop.
+1. In WSL2, follow Chapter 4. The console is reachable at `https://localhost:9999`.
+2. With Docker Desktop: `docker compose up -d --build`, then read the one-time password in the logs or the volume file.
+**Expected result:** The sign-in screen loads.
+**Common mistakes:** Expecting full Windows telemetry. The agent is Linux-first; it has process and host fallbacks for Windows/macOS, but registry and Windows event log collection are not built.
+**Related:** 4, 10, 39.
+
+## 6. Air-gapped installation
+
+**Purpose:** Install without internet access.
+**Audience:** Administrators in restricted networks.
+**Prerequisites:** A connected machine with the same Python major version and the repository.
+1. On the connected machine: `bash deploy/make_offline_bundle.sh`.
+2. Record the checksum of `SHA256SUMS`.
+3. Copy the bundle to the target host and run `sha256sum -c SHA256SUMS`.
+4. Unpack and run `sudo ./nyx4r4-offline-*/install.sh --offline <bundle-dir>`.
+**Expected result:** Same as Chapter 4, with no network access. The running service makes no outbound calls.
+**Common mistakes:** Skipping checksum verification; mismatched Python versions.
+**Safety:** Verify checksums before installing; a tampered bundle is a supply-chain risk.
+**Related:** 4, 33.
+
+## 7. First login and admin setup
+
+**Purpose:** Take control of the first administrator account.
+**Audience:** The first administrator.
+**Prerequisites:** Chapter 4 finished.
+1. Open the console URL. Accept the self-signed certificate warning on localhost only.
+2. Sign in as `admin@nyx4r4.local` with the one-time password from `data/initial-admin.txt` (or the installer output).
+3. Set a new password (12+ characters, upper, lower, digit).
+4. The onboarding wizard opens.
+**Expected result:** You are signed in; the one-time password file is deleted; the checklist shows six steps.
+**Common mistakes:** Closing the terminal before saving the password; losing the file before first login.
+**Safety:** Never reuse the one-time password.
+**Related:** 8, 9.
+
+## 8. Password reset and MFA
+
+**Purpose:** Protect the account with a password and TOTP, and recover access.
+**Audience:** All users.
+1. On the onboarding checklist choose **Enrol MFA** (or later in the session prompt).
+2. Add the secret or provisioning URI to your authenticator.
+3. Enter the 6-digit code and confirm.
+4. Store the 10 recovery codes offline. They are shown once.
+5. To change a password later: user menu → change password. Each recovery code works once.
+**Expected result:** Next sign-in asks for email, password, then the code.
+**Common mistakes:** Saving recovery codes in the same place as the authenticator; losing them.
+**Safety:** Recovery codes bypass TOTP. Treat them like spare keys. Admins can reset a password from Users but cannot see your MFA secret.
+**Related:** 7, 30.
+
+## 9. Dashboard tour
+
+**Purpose:** Find your way around the console.
+**Audience:** Everyone.
+- **Command center:** open alerts, events, coverage, agents; event chart; open alerts by severity; mode switch; recent activity.
+- **Events / Alerts / Cases:** daily operations.
+- **Assets / Identities / Threat intel / Hunting:** understanding and pivoting.
+- **Detections / SOAR / AI & MCP / DLP / Agents:** content and integrations.
+- **Purple team / Deception / Compliance / Reports:** posture and evidence.
+- **Users & roles / Audit log / Settings / Manual:** administration.
+Top bar: mode switch, global search (press `/`), user, sign out.
+**Expected result:** Every screen states its purpose in one sentence.
+**Common mistakes:** Looking for a build step; there is none.
+**Related:** 2, 14, 15.
+
+## 10. Connecting the first agent
+
+**Purpose:** Collect real telemetry from a host.
+**Audience:** Administrators.
+**Prerequisites:** An agent host with Python 3 and network access to the console.
+1. Agents → **Create enrollment token**. Copy it (valid one hour, single use).
+2. On the host: copy `agent/nyx4r4_agent.py`.
+3. `python3 nyx4r4_agent.py enroll --url https://<server>:9999 --token <token>`
+4. `python3 nyx4r4_agent.py run --url https://<server>:9999 --interval 5`
+5. Watch Agents and Events in the console.
+**Expected result:** The agent shows online; events appear within seconds; `nyx4r4_agent.py status` shows the agent ID.
+**Common mistakes:** Reusing a token (single use); a firewall blocking the port; wrong URL scheme; running as a user who cannot read `/var/log/auth.log` (auth events from the log are skipped, host telemetry still works).
+**Safety:** The agent has no remote shell. The token is stored 0600 in `~/.nyx4r4-agent`.
+**Related:** 11, 13, 31.
+
+## 11. Connecting network devices
+
+**Purpose:** Send syslog, firewall, proxy, or DNS metadata.
+**Audience:** Administrators.
+In 0.1.0 there is no syslog listener. Use a forwarder that posts JSON to `/api/ingest` with an API key. Field aliases: `src_ip`, `dst_ip`, `dns`, `action`, `hostname`, `username`, `process`, `path`, `event_type`. Example body: `{"source":"fw","events":[{"event_type":"network_connection","data":{"src_ip":"10.0.0.5","dst_ip":"203.0.113.9","dst_port":443}}]}`.
+**Expected result:** Events appear under category network with normalised fields.
+**Common mistakes:** Sending an array without the `events` wrapper; using a revoked key.
+**Safety:** Do not send full packet payloads; keep to metadata.
+**Related:** 13, 18.
+
+## 12. Connecting cloud accounts
+
+**Purpose:** Bring cloud audit and configuration events into NYX4R4.
+**Audience:** Administrators.
+Direct cloud connectors are not built in 0.1.0. Export events (for example CloudTrail via a small forwarder) and post them as `event_type: "cloud_audit"` with `provider`, `action`, `outcome`, and `account` fields. The rule `nyx-1014` detects public ACL changes.
+**Expected result:** Cloud events appear with category `unknown` unless mapped; use `event.category` in data or a short alias mapping.
+**Common mistakes:** Sending credentials in event data; use short-lived read-only exports.
+**Safety:** Store cloud keys in the forwarder's secret store, never in event payloads.
+**Related:** 13, 24.
+
+## 13. Understanding the event stream
+
+**Purpose:** Read events and see raw and normalised views.
+**Audience:** Analysts.
+Open **Events**. Filter by category or text. Choose **Inspect** to see the normalised ECS-style fields, the raw payload, and any linked alerts. Raw is preserved before normalisation.
+**Expected result:** You can confirm what the detector saw.
+**Common mistakes:** Searching for a dotted field with the Events filter (use Hunting for field queries).
+**Related:** 14, 17.
+
+## 14. Understanding alerts and risk scores
+
+**Purpose:** Prioritise alerts with evidence.
+**Audience:** Analysts.
+Open **Alerts**. Each row shows risk, title, rule, entity, severity, status, count. Choose the title to open the detail drawer: plain-language explanation, entity, ATT&CK mapping, risk factors, linked events, rule YAML.
+Score factors: base severity × confidence × asset criticality × identity privilege × exposure × threat-intel match × corroboration × repeat count × recency. Severity is the higher of the rule level and the score band.
+**Expected result:** You can explain why an alert is ranked where it is.
+**Common mistakes:** Treating the score as probability; it is a prioritisation aid.
+**Safety:** A high score is a reason to look, not proof of compromise.
+**Related:** 15, 16, 18.
+
+## 15. Working an incident
+
+**Purpose:** Run an investigation from alert to closure.
+**Audience:** Analysts and responders.
+1. Open an alert → **Open case** (or create a case directly).
+2. In the case: add tasks, assign, post comments, register evidence hashes with chain of custody, add timeline notes.
+3. Use dry-run SOAR to preview response; use Execute when approved.
+4. Close the case with a closure reason and lessons learned.
+**Expected result:** The case holds alerts, tasks, evidence, timeline, comments, and a signed audit trail.
+**Common mistakes:** Closing without a reason (refused); destroying evidence after isolation.
+**Safety:** Preserve evidence before containment where possible.
+**Related:** 14, 19, 20.
+
+## 16. Asset and identity explorer
+
+**Purpose:** Add context to hosts and users.
+**Audience:** Analysts.
+**Assets:** hostname, IP, OS, site, criticality, tags, agent state, open alerts. Open a host to change criticality/tags and see its relationship graph. Tags `internet`, `dmz` raise exposure; `protected` triggers blast-radius warnings.
+**Identities:** username, department, privilege, status, open alerts. Set privilege (`privileged`, `service`) to raise risk for that identity.
+**Expected result:** Risk scores adapt to the context you set.
+**Common mistakes:** Tagging everything critical, which flattens ranking.
+**Related:** 14, 19.
+
+## 17. Threat intelligence
+
+**Purpose:** Enrich events with local indicators.
+**Audience:** Analysts.
+**Threat intel → Add indicator**: type (ip, domain, url, sha256, md5, email, filename), value, confidence, source, optional expiry. An event matching a live indicator gets a threat-intel factor in its risk score (×1.20). Expired indicators stop matching.
+**Expected result:** The alert breakdown shows `threat-intel match yes`.
+**Common mistakes:** Adding indicators without expiry; importing untrusted lists without review.
+**Safety:** Review before blocking. A false indicator can block good traffic.
+**Related:** 14, 19.
+
+## 18. Writing and testing a detection
+
+**Purpose:** Create a rule, test it, and publish it safely.
+**Audience:** Detection engineers and admins.
+1. **Detections → New rule**. Edit the YAML (see `docs/detection-guide.md`).
+2. **Save draft**.
+3. Open the rule, edit the test event JSON, choose **Test**. Each selection result is shown.
+4. Choose **Publish…**, provide a positive event (must match) and a negative event (must not match). Both run; failure refuses publish.
+**Expected result:** The rule shows `published` and is loaded by the engine immediately.
+**Common mistakes:** Wrong field path; forgetting `event.type`; threshold group field not present.
+**Safety:** Include false positives and response guidance. Never test against production data you are not allowed to use.
+**Related:** 13, 14, `docs/detection-guide.md`.
+
+## 19. Building a SOAR playbook
+
+**Purpose:** Automate response safely.
+**Audience:** Responders and admins.
+1. **SOAR → Import playbook YAML** with `key`, `name`, `steps` using only catalog actions.
+2. Run with an alert in **dry run**. Read the blast radius preview and warnings.
+3. Run with **Execute**. High-impact steps pause for approval.
+4. A different authorised user approves or rejects.
+**Expected result:** Runs and steps are recorded; `soar.run` and `soar.approve` appear in audit.
+**Common mistakes:** Expecting `run` to do something in dry run; self-approval (refused).
+**Safety:** High-impact actions need a second person. Review warnings for protected assets.
+**Related:** 20, `docs/soar-guide.md`.
+
+## 20. Approving high-impact actions
+
+**Purpose:** Apply the two-person rule to destructive or disruptive steps.
+**Audience:** Responders, security admins, super admins.
+1. Open **SOAR**; a run shows `awaiting_approval`.
+2. Choose **View**: check step, target, warnings, preview.
+3. **Approve step** or **Reject**. The requester cannot approve.
+**Expected result:** The step executes (or the run is rejected); both actions are audited.
+**Common mistakes:** Approving without reading warnings; sharing accounts (breaks accountability).
+**Safety:** If unsure, reject and gather evidence first.
+**Related:** 15, 19.
+
+## 21. AI and MCP inventory
+
+**Purpose:** Know which AI assets exist and what they can reach.
+**Audience:** AI governance lead, analysts.
+**AI & MCP → Add asset**: kind, name, provider, model, owner, data class, status (approved/pending/shadow). **Register server** for MCP: name, endpoint, per-tool permissions (true/false), allowlist flag.
+**Expected result:** The AI-BOM and MCP registry list your assets; shadow assets count on the overview.
+**Common mistakes:** Registering a server without tool permissions; leaving `"*": true`.
+**Safety:** Default-deny sensitive tools (`export_all`, `delete_*`).
+**Related:** 22, 23, `docs/ai-security.md`.
+
+## 22. Monitoring AI agents
+
+**Purpose:** See what agents do and stop risky calls.
+**Audience:** Analysts, AI governance lead.
+Send call records to `/api/ai/calls` with an `X-API-Key`. Each call is checked: guardrail patterns and MCP policy. Verdicts: allow, review, block. Flagged calls are audited. Use the **Guardrail lab** to test text and see the exact reasons and redacted preview.
+**Expected result:** Agent calls appear with verdict, risk, reasons; flagged count rises for blocked or suspicious calls.
+**Common mistakes:** Assuming `allow` means safe; the guardrail is heuristic.
+**Safety:** Do not store secrets in prompts; they are redacted in stored summaries but the sender still holds them.
+**Related:** 21, 23.
+
+## 23. Data-loss prevention
+
+**Purpose:** Classify sensitive text and review findings.
+**Audience:** Analysts, compliance.
+**DLP → Classify text** returns data class (public/internal/confidential/restricted), reasons, and a redacted preview. Findings from AI calls are listed below. **Per-host file-type policies** set which extensions each host reports (for example `.pdf`, `.xlsx`, `.sql`) and the action (`alert`, `block`, `log`). Agents do not read file contents; enforcement on endpoints, browsers, and email content is not built; the page states this.
+**Expected result:** Card numbers, IDs, and secrets are classified and redacted.
+**Common mistakes:** Treating classification as a legal determination.
+**Safety:** Redacted previews remove most numbers; never paste real customer data into tools unnecessarily.
+**Related:** 21, 22.
+
+## 24. Cloud and vulnerability posture
+
+**Purpose:** Understand current posture coverage.
+**Audience:** Security architects.
+Cloud posture is limited to rules over cloud audit events you send (for example `nyx-1014` public bucket). A dedicated CSPM/CWPP view, image vulnerability scanning, and EPSS/KEV prioritisation are not built in this version; the compliance view marks vulnerability evidence as partial. Use the asset inventory and alert queue for what the platform can see.
+**Common mistakes:** Expecting automatic cloud discovery.
+**Safety:** No active scanning by default.
+**Related:** 12, 25.
+
+## 25. Compliance views
+
+**Purpose:** Collect evidence for control frameworks.
+**Audience:** Compliance auditor.
+**Compliance** shows NIST CSF 2.0, ISO/IEC 27001:2022, NIST SP 800-53 r5, CIS Controls v8, SOC 2, GDPR, HIPAA, and PCI DSS mappings with live evidence and status (`supported` or `partial`).
+**Expected result:** Each control shows what in NYX4R4 supports it, or a truthful partial.
+**Common mistakes:** Presenting this view as a certificate; it is an evidence aid only.
+**Related:** 29, `docs/architecture.md`.
+
+## 26. Blue mode
+
+**Purpose:** Run everyday defensive operations.
+**Audience:** Everyone.
+Blue is the default. All defensive features are on; no offensive features exist. Switch back to Blue from the top bar at any time. Mode changes are audited.
+**Expected result:** The mode chip shows Blue; coverage planning is disabled until you switch to Purple.
+**Related:** 27, 28.
+
+## 27. Purple mode
+
+**Purpose:** Measure coverage and plan safe emulation.
+**Audience:** Detection engineers, purple-team members.
+1. Switch the top bar to **Purple**.
+2. **Purple team** shows coverage (covered, partial, gap) from published rules mapped to ATT&CK techniques.
+3. Select techniques, write the authorised scope statement, choose **Generate plan**.
+4. Run the checklist with your own approved tooling inside the scope; record outcomes in a case.
+**Expected result:** A reviewed plan with safe actions, expected telemetry, mapped detections, and cleanup steps. Nothing executes from NYX4R4.
+**Common mistakes:** Treating "covered" as proof; planning without a scope (refused).
+**Safety:** Non-destructive only; synthetic data only; stop on production impact.
+**Related:** 18, 28, `docs/red-team-safety.md`.
+
+## 28. Red mode and authorisation
+
+**Purpose:** Gate authorised offensive testing context.
+**Audience:** Super admin, red-team operator.
+**Prerequisites:** `NYX4R4_RED_CAPABILITY_PACK=1` on the server; role `red_operator` or `super_admin`; an active authorisation (`POST /api/red/authorizations` with scope, operator, reference, exclusions, expiry).
+1. Record the authorisation.
+2. Switch the top bar to **Red**. Confirm the dialog.
+3. No offensive execution exists in this build. Use the mode for governance context and evidence; run tests with approved external tooling.
+**Expected result:** Red mode is refused with a clear reason if any gate is missing; refusals are audited.
+**Common mistakes:** Confusing a mode with permission; permission comes from your signed authorisation.
+**Safety:** See `docs/red-team-safety.md`. Unauthorised testing is prohibited.
+**Related:** 27, 35.
+
+## 29. Generating reports
+
+**Purpose:** Produce defensible reports for stakeholders.
+**Audience:** Analysts, managers, auditors.
+**Reports** → choose report (posture, incident, purple coverage, AI security, compliance, audit trail), format (Markdown, HTML, JSON, CSV) → **Generate**. Open a past report from History.
+**Expected result:** A report file in `data/reports/` and a view in the console. Empty sections say so.
+**Common mistakes:** Expecting PDF; print HTML to PDF from the browser instead.
+**Safety:** Reports contain tenant data; handle as confidential.
+**Related:** 15, 25.
+
+## 30. Users, roles, and permissions
+
+**Purpose:** Manage accounts with least privilege.
+**Audience:** Super admin, security admin.
+**Users & roles → Add user**: email, username, role. The temporary password is shown once; the user must change it at first login. Change roles from the dropdown; disable leavers (sessions revoked immediately); reset passwords when needed.
+**Expected result:** Users can do exactly what their role allows; denied actions return a clear message.
+**Common mistakes:** Too many super admins; shared accounts.
+**Safety:** Keep one break-glass super admin with MFA and recovery codes offline.
+**Related:** 8, `docs/administration.md`.
+
+## 31. Notifications
+
+**Purpose:** Know how alerts reach people.
+**Audience:** Administrators.
+Alerts create an in-app notification record (readable through `/api/notifications`), show a toast, and play a short browser tone for critical/high alerts (toggle with the bell in the top bar). The alert queue and open-alert badge are the operational channel. Email, chat, and webhook delivery need outbound connectors, which are not built; the Settings page says they are not configured.
+**Common mistakes:** Expecting email notifications.
+**Related:** 9, 14.
+
+## 32. Backup and restore
+
+**Purpose:** Protect data and prove recovery.
+**Audience:** Administrators.
+Follow `docs/runbooks/backup-restore.md`: stop the service (or use SQLite online backup), copy `nyx4r4.db`, `secret.key`, and `evidence/` to encrypted storage, record the checksum, and test a restore into a temporary directory quarterly. Documented RPO target: last backup interval (daily recommended). RTO target: under one hour for a minimal-profile host.
+**Expected result:** A restore into a clean data directory shows the same alerts, cases, and verified audit chain.
+**Common mistakes:** Backing up the database without `secret.key`; not testing restore.
+**Safety:** Backups contain sensitive data. Encrypt and restrict access.
+**Related:** 33, `docs/runbooks/backup-restore.md`.
+
+## 33. Updates and rollback
+
+**Purpose:** Apply updates safely.
+**Audience:** Administrators.
+Updates are optional and SHA256 checked. Run `sudo ./install.sh --update` or `python3 tools/update.py`, copy the SHA256 from the GitHub release page, and paste it when asked. The tool downloads the release and applies files only when the hash matches your input and the release `SHA256SUMS`. Steps in `docs/runbooks/upgrade.md`: read release notes, back up, verify the hash, run the tool, restart, run `/api/health` and `nyx4r4 verify`, test an alert and a dry-run playbook. Roll back by restoring `/opt/nyx4r4/app` from the previous copy and the database backup.
+**Common mistakes:** Updating without a backup; skipping the SHA256 check; skipping the health check.
+**Safety:** The scheduler checks GitHub at most once a week. Never apply an update when the hash does not match.
+**Related:** 32, 34.
+
+## 34. Troubleshooting
+
+**Purpose:** Fix common problems quickly.
+**Audience:** Administrators and analysts.
+Read `docs/troubleshooting.md` for symptoms: console down, sign-in, CSRF, ingest 401/429, no alerts, agent offline, buffer growth, disk, approval stuck, red refused, broken audit chain, Docker permission.
+**Expected result:** You identify cause and fix.
+**Related:** 32, 38.
+
+## 35. Security best practices
+
+**Purpose:** Operate the platform safely.
+**Audience:** Everyone.
+1. TLS everywhere; loopback or private network only. 2. MFA on every admin account. 3. Least-privilege roles. 4. Review flagged AI calls and shadow AI weekly. 5. Verify the audit chain daily. 6. Rotate API keys and revoke retired agents. 7. Test backups. 8. Apply updates only after the SHA256 check matches. 9. Never approve a high-impact action without reading the blast-radius preview. 10. Keep a written, signed authorisation for any offensive test.
+**Related:** `SECURITY.md`, `docs/threat-model.md`.
+
+## 36. FAQ
+
+**Is there a paid tier required to run NYX4R4?** No. The core has no paid dependency.
+**Does NYX4R4 send data to Ravxor?** No, not by default. No outbound call is made.
+**Can I use it without the agent?** Yes. Send events to the API.
+**Does it score alerts with AI?** No. Scoring is deterministic and explainable.
+**Can I run it on Windows?** Server: WSL2 or Docker. Agent: Linux-first.
+**Can I mode-switch to Red?** Only with the capability pack, role, and an active authorisation; and it does not execute offensive actions.
+**Why is my rule not firing?** Check published status, field names, threshold, and suppressions (Chapter 34).
+**Where are reports stored?** `data/reports/`.
+**How do I get the one-time password again?** You cannot; it is deleted after first change. Use another admin or the restore-access runbook.
+
+## 37. Glossary
+
+Alert · API key · Agent token · AI-BOM · ATT&CK · Backpressure · Blast radius · Chain of custody · Confidence · Detection rule · Dedup key · Dry run · Entity · ECS · Evidence · Hash chain · Indicator · MCP · Mode · Normalised event · Playbook · Purple · Raw event · RBAC · Red · Risk score · Run · Severity · Suppression · Tenant · Threshold rule · Sequence rule · TOTP · UEBA · Behavior analytics · Artifact import · Local AI runtime · SSE (server-sent events) · Manifest · Retention scheduler.
+
+## 38. Getting help and reporting vulnerabilities
+
+**Purpose:** Reach support and report security issues safely.
+**Audience:** Everyone.
+- Bugs and questions: open an issue with version (`GET /api/health`), OS, steps, and error text. Remove secrets and personal data.
+- Security issues: private report to the contact in `SECURITY.md`. Do not open a public issue.
+- Read `docs/VERIFICATION.md`, `docs/troubleshooting.md`, and the runbooks before filing.
+**Expected result:** You know where to look and what to include.
+
+
+---
+
+## 39. What is new in 0.2.0 and 1.0.0
+
+**Behavior analytics (UEBA-lite).** The Behavior view shows six deterministic checks:
+new source IP for a user with history, off-hours login (00:00–04:59 UTC), sign-in to a
+dormant identity, one user on four or more hosts in 15 minutes, first-seen process on a
+host with 30+ events of history, and 200+ events from one host in five minutes. Each
+finding enters the normal alert queue, risk calculation, and suppression path. Turn the
+checks off per tenant in Behavior or Settings. Existing tests explain the exact thresholds.
+
+**Artifact import (automatic).** The Artifact import view parses captured output from 21 tools —
+nmap, Wireshark/tshark, tcpdump, Zeek (Bro), Suricata, Snort, OSSEC/Wazuh, Security Onion,
+Splunk, ELK Stack, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo Sandbox, Velociraptor,
+Autopsy, Ghidra, and Metasploit — then sends the result through the normal pipeline.
+NYX4R4 does not run these tools. See [tool-integrations.md](tool-integrations.md).
+The default format is **auto**: paste or load any supported export and NYX4R4 picks the
+parser, then shows the detected tool and confidence. You can also copy an export file into
+`/var/lib/nyx4r4/import` (the **drop folder**). The scheduler imports it on the next
+maintenance pass and moves it to `done/` (with a result file) or `failed/` (with the error).
+Eight artifact rules cover exposed remote-access ports (`nyx-1019`), high-severity IDS
+signatures (`nyx-1020`), risky APIs in a binary export (`nyx-1021`), exploitation framework
+activity (`nyx-1022`), malicious or suspicious sandbox verdicts (`nyx-1023`), ClamAV/YARA
+malware matches (`nyx-1024`), critical OpenVAS findings (`nyx-1025`), and high-level
+OSSEC/Wazuh alerts (`nyx-1026`).
+
+**AI agent access (MCP).** AI & MCP includes an MCP panel. It shows the `POST /mcp`
+endpoint, the 8 tools, and the recent MCP call trail. Create a read-only or read+write
+token there. Read [mcp.md](mcp.md) for client configuration and the stdio bridge.
+
+**Optional local AI.** In AI & MCP, set a local model name (for example
+`qwen2.5:3b-instruct`), save it, and test the connection. If Ollama is not installed, run
+`deploy/setup-ai.sh`. Then use **Explain with AI** in an alert, or **Ask NYX4R4**. Without
+a model, a deterministic summary still appears. Answers are suggestions; they cannot run
+actions, and every call is audit-logged. Local CPU models can take 30–120 seconds.
+
+**Live updates.** The console opens an event stream. The rail shows a live status with
+open alerts and event count, and a new alert raises a toast. If the stream drops, the
+console falls back to normal refresh.
+
+**Operations.** Settings now has one-click backups (zip with database copy, secret,
+reports, and SHA-256 manifest), active session list with revoke, CSV export buttons for
+alerts, events, cases, and audit, **Run maintenance now**, and the behavior toggle.
+Threat intel supports JSON and CSV bulk import.
+
+**Installer and automation (1.0.0).** One installer for apt, dnf/yum, pacman, zypper, and
+apk; service setup for systemd, OpenRC, runit, and SysV; daily backups at 02:30 with
+pruning; `tools/doctor.py` self-check; CLI commands `backup`, `mcp-token`, and
+`import-artifact`; optional `--mcp` token at install time.
+
+**Fixes.** A tampered audit `detail_json` now reports a broken chain instead of a server
+error. Alert explanations start with the rule or behavior description. Unexpected server
+errors are logged with tracebacks. `HEAD /` and `HEAD /healthz` work for monitors.
+API key scopes are now enforced: an MCP-only key cannot call ingest routes.
+
+**v1 platform update (2026-12-18).** Sign-in now has **Install Agent**: pick Linux, Windows,
+or macOS, paste a single-use enrollment token, and the server builds a per-host installer
+with its auto-detected URL. Tokens bind to one host; static mode pins the host IP and
+dynamic mode accepts an IP change. Enrollment runs an automatic host posture check and
+saves a `host_onboarding` report. The installer binds LAN by default, installs Ollama
+unless `--no-ai`, and Settings → Network manages LAN reachability, IP allowlist CIDRs,
+and the agent server URL. The top bar has **Displays** (open any view or preset wall in a
+separate window in presentation mode) and a bell for alert sound; a telemetry strip shows
+disk, memory, data size, hot/cold backups, AI status, and honeypot hits. **Alerts** have a
+**Take Action** bar (isolate host, block IP, open case, assign to me). New **Network monitor**
+and **Honeypot** views analyze submitted flows and serve configurable business decoys at
+`/honeypot/...`. **AI & MCP** has an AI hunt button; **SOAR** can draft a playbook with AI;
+blocked AI output raises an alert. Threat-intel providers (URLhaus, OTX, AbuseIPDB, MISP,
+custom CSV) are configured under **Threat intelligence** and are off by default in
+air-gap mode. Six new roles join RBAC; reports add executive, SOC shift, host onboarding,
+and network kinds; compliance adds NIST 800-171, CMMC 2.0, ISO 27017, ATT&CK coverage, and
+regional cybersecurity requirements. Limits: no raw packet capture, no native signed
+Windows `.exe` (PowerShell + Python), no file-content DLP, and external TI sync needs
+outbound HTTPS.

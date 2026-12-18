@@ -1,0 +1,31 @@
+key: nyx-1013
+name: Successful login after repeated failures
+level: high
+confidence: 0.8
+status: published
+description: >-
+  A sequence: several failed logins for one account, then a success inside five
+  minutes. This is the classic sign of a guessed or sprayed credential.
+logsource:
+  category: authentication
+  product: any
+detection:
+  condition: step_failed and step_success
+  step_failed:
+    event.type: auth_failure
+  step_success:
+    event.type: auth_success
+sequence:
+  - selection:
+      event.type: auth_failure
+  - selection:
+      event.type: auth_success
+within: 300
+group_by:
+  - user.name
+attack:
+  - T1110.001
+  - T1078
+falsepositives:
+  - A user mistyping a password once and then succeeding.
+response: Verify the source address, force a password reset, and review what the session did.

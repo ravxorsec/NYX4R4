@@ -1,0 +1,23 @@
+key: nyx-1037
+name: Employee or asset exposure found
+level: medium
+confidence: 0.7
+status: published
+description: >-
+  An OSINT, social media, breach, or dark web check found a public profile,
+  personal data, a known breach, or a match in imported records.
+logsource:
+  category: application
+  product: nyx4r4
+detection:
+  selection:
+    event.type: exposure_found
+  condition: selection
+attack:
+  - T1589
+  - T1590
+falsepositives:
+  - A public account that the employee is allowed to keep.
+response: >-
+  Tell the employee to make the account private or remove the exposed data, then
+  reset credentials if a breach match is confirmed.

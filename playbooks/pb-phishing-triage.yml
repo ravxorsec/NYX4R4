@@ -1,0 +1,23 @@
+key: pb-phishing-triage
+name: Phishing triage
+version: 1
+trigger: alert
+description: >-
+  Evidence-first triage for a reported phishing message. It never forwards mail
+  and never deletes a mailbox. It enriches, opens a case, and notifies the SOC.
+steps:
+  - id: enrich_sender
+    action: enrich_indicator
+    params:
+      type: domain
+      value: "{{entity.domain}}"
+  - id: open_case
+    action: create_case
+    params:
+      title: "Phishing triage - {{alert.title}}"
+      severity: medium
+  - id: notify_soc
+    action: notify
+    params:
+      channel: in_app
+      message: "Phishing case opened for alert {{alert.id}}"

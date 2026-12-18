@@ -1,0 +1,28 @@
+key: nyx-1019
+name: Remote-access service exposed on a host
+level: medium
+confidence: 0.7
+status: published
+description: >-
+  An nmap import shows a remote-access or file-sharing port open. Each open
+  port is an entry point; the risk depends on exposure and patch state.
+logsource:
+  category: network
+  product: nmap
+detection:
+  selection:
+    event.type: asset_service
+    raw.port:
+      - 23
+      - 445
+      - 3389
+      - 5900
+      - 5985
+      - 5986
+  condition: selection
+attack:
+  - T1021
+  - T1133
+falsepositives:
+  - An approved jump host or management network that needs the service.
+response: Confirm the service is needed and patched, restrict it to management networks, and check authentication logs.
