@@ -15,6 +15,10 @@ Use the [Linux quick start](../README.md#quick-start-on-linux) on a disposable m
 
 Interactive sessions require TOTP enrollment after the initial password change. The server blocks protected API operations until enrollment completes. Store single-use recovery codes offline. Existing password-only accounts must enroll at their next access. The operator can explicitly select legacy optional MFA with `NYX4R4_REQUIRE_MFA=0` for isolated evaluation. This weakens access controls for all tenants. Agent tokens use a separate authentication path.
 
+## Transport and import changes
+
+Use an HTTPS origin without user information, path or query for the Python agent, MCP bridge and health checker. Local loopback HTTP is for evaluation only. Redirects and environment proxies are disabled for these clients. Supply the issuing certificate to `tools/doctor.py --ca PATH --url https://HOST:PORT`, `NYX4R4_CA_CERT` for the Python agent or `NYX4R4_CA_BUNDLE` for MCP. Use separate state for each agent origin. XML imports reject DTDs and entity declarations except the bare Nmap document type. Use a patched Python with archive data filters for offline extraction.
+
 ## Migration and recovery
 
 The product name changes to RAVXOR NYXARA. The repository URL, `nyx4r4` service, module, data paths, environment prefix and endpoint identifiers stay stable. No migration to another engine is automatic. Keep a verified version-matched snapshot of application, database, evidence, keys and configuration. Use the [restore runbook](runbooks/backup-restore.md) on an isolated host before attempting an upgrade. Never point an older server at a newer database. Do not use the unsigned updater to promote a production build.

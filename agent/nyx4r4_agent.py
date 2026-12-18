@@ -37,6 +37,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 from pathlib import Path
 
 VERSION = "0.2.0"
@@ -58,9 +59,29 @@ def _ssl_context() -> ssl.SSLContext | None:
     return ctx
 
 
+class _RejectRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _validate_origin(url: str) -> None:
+    parts = urllib.parse.urlsplit(url)
+    if (not parts.hostname or parts.username is not None or parts.password is not None
+            or parts.path not in ("", "/") or parts.query or parts.fragment
+            or parts.scheme not in ("http", "https") or parts.port == 0
+            or (parts.scheme == "http" and parts.hostname not in {"localhost", "127.0.0.1", "::1"})):
+        raise ValueError("use an HTTPS server origin or loopback HTTP")
+
+
+def _transport(context):
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _RejectRedirects(),
+                                       urllib.request.HTTPSHandler(context=context))
+
+
 class Agent:
     def __init__(self, url: str, token: str = "", state_dir: Path = STATE_DIR, run_once: bool = False) -> None:
         self.url = url.rstrip("/")
+        _validate_origin(self.url)
         self.state_dir = state_dir
         self.state_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(self.state_dir, 0o700)
@@ -70,6 +91,11 @@ class Agent:
         self.run_once = run_once
         self.stop = False
         self.state = self._load_state()
+        if self.state.get("server", self.url) != self.url:
+            raise ValueError("server changed: use a new state directory and re-enroll")
+        self.state["server"] = self.url
+        if self.state.get("agent_token"):
+            self._save_state()
         if token:
             self.state["agent_token"] = token
             self._save_state()
@@ -114,7 +140,7 @@ class Agent:
         if auth:
             headers["X-API-Key"] = token or self.state.get("agent_token", "")
         req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
-        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context()) as resp:
+        with _transport(_ssl_context()).open(req, timeout=timeout) as resp:
             body = resp.read().decode() or "{}"
         return json.loads(body)
 
@@ -371,7 +397,7 @@ class Agent:
                 req = ur.Request(self.url + "/api/ingest", data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json", "X-API-Key": self.state.get("agent_token", ""),
                                           "X-Nyx4r4-Signature": signature}, method="POST")
-                with ur.urlopen(req, timeout=15, context=_ssl_context()) as resp:
+                with _transport(_ssl_context()).open(req, timeout=15) as resp:
                     resp.read()
             except (urllib.error.URLError, urllib.error.HTTPError, OSError) as exc:
                 print(f"[ship] server unavailable ({exc}); keeping {len(lines)} events buffered")

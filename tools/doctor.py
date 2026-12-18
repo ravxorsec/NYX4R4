@@ -18,16 +18,42 @@ import shutil
 import ssl
 import sys
 import urllib.request
+import urllib.parse
 from pathlib import Path
 
 REQUIRED_MODULES = ["fastapi", "uvicorn", "yaml", "argon2", "pydantic"]
 
 
+class _RejectRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _validate_origin(url: str) -> None:
+    parts = urllib.parse.urlsplit(url)
+    if (not parts.hostname or parts.username is not None or parts.password is not None
+            or parts.path not in ("", "/") or parts.query or parts.fragment
+            or parts.scheme not in ("http", "https") or parts.port == 0
+            or (parts.scheme == "http" and parts.hostname not in {"localhost", "127.0.0.1", "::1"})):
+        raise ValueError("use an HTTPS server origin or loopback HTTP")
+
+
+def _transport(context):
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _RejectRedirects(),
+                                       urllib.request.HTTPSHandler(context=context))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="NYXARA self-check")
-    parser.add_argument("--url", default="", help="also probe a running server (sets --insecure for self-signed TLS)")
+    parser.add_argument("--url", default="", help="also probe a running server")
     parser.add_argument("--json", action="store_true", help="print a JSON report")
+    parser.add_argument("--ca", help="CA certificate for the server")
     args = parser.parse_args(argv)
+    if args.url:
+        try:
+            _validate_origin(args.url)
+        except ValueError as exc:
+            parser.error(str(exc))
 
     backend = Path(__file__).resolve().parents[1] / "backend"
     if str(backend) not in sys.path:
@@ -103,16 +129,19 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.url and db_ok:
         base = args.url.rstrip("/")
-        ctx = ssl._create_unverified_context() if base.startswith("https://") else None
         try:
-            with urllib.request.urlopen(f"{base}/healthz", timeout=4, context=ctx) as response:
-                body = response.read().decode().strip()
+            opener = _transport(ssl.create_default_context(cafile=args.ca))
+        except OSError as exc:
+            parser.error(f"cannot load CA certificate: {exc}")
+        try:
+            with opener.open(f"{base}/healthz", timeout=4) as response:
+                body = response.read(1024 * 1024).decode().strip()
             check("server /healthz", body == "ok", body[:40])
         except Exception as exc:
             check("server /healthz", False, f"{exc.__class__.__name__}: {exc}")
         try:
-            with urllib.request.urlopen(f"{base}/api/health", timeout=4, context=ctx) as response:
-                health = json.loads(response.read())
+            with opener.open(f"{base}/api/health", timeout=4) as response:
+                health = json.loads(response.read(1024 * 1024))
             check("server /api/health", health.get("status") == "ok",
                   f"version={health.get('version')} mcp_tools={health.get('mcp', {}).get('tools')}")
         except Exception as exc:

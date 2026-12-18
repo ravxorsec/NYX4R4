@@ -76,7 +76,9 @@ def _extract(archive: Path, dest: Path) -> Path:
         raise ValueError("extraction directory must be empty")
     with tarfile.open(archive, "r:gz") as tar:
         members = _safe_members(tar, dest)
-        tar.extractall(dest, members=members)
+        if not hasattr(tarfile, "data_filter"):
+            raise ValueError("upgrade Python to a patched release supporting archive data filters")
+        tar.extractall(dest, members=members, filter="data")
     entries = [p for p in dest.iterdir() if not p.name.startswith(".")]
     dirs = [p for p in entries if p.is_dir()]
     if len(dirs) == 1 and len(entries) == 1:

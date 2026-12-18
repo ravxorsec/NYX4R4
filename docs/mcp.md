@@ -102,8 +102,7 @@ modal prints this for you):
 ```
 
 Bridge environment: `NYX4R4_URL` (default `http://127.0.0.1:9999`),
-`NYX4R4_API_KEY` (required), `NYX4R4_CA_BUNDLE` (optional CA file for TLS),
-`NYX4R4_INSECURE=1` (skip TLS checks on loopback only).
+`NYX4R4_API_KEY` (required), `NYX4R4_CA_BUNDLE` (optional CA file for TLS). The bridge verifies certificates, rejects redirects and requires HTTPS outside loopback. The old insecure flag has been removed.
 
 Test the bridge:
 
