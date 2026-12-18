@@ -1,5 +1,5 @@
 # RAVXOR NYX4R4 single-node image. Single process, non-root user, no build step for the UI.
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 NYX4R4_DATA=/data NYX4R4_HOST=0.0.0.0 \
     NYX4R4_PORT=9999 NYX4R4_SCHEDULER=1 NYX4R4_ALLOW_PUBLIC_BIND=1
