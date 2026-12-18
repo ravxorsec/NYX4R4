@@ -11,7 +11,7 @@ visibility. Supported platforms: X, Facebook, Instagram, LinkedIn, TikTok, YouTu
 Threads, Snapchat, other.
 
 **Check all accounts** with *allow public page read* off uses the visibility you entered and local
-breach/dark web indicators. With it on, NYX4R4 fetches the public profile URL (safe URL check,
+breach/dark web indicators. With it on, NYXARA fetches the public profile URL (safe URL check,
 public addresses only, 512 KB limit, read-only) and looks for public markers, email addresses,
 phone patterns, and contact/address wording.
 
@@ -23,7 +23,7 @@ Findings create `exposure_found` events and rule `nyx-1037`.
 
 ## Employee exposure check
 
-Enter name and any of email, phone, username, department, or role. NYX4R4 checks:
+Enter name and any of email, phone, username, department, or role. NYXARA checks:
 
 - local breach and dark web records (see below)
 - monitored social accounts for that employee or email

@@ -1,6 +1,6 @@
 """Purple-team coverage and safe adversary-emulation planning.
 
-Honest boundary: NYX4R4 plans and scores emulation; it does not execute
+Honest boundary: NYXARA plans and scores emulation; it does not execute
 offensive techniques itself in this build. Planning output is a reviewed
 checklist with detection hooks, so a human operator runs it inside an approved
 test window using their own tooling.

@@ -1,4 +1,4 @@
-/* RAVXOR NYX4R4 console views — zero trust, layered defense, assets, OSINT, integrations */
+/* RAVXOR NYXARA console views — zero trust, layered defense, assets, OSINT, integrations */
 (function () {
   'use strict';
   const $ = (selector) => document.querySelector(selector);
@@ -400,8 +400,8 @@
           </div>
           <div>
             <div class="small muted"><strong>Containment and safety</strong></div>
-            ${check('aia-hosts', 'Tag hosts as isolated in NYX4R4', cfg.isolate_hosts)}
-            ${check('aia-users', 'Disable identities in NYX4R4', cfg.disable_users)}
+            ${check('aia-hosts', 'Tag hosts as isolated in NYXARA', cfg.isolate_hosts)}
+            ${check('aia-users', 'Disable identities in NYXARA', cfg.disable_users)}
             ${check('aia-case', 'Open case', cfg.open_case)}
             ${check('aia-local', 'Require local AI endpoint (loopback)', cfg.local_only)}
             ${check('aia-model', 'Ask the configured model for a short review', cfg.use_model)}

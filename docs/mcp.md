@@ -1,6 +1,6 @@
 # AI agent access with MCP
 
-NYX4R4 runs an **MCP (Model Context Protocol) server**. AI agents that speak MCP
+NYXARA runs an **MCP (Model Context Protocol) server**. AI agents that speak MCP
 can read alerts, statistics, and rules, ask for an alert explanation, and import
 captured tool output. Agents cannot run actions and cannot execute security
 tools.
@@ -126,7 +126,7 @@ For HTTPS with the installer's self-signed certificate, use
 - Prompts and outputs are not sent to a model by MCP itself. Only
   `nyx4r4_explain_alert` calls the configured local AI runtime, with fallback.
 - MCP registration for third-party servers (`/api/ai/mcp`) is a policy record.
-  NYX4R4 does not proxy third-party MCP servers in this version.
+  NYXARA does not proxy third-party MCP servers in this version.
 
 ## 7. Limitations
 

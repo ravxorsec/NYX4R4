@@ -4,13 +4,13 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from .auth import (SESSION_COOKIE, create_session, consume_challenge, new_challenge, peek_challenge,
+from .auth import (SESSION_COOKIE, create_session, issue_session, new_challenge, peek_challenge,
                    require, revoke_session, resolve_session)
 from .config import settings
 from .db import get_db, j, unj
 from .models import LoginRequest, MFALoginRequest, SetupRequest
 from .security import (audit, hash_password, hash_recovery_codes, login_limiter, new_recovery_codes,
-                       new_token, new_totp_secret, password_problems, totp_now, totp_uri, totp_verify,
+                       new_token, new_totp_secret, password_problems, token_hash, totp_uri, totp_verify,
                        use_recovery_code, utcnow, verify_password)
 from .seed import ensure_bootstrap
 
@@ -41,7 +41,7 @@ def setup_state() -> dict:
         tenant = db.one("SELECT * FROM tenants ORDER BY created_at LIMIT 1")
     tenant_settings = unj(tenant["settings_json"], {}) if tenant else {}
     return {
-        "product": "RAVXOR NYX4R4",
+        "product": "RAVXOR NYXARA",
         "setup_complete": bool(tenant_settings.get("setup_complete")),
         "organization": tenant["name"] if tenant else "",
         "initial_password_file": "initial-admin.txt",
@@ -78,37 +78,39 @@ def login(payload: LoginRequest, request: Request, response: Response) -> dict:
 
 @router.post("/auth/mfa")
 def mfa_login(payload: MFALoginRequest, request: Request, response: Response) -> dict:
+    return _complete_mfa(payload, request, response, recovery_only=False)
+
+
+def _complete_mfa(payload: MFALoginRequest, request: Request, response: Response, *, recovery_only: bool) -> dict:
     ip = request.client.host if request.client else "unknown"
     if not login_limiter.check(f"login:{ip}"):
         raise HTTPException(status_code=429, detail="too many attempts, try again later")
-    # Peek first so a mistyped code does not burn the challenge; consume after success.
-    # The whole read-check-consume step holds the database lock so two concurrent
-    # requests cannot both spend the same recovery code or challenge.
-    db = get_db()
-    with db.tx():
+    # Serialize verification, consumption and session creation, including other
+    # processes sharing SQLite. A mistyped code leaves the challenge available.
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         row = peek_challenge(payload.challenge)
-        if not row:
+        if not row or not row["mfa_enabled"]:
             raise HTTPException(status_code=401, detail="challenge expired")
-        ok = totp_verify(row["mfa_secret"] or "", payload.code)
-        remaining = None
-        if not ok:
-            codes = unj(row["recovery_codes_json"], [])
-            ok, remaining = use_recovery_code(codes, payload.code)
-        if not ok:
-            failed_row = row
-        else:
-            # consume_challenge needs the same transaction to stay atomic.
-            consumed = consume_challenge(payload.challenge)
-            if not consumed:
-                raise HTTPException(status_code=401, detail="challenge expired")
-    if not ok:
-        audit(failed_row["tenant_id"], failed_row["email"], "auth.mfa_failed", outcome="failure")
-        raise HTTPException(status_code=401, detail="invalid code")
-    token, csrf = create_session(consumed, ip=ip, user_agent=request.headers.get("user-agent"))
+        recovery = recovery_only or not totp_verify(row["mfa_secret"], payload.code)
+        if recovery:
+            ok, remaining = use_recovery_code(unj(row["recovery_codes_json"], []), payload.code)
+            if not ok:
+                audit(row["tenant_id"], row["email"], "auth.mfa_failed", outcome="failure")
+                raise HTTPException(status_code=401, detail="invalid code")
+            conn.execute("UPDATE users SET recovery_codes_json=? WHERE id=?", (j(remaining), row["id"]))
+        changed = conn.execute("UPDATE login_challenges SET consumed=1 WHERE id=? AND consumed=0",
+                               (token_hash(payload.challenge),))
+        if changed.rowcount != 1:
+            raise HTTPException(status_code=401, detail="challenge expired")
+        token, csrf = issue_session(conn, row, ip=ip, user_agent=request.headers.get("user-agent"))
     _cookie(response, token)
-    audit(row["tenant_id"], row["email"], "auth.login", detail={"mfa": True})
-    return {"mfa_required": False, "must_change_password": bool(row["must_change_password"]),
-            "csrf": csrf, "user": _public_user(row)}
+    audit(row["tenant_id"], row["email"], "auth.login", detail={"mfa": True, "recovery_code": recovery})
+    result = {"mfa_required": False, "must_change_password": bool(row["must_change_password"]),
+              "csrf": csrf, "user": _public_user(row)}
+    if recovery:
+        result["remaining_codes"] = len(remaining)
+    return result
 
 
 @router.post("/auth/logout")
@@ -156,7 +158,9 @@ def mfa_enroll(request: Request) -> dict:
     user = require()(request)
     db = get_db()
     secret = new_totp_secret()
-    db.execute("UPDATE users SET pending_mfa_secret=? WHERE id=?", (secret, user["id"]))
+    if not db.execute("UPDATE users SET pending_mfa_secret=? WHERE id=? AND mfa_enabled=0",
+                      (secret, user["id"])).rowcount:
+        raise HTTPException(status_code=409, detail="disable the existing authenticator before replacing it")
     return {
         "secret": secret,
         "otpauth": totp_uri(secret, user["email"]),
@@ -177,9 +181,14 @@ def mfa_confirm(payload: dict, request: Request) -> dict:
     if not totp_verify(secret, code):
         raise HTTPException(status_code=400, detail="invalid code")
     codes = new_recovery_codes()
-    db.execute(
-        "UPDATE users SET mfa_secret=?, mfa_enabled=1, pending_mfa_secret=NULL, recovery_codes_json=?, updated_at=?"
-        " WHERE id=?", (secret, j(hash_recovery_codes(codes)), utcnow(), user["id"]))
+    with db.tx() as conn:
+        changed = conn.execute(
+            "UPDATE users SET mfa_secret=?, mfa_enabled=1, pending_mfa_secret=NULL, recovery_codes_json=?, updated_at=?"
+            " WHERE id=? AND pending_mfa_secret=? AND mfa_enabled=0",
+            (secret, j(hash_recovery_codes(codes)), utcnow(), user["id"], secret))
+        if changed.rowcount != 1:
+            raise HTTPException(status_code=409, detail="enrolment changed, start again")
+        conn.execute("UPDATE sessions SET revoked=1 WHERE user_id=? AND id<>?", (user["id"], user["session_id"]))
     audit(user["tenant_id"], user["email"], "auth.mfa_enabled")
     return {"ok": True, "recovery_codes": codes,
             "note": "Store these recovery codes offline now. They are shown only once."}
@@ -193,70 +202,64 @@ def mfa_disable(payload: dict, request: Request) -> dict:
     row = db.one("SELECT * FROM users WHERE id=?", (user["id"],))
     if not row or not row["mfa_enabled"] or not totp_verify(row["mfa_secret"] or "", code):
         raise HTTPException(status_code=400, detail="invalid code")
-    db.execute("UPDATE users SET mfa_enabled=0, mfa_secret=NULL, recovery_codes_json='[]' WHERE id=?", (user["id"],))
+    with db.tx() as conn:
+        changed = conn.execute("UPDATE users SET mfa_enabled=0, mfa_secret=NULL, pending_mfa_secret=NULL,"
+                               " recovery_codes_json='[]' WHERE id=? AND mfa_secret=?", (user["id"], row["mfa_secret"]))
+        if not changed.rowcount:
+            raise HTTPException(status_code=409, detail="authenticator changed")
+        conn.execute("UPDATE sessions SET revoked=1 WHERE user_id=? AND id<>?", (user["id"], user["session_id"]))
     audit(user["tenant_id"], user["email"], "auth.mfa_disabled", outcome="warning")
     return {"ok": True}
 
 
 @router.post("/auth/recovery")
-def recovery_login(payload: dict, request: Request, response: Response) -> dict:
-    ip = request.client.host if request.client else "unknown"
-    if not login_limiter.check(f"login:{ip}"):
-        raise HTTPException(status_code=429, detail="too many attempts, try again later")
-    challenge = str(payload.get("challenge", ""))
-    code = str(payload.get("code", ""))
-    db = get_db()
-    # Verify, consume the challenge, and remove the recovery code atomically so
-    # one code cannot be replayed by two concurrent login attempts. The SQLite
-    # write lock also covers the login_challenges update inside consume_challenge.
-    with db.tx():
-        row = peek_challenge(challenge)
-        if not row:
-            raise HTTPException(status_code=401, detail="challenge expired")
-        ok, remaining = use_recovery_code(unj(row["recovery_codes_json"], []), code)
-        if not ok:
-            raise HTTPException(status_code=401, detail="invalid recovery code")
-        consumed = consume_challenge(challenge)
-        if not consumed:
-            raise HTTPException(status_code=401, detail="challenge expired")
-        db.execute("UPDATE users SET recovery_codes_json=? WHERE id=?", (j(remaining), row["id"]))
-    token, csrf = create_session(consumed, ip=ip, user_agent=request.headers.get("user-agent"))
-    _cookie(response, token)
-    audit(row["tenant_id"], row["email"], "auth.login", detail={"recovery_code": True})
-    return {"csrf": csrf, "user": _public_user(row), "remaining_codes": len(remaining)}
+def recovery_login(payload: MFALoginRequest, request: Request, response: Response) -> dict:
+    return _complete_mfa(payload, request, response, recovery_only=True)
 
 
 @router.post("/setup/complete")
 def complete_setup(payload: SetupRequest, request: Request) -> dict:
     user = require("admin")(request)
     db = get_db()
+    if user["tenant_id"] != user["user_tenant"]:
+        raise HTTPException(status_code=403, detail="complete setup in your own tenant")
     tenant = db.one("SELECT * FROM tenants WHERE id=?", (user["tenant_id"],))
     if not tenant:
         raise HTTPException(status_code=400, detail="tenant missing")
-    t = unj(tenant["settings_json"], {})
-    if t.get("setup_complete"):
-        raise HTTPException(status_code=400, detail="setup already complete")
-    if payload.admin_email:
-        email = payload.admin_email.strip()
-        if "@" not in email:
-            raise HTTPException(status_code=422, detail="valid admin_email is required")
-        clash = db.one("SELECT id FROM users WHERE tenant_id=? AND lower(email)=lower(?) AND id<>?",
-                       (user["tenant_id"], email, user["id"]))
-        if clash:
-            raise HTTPException(status_code=409, detail="email already exists")
-        db.execute("UPDATE users SET email=?, updated_at=? WHERE id=?", (email, utcnow(), user["id"]))
+    email = payload.admin_email.strip() or user["email"]
+    name = payload.admin_name.strip()
+    org = payload.organization.strip()
+    if len(name) < 2 or len(org) < 2 or email.count("@") != 1 or not all(email.split("@")) or any(c.isspace() for c in email):
+        raise HTTPException(status_code=422, detail="valid organization, admin name and email required")
+    if user["must_change_password"] and not payload.password:
+        raise HTTPException(status_code=400, detail="replace the initial password before completing setup")
+    new_hash = None
     if payload.password:
         problems = password_problems(payload.password)
         if problems:
             raise HTTPException(status_code=400, detail="; ".join(problems))
-        db.execute("UPDATE users SET password_hash=?, must_change_password=0 WHERE id=?",
-                   (hash_password(payload.password), user["id"]))
-    t.update({"setup_complete": True, "site": "Default site", "organization": payload.organization})
-    db.execute("UPDATE tenants SET name=?, settings_json=? WHERE id=?",
-               (payload.organization, j(t), tenant["id"]))
+        new_hash = hash_password(payload.password)
+    with db.tx() as conn:
+        tenant = conn.execute("SELECT id, settings_json FROM tenants WHERE id=?", (user["tenant_id"],)).fetchone()
+        t = unj(tenant["settings_json"], {})
+        if t.get("setup_complete"):
+            raise HTTPException(status_code=400, detail="setup already complete")
+        if conn.execute("SELECT id FROM users WHERE tenant_id=? AND lower(email)=lower(?) AND id<>?",
+                        (tenant["id"], email, user["id"])).fetchone():
+            raise HTTPException(status_code=409, detail="email already exists")
+        if new_hash:
+            row = conn.execute("SELECT password_hash FROM users WHERE id=?", (user["id"],)).fetchone()
+            if verify_password(payload.password, row["password_hash"]):
+                raise HTTPException(status_code=400, detail="new password must differ")
+            conn.execute("UPDATE users SET password_hash=?, must_change_password=0 WHERE id=?", (new_hash, user["id"]))
+            conn.execute("UPDATE sessions SET revoked=1 WHERE user_id=? AND id<>?", (user["id"], user["session_id"]))
+        conn.execute("UPDATE users SET email=?, username=?, updated_at=? WHERE id=?",
+                     (email, name, utcnow(), user["id"]))
+        t.update({"setup_complete": True, "site": "Default site", "organization": org})
+        conn.execute("UPDATE tenants SET name=?, settings_json=? WHERE id=?", (org, j(t), tenant["id"]))
     (settings.data_dir / "initial-admin.txt").unlink(missing_ok=True)
-    audit(tenant["id"], user["email"], "setup.complete", detail={"organization": payload.organization})
-    return {"ok": True, "organization": payload.organization}
+    audit(tenant["id"], user["email"], "setup.complete", detail={"organization": org})
+    return {"ok": True, "organization": org}
 
 
 @router.get("/onboarding/status")

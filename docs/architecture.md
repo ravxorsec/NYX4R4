@@ -2,7 +2,7 @@
 
 ## 1. Style
 
-NYX4R4 0.1.0 is an API-first, event-driven, modular monolith: one FastAPI process with clear module boundaries, a static browser console, and an optional endpoint agent. The specification's service catalog (30 separately deployable services) is implemented as modules inside one deployable for the minimal profile. The boundaries are kept clean so modules can split into services without interface changes.
+NYXARA is an API-first, event-driven, modular monolith: one FastAPI process with clear module boundaries, a static browser console, and an optional endpoint agent. The specification's service catalog (30 separately deployable services) is implemented as modules inside one deployable for the minimal profile. The boundaries are kept clean so modules can split into services without interface changes.
 
 ## 2. Module map
 
@@ -84,7 +84,7 @@ External content (events, prompts, tool output) is data, never instruction. The 
 
 ## 8. Production topology path
 
-| Topology | 0.1.0 status | Path |
+| Topology | Current status | Path |
 |---|---|---|
 | Single node | Supported | This repository |
 | Split node | Not built | PostgreSQL + ClickHouse + NATS in 0.2 |

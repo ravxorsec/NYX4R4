@@ -63,13 +63,13 @@ def evaluate_host(tenant_id: str, hostname: str, agent_id: str | None = None) ->
                        (j(tags), utcnow(), tenant_id, asset["id"]))
             auto_remediated.append({"check": "asset_tag", "detail": "Added the endpoint-managed tag."})
             add("asset_tag", "informational", "auto_remediated", "Host was tagged as endpoint-managed.",
-                "Fixed automatically by NYX4R4.")
+                "Fixed automatically by NYXARA.")
         if not asset["site"]:
             db.execute("UPDATE assets SET site=?, updated_at=? WHERE tenant_id=? AND id=?",
                        ("auto-detected", utcnow(), tenant_id, asset["id"]))
             auto_remediated.append({"check": "site", "detail": "Filled the empty site as auto-detected."})
             add("site", "low", "auto_remediated", "Site was empty and was set to auto-detected.",
-                "Fixed automatically by NYX4R4.")
+                "Fixed automatically by NYXARA.")
         ip = str(asset["ip"] or "")
         if not ip:
             add("ip_address", "medium", "open", "The host did not report an IP address.",
@@ -149,7 +149,7 @@ def _render(report: dict[str, Any], tenant_id: str) -> str:
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     lines = [
         f"# Host onboarding posture report — {_escape(report['hostname'])}", "",
-        f"_RAVXOR NYX4R4 · {_escape(tenant.get('name'))} · {now}_", "",
+        f"_RAVXOR NYXARA · {_escape(tenant.get('name'))} · {now}_", "",
         f"- **Posture:** {report['posture'].upper()}",
         f"- **Severity:** {report['severity']}",
         f"- **Open issues:** {report['open_issues']}",

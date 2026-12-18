@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 import sqlite3
-import uuid
+import tempfile
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,8 +37,11 @@ def create_backup(created_by: str = "scheduler", *, keep: int | None = None) -> 
     dest = folder / name
     if dest.exists():
         raise FileExistsError("backup with this timestamp already exists; retry in a second")
-    tmp_db = folder / f".tmp-{uuid.uuid4().hex}.db"
-    try:
+    # Build in a private directory on the same filesystem. Readers and retention
+    # only see a complete archive, even if a second worker starts at the same time.
+    with tempfile.TemporaryDirectory(dir=folder) as work:
+        tmp_db = Path(work) / "snapshot.db"
+        staged = Path(work) / "snapshot.zip"
         src = sqlite3.connect(str(settings.db_path))
         dst = sqlite3.connect(str(tmp_db))
         try:
@@ -47,29 +50,33 @@ def create_backup(created_by: str = "scheduler", *, keep: int | None = None) -> 
             dst.close()
             src.close()
         files: dict[str, str] = {}
-        with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
-            zf.write(tmp_db, "nyx4r4.db")
-            files["nyx4r4.db"] = sha256_file(tmp_db)
-            secret = settings.data_dir / "secret.key"
-            if secret.exists():
-                zf.write(secret, "secret.key")
-                files["secret.key"] = sha256_file(secret)
+        with zipfile.ZipFile(staged, "x", zipfile.ZIP_DEFLATED) as zf:
+            def add_file(path: Path, name: str) -> None:
+                digest = hashlib.sha256()
+                with path.open("rb") as src_file, zf.open(name, "w", force_zip64=True) as entry:
+                    for chunk in iter(lambda: src_file.read(1 << 20), b""):
+                        digest.update(chunk)
+                        entry.write(chunk)
+                files[name] = digest.hexdigest()
+
+            add_file(tmp_db, "nyx4r4.db")
+            for name_in_data in ("secret.key", "network.json"):
+                item = settings.data_dir / name_in_data
+                if item.is_file() and not item.is_symlink():
+                    add_file(item, name_in_data)
             for sub in ("reports", "evidence"):
                 base = settings.data_dir / sub
-                if base.exists():
+                if base.is_dir() and not base.is_symlink():
                     for path in sorted(base.rglob("*")):
-                        if path.is_file() and path.stat().st_size <= 20 * 1024 * 1024:
-                            arc = f"{sub}/{path.relative_to(base).as_posix()}"
-                            zf.write(path, arc)
-                            files[arc] = sha256_file(path)
-            manifest = {"product": "RAVXOR NYX4R4", "version": __version__, "created_at": utcnow(),
+                        if not path.is_symlink() and path.is_file():
+                            add_file(path, f"{sub}/{path.relative_to(base).as_posix()}")
+            manifest = {"product": "RAVXOR NYXARA", "version": __version__, "created_at": utcnow(),
                         "created_by": created_by, "files": files,
                         "note": "Contains tenant data and the application secret. Encrypt before moving off host."}
             zf.writestr("manifest.json", json.dumps(manifest, indent=2))
-    finally:
-        tmp_db.unlink(missing_ok=True)
-    os.chmod(dest, 0o600)
-    digest = sha256_file(dest)
+        os.chmod(staged, 0o600)
+        digest = sha256_file(staged)
+        os.link(staged, dest)
     removed = prune_backups(keep if keep is not None else settings.backup_keep)
     return {"name": name, "size": dest.stat().st_size, "sha256": digest, "pruned": removed,
             "note": "Encrypt this archive before copying it off the host."}
@@ -89,12 +96,16 @@ def prune_backups(keep: int) -> list[str]:
     return removed
 
 
-def list_backups(limit: int = 50) -> list[dict[str, Any]]:
+def list_backups(limit: int | None = 50) -> list[dict[str, Any]]:
     folder = settings.backup_dir
     items = []
     if folder.exists():
         for path in sorted(folder.glob("nyx4r4-backup-*.zip"), reverse=True)[:limit]:
-            stat = path.stat()
+            try:
+                stat = path.stat()
+            except FileNotFoundError:
+                # A retention task can remove an archive between glob and stat.
+                continue
             items.append({"name": path.name, "size": stat.st_size,
                           "created_at": datetime.fromtimestamp(stat.st_mtime, timezone.utc)
                           .replace(microsecond=0).isoformat().replace("+00:00", "Z")})

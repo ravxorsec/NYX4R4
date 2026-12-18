@@ -1,7 +1,7 @@
 """Automatic artifact import: format detection, shared ingest, and drop folder.
 
 One code path serves the API route, the MCP tool, the CLI, and the scheduled
-drop folder. Every import is parse-only: NYX4R4 never runs the source tool.
+drop folder. Every import is parse-only: NYXARA never runs the source tool.
 """
 from __future__ import annotations
 

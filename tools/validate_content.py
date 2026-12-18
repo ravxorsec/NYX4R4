@@ -5,6 +5,8 @@ Exit code 0 when all checks pass.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -57,6 +59,32 @@ def main() -> int:
             checked += 1
             if not candidate.exists():
                 errors.append(f"broken link in {md.relative_to(ROOT)}: {target}")
+
+    # Pages links to repository documents via absolute GitHub URLs.
+    site = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+    prefix = "https://github.com/ravxorsec/NYX4R4/blob/main/"
+    ids = re.findall(r'\bid="([^"]+)"', site)
+    if len(ids) != len(set(ids)):
+        errors.append("duplicate HTML id in docs/index.html")
+    for target in re.findall(r'(?:href|src)="([^"]+)"', site):
+        if target.startswith("#"):
+            valid = target[1:] in ids
+        elif target.startswith(prefix):
+            valid = (ROOT / target[len(prefix):].split("#")[0]).is_file()
+        elif target.startswith("https://"):
+            continue
+        else:
+            valid = (ROOT / "docs" / target).is_file()
+        checked += 1
+        if not valid:
+            errors.append(f"broken site link: {target}")
+    styles = re.findall(r"<style>(.*?)</style>", site, re.S)
+    if not styles:
+        errors.append("missing site stylesheet")
+    for style in styles:
+        digest = base64.b64encode(hashlib.sha256(style.encode()).digest()).decode()
+        if f"'sha256-{digest}'" not in site:
+            errors.append(f"refresh the site style-src hash to 'sha256-{digest}'")
     print(f"Links checked: {checked}")
 
     # Required documents from the manual specification.

@@ -26,6 +26,7 @@
 | `NYX4R4_RED_CAPABILITY_PACK` | `0` | Enable the red-mode gate (still needs role + authorisation) |
 | `NYX4R4_SCHEDULER` | on in `serve` | Set `0` to disable the maintenance thread |
 | `NYX4R4_MAINTENANCE_INTERVAL` | `300` | Seconds between maintenance runs |
+| `NYX4R4_CHECK_UPDATES` | `1` online, `0` with offline installer | Scheduled GitHub release checks |
 | `NYX4R4_BACKUP_DIR` | `data/backups` | Where backup zips are written |
 | `NYX4R4_OLLAMA_URL`, `NYX4R4_LLM_MODEL` | `http://127.0.0.1:11434`, empty | Optional local AI runtime. A model can also be set per tenant in the console |
 
@@ -65,7 +66,7 @@ Rules: high-impact SOAR steps need an approver who is not the requester. Only a 
 
 See `docs/runbooks/backup-restore.md`. Short form: stop the service (or use the SQLite online backup API), copy `nyx4r4.db`, `secret.key`, and `evidence/` to encrypted storage. Test a restore quarterly.
 
-## 7. Updates (0.1.0: manual, verified)
+## 7. Verified updates
 
 1. Read the release notes and changelog; check breaking changes and migrations.
 2. Back up first (`docs/runbooks/backup-restore.md`).

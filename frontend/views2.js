@@ -1,4 +1,4 @@
-/* NYX4R4 console views — assets, identities, intel, hunting, detections, SOAR, AI, DLP */
+/* NYXARA console views — assets, identities, intel, hunting, detections, SOAR, AI, DLP */
 (function () {
   'use strict';
   const N = window.N; const V = N.views;
@@ -386,13 +386,13 @@ response: Check the parent process, then review what the process did.
               <button class="btn tiny" id="ai-test">Test connection</button><button class="btn tiny ghost" id="ai-pull">Pull model</button></div>
             <p class="hint-inline" style="margin-top:8px">Optional and free. The default endpoint is local (127.0.0.1:11434). No prompt leaves the host unless an administrator changes it. AI output is a suggestion and cannot run actions.</p></div>
           <div class="card"><div class="spread"><h3>AI agent access (MCP)</h3><span class="chip cyan mono">POST /mcp</span></div>
-            <p class="small muted">AI agents that speak MCP can call NYX4R4 tools with a scoped key. Read-only by default. Every call is audited.</p>
+            <p class="small muted">AI agents that speak MCP can call NYXARA tools with a scoped key. Read-only by default. Every call is audited.</p>
             <div id="mcp-info"><p class="small muted">Loading MCP surface…</p></div>
             <div class="row" style="margin-top:8px"><button class="btn tiny primary" id="mcp-token-read">New read-only token</button>
               <button class="btn tiny" id="mcp-token-write">New read+write token</button></div>
             <div id="mcp-token-out" style="margin-top:8px"></div>
             <div id="mcp-calls" style="margin-top:10px"></div></div>
-          <div class="card"><h3>Ask NYX4R4</h3>
+          <div class="card"><h3>Ask NYXARA</h3>
             <p class="small muted">Ask about the current posture or a specific alert. The answer uses only stored facts and is audit-logged.</p>
             <textarea id="ask-q" placeholder="Which hosts have the highest risk right now?"></textarea>
             <button class="btn primary" id="ask-go" style="margin-top:8px">Ask</button>
@@ -459,7 +459,7 @@ response: Check the parent process, then review what the process did.
         infoEl.innerHTML = `<div class="spread small"><span class="muted">Transport</span><span class="mono">${esc(info.transport)} · ${esc(info.protocols[0])}</span></div>
           <div class="spread small"><span class="muted">Auth</span><span class="small">${esc(info.auth)}</span></div>
           <div class="small" style="margin-top:4px"><span class="muted">Tools:</span> ${info.tools.map((t) => `<span class="chip">${esc(t.name)}</span>`).join(' ')}</div>
-          <p class="hint-inline" style="margin-top:6px">NYX4R4 never runs security tools for an agent. Desktop clients use the stdio bridge <span class="mono">agent/nyx4r4_mcp_stdio.py</span>.</p>`;
+          <p class="hint-inline" style="margin-top:6px">NYXARA never runs security tools for an agent. Desktop clients use the stdio bridge <span class="mono">agent/nyx4r4_mcp_stdio.py</span>.</p>`;
         const calls = await api('/mcp/calls');
         callsEl.innerHTML = calls.calls.length ? `<p class="small muted">Recent MCP calls</p><div class="table-wrap"><table><thead><tr><th>Agent</th><th>Tool</th><th>Verdict</th><th>When</th></tr></thead><tbody>
           ${calls.calls.slice(0, 8).map((c) => `<tr><td class="small">${esc(c.agent_name)}</td><td class="small mono">${esc(c.tool || '—')}</td>
@@ -638,13 +638,13 @@ response: Check the parent process, then review what the process did.
   // ---------------- artifact import ----------------
   V.artifacts = { title: 'Artifact import', async render(root) {
     const data = await api('/artifacts/tools');
-    root.innerHTML = N.pageHead('Artifact import', 'Turn captured output from 21 security tools into events: nmap, Wireshark, tcpdump, Zeek, Suricata, Snort, OSSEC/Wazuh, Security Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, and Metasploit. NYX4R4 parses files; it never runs these tools.') + `
+    root.innerHTML = N.pageHead('Artifact import', 'Turn captured output from 21 security tools into events: nmap, Wireshark, tcpdump, Zeek, Suricata, Snort, OSSEC/Wazuh, Security Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, and Metasploit. NYXARA parses files; it never runs these tools.') + `
       <div class="split"><div class="card"><h3>Import output</h3>
         <div class="grid cols-2">
           <div><label>Tool / format</label><select id="art-tool">${data.tools.map((t) => `<option value="${esc(t.tool)}"${t.tool === 'auto' ? ' selected' : ''}>${esc(t.tool)} — ${esc(t.description)}</option>`).join('')}</select>
             <label>Target label (optional)</label><input id="art-target" placeholder="host or file name for attribution">
             <label>Load a file</label><input id="art-file" type="file">
-            <p class="hint-inline">Auto-detect is the default: paste or load any supported output and NYX4R4 picks the parser. Limit 2 MB and 500 events per import. Only import logs from systems you own or are authorised to test.</p></div>
+            <p class="hint-inline">Auto-detect is the default: paste or load any supported output and NYXARA picks the parser. Limit 2 MB and 500 events per import. Only import logs from systems you own or are authorised to test.</p></div>
           <div><label>Captured output</label><textarea id="art-content" placeholder="Paste tool output here…" style="min-height:180px" class="mono"></textarea></div>
         </div>
         <button class="btn primary" id="art-go" style="margin-top:10px">Parse and ingest</button>

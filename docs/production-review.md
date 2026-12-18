@@ -1,0 +1,30 @@
+# NYXARA 1.1 development review
+
+**Disposition — evaluation only.** This tree supersedes the local working copy described in the [earlier verification report](VERIFICATION.md). It does not change the contents or terms of historical release archives.
+
+## Run and check
+
+Use the [Linux quick start](../README.md#quick-start-on-linux) on a disposable machine. Keep the default loopback listener. Use [the enrollment guide](../agent/collector/README.md) for the optional Go inventory collector and [syslog setup](syslog.md) for trusted relays. Start with the [user manual](user-manual.md) and [incident runbook](runbooks/incident-response.md).
+
+- `GET /healthz` checks liveness. `GET /readyz` returns 503 if the tenant database cannot be queried or the data volume has less than 512 MiB free. This is an emergency threshold. Reserve space for retention and a full restore before use.
+- Monitor `nyx4r4_disk_free_bytes`, the syslog queue depth and capacity, and changes in per-reason drop counters at `/api/metrics`. Ingest counts now include all committed event sources. Queue depth and capacity are instantaneous gauges. Restrict metrics at the proxy.
+- Seven additional playbooks create a case and send a triage instruction for unusual travel, cloud exposure, exfiltration, credential compromise, ransomware, MCP drift and shadow AI. Review the preview before execution. They only coordinate investigation.
+- For a passive OT evaluation, use a local relay receiving existing device logs. Do not install endpoint software on controllers or transmit test traffic to industrial networks. Review asset enrichment and offline inventory with the operator. OT safety validation and automated CVE matching are outside this build.
+
+## Migration and recovery
+
+The product name changes to RAVXOR NYXARA. The repository URL, `nyx4r4` service, module, data paths, environment prefix and endpoint identifiers stay stable. No migration to another engine is automatic. Keep a verified version-matched snapshot of application, database, evidence, keys and configuration. Use the [restore runbook](runbooks/backup-restore.md) on an isolated host before attempting an upgrade. Never point an older server at a newer database. Do not use the unsigned updater to promote a production build.
+
+## Release gates
+
+| Area | Remaining evidence or implementation |
+|---|---|
+| Storage and scale | SQLite is for evaluation. PostgreSQL, ClickHouse, replicated messaging, durable server queues, encrypted storage, HA, Helm, tenant restore and MSSP isolation assurance remain open. |
+| Identity and fleet | Mandatory MFA enforcement, federation, managed mTLS enrollment, certificate rotation, kernel sensors, tamper resistance, signed policy, reliable deduplication and fleet upgrades remain open. |
+| Detection and response | Existing YAML subsets, imported artifacts and local response state have limited scope. No full EDR, live cloud connectors, CSPM/CWPP suite, autonomous AI workforce or external containment guarantee. |
+| Protection | Isolate the deployment. The hash chain needs external anchoring. Separate high-impact changes from automated modes. No offensive execution pack, credential capture or phishing delivery. |
+| Quality | Accessibility conformance, sustained latency and availability, recovery targets, independent review, container and infrastructure scans, disaster drills and live provider testing are outstanding. |
+| Supply chain | Require independent SBOM review, signing identity, image verification, offline trust roots, staged atomic installs and tested rollback. A checksum alone cannot establish provenance. |
+| Cryptography | Inventory TLS clients and certificate lifetimes first. Pilot provider-supported hybrid handshakes and standardized signatures in an isolated compatibility matrix. Keep classical interoperability and a documented rollback. No post-quantum guarantee. |
+
+This branch is a development candidate. A historical v1.0.0 already exists in this repository. Creating a lower production tag would mislead update clients. Keep the pull request unmerged until reviewers have evaluated the gaps.

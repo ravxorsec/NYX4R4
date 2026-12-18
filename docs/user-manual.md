@@ -1,4 +1,4 @@
-# RAVXOR NYX4R4 — User manual
+# RAVXOR NYXARA — User manual
 
 This manual is for administrators and analysts. Each chapter gives the purpose, who it is for, what you need, the steps, the expected result, common mistakes, safety notes, and related chapters. The same guidance is available in the console under **Manual**.
 
@@ -6,11 +6,11 @@ Conventions: **Bold** is a console label. `Code` is a value or command. Times ar
 
 ---
 
-## 1. Welcome to RAVXOR NYX4R4
+## 1. Welcome to RAVXOR NYXARA
 
 **Purpose:** Understand what the platform does and what it does not do.
 **Audience:** Everyone.
-NYX4R4 collects security events, normalises them, detects patterns, scores risk with an explanation, and helps you investigate and respond with typed, audited actions. It includes AI/MCP oversight, purple-team coverage, and a gated red mode. It does not claim to be unhackable or complete; `docs/VERIFICATION.md` lists current limits.
+NYXARA collects security events, normalises them, detects patterns, scores risk with an explanation, and helps you investigate and respond with typed, audited actions. It includes AI/MCP oversight, purple-team coverage, and a gated red mode. It does not claim to be unhackable or complete; `docs/VERIFICATION.md` lists current limits.
 **Expected result:** You know that Blue mode is the default, that no telemetry leaves your server, and that every high-impact action needs approval.
 **Related:** 2, 3, 27, 28.
 
@@ -25,7 +25,7 @@ NYX4R4 collects security events, normalises them, detects patterns, scores risk 
 - **Playbook:** a SOAR workflow of typed actions.
 - **Run:** one execution of a playbook (dry-run or real).
 - **AI-BOM:** the inventory of models, agents, and tools.
-- **MCP:** Model Context Protocol; a standard way for AI agents to call tools. NYX4R4 keeps an allowlist of servers.
+- **MCP:** Model Context Protocol; a standard way for AI agents to call tools. NYXARA keeps an allowlist of servers.
 - **Mode:** Blue (defensive, default), Purple (coverage and safe emulation planning), Red (authorised testing, disabled).
 **Common mistakes:** Calling a rule an alert, or assuming a dry run changes something.
 **Related:** 14, 18, 19.
@@ -45,17 +45,17 @@ Minimal: 4 CPU, 8 GB RAM, 50 GB disk, Linux with systemd, Python 3.11+. Standard
 **Audience:** Administrators with sudo.
 **Prerequisites:** The repository and port 9999 free.
 1. `git clone https://github.com/ravxorsec/NYX4R4.git && cd NYX4R4`
-2. `sudo ./install.sh` (options: `--port`, `--profile`, `--no-tls`, `--offline`, `--no-ai`, `--loopback`, `--check`). By default it listens on `0.0.0.0` for LAN agents and installs Ollama with a small model.
+2. `sudo ./install.sh` (options: `--port`, `--profile`, `--no-tls`, `--offline`, `--no-ai`, `--loopback`, `--lan`, `--check`). By default it listens on `127.0.0.1` and installs Ollama with a small model.
 3. Read the change summary. The installer creates the `nyx4r4` user, `/opt/nyx4r4`, `/var/lib/nyx4r4`, a virtual environment, a certificate, `/etc/nyx4r4.env`, the database, and a systemd service.
 4. Wait for the health check.
 **Expected result:** The console URL and the one-time password appear. `systemctl status nyx4r4` is active.
 **Common mistakes:** Running without sudo; using an occupied port; browsing `http://` while TLS is on.
-**Safety:** The default bind is `0.0.0.0` so LAN agents can connect. On an untrusted LAN, enable the IP allowlist in Settings → Network, use TLS, and choose `--loopback` if you do not need agents on other hosts.
+**Safety:** Use `--lan` for remote agents over TLS. On an untrusted LAN, enable the IP allowlist in Settings → Network, use TLS, and choose `--loopback` if you do not need agents on other hosts.
 **Related:** 6, 7, 30.
 
 ## 5. Windows installation
 
-**Purpose:** Run NYX4R4 from a Windows workstation for evaluation.
+**Purpose:** Run NYXARA from a Windows workstation for evaluation.
 **Audience:** Administrators evaluating the platform.
 **Prerequisites:** WSL2 with an Ubuntu distribution, or Docker Desktop.
 1. In WSL2, follow Chapter 4. The console is reachable at `https://localhost:9999`.
@@ -68,11 +68,11 @@ Minimal: 4 CPU, 8 GB RAM, 50 GB disk, Linux with systemd, Python 3.11+. Standard
 
 **Purpose:** Install without internet access.
 **Audience:** Administrators in restricted networks.
-**Prerequisites:** A connected machine with the same Python major version and the repository.
+**Prerequisites:** A connected machine with the same OS, architecture and Python major and minor version and the repository.
 1. On the connected machine: `bash deploy/make_offline_bundle.sh`.
 2. Record the checksum of `SHA256SUMS`.
-3. Copy the bundle to the target host and run `sha256sum -c SHA256SUMS`.
-4. Unpack and run `sudo ./nyx4r4-offline-*/install.sh --offline <bundle-dir>`.
+3. Copy and extract the bundle. In the extracted directory compare the SHA256SUMS digest to the recorded value and run `sha256sum -c SHA256SUMS`.
+4. Run `sudo ./install.sh --offline .` in that directory.
 **Expected result:** Same as Chapter 4, with no network access. The running service makes no outbound calls.
 **Common mistakes:** Skipping checksum verification; mismatched Python versions.
 **Safety:** Verify checksums before installing; a tampered bundle is a supply-chain risk.
@@ -140,7 +140,8 @@ Top bar: mode switch, global search (press `/`), user, sign out.
 
 **Purpose:** Send syslog, firewall, proxy, or DNS metadata.
 **Audience:** Administrators.
-In 0.1.0 there is no syslog listener. Use a forwarder that posts JSON to `/api/ingest` with an API key. Field aliases: `src_ip`, `dst_ip`, `dns`, `action`, `hostname`, `username`, `process`, `path`, `event_type`. Example body: `{"source":"fw","events":[{"event_type":"network_connection","data":{"src_ip":"10.0.0.5","dst_ip":"203.0.113.9","dst_port":443}}]}`.
+
+For the current branch, configure the optional [UDP and TCP syslog listener](syslog.md) on a trusted network. For v1.0.0 or authenticated forwarding, use a forwarder that posts JSON to `/api/ingest` with an API key. Field aliases: `src_ip`, `dst_ip`, `dns`, `action`, `hostname`, `username`, `process`, `path`, `event_type`. Example body: `{"source":"fw","events":[{"event_type":"network_connection","data":{"src_ip":"10.0.0.5","dst_ip":"203.0.113.9","dst_port":443}}]}`.
 **Expected result:** Events appear under category network with normalised fields.
 **Common mistakes:** Sending an array without the `events` wrapper; using a revoked key.
 **Safety:** Do not send full packet payloads; keep to metadata.
@@ -148,9 +149,9 @@ In 0.1.0 there is no syslog listener. Use a forwarder that posts JSON to `/api/i
 
 ## 12. Connecting cloud accounts
 
-**Purpose:** Bring cloud audit and configuration events into NYX4R4.
+**Purpose:** Bring cloud audit and configuration events into NYXARA.
 **Audience:** Administrators.
-Direct cloud connectors are not built in 0.1.0. Export events (for example CloudTrail via a small forwarder) and post them as `event_type: "cloud_audit"` with `provider`, `action`, `outcome`, and `account` fields. The rule `nyx-1014` detects public ACL changes.
+Direct cloud connectors are unavailable. Export events (for example CloudTrail via a small forwarder) and post them as `event_type: "cloud_audit"` with `provider`, `action`, `outcome`, and `account` fields. The rule `nyx-1014` detects public ACL changes.
 **Expected result:** Cloud events appear with category `unknown` unless mapped; use `event.category` in data or a short alias mapping.
 **Common mistakes:** Sending credentials in event data; use short-lived read-only exports.
 **Safety:** Store cloud keys in the forwarder's secret store, never in event payloads.
@@ -291,7 +292,7 @@ Cloud posture is limited to rules over cloud audit events you send (for example 
 **Purpose:** Collect evidence for control frameworks.
 **Audience:** Compliance auditor.
 **Compliance** shows NIST CSF 2.0, ISO/IEC 27001:2022, NIST SP 800-53 r5, CIS Controls v8, SOC 2, GDPR, HIPAA, and PCI DSS mappings with live evidence and status (`supported` or `partial`).
-**Expected result:** Each control shows what in NYX4R4 supports it, or a truthful partial.
+**Expected result:** Each control shows what in NYXARA supports it, or a truthful partial.
 **Common mistakes:** Presenting this view as a certificate; it is an evidence aid only.
 **Related:** 29, `docs/architecture.md`.
 
@@ -311,7 +312,7 @@ Blue is the default. All defensive features are on; no offensive features exist.
 2. **Purple team** shows coverage (covered, partial, gap) from published rules mapped to ATT&CK techniques.
 3. Select techniques, write the authorised scope statement, choose **Generate plan**.
 4. Run the checklist with your own approved tooling inside the scope; record outcomes in a case.
-**Expected result:** A reviewed plan with safe actions, expected telemetry, mapped detections, and cleanup steps. Nothing executes from NYX4R4.
+**Expected result:** A reviewed plan with safe actions, expected telemetry, mapped detections, and cleanup steps. Nothing executes from NYXARA.
 **Common mistakes:** Treating "covered" as proof; planning without a scope (refused).
 **Safety:** Non-destructive only; synthetic data only; stop on production impact.
 **Related:** 18, 28, `docs/red-team-safety.md`.
@@ -393,8 +394,8 @@ Read `docs/troubleshooting.md` for symptoms: console down, sign-in, CSRF, ingest
 
 ## 36. FAQ
 
-**Is there a paid tier required to run NYX4R4?** No. The core has no paid dependency.
-**Does NYX4R4 send data to Ravxor?** No, not by default. No outbound call is made.
+**Is there a paid tier required to run NYXARA?** No. The core has no paid dependency.
+**Does NYXARA send data to Ravxor?** Core logs stay local by default. Online installations check GitHub weekly for releases. Set `NYX4R4_CHECK_UPDATES=0` and restart the service to disable scheduled checks.
 **Can I use it without the agent?** Yes. Send events to the API.
 **Does it score alerts with AI?** No. Scoring is deterministic and explainable.
 **Can I run it on Windows?** Server: WSL2 or Docker. Agent: Linux-first.
@@ -432,8 +433,8 @@ checks off per tenant in Behavior or Settings. Existing tests explain the exact 
 nmap, Wireshark/tshark, tcpdump, Zeek (Bro), Suricata, Snort, OSSEC/Wazuh, Security Onion,
 Splunk, ELK Stack, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo Sandbox, Velociraptor,
 Autopsy, Ghidra, and Metasploit — then sends the result through the normal pipeline.
-NYX4R4 does not run these tools. See [tool-integrations.md](tool-integrations.md).
-The default format is **auto**: paste or load any supported export and NYX4R4 picks the
+NYXARA does not run these tools. See [tool-integrations.md](tool-integrations.md).
+The default format is **auto**: paste or load any supported export and NYXARA picks the
 parser, then shows the detected tool and confidence. You can also copy an export file into
 `/var/lib/nyx4r4/import` (the **drop folder**). The scheduler imports it on the next
 maintenance pass and moves it to `done/` (with a result file) or `failed/` (with the error).
@@ -449,7 +450,7 @@ token there. Read [mcp.md](mcp.md) for client configuration and the stdio bridge
 
 **Optional local AI.** In AI & MCP, set a local model name (for example
 `qwen2.5:3b-instruct`), save it, and test the connection. If Ollama is not installed, run
-`deploy/setup-ai.sh`. Then use **Explain with AI** in an alert, or **Ask NYX4R4**. Without
+`deploy/setup-ai.sh`. Then use **Explain with AI** in an alert, or **Ask NYXARA**. Without
 a model, a deterministic summary still appears. Answers are suggestions; they cannot run
 actions, and every call is audit-logged. Local CPU models can take 30–120 seconds.
 
@@ -476,7 +477,7 @@ API key scopes are now enforced: an MCP-only key cannot call ingest routes.
 or macOS, paste a single-use enrollment token, and the server builds a per-host installer
 with its auto-detected URL. Tokens bind to one host; static mode pins the host IP and
 dynamic mode accepts an IP change. Enrollment runs an automatic host posture check and
-saves a `host_onboarding` report. The installer binds LAN by default, installs Ollama
+saves a `host_onboarding` report. The installer binds to loopback by default, installs Ollama
 unless `--no-ai`, and Settings → Network manages LAN reachability, IP allowlist CIDRs,
 and the agent server URL. The top bar has **Displays** (open any view or preset wall in a
 separate window in presentation mode) and a bell for alert sound; a telemetry strip shows

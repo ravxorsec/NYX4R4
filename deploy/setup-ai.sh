@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Optional helper: install a free local AI runtime (Ollama) and pull a small model.
-# NYX4R4 works without any model. This script is opt-in and makes outbound network
+# NYXARA works without any model. This script is opt-in and makes outbound network
 # calls to install Ollama and download the model. Run it only if you want local AI.
 #
 # Usage: ./deploy/setup-ai.sh [model]
@@ -41,10 +41,10 @@ curl -fsS http://127.0.0.1:11434/api/tags | python3 -c 'import json,sys; d=json.
 
 cat <<EOF
 
-Next steps in the NYX4R4 console:
+Next steps in the NYXARA console:
   1. Open AI & MCP (or Settings) and enter model: ${MODEL}
   2. Click "Save model" and then "Test connection".
-  3. Use "Explain with AI" on any alert, or "Ask NYX4R4".
+  3. Use "Explain with AI" on any alert, or "Ask NYXARA".
 
 Server-wide defaults can also be set in /etc/nyx4r4.env:
   NYX4R4_OLLAMA_URL=http://127.0.0.1:11434

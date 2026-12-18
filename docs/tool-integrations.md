@@ -1,6 +1,6 @@
 # Tool integrations and artifact analysis
 
-RAVXOR NYX4R4 does not run security tools. It **parses output you already have**
+RAVXOR NYXARA does not run security tools. It **parses output you already have**
 from 21 tools and turns it into events. The normal pipeline then applies
 normalisation, asset and identity enrichment, detection rules, risk scoring,
 threat-intel matching, and the alert queue.
@@ -139,7 +139,7 @@ Default detection is covered by tests for every supported tool format
 - Value: `hids_alert` events. Rule `nyx-1026` fires at level 10 or higher.
   Host-level rules (SSH brute force, file integrity, rootkit) now appear beside
   network detections.
-- Limits: OSSEC decoder internals are not re-run; NYX4R4 reads the alert text.
+- Limits: OSSEC decoder internals are not re-run; NYXARA reads the alert text.
 
 **Security Onion** (`security_onion`)
 - Capture: a **Hunt** export (CSV or JSON) from the Security Onion console, or
@@ -186,7 +186,7 @@ Default detection is covered by tests for every supported tool format
   `rule.name`, `rule.level`, `event.dataset`, `file.hash.sha256`, `url.full`,
   `dns.question.name`, `message`. `event.kind: alert` or a rule name gives
   `ids_alert`.
-- Value: ECS field names line up with NYX4R4's normaliser, so enrichment, intel
+- Value: ECS field names line up with NYXARA's normaliser, so enrichment, intel
   matching, and rules apply directly.
 - Limits: export only. No cluster connection. Very large responses are cut at
   500 events.
@@ -284,7 +284,7 @@ Default detection is covered by tests for every supported tool format
   and IPs.
 - Value: `nyx-1022` raises a high alert. Match the time and target to a red
   authorisation record; if none exists, treat the target as compromised.
-- Limits: detection only. NYX4R4 has no Metasploit connector and cannot run
+- Limits: detection only. NYXARA has no Metasploit connector and cannot run
   modules. Import only logs from systems you own or are authorised to test.
 
 ## 3. Anomaly and automatic analysis after import
@@ -295,7 +295,7 @@ Imported events go through the same pipeline as agent events:
    `destination.ip`, `user.name`, `file.hash.sha256`, `url.full`, `dns.question.name`).
 2. **Enrichment**: asset created or updated (host, IP, criticality); identity
    created or updated; asset exposure rating from open ports and services.
-3. **Detection**: 32 bundled rules. Artifact rules: `nyx-1019` to `nyx-1026`; honeypot, AI guardrail, and network rules: `nyx-1027` to `nyx-1032`.
+3. **Detection**: 37 bundled rules. Artifact rules: `nyx-1019` to `nyx-1026`; honeypot, AI guardrail, and network rules: `nyx-1027` to `nyx-1032`.
 4. **UEBA-lite**: new source IP per user, off-hours login, dormant account,
    multi-host fan-out, first-seen process per host, event-rate spike per host,
    plus rare process per host. Imported network and endpoint events can trigger
@@ -370,7 +370,7 @@ Eicar-Test-Signature FOUND
 
 - Parsers are format-specific and rule-based. A changed tool output format may
   need a parser update. Skipped or unmatched input is reported in `notes`.
-- No connector is live: NYX4R4 does not call Splunk, Elasticsearch, Security
+- No connector is live: NYXARA does not call Splunk, Elasticsearch, Security
   Onion, MISP, Any.run, Cuckoo, Velociraptor, OpenVAS, or Velociraptor APIs.
   You export, then import.
 - No tool is executed. No shell action exists.

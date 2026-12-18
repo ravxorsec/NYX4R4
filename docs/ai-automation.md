@@ -1,6 +1,6 @@
 # Local AI automation
 
-NYX4R4 has a local AI automation engine that detects and contains malicious activity locally by default. It runs inside the server after a new alert is stored, and it can also run on open alerts on demand.
+NYXARA has a local AI automation engine that detects and contains malicious activity locally by default. It runs inside the server after a new alert is stored, and it can also run on open alerts on demand.
 
 ## Modes
 
@@ -23,7 +23,7 @@ Admins choose the mode in **AI automation** in the console, or with `PATCH /api/
 
 Indicators come from the alert entity and linked events. Each value is validated before use. Loopback, link-local, multicast and unspecified addresses are always excluded. Other non-global addresses require **Allow blocking private IPs**. Internal asset hostnames are not blocked as domains. A model cannot add targets or actions.
 
-These changes apply inside NYX4R4. Enforcing them on a firewall, endpoint or external identity provider requires a separate integration. Review telemetry sources before enabling protection. A validated address can still belong to an innocent party.
+These changes apply inside NYXARA. Enforcing them on a firewall, endpoint or external identity provider requires a separate integration. Review telemetry sources before enabling protection. A validated address can still belong to an innocent party.
 
 ## Safety controls
 
@@ -49,6 +49,6 @@ Config fields: `enabled` (default true), `mode` (`detect` or `protect`), `min_se
 
 - This engine is deterministic policy code with bounded privileges, not an autonomous agent that writes new rules or scripts.
 - It acts only on indicators present in linked events or the alert entity. It does not collect extra telemetry from endpoints or network devices.
-- Isolation and identity disable change NYX4R4 policy records. The endpoint agent refuses network collection on an isolated host. Identity status does not lock an OS account or a separate identity provider.
+- Isolation and identity disable change NYXARA policy records. The endpoint agent refuses network collection on an isolated host. Identity status does not lock an OS account or a separate identity provider.
 - Domain and email blocking applies to the tenant block list and matching paths. It does not push firewall or mail-gateway rules by itself.
 - The model review is optional. Real model calls need a running local Ollama endpoint and a pulled model. Tests verify the deterministic path and the optional model path with a stub.

@@ -1,6 +1,6 @@
 """Parsers for output from common security tools.
 
-NYX4R4 does NOT execute these tools. It parses artifacts you already have
+NYXARA does NOT execute these tools. It parses artifacts you already have
 (nmap, tcpdump, Wireshark/tshark, Zeek, Suricata, Snort, OSSEC/Wazuh,
 Security Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo,
 Velociraptor, Autopsy, Ghidra, Metasploit) and turns them into events for the
@@ -678,7 +678,7 @@ def _flatten_row(row: dict[str, Any], prefix: str = "", depth: int = 0) -> dict[
 
 
 def _siem_row(row: dict[str, Any], source_tool: str, target: str | None) -> dict[str, Any] | None:
-    """Turn one flattened SIEM/ECS row into a NYX4R4 event. Returns None when empty."""
+    """Turn one flattened SIEM/ECS row into a NYXARA event. Returns None when empty."""
     if not isinstance(row, dict):
         return None
     flat = {str(k).strip().lower(): v for k, v in _flatten_row(row).items() if not isinstance(v, (dict, list))}

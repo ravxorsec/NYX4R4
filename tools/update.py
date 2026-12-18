@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional NYX4R4 updater: check GitHub, ask for SHA256, verify, then apply.
+"""Optional NYXARA updater: check GitHub, ask for SHA256, verify, then apply.
 
 Usage:
   python3 tools/update.py [--asset nyx4r4-1.0.0-source.tar.gz] [--target DIR]
@@ -13,6 +13,8 @@ A mismatch stops the update before any file is written.
 from __future__ import annotations
 
 import argparse
+import os
+import re
 import shutil
 import sys
 import tarfile
@@ -29,9 +31,9 @@ MAX_BYTES = 256 * 1024 * 1024
 
 
 def _download(url: str, dest: Path) -> None:
-    if not url.startswith("https://github.com/"):
+    if not url.startswith(f"https://github.com/{updater.GITHUB_REPO}/releases/download/"):
         raise ValueError("release asset URL is not from github.com")
-    req = urllib.request.Request(url, headers={"User-Agent": f"RAVXOR-NYX4R4/{__version__}"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"RAVXOR-NYXARA/{__version__}"})
     size = 0
     with urllib.request.urlopen(req, timeout=60) as resp, open(dest, "wb") as fh:  # noqa: S310
         while True:
@@ -47,9 +49,20 @@ def _download(url: str, dest: Path) -> None:
 def _safe_members(tar: tarfile.TarFile, base: Path) -> list[tarfile.TarInfo]:
     members = []
     base_resolved = base.resolve()
-    for item in tar.getmembers():
-        if item.issym() or item.islnk() or item.isdev() or item.isfifo():
-            raise ValueError(f"release archive contains an unsafe entry: {item.name}")
+    total = 0
+    seen = set()
+    for item in tar:
+        path = Path(item.name)
+        total += item.size
+        if len(members) >= 10000 or total > MAX_BYTES:
+            raise ValueError("release exceeds extraction limits")
+        if (not (item.isdir() or item.isfile()) or path.is_absolute() or ".." in path.parts
+                or path in seen or item.size < 0):
+            raise ValueError(f"unsafe or duplicate entry: {item.name}")
+        seen.add(path)
+        item.mode = 0o755 if item.isdir() or item.mode & 0o111 else 0o644
+        item.uid = item.gid = None
+        item.uname = item.gname = None
         target = (base / item.name).resolve()
         if base_resolved not in target.parents and target != base_resolved:
             raise ValueError(f"release archive contains a path outside the archive: {item.name}")
@@ -58,6 +71,9 @@ def _safe_members(tar: tarfile.TarFile, base: Path) -> list[tarfile.TarInfo]:
 
 
 def _extract(archive: Path, dest: Path) -> Path:
+    dest.mkdir(parents=True, exist_ok=True)
+    if any(dest.iterdir()):
+        raise ValueError("extraction directory must be empty")
     with tarfile.open(archive, "r:gz") as tar:
         members = _safe_members(tar, dest)
         tar.extractall(dest, members=members)
@@ -68,25 +84,47 @@ def _extract(archive: Path, dest: Path) -> Path:
     return dest
 
 
-def _apply(source: Path, target: Path) -> int:
-    target.mkdir(parents=True, exist_ok=True)
-    copied = 0
+def _plan(source: Path, target: Path) -> list[tuple[Path, Path]]:
+    for required in ("backend/nyx4r4/__init__.py", "frontend/index.html", "requirements.txt"):
+        if not (source / required).is_file():
+            raise ValueError(f"release is missing {required}")
+    if target.is_symlink() or target.resolve() == Path(target.anchor):
+        raise ValueError("choose a dedicated application directory")
+    plan = []
     for item in source.rglob("*"):
         rel = item.relative_to(source)
-        if any(part in (".git", "__pycache__", ".venv", ".pytest_cache") for part in rel.parts):
+        if any(part in (".git", "__pycache__", ".venv", ".pytest_cache", "data", "certs",
+                        ".env", "secret.key", "initial-admin.txt") for part in rel.parts):
             continue
-        out = target / rel
-        if item.is_dir():
-            out.mkdir(parents=True, exist_ok=True)
-        elif item.is_file():
-            out.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(item, out)
-            copied += 1
-    return copied
+        if item.suffix in (".db", ".sqlite", ".sqlite3", ".pem", ".key", ".crt"):
+            continue
+        out = target
+        for part in rel.parts:
+            out = out / part
+            if out.is_symlink():
+                raise ValueError(f"update destination is a symlink: {out}")
+        if out.exists() and (item.is_file() != out.is_file() or item.is_dir() != out.is_dir()):
+            raise ValueError(f"incompatible destination: {out}")
+        if item.is_file():
+            plan.append((item, out))
+    return plan
+
+
+def _apply(plan: list[tuple[Path, Path]]) -> int:
+    for item, out in plan:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=out.parent, delete=False) as tmp:
+            staged = Path(tmp.name)
+        try:
+            shutil.copy2(item, staged)
+            os.replace(staged, out)
+        finally:
+            staged.unlink(missing_ok=True)
+    return len(plan)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Verify and apply a NYX4R4 GitHub release")
+    parser = argparse.ArgumentParser(description="Verify and apply a NYXARA GitHub release")
     parser.add_argument("--asset", default="", help="release asset name (default: source tar.gz)")
     parser.add_argument("--target", default="", help="folder to update (default: /opt/nyx4r4/app or this repo)")
     parser.add_argument("--sha256", default="", help="SHA256 value (asked at the prompt if omitted)")
@@ -95,7 +133,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     print(f"Installed version: {__version__}")
-    release = updater.fetch_release(timeout=10)
+    try:
+        release = updater.fetch_release(timeout=10)
+    except (RuntimeError, ValueError, OSError) as exc:
+        print(f"Release check failed: {exc}", file=sys.stderr)
+        return 1
     tag = str(release.get("tag_name") or "").lstrip("v") or "unknown"
     print(f"Latest GitHub release: {tag}")
     print(f"Release page: {release.get('html_url') or updater.RELEASES_URL}")
@@ -114,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:
     if not asset:
         print("Release asset not found. Available assets: " + ", ".join(names), file=sys.stderr)
         return 2
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*[.]tar[.]gz", chosen_name):
+        print("Select a source tar.gz archive.", file=sys.stderr)
+        return 2
     sums = {}
     sum_asset = next((a for a in assets if a.get("name") == "SHA256SUMS"), None)
     if sum_asset:
@@ -121,7 +166,11 @@ def main(argv: list[str] | None = None) -> int:
             text = updater._fetch_text(str(sum_asset.get("browser_download_url")), timeout=10)
             sums = updater.parse_sha256sums(text)
         except Exception as exc:
-            print(f"Warning: could not read SHA256SUMS: {exc}", file=sys.stderr)
+            print(f"Cannot verify SHA256SUMS: {exc}", file=sys.stderr)
+            return 1
+    if chosen_name not in sums:
+        print("Missing release checksum. Update cancelled.", file=sys.stderr)
+        return 1
     if sums:
         print("SHA256 in release SHA256SUMS:")
         for name, digest in sorted(sums.items()):
@@ -152,21 +201,26 @@ def main(argv: list[str] | None = None) -> int:
         if actual != expected:
             print("SHA256 does not match your input. Update stopped. No files changed.", file=sys.stderr)
             return 1
-        if sums and chosen_name in sums and sums[chosen_name] != actual:
+        if sums[chosen_name] != actual:
             print("SHA256 does not match the GitHub SHA256SUMS file. Update stopped.", file=sys.stderr)
             return 1
         print("SHA256 matched your input" + (" and GitHub SHA256SUMS." if sums else "."))
         try:
             source = _extract(archive, tmp_path / "extract")
-        except (tarfile.TarError, ValueError) as exc:
+        except (tarfile.TarError, ValueError, OSError, EOFError) as exc:
             print(f"Archive rejected: {exc}", file=sys.stderr)
             return 1
-        target = Path(args.target).expanduser().resolve() if args.target else (
+        target = Path(args.target).expanduser().absolute() if args.target else (
             Path("/opt/nyx4r4/app") if Path("/opt/nyx4r4/app").is_dir() else ROOT)
-        if args.dry_run:
-            print(f"Dry run complete. Would update: {target}")
-            return 0
-        copied = _apply(source, target)
+        try:
+            plan = _plan(source, target)
+            if args.dry_run:
+                print(f"Dry run complete. Would update {len(plan)} files in {target}")
+                return 0
+            copied = _apply(plan)
+        except (ValueError, OSError) as exc:
+            print(f"Update stopped: {exc}", file=sys.stderr)
+            return 1
         print(f"Update applied: {copied} files written to {target}")
         print("Restart the service if it is installed as a service: sudo systemctl restart nyx4r4")
         print("Your data folder, database, and certificates were not touched.")

@@ -11,7 +11,7 @@ STDIO_BRIDGE = Path(__file__).resolve().parents[2] / "agent" / "nyx4r4_mcp_stdio
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="nyx4r4", description="RAVXOR NYX4R4 platform services")
+    parser = argparse.ArgumentParser(prog="nyx4r4", description="RAVXOR NYXARA platform services")
     sub = parser.add_subparsers(dest="command")
 
     serve = sub.add_parser("serve", help="start the API and console")
@@ -76,6 +76,11 @@ def serve_command(args: argparse.Namespace) -> int:
         return 2
     if not settings.tls_cert and args.host not in ("127.0.0.1", "localhost", "::1"):
         print("Warning: no TLS certificate configured. Do not send credentials over plain HTTP.")
+    if not 1 <= args.port <= 65535:
+        print("Port must be between 1 and 65535.")
+        return 2
+    # The middleware and agent URL generator must see the actual CLI overrides.
+    settings.host, settings.port = args.host, args.port
     uvicorn.run(
         "nyx4r4.app:app", host=args.host, port=args.port, reload=args.reload,
         ssl_certfile=settings.tls_cert or None, ssl_keyfile=settings.tls_key or None,

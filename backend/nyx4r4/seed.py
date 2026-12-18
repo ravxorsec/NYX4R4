@@ -71,7 +71,7 @@ def _write_initial_password(password: str) -> None:
     path = settings.data_dir / "initial-admin.txt"
     path.parent.mkdir(parents=True, exist_ok=True)
     text = (
-        "RAVXOR NYX4R4 one-time administrator password\n"
+        "RAVXOR NYXARA one-time administrator password\n"
         "Email: admin@nyx4r4.local\n"
         f"Password: {password}\n\n"
         "Log in at the console, change this password immediately, and enrol MFA.\n"

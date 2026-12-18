@@ -38,7 +38,7 @@ If any condition fails, the switch is refused and audited.
 - Reference: authorisation document ID or ticket.
 - Validity: start and expiry.
 
-Keep the signed document itself in your records; NYX4R4 stores the reference.
+Keep the signed document itself in your records; NYXARA stores the reference.
 
 ## 6. Rules of engagement for a test
 

@@ -6,6 +6,8 @@ reachable; enabling LAN reachability is an explicit administrator action.
 """
 from __future__ import annotations
 
+from copy import deepcopy
+from urllib.parse import urlsplit
 import ipaddress
 import json
 import os
@@ -18,9 +20,9 @@ from typing import Any
 
 from .config import settings
 
-_LOCK = threading.Lock()
+_LOCK = threading.RLock()
 _CACHE: dict[str, Any] | None = None
-_CACHE_MTIME: float = 0.0
+_CACHE_KEY = None
 
 DEFAULT_ALLOWED = ["127.0.0.1/32", "::1/128"]
 
@@ -44,7 +46,9 @@ def _validate_cidrs(values: Any) -> list[str]:
     if not isinstance(values, list):
         raise ValueError("allowed_cidrs must be a list")
     clean: list[str] = []
-    for raw in values[:200]:
+    if len(values) > 200:
+        raise ValueError("at most 200 CIDRs are supported")
+    for raw in values:
         text = str(raw).strip()
         if not text:
             continue
@@ -60,42 +64,32 @@ def _validate_cidrs(values: Any) -> list[str]:
 
 def load_config(force: bool = False) -> dict[str, Any]:
     """Read network.json. Bad or missing files fall back to safe defaults."""
-    global _CACHE, _CACHE_MTIME
+    global _CACHE, _CACHE_KEY
     with _LOCK:
         path = _path()
         try:
-            mtime = path.stat().st_mtime
+            stat = path.stat()
+            key = (path, stat.st_mtime_ns, stat.st_ino, settings.host)
+        except FileNotFoundError:
+            return _defaults()
         except OSError:
-            mtime = 0.0
-        if not force and _CACHE is not None and mtime == _CACHE_MTIME:
-            return dict(_CACHE)
+            return {**_defaults(), "lan_enabled": False}
+        if not force and _CACHE is not None and key == _CACHE_KEY:
+            return deepcopy(_CACHE)
         config = _defaults()
-        if path.exists():
-            try:
-                stored = json.loads(path.read_text(encoding="utf-8"))
-            except (ValueError, OSError):
-                stored = {}
-            if isinstance(stored, dict):
-                if isinstance(stored.get("lan_enabled"), bool):
-                    config["lan_enabled"] = stored["lan_enabled"]
-                if isinstance(stored.get("allowlist_enabled"), bool):
-                    config["allowlist_enabled"] = stored["allowlist_enabled"]
-                if stored.get("client_mode") in ("static", "dynamic"):
-                    config["client_mode"] = stored["client_mode"]
-                if isinstance(stored.get("server_url"), str):
-                    config["server_url"] = stored["server_url"].strip()[:300]
-                try:
-                    if "allowed_cidrs" in stored:
-                        config["allowed_cidrs"] = _validate_cidrs(stored["allowed_cidrs"])
-                except ValueError:
-                    pass
+        try:
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(stored, dict) or not isinstance(stored.get("lan_enabled"), bool):
+                raise ValueError("invalid network settings")
+            config = _merge(config, stored)
+        except (ValueError, OSError):
+            config = {**_defaults(), "lan_enabled": False}
         _CACHE = config
-        _CACHE_MTIME = mtime
-        return dict(config)
+        _CACHE_KEY = key
+        return deepcopy(config)
 
 
-def save_config(patch: dict[str, Any]) -> dict[str, Any]:
-    config = load_config(force=True)
+def _merge(config: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
     if "lan_enabled" in patch:
         if not isinstance(patch["lan_enabled"], bool):
             raise ValueError("lan_enabled must be true or false")
@@ -114,16 +108,26 @@ def save_config(patch: dict[str, Any]) -> dict[str, Any]:
         raw_url = patch["server_url"]
         if raw_url is not None and not isinstance(raw_url, str):
             raise ValueError("server_url must be text")
-        url = str(raw_url or "").strip()[:300]
-        if url and not (url.startswith("http://") or url.startswith("https://")):
-            raise ValueError("server_url must start with http:// or https://")
-        if any(ch.isspace() or ord(ch) < 32 for ch in url):
-            raise ValueError("server_url must not contain whitespace or control characters")
-        if url and not url.split("://", 1)[1]:
-            raise ValueError("server_url must include a host")
+        url = str(raw_url or "").strip()
+        if url:
+            if len(url) > 300 or any(ch.isspace() or ord(ch) < 32 or ch == chr(92) for ch in url):
+                raise ValueError("invalid server_url")
+            parsed = urlsplit(url)
+            if (parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username is not None
+                    or parsed.port == 0 or parsed.query or parsed.fragment):
+                raise ValueError("server_url requires an HTTP(S) host without credentials, query or fragment")
         config["server_url"] = url.rstrip("/")
     if config["allowlist_enabled"] and not config["allowed_cidrs"]:
         raise ValueError("allowed_cidrs must contain at least one address when the allowlist is enabled")
+    return config
+
+
+def save_config(patch: dict[str, Any]) -> dict[str, Any]:
+    with _LOCK:
+        return _save(_merge(load_config(force=True), patch))
+
+
+def _save(config: dict[str, Any]) -> dict[str, Any]:
     path = _path()
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -206,7 +210,8 @@ def _parse_ip(host: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None
     if text.startswith("[") and text.endswith("]"):
         text = text[1:-1]
     try:
-        return ipaddress.ip_address(text)
+        addr = ipaddress.ip_address(text)
+        return (addr.ipv4_mapped or addr) if addr.version == 6 else addr
     except ValueError:
         return None
 

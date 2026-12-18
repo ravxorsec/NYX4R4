@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# RAVXOR NYX4R4 installer v1.0.0 (single node, Linux).
+# RAVXOR NYXARA installer v1.0.0 (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
 #        [--offline <bundle-dir>] [--no-tls] [--skip-deps] [--mcp] [--check]
-#        [--no-ai] [--loopback] [--update]
-# Default: listens on 0.0.0.0 for LAN agents and installs Ollama + a small model.
-# Use --loopback for localhost only and --no-ai to skip the local AI runtime.
+#        [--no-ai] [--loopback|--lan] [--update]
+# Default: listens on 127.0.0.1 and installs Ollama + a small model.
+# Use --lan for remote agents over TLS and --no-ai to skip the local AI runtime.
 set -euo pipefail
 
 PORT="${NYX4R4_PORT:-9999}"
@@ -17,7 +17,7 @@ CHECK_ONLY=0
 SKIP_DEPS=0
 WITH_MCP=0
 NO_AI=0
-LOOPBACK=0
+LOOPBACK=1
 UPDATE_ONLY=0
 AI_MODEL="${NYX4R4_LLM_MODEL:-qwen2.5:3b-instruct}"
 DATA_DIR="${NYX4R4_DATA:-/var/lib/nyx4r4}"
@@ -33,13 +33,14 @@ fail() { printf '\033[1;31m[nyx4r4]\033[0m %s\n' "$*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --port) PORT="$2"; shift 2 ;;
-    --profile) PROFILE="$2"; shift 2 ;;
-    --offline) OFFLINE_DIR="$2"; shift 2 ;;
+    --port) [ "$#" -ge 2 ] || fail "--port needs a value"; PORT="$2"; shift 2 ;;
+    --profile) [ "$#" -ge 2 ] || fail "--profile needs a value"; PROFILE="$2"; shift 2 ;;
+    --offline) OFFLINE_DIR="${2:-}"; [ -n "$OFFLINE_DIR" ] || fail "--offline needs a bundle directory"; shift 2 ;;
     --no-tls) NO_TLS=1; shift ;;
     --skip-deps) SKIP_DEPS=1; shift ;;
     --mcp) WITH_MCP=1; shift ;;
     --no-ai) NO_AI=1; shift ;;
+    --lan) LOOPBACK=0; shift ;;
     --loopback) LOOPBACK=1; shift ;;
     --update) UPDATE_ONLY=1; shift ;;
     --check) CHECK_ONLY=1; shift ;;
@@ -52,6 +53,20 @@ if [ "$UPDATE_ONLY" = 1 ]; then
   command -v python3 >/dev/null 2>&1 || fail "python3 is required for --update"
   exec python3 "$SRC_DIR/tools/update.py"
 fi
+
+[[ "$PORT" =~ ^[1-9][0-9]{0,4}$ ]] && (( PORT <= 65535 )) || fail "port must be 1 through 65535"
+[[ "$AI_MODEL" =~ ^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$ ]] || fail "invalid model name"
+[[ "$DATA_DIR" =~ ^/[a-zA-Z0-9._/-]+$ ]] || fail "use an absolute data directory without shell metacharacters"
+[[ "/$DATA_DIR/" != */../* && "/$DATA_DIR/" != */./* ]] || fail "invalid data directory"
+if command -v realpath >/dev/null 2>&1 && realpath -m / >/dev/null 2>&1; then
+  DATA_DIR="$(realpath -m -- "$DATA_DIR")" || fail "cannot resolve data directory"
+fi
+[[ "$DATA_DIR" =~ ^/[a-zA-Z0-9._/-]+$ ]] || fail "invalid resolved data directory"
+[[ "$DATA_DIR" == /*/* ]] || fail "choose a dedicated application data directory"
+case "$DATA_DIR/" in
+  "$APP_DIR/"*|"$VENV_DIR/"*) fail "store data outside the application and virtual environment" ;;
+esac
+if [ "$LOOPBACK" = 0 ] && [ "$NO_TLS" = 1 ]; then fail "--lan requires TLS"; fi
 
 # ---------------------------------------------------------------- detect system
 say "Inspecting system…"
@@ -101,7 +116,7 @@ cat <<EOF
   Python:    ${PYVER}
   Port ${PORT}: $([ "$PORT_FREE" = 1 ] && echo free || echo IN USE)
   Bind:      ${BIND_HOST}:${PORT} (LAN IP: ${LAN_IP})
-  Local AI:  $([ "$NO_AI" = 1 ] && echo "skipped (--no-ai)" || echo "Ollama + ${AI_MODEL} (default)")
+  Local AI:  $([ "$NO_AI" = 1 ] || [ -n "$OFFLINE_DIR" ] && echo "skipped (--no-ai or offline)" || echo "Ollama + ${AI_MODEL} (default)")
 EOF
 
 if [ "$PROFILE" = "" ]; then
@@ -114,6 +129,12 @@ say "Selected profile: ${PROFILE} (minimal needs 4 CPU/8 GB/50 GB; standard 8/16
 [ "$CPU" -ge 4 ] || warn "Fewer than 4 CPU cores: expect lower ingest throughput."
 [ "$MEM_MB" -ge 7500 ] || warn "Less than 8 GB RAM: expect slower searches."
 [ "$FREE_GB" -ge 10 ] || warn "Less than 10 GB free disk: retention will fill it quickly."
+
+if [ -n "$OFFLINE_DIR" ]; then
+  [ -d "$OFFLINE_DIR/wheels" ] && [ -f "$OFFLINE_DIR/SHA256SUMS" ] || fail "offline bundle needs wheels and SHA256SUMS"
+  (cd "$OFFLINE_DIR" && sha256sum -c SHA256SUMS >/dev/null) || fail "offline bundle checksum verification failed"
+  SKIP_DEPS=1
+fi
 
 if [ "$CHECK_ONLY" = 1 ]; then
   say "Check complete. No changes were made."
@@ -136,8 +157,8 @@ The installer will now:
   9. Schedule a daily backup (02:30) with retention (NYX4R4_BACKUP_KEEP, default 14).
  10. Wait for /healthz, then print the console URL and the one-time administrator password.
 The running service makes no outbound call for core functions. Local AI uses only 127.0.0.1.
-LAN agents can reach the console on ${LAN_IP}:${PORT}; set an IP allowlist in Settings → Network.
-Use --loopback for localhost only, --offline <dir> for no-network installs, --skip-deps to skip
+For remote agents use --lan with TLS and configure an IP allowlist in Settings → Network.
+Use --lan for remote agents over TLS, --offline <dir> for no-network installs, --skip-deps to skip
 package installs, --no-ai to skip Ollama, --mcp to create a read+write MCP token for AI agents.
 Existing data in ${DATA_DIR} is kept.
 EOF
@@ -218,9 +239,9 @@ fi
 
 mkdir -p /opt/nyx4r4 && chmod 0755 /opt/nyx4r4
 mkdir -p "$DATA_DIR" "$DATA_DIR/logs" "$DATA_DIR/reports" "$DATA_DIR/evidence" "$DATA_DIR/certs" "$DATA_DIR/backups" "$DATA_DIR/import"
-chown -R "$SERVICE_USER:$SERVICE_USER" "$DATA_DIR"
+chown "$SERVICE_USER:$SERVICE_USER" "$DATA_DIR" "$DATA_DIR"/{logs,reports,evidence,certs,backups,import}
 chmod 0750 "$DATA_DIR" "$DATA_DIR/logs" "$DATA_DIR/evidence" "$DATA_DIR/certs" "$DATA_DIR/backups"
-chmod 0755 "$DATA_DIR/reports"
+chmod 0750 "$DATA_DIR/reports" "$DATA_DIR/import"
 
 # Stop a running service before replacing files.
 case "$INIT" in
@@ -265,6 +286,9 @@ chown "$SERVICE_USER:$SERVICE_USER" "$DATA_DIR/secret.key"
 TLS_CERT="$DATA_DIR/certs/nyx4r4.crt"
 TLS_KEY="$DATA_DIR/certs/nyx4r4.key"
 if [ "$NO_TLS" = 0 ]; then
+  if [[ ( -f "$TLS_CERT" && ! -s "$TLS_KEY" ) || ( -f "$TLS_KEY" && ! -s "$TLS_CERT" ) ]]; then
+    fail "Incomplete TLS certificate and key pair. Restore the missing file before continuing."
+  fi
   if [ ! -f "$TLS_CERT" ]; then
     if command -v openssl >/dev/null 2>&1; then
       say "Generating a self-signed certificate for localhost…"
@@ -287,6 +311,11 @@ else
   warn "TLS disabled by flag. Keep the console on loopback or behind a TLS proxy."
 fi
 
+if [ "$NO_TLS" = 1 ]; then
+  LOOPBACK=1
+  BIND_HOST=127.0.0.1
+fi
+
 # ---------------------------------------------------------------- environment file
 {
   echo "NYX4R4_DATA=${DATA_DIR}"
@@ -297,6 +326,7 @@ fi
   echo "NYX4R4_RETENTION_DAYS=90"
   echo "NYX4R4_SESSION_HOURS=12"
   echo "NYX4R4_SCHEDULER=1"
+  if [ -n "$OFFLINE_DIR" ]; then echo "NYX4R4_CHECK_UPDATES=0"; fi
   echo "NYX4R4_MAINTENANCE_INTERVAL=300"
   echo "NYX4R4_BACKUP_KEEP=14"
   echo "# Server-side local AI runtime (Ollama). Core functions work without a model."
@@ -333,7 +363,7 @@ rm -f "$INIT_LOG"
 
 # ---------------------------------------------------------------- local AI runtime (default)
 if [ "$NO_AI" = 1 ]; then
-  warn "Local AI skipped (--no-ai). Core detection, SOAR, and audit do not need a model."
+  warn "Local AI skipped (--no-ai or offline). Core detection, SOAR, and audit do not need a model."
 elif [ -n "$OFFLINE_DIR" ]; then
   warn "Offline install: Ollama install skipped. Install it from your offline mirror later or run deploy/setup-ai.sh."
 else
@@ -435,7 +465,7 @@ esac
 # Daily backup for non-systemd init systems that have cron.
 if [ "$INIT" != "systemd" ] && [ -d /etc/cron.d ]; then
   cat > /etc/cron.d/nyx4r4-backup <<EOF
-# Daily RAVXOR NYX4R4 backup at 02:30. Archives stay in ${DATA_DIR}/backups.
+# Daily RAVXOR NYXARA backup at 02:30. Archives stay in ${DATA_DIR}/backups.
 30 2 * * * ${SERVICE_USER} set -a; . ${ENV_FILE}; set +a; PYTHONPATH=${APP_DIR}/backend ${VENV_DIR}/bin/python -m nyx4r4 backup >/dev/null 2>&1
 EOF
   chmod 0644 /etc/cron.d/nyx4r4-backup
@@ -475,7 +505,7 @@ fi
 
 # ---------------------------------------------------------------- finish
 echo
-say "RAVXOR NYX4R4 1.0.0 is installed and running."
+say "RAVXOR NYXARA 1.0.0 is installed and running."
 echo "  Console:  ${SCHEME}://localhost:${PORT}"
 echo "  Admin:    admin@nyx4r4.local"
 if [ -f "$DATA_DIR/initial-admin.txt" ]; then
@@ -493,7 +523,7 @@ echo "  Next: open the console, sign in, set your own password, enrol MFA, run t
 if [ "$LOOPBACK" = 1 ]; then
   echo "  Console listens on 127.0.0.1 only (--loopback). Use a TLS reverse proxy for remote access."
 else
-  echo "  Console listens on ${BIND_HOST}:${PORT}. Open https://${LAN_IP}:${PORT} (or http if --no-tls)."
+  echo "  Console listens on ${BIND_HOST}:${PORT}. Open https://${LAN_IP}:${PORT}."
   echo "  Add an IP allowlist in Settings → Network if the LAN is not fully trusted. Agent installers are on the sign-in screen."
 fi
 echo "  Local AI: ${NYX4R4_OLLAMA_URL:-http://127.0.0.1:11434} (${AI_MODEL}) — configure in AI & MCP if offline."

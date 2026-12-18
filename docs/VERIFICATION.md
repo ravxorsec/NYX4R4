@@ -1,15 +1,20 @@
-# Verification report — RAVXOR NYX4R4 v1.0.0
+# Verification report — NYX4R4 historical baseline
 
+See [the NYXARA development review](production-review.md) for the current scope.
 Date: 2026-12-18. This report lists what was **checked**, how, and what was **not** checked.
 If a behaviour is not listed here, do not assume it was verified.
 
-Note: v1.0.0 is the first public release under Ravzor Sec. The checks in section 1 and the 2026-12-18 re-run in section 3 apply to this release. Older entries in section 3 keep their original dates as historical records of pre-release builds.
+Note: v1.0.0 is the first public release under RAVXOR. The latest checks apply to the local working copy. Older entries in section 3 keep their original dates as historical records of pre-release builds.
 
 ## 1. Automated tests
 
 Command: `.venv/bin/python -m pytest tests -q` (from the repository root).
 
-The latest local run passed **151 tests** on Python 3.14.10. One Starlette test-client warning remains about the future removal of httpx support. New regression coverage includes local-only review, independent action permissions, malformed run requests, inactive alerts, address exclusions, expired blocks, tenant-specific IP checks and model transport restrictions.
+The local review covered **194 tests** across eleven modules on Python 3.14.10. One Starlette test-client warning remains about the future removal of httpx support. New regression coverage includes local-only review, independent action permissions, malformed run requests, inactive alerts, address exclusions, expired blocks, tenant-specific IP checks and model transport restrictions.
+
+The working branch adds 20 syslog tests in `tests/test_syslog.py`. Loopback tests with a disposable database covered UDP and TCP, malformed and oversized frames, source mapping, queue limits, audit records and shutdown. Four CLI start and stop cycles included two with an offline environment. These checks exclude production network and sustained load testing.
+
+The console workflow tests cover single-use recovery codes across both login routes, transaction rollback, invalidated challenges, malformed codes, revoked streams and 45 simultaneous alerts across multiple pages. Chromium checks also exercised password change after reload, organization setup, API key creation, user creation and reset, playbook preview, MFA enrolment, recovery login, rejection of a reused code and subsequent authenticator login.
 
 The 28 installed Python package versions passed the dependency compatibility check. PyPI returned no active advisories for those versions on 2026-12-18. This check cannot identify undisclosed issues or establish that the application is free of vulnerabilities.
 
@@ -44,13 +49,17 @@ Coverage of the suite:
 Note: AI tests run without a model configured. They verify the deterministic
 fallback and validation. Real-model calls were checked manually in 0.2.0 (section 3).
 
+### Additional regression coverage
+
+`tests/test_release_safety.py` covers first-run password changes, session revocation, tenant administrator restrictions, network configuration, installer preflight, archive integrity, update checksums, CLI address overrides, backup counts, and website metadata. Account setup and installer defaults changed in this working tree. The existing published v1.0.0 assets predate this review.
+
 ## 2. Static checks
 
 | Check | Command | Result |
 |---|---|---|
-| Rules, playbooks, doc links, required files | `.venv/bin/python tools/validate_content.py` | PASS — 37 rules, 6 playbooks, 62 links, 29 required files, 0 warnings |
-| Frontend syntax | `node --check frontend/app.js frontend/views2.js frontend/views3.js` | OK |
-| Shell syntax | `bash -n install.sh uninstall.sh deploy/nyx4r4.openrc deploy/make_offline_bundle.sh deploy/setup-ai.sh`, `sh -n deploy/nyx4r4.initd` | OK |
+| Rules, playbooks, doc links, required files | `.venv/bin/python tools/validate_content.py` | PASS — 37 rules, 6 playbooks, 66 links, 29 required files, 0 warnings |
+| Frontend syntax | `for f in frontend/*.js; do node --check "$f" || exit 1; done` | OK |
+| Shell syntax | `for f in *.sh deploy/*.sh deploy/nyx4r4.openrc; do bash -n "$f" || exit 1; done`, `sh -n deploy/nyx4r4.initd` | OK |
 | Python compile | `.venv/bin/python -m compileall -q backend tools agent` | OK |
 | Installer preflight | `./install.sh --check` | OK — detected `Omarchy`, package manager `pacman`, init `systemd`, Python 3.14 |
 | Email constraint | case-insensitive grep for the office-mail domain in tracked files | no matches |
@@ -93,9 +102,16 @@ Token created with `python -m nyx4r4 mcp-token --name live-agent --write`.
 | `python -m nyx4r4 backup` | wrote `nyx4r4-backup-20261215T032904Z.zip` (19 KB), SHA-256 printed, `pruned: []` |
 | Audit chain after MCP calls | valid; `mcp.tool.call` events present |
 
+### Installation, recovery and update checks
+
+- The updater ran in dry-run mode against the official v1.0.0 source tarball. The locally supplied SHA-256 and release manifest matched. No installed files were changed by this check.
+- An offline bundle for CPython 3.14 on x86-64 Linux installed dependencies from local wheels with the package index disabled. Dependency checks and 17 platform diagnostics passed.
+- A temporary database was backed up, restored into an isolated directory and checked using the file manifest and SQLite integrity check. The secret required mode 0600 after general ZIP extraction. All 17 diagnostics passed after setting that mode.
+- Rootless Podman built the Dockerfile and started a read-only, network-isolated container as the service user. The application health endpoint and detection checks passed. Docker-format metadata preserved the image health check, which also passed. Compose configuration validated. This was a smoke test during development, not an installation on the host.
+
 ## 4. Browser checks
 
-Headless Chromium visited the first-run screen and 28 console views against a disposable loopback server. The browser test checked for uncaught page errors and view failure messages. It also saved an informational severity threshold, verified persistence after reloading, and ran the policy in detect mode. These checks cover navigation and the selected workflow. Other buttons, including the MCP token dialogs, still need separate interaction tests.
+Headless Chromium visited the first-run screen and 28 console views against a disposable loopback server. The browser test checked for uncaught page errors, view failure messages and horizontal overflow at widths of 320, 390, 768, 1024 and 1366 pixels. The local website preview was checked from 320 to 1440 pixels for page width, image loading, internal links, and installation navigation. It also saved an informational severity threshold, verified persistence after reloading, and ran the policy in detect mode. These checks cover navigation and the selected workflow. Other buttons, including the MCP token dialogs, still need separate interaction tests.
 
 The local CLI check initialized a temporary database, verified the rules, created a test MCP token, and ingested a sample antivirus report that generated an alert. All 17 doctor checks passed. Installer preflight warned about disk capacity (about 7 GB free).
 
@@ -107,20 +123,18 @@ The local CLI check initialized a temporary database, verified the rules, create
   manager branches (apt, dnf, yum, pacman, zypper, apk) and init branches
   (OpenRC, runit, SysV) were written but **not executed** on real hosts of each
   family.
-- **Docker was not tested** (socket permission denied for the user). The
-  Dockerfile now sets `NYX4R4_ALLOW_PUBLIC_BIND=1` (fixing the start refusal)
-  and copies `agent/` and `deploy/`, but no image was built in this environment.
+- **Docker Engine** was unavailable to the current user. Container smoke testing used rootless Podman. Deployment under Docker Compose remains unverified.
 - **The stdio bridge was tested with a local Python pipe**, not inside Claude
   Desktop, Cursor, or another specific MCP client.
 - **MCP OAuth 2.1 is not implemented.** Scoped API keys only. `GET /mcp` returns
   a server description, not an SSE stream. No MCP resources or prompts.
-- **Third-party MCP servers** remain a policy registry (`/api/ai/mcp`); NYX4R4
+- **Third-party MCP servers** remain a policy registry (`/api/ai/mcp`); NYXARA
   does not proxy their calls.
 - **No live connectors** to Splunk, ELK, Security Onion, MISP, Any.run, Cuckoo,
   Velociraptor, OpenVAS, Suricata, Snort, OSSEC, or ClamAV. Each is an import
   parser. One example per format is tested; real exports vary by version, so
   read the `notes` field on the first import.
-- **No tool execution.** NYX4R4 never runs nmap, tcpdump, Wireshark, YARA,
+- **No tool execution.** NYXARA never runs nmap, tcpdump, Wireshark, YARA,
   ClamAV, OpenVAS, Metasploit, or a shell command.
 - **No active exploitation.** Red mode ships disabled and implements no
   exploitation.
@@ -128,9 +142,9 @@ The local CLI check initialized a temporary database, verified the rules, create
   does not fix them.
 - **Real-model AI was tested in 0.2.0** on one machine with `qwen2.5-coder:3b`.
   It was not re-tested in this cycle.
-- **Syslog listener, cloud/SaaS connectors, notifications, MISP/STIX-TAXII sync,
+- **Cloud/SaaS connectors, notifications, MISP/STIX-TAXII sync,
   vulnerability scanning, CSPM/CWPP** are not built.
-- **Docker build, root install (`install.sh`), and a live systemd/OpenRC/runit/SysV service were not run** on the publishing machine (Docker socket permission denied, no sudo access). The unit file was checked with `systemd-analyze verify` only.
+- **Root install (`install.sh`), and a live systemd/OpenRC/runit/SysV service were not run**. Installer checks were performed without changing host services.
 
 ## 6. Git
 

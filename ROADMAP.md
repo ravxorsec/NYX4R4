@@ -4,7 +4,7 @@ Priorities follow the project order: safety and correctness, working workflows, 
 
 ## 1.0.x — Stabilise the 1.0 single-node release
 
-- Keep the 110-test suite green; add tests for each fix.
+- Keep the regression suite green and add tests for each fix.
 - Test the installer on real hosts for each package manager and init system.
 - Validate the Docker image build and compose flow.
 - Document every limitation in `docs/VERIFICATION.md`.
@@ -25,7 +25,7 @@ Priorities follow the project order: safety and correctness, working workflows, 
 
 ### Connectors and analytics (was 0.3)
 
-- Syslog and webhook ingestion.
+- Authenticated syslog transport and webhook ingestion.
 - Cloud connectors: AWS CloudTrail/Guardian/GuardDuty, Azure/Entra, GCP audit, Microsoft 365.
 - Network: Suricata EVE, Zeek, DNS, NetFlow.
 - Threat intel: STIX/TAXII and MISP import with expiry and scoring.
@@ -39,7 +39,7 @@ Priorities follow the project order: safety and correctness, working workflows, 
 - Agent roles with typed tools, shared evidence, and handoff records.
 - Explainable triage summaries with citations to evidence; second reviewer for high-risk conclusions.
 - AI behaviour baselines and drift alerts.
-- Optional live MCP gateway proxy that enforces the registry for third-party servers at call time (the NYX4R4 MCP server itself shipped in 1.0.0).
+- Optional live MCP gateway proxy that enforces the registry for third-party servers at call time (the NYXARA MCP server itself shipped in 1.0.0).
 
 ### Scale and service-provider features (was 0.5)
 

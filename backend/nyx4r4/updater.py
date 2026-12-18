@@ -17,7 +17,7 @@ from typing import Any
 
 from . import __version__
 from .config import settings
-from .security import utcnow
+from datetime import datetime, timezone
 
 GITHUB_REPO = "ravxorsec/NYX4R4"
 API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
@@ -89,7 +89,7 @@ def update_instructions() -> dict[str, Any]:
 
 def _fetch_json(url: str, timeout: float = 6.0) -> dict[str, Any]:
     req = urllib.request.Request(url, headers={
-        "User-Agent": f"RAVXOR-NYX4R4/{__version__}", "Accept": "application/vnd.github+json"})
+        "User-Agent": f"RAVXOR-NYXARA/{__version__}", "Accept": "application/vnd.github+json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed GitHub API URL
             data = resp.read(512 * 1024)
@@ -104,7 +104,9 @@ def _fetch_json(url: str, timeout: float = 6.0) -> dict[str, Any]:
 
 
 def _fetch_text(url: str, timeout: float = 6.0, limit: int = 256 * 1024) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": f"RAVXOR-NYX4R4/{__version__}"})
+    if not url.startswith(f"https://github.com/{GITHUB_REPO}/releases/download/"):
+        raise ValueError("unexpected release asset location")
+    req = urllib.request.Request(url, headers={"User-Agent": f"RAVXOR-NYXARA/{__version__}"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - asset URL from GitHub release
         return resp.read(limit).decode("utf-8", "ignore")
 
@@ -126,6 +128,8 @@ def parse_sha256sums(text: str) -> dict[str, str]:
             digest = parts[0].lower()
             name = parts[-1].lstrip("*").split("/")[-1]
             if len(digest) == 64 and all(ch in "0123456789abcdef" for ch in digest) and name:
+                if name in out:
+                    raise ValueError("duplicate release checksum")
                 out[name] = digest
     return out
 
@@ -139,7 +143,7 @@ def check_for_update(store: bool = True, timeout: float = 6.0) -> dict[str, Any]
     """Ask GitHub for the latest release. Network errors are returned, never raised."""
     result: dict[str, Any] = {
         "current_version": __version__, "latest_version": None, "update_available": False,
-        "release_url": RELEASES_URL, "assets": [], "sha256sums": {}, "checked_at": utcnow(),
+        "release_url": RELEASES_URL, "assets": [], "sha256sums": {}, "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "error": None,
     }
     try:

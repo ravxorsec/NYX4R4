@@ -27,7 +27,7 @@ sudo ./install.sh
 Options: `--port 8443`, `--profile minimal|standard|performance`, `--offline <bundle-dir>`,
 `--no-tls`, `--skip-deps` (do not install OS packages), `--mcp` (create a read+write MCP
 token for AI agents), `--no-ai` (skip Ollama install), `--loopback` (listen on 127.0.0.1
-only; default is 0.0.0.0 for LAN agents), `--check` (report only, changes nothing).
+only, the default), `--lan` (all interfaces with TLS), `--check` (report only, changes nothing).
 
 What the installer does and explains before it starts:
 
@@ -37,7 +37,7 @@ What the installer does and explains before it starts:
 4. Copies the application to `/opt/nyx4r4/app` and builds a virtual environment in `/opt/nyx4r4/venv`.
 5. Installs the pinned requirements from `requirements.txt` (offline mode installs from `wheels/`). The MCP bridge and the endpoint agent need only the standard library.
 6. Creates `secret.key` (0600) and, unless `--no-tls`, a self-signed certificate for localhost and the detected LAN IP.
-7. Writes `/etc/nyx4r4.env` (0640), initialises the database, and loads 32 rules and 6 playbooks.
+7. Writes `/etc/nyx4r4.env` (0640), initialises the database, and loads 37 rules and 6 playbooks.
 8. Installs and starts the `nyx4r4` service with systemd, OpenRC, runit, or SysV; waits for `/healthz`; and prints the URL and one-time password.
 9. Unless `--no-ai` or `--offline` is set, installs Ollama, enables it, and pulls `qwen2.5:3b-instruct` (best effort; a failure does not stop the install). Set `NYX4R4_LLM_MODEL` to change the model.
 10. Schedules a daily backup at 02:30 (systemd timer, or `/etc/cron.d/nyx4r4-backup` when cron exists). Old archives are pruned to `NYX4R4_BACKUP_KEEP` (default 14).
@@ -130,10 +130,12 @@ Copy the `.tar.gz` to the target host, verify `sha256sum -c SHA256SUMS`, then:
 
 ```bash
 tar xzf nyx4r4-offline-*.tar.gz
-sudo ./nyx4r4-offline-*/install.sh --offline "$(basename nyx4r4-offline-*)"
+cd nyx4r4-offline-*/
+sha256sum -c SHA256SUMS
+sudo ./install.sh --offline "$PWD"
 ```
 
-The running service makes no outbound call. Update bundles use the same pattern (see `docs/runbooks/upgrade.md`).
+Offline installation disables the weekly GitHub check. Keep optional remote integrations disabled for isolated operation. Update bundles use the same pattern (see `docs/runbooks/upgrade.md`).
 
 ## 6. TLS
 
@@ -176,5 +178,5 @@ hashes it, compares the hash with your input and with the release `SHA256SUMS`, 
 files only when the hashes match. A mismatch stops the update. Data, database, and certificates in
 the data folder are not changed. Restart the service after an update.
 
-The scheduler also checks GitHub for a newer release at most once every seven days. Check the
+Online installs check GitHub for a newer release at most once every seven days. Set `NYX4R4_CHECK_UPDATES=0` in the service environment and restart to disable automatic checks. Check the
 result in **Defense & zero trust → Updates** or with `python3 -m nyx4r4 update-check`.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""RAVXOR NYX4R4 MCP stdio bridge.
+"""RAVXOR NYXARA MCP stdio bridge.
 
 Lets a desktop AI agent that speaks MCP over stdio (Claude Desktop, Cursor,
-Continue, and others) use a running NYX4R4 server. The bridge forwards each
+Continue, and others) use a running NYXARA server. The bridge forwards each
 JSON-RPC message to the server's `/mcp` endpoint and writes the reply back.
 
 No third-party package is needed. Standard library only.
@@ -75,7 +75,7 @@ def post(message: dict) -> dict | None:
                     "error": {"code": -32603, "message": f"server returned HTTP {exc.code}"}}
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         return {"jsonrpc": "2.0", "id": message.get("id"),
-                "error": {"code": -32603, "message": f"cannot reach NYX4R4 at {_endpoint()}: {exc}"}}
+                "error": {"code": -32603, "message": f"cannot reach NYXARA at {_endpoint()}: {exc}"}}
 
 
 def _write(payload: dict) -> None:

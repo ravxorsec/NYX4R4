@@ -43,7 +43,7 @@ Method: STRIDE for the platform plus agentic-AI threat modelling for AI features
 | T14 | Elevation of privilege | Red mode switched on without authority | Capability pack flag (default off), red-operator role, written authorisation with expiry, audit of denials | Flag is an environment variable; host access controls it |
 | T15 | AI: prompt injection | External content tells an agent to ignore rules or leak secrets | Deterministic injection patterns, base64 blob check, verdict with reasons, redaction; Audit on flagged calls | Pattern matching misses novel phrasing; no runtime proxy enforcement in 0.1.0 |
 | T16 | AI: tool poisoning | New or changed MCP tool hidden behind a known server name | MCP registry with allowlist and per-tool permissions; call check blocks unknown or denied tools; rule for manifest changes | Registry is manual; signature verification of manifests is not implemented |
-| T17 | AI: excessive agency | Agent calls export/delete tools | Denied-tool policy blocks the call; detection rule for sensitive tool names | Tools allowed by policy still execute outside NYX4R4's visibility unless routed through the gateway (roadmap) |
+| T17 | AI: excessive agency | Agent calls export/delete tools | Denied-tool policy blocks the call; detection rule for sensitive tool names | Tools allowed by policy still execute outside NYXARA's visibility unless routed through the gateway (roadmap) |
 | T18 | AI: data exfiltration | Secrets or personal data in prompts/outputs | Secret patterns, data classification, redaction in stored summary, DLP view | No browser/endpoint DLP enforcement; user can paste data outside monitored paths |
 | T19 | Supply chain | Malicious dependency or forged update | Pinned runtime requirements; manual verified bundle with SHA256SUMS; CI | No signed images or SBOM automation yet; pip installs from the network in online mode |
 | T20 | Insider misuse | Admin disables audit or deletes data | Audit records changes; backup runbook; super-admin actions logged | A super admin with database access can tamper; separate audit sink is roadmap |
@@ -78,3 +78,7 @@ Controls:
 ## 6. Review cadence
 
 Review this model at each minor release and after any incident. Update the residual-risk table in `docs/VERIFICATION.md` and `SECURITY.md`.
+
+## Evaluation boundary for the NYXARA branch
+
+Treat UDP headers as untrusted even on an allowlisted subnet. A forged sender can poison attribution. Prefer a local authenticated relay and alert on dropped events. A full disk can interrupt event writes and audit logging. Monitor capacity outside this host. A database owner can replace a hash chain, so keep independently protected checkpoints. An administrator of the TLS proxy can impersonate clients. Require authenticated forwarding and separate tenant keys. An attacker controlling a build worker can alter artifacts before hashing. Establish independent signing and verification before promoting any build. Never grant a model permission to approve its own proposed actions.

@@ -38,7 +38,7 @@ ACTIONS: dict[str, dict[str, Any]] = {
         "params": {"type": "str", "value": "str"},
     },
     "isolate_host": {
-        "impact": "high", "description": "Mark a host isolated in NYX4R4 policy; the agent refuses network collection until released.",
+        "impact": "high", "description": "Mark a host isolated in NYXARA policy; the agent refuses network collection until released.",
         "params": {"host": "str"},
     },
     "disable_user": {

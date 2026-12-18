@@ -10,7 +10,7 @@ Group=nyx4r4
 EnvironmentFile=/etc/nyx4r4.env
 WorkingDirectory=/opt/nyx4r4/app
 Environment=PYTHONPATH=/opt/nyx4r4/app/backend
-ExecStart=/opt/nyx4r4/venv/bin/python -m nyx4r4 serve --host 127.0.0.1 --port ${NYX4R4_PORT}
+ExecStart=/opt/nyx4r4/venv/bin/python -m nyx4r4 serve
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=20

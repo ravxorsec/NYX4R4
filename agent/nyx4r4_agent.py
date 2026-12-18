@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RAVXOR NYX4R4 endpoint agent (Linux-first, single file, standard library only).
+"""RAVXOR NYXARA endpoint agent (Linux-first, single file, standard library only).
 
 What it does
   * Enrols once with a one-time token, receives an agent token, stores it in a 0600 file.
@@ -438,7 +438,7 @@ class Agent:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="RAVXOR NYX4R4 endpoint agent")
+    parser = argparse.ArgumentParser(description="RAVXOR NYXARA endpoint agent")
     sub = parser.add_subparsers(dest="cmd")
     enroll = sub.add_parser("enroll", help="enrol once with a one-time token")
     enroll.add_argument("--url", required=True)

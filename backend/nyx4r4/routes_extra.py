@@ -41,7 +41,7 @@ def _csv_row(writer: Any, values: list[Any]) -> None:
 # ------------------------------------------------------------------ maintenance
 @router.post("/maintenance/run")
 def maintenance_run(request: Request) -> dict:
-    user = require("admin")(request)
+    user = require("manage_tenants")(request)
     summary = run_maintenance()
     audit(user["tenant_id"], user["email"], "maintenance.run", detail=summary)
     return {"ok": True, "summary": summary}
@@ -50,7 +50,7 @@ def maintenance_run(request: Request) -> dict:
 # ------------------------------------------------------------------ backups
 @router.post("/backups")
 def create_backup(request: Request) -> dict:
-    user = require("admin")(request)
+    user = require("manage_tenants")(request)
     try:
         result = backups.create_backup(user["email"])
     except FileExistsError:
@@ -62,13 +62,13 @@ def create_backup(request: Request) -> dict:
 
 @router.get("/backups")
 def list_backups_route(request: Request) -> dict:
-    require("admin")(request)
+    require("manage_tenants")(request)
     return {"backups": backups.list_backups(), "directory": str(settings.backup_dir)}
 
 
 @router.get("/backups/{name}")
 def download_backup(name: str, request: Request) -> FileResponse:
-    user = require("admin")(request)
+    user = require("manage_tenants")(request)
     if not BACKUP_NAME.fullmatch(name):
         raise HTTPException(status_code=400, detail="invalid backup name")
     backup_dir = settings.backup_dir.resolve()
@@ -261,7 +261,7 @@ def artifact_tools(request: Request) -> dict:
     require("read")(request)
     return {"tools": [autoimport.describe_detection()] + describe_tools(),
             "auto_detect": True,
-            "note": "NYX4R4 parses tool output. It does not run nmap, tcpdump, Ghidra, or Metasploit. "
+            "note": "NYXARA parses tool output. It does not run nmap, tcpdump, Ghidra, or Metasploit. "
                     "tool='auto' (or empty) detects the format from the content. "
                     f"Files copied into the drop folder {settings.import_dir} are imported by the scheduler."}
 

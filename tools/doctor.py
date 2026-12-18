@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RAVXOR NYX4R4 self-check. Read-only: reports problems, changes nothing.
+"""RAVXOR NYXARA self-check. Read-only: reports problems, changes nothing.
 
 Run against the installed data directory or a local one:
 
@@ -24,7 +24,7 @@ REQUIRED_MODULES = ["fastapi", "uvicorn", "yaml", "argon2", "pydantic"]
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="NYX4R4 self-check")
+    parser = argparse.ArgumentParser(description="NYXARA self-check")
     parser.add_argument("--url", default="", help="also probe a running server (sets --insecure for self-signed TLS)")
     parser.add_argument("--json", action="store_true", help="print a JSON report")
     args = parser.parse_args(argv)

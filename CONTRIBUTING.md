@@ -1,4 +1,4 @@
-# Contributing to RAVXOR NYX4R4
+# Contributing to RAVXOR NYXARA
 
 Thank you for helping. Please read this short guide first.
 

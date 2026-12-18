@@ -1,6 +1,6 @@
 # Defense, zero trust, and layered monitoring
 
-This page covers the defense features in NYX4R4. Open **Defense & zero trust** in the console.
+This page covers the defense features in NYXARA. Open **Defense & zero trust** in the console.
 All automatic actions are written to the defense action list and the hash-chained audit log.
 
 ## Honeypot: detect, monitor, block
@@ -57,7 +57,7 @@ wording, suspicious links, risky attachments, known malicious hashes, and blocke
 `block` mode it adds the sender and domain (and source IP if given) to the block list. Findings
 create `email_threat` events (rule `nyx-1033`).
 
-Send mail gateway events from your mail server or a script to the API. NYX4R4 does not read a
+Send mail gateway events from your mail server or a script to the API. NYXARA does not read a
 mailbox by itself.
 
 ## Assets: network devices, IoT, mobile, and more
@@ -69,7 +69,7 @@ Add assets from the console or `POST /api/defense/assets`. Supported types: `wor
 - **Network devices and IoT**: no agent. Send flow records to `POST /api/network/flows` and
   gateway/syslog events to `POST /api/ingest`.
 - **Mobile (Android / iPhone)**: add the employee and device as a `mobile` asset and forward MDM
-  or EMM audit events to `/api/ingest` as `mobile_event`. NYX4R4 does not remote-wipe or control
+  or EMM audit events to `/api/ingest` as `mobile_event`. NYXARA does not remote-wipe or control
   devices; that needs your MDM.
 - An asset is **monitored** when it has an active agent (agent types) or recent events/agent
   (agentless types). The view lists unmonitored assets.

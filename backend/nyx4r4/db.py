@@ -1,6 +1,6 @@
 """SQLite metadata store and schema migrations.
 
-NYX4R4's production profile uses PostgreSQL for metadata and ClickHouse for
+NYXARA's production profile uses PostgreSQL for metadata and ClickHouse for
 events (see docs/architecture.md). This module implements the same logical
 schema over SQLite so a single administrator can run the full workflow on one
 server with no external services. All queries are tenant-scoped by the caller.
@@ -239,6 +239,12 @@ CREATE TABLE IF NOT EXISTS login_challenges (
   id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL,
   consumed INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TRIGGER IF NOT EXISTS invalidate_login_challenges
+AFTER UPDATE OF password_hash, mfa_secret, status ON users
+BEGIN
+  DELETE FROM login_challenges WHERE user_id=NEW.id;
+END;
 
 CREATE TABLE IF NOT EXISTS counters (
   name TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL

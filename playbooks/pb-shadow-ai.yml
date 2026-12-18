@@ -1,0 +1,16 @@
+key: pb-shadow-ai
+name: Shadow AI triage
+version: 1
+trigger: alert
+description: "Identify the application owner and data classification. Review the approved model list."
+steps:
+  - id: record
+    action: create_case
+    params:
+      title: "Shadow AI - {{alert.title}}"
+      severity: medium
+  - id: notify
+    action: notify
+    params:
+      channel: in_app
+      message: "Shadow AI ({{alert.id}}). Identify the application owner and data classification. Review the approved model list."

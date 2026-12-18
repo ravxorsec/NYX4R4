@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAVXOR NYX4R4 uninstaller. Preserves data unless --purge is passed.
+# RAVXOR NYXARA uninstaller. Preserves data unless --purge is passed.
 # Handles systemd, OpenRC, runit, SysV init, and cron backup entries.
 set -euo pipefail
 PURGE=0

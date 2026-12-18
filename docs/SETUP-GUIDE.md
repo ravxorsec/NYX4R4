@@ -1,6 +1,6 @@
 # Installation and setup guide
 
-This guide takes you from a clean Linux host to a working RAVXOR NYX4R4
+This guide takes you from a clean Linux host to a working RAVXOR NYXARA
 instance with an administrator, MFA, an enrolled agent, and (optional) AI agent
 access. It explains every step and the command you can use to verify it.
 
@@ -17,11 +17,11 @@ For upgrades and restores, see the [runbooks](runbooks/).
 | CPU / RAM / Disk | 4 cores / 8 GB / 50 GB | Minimal profile. Standard: 8 / 16 GB / 200 GB |
 | Python | 3.11 or newer | Installed by the installer when missing |
 | Init system | systemd, OpenRC, runit, or SysV | The installer picks the right service file |
-| Port | 9999 (default) | Change with `--port`. The service binds to `127.0.0.1` only |
+| Port | 9999 (default) | Change with `--port`. The default bind is `127.0.0.1` |
 | Network | Optional internet during install | Use `--offline <dir>` with a wheels folder for air-gapped hosts |
 
-No paid service is needed. The running platform makes no outbound network call
-by default.
+No paid service is needed. Online installations check GitHub weekly. To disable scheduled checks set
+`NYX4R4_CHECK_UPDATES=0` and restart the service. Offline installs set this automatically.
 
 ---
 
@@ -52,7 +52,8 @@ Useful options:
 
 | Option | Effect |
 |---|---|
-| `--port 8443` | Listen on another port (still loopback only) |
+| `--port 8443` | Listen on another port |
+| `--lan` | Listen on all interfaces with TLS for remote agents |
 | `--profile minimal\|standard\|performance` | Pick a resource profile |
 | `--no-tls` | No self-signed certificate. Use only on loopback or behind a TLS proxy |
 | `--skip-deps` | Do not install OS packages |
@@ -112,7 +113,7 @@ python3 tools/doctor.py --url https://127.0.0.1:9999
 ```
 
 In the console, **Command center** should load, **Detection studio** should list
-32 rules, and **SOAR playbooks** should list 6 playbooks.
+37 rules, and **SOAR playbooks** should list 6 playbooks.
 
 ---
 
@@ -140,7 +141,7 @@ queue**. The alert shows its risk breakdown, linked events, and ATT&CK mapping.
 ## 6. Import captured tool output (no tool execution)
 
 Paste an export in **Artifact import**, or upload through the API with
-`POST /api/artifacts/import` and `tool: "auto"`. NYX4R4 parses output from 21
+`POST /api/artifacts/import` and `tool: "auto"`. NYXARA parses output from 21
 tools (nmap, Wireshark, tcpdump, Zeek, Suricata, Snort, OSSEC/Wazuh, Security
 Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor,
 Autopsy, Ghidra, Metasploit). It never runs them.
@@ -282,7 +283,7 @@ anything other than local evaluation.
 | 403 `password change required` | Finish the first-login password change and setup wizard |
 | 429 on login or ingest | Rate limit reached. Wait and retry with backoff |
 | 422 on artifact import | The content did not match a supported tool format; pick the parser explicitly |
-| Cannot reach console remotely | Expected: it binds to loopback. Use a TLS reverse proxy |
+| Cannot reach console remotely | The default is loopback. Use a TLS reverse proxy or configure LAN access with TLS |
 | Agent enroll fails with certificate error | Use a trusted certificate/proxy, or loopback with `--no-tls` |
 
 More help: [troubleshooting.md](troubleshooting.md).
