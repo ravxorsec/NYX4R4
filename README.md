@@ -2,12 +2,12 @@
 
 Collect logs, investigate alerts, and coordinate response on one Linux server. NYXARA combines SIEM and SOAR with a browser console, local detection rules, and optional AI assistance.
 
-[Project site](https://ravxorsec.github.io/NYX4R4/) · [Quick start](#quick-start-on-linux) · [Documentation](#documentation) · [Releases](https://github.com/ravxorsec/NYX4R4/releases/latest) · [Report a vulnerability](SECURITY.md)
+[Project site](https://ravxorsec.github.io/NYX4R4/) · [Quick start](#quick-start-on-linux) · [Documentation](#documentation) · [Download source](https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip) · [Report a vulnerability](SECURITY.md)
 
 [![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-1.1.0--dev-cyan.svg)](CHANGELOG.md) [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 
-> **Release and branch guide**
-> The [v1.0.0 release](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.0.0) is a snapshot. This README describes the working branch, including unreleased changes. Check the [changelog](CHANGELOG.md) and [verification report](docs/VERIFICATION.md) before deployment.
+> **Single-node evaluation build**
+> Use a private Linux host. Read the [deployment limits](docs/production-review.md) before installation. The repository keeps its original URL and service identifiers for compatibility.
 
 | Goal | Start here |
 |---|---|
@@ -16,11 +16,11 @@ Collect logs, investigate alerts, and coordinate response on one Linux server. N
 | Investigate an alert | [User manual](docs/user-manual.md) · [Detection rules](docs/detection-guide.md) · [Playbooks](docs/soar-guide.md) |
 | Operate securely | [Hardening](docs/runbooks/hardening.md) · [Backup and restore](docs/runbooks/backup-restore.md) · [Upgrade](docs/runbooks/upgrade.md) |
 
-## Evaluation build
+## Console preview
 
 ![NYXARA sign-in and console styling](docs/assets/console.png)
 
-This branch uses SQLite for single-node evaluation. Keep it on a private test host. Read [deployment limits](docs/production-review.md), [agent setup](agent/collector/README.md) and the [architecture decision](docs/adr/0003-production-boundaries.md). Existing service paths and `NYX4R4_*` settings remain compatible.
+Read the [agent setup](agent/collector/README.md) and the [architecture decision](docs/adr/0003-production-boundaries.md). Existing service paths and `NYX4R4_*` settings remain compatible.
 
 ## What NYXARA does
 

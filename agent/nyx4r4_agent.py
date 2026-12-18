@@ -35,6 +35,7 @@ import ssl
 import stat
 import sys
 import time
+import tempfile
 import urllib.error
 import urllib.request
 import urllib.parse
@@ -366,6 +367,18 @@ class Agent:
         os.chmod(self.buffer_file, 0o600)
         self._trim_buffer()
 
+    def _replace_buffer(self, lines: list[str]) -> None:
+        # Never truncate the last durable copy while writing its replacement.
+        fd, name = tempfile.mkstemp(dir=self.state_dir, prefix=".queue-")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as out:
+                out.writelines(line + "\n" for line in lines)
+                out.flush()
+                os.fsync(out.fileno())
+            os.replace(name, self.buffer_file)
+        finally:
+            Path(name).unlink(missing_ok=True)
+
     def _trim_buffer(self) -> None:
         try:
             lines = self.buffer_file.read_text().splitlines()
@@ -373,8 +386,8 @@ class Agent:
             return
         if len(lines) > MAX_BUFFER_EVENTS:
             dropped = len(lines) - MAX_BUFFER_EVENTS
-            self.buffer_file.write_text("\n".join(lines[-MAX_BUFFER_EVENTS:]) + "\n")
-            print(f"[buffer] full: dropped {dropped} oldest events (metric reported on next heartbeat)")
+            self._replace_buffer(lines[-MAX_BUFFER_EVENTS:])
+            print(f"[buffer] full: dropped {dropped} oldest events")
 
     def flush(self) -> int:
         if not self.buffer_file.exists():
@@ -387,7 +400,13 @@ class Agent:
             return 0
         sent = 0
         while lines:
-            batch = [json.loads(x) for x in lines[:BATCH_SIZE]]
+            try:
+                batch = [json.loads(x) for x in lines[:BATCH_SIZE]]
+                if not all(isinstance(event, dict) for event in batch):
+                    raise ValueError
+            except (ValueError, RecursionError):
+                print("[ship] damaged queue record: preserve the queue and repair it before retrying")
+                break
             payload = {"source": "agent", "events": batch}
             # HMAC over the body with the agent token, checked by proxies/connectors.
             canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
@@ -398,13 +417,17 @@ class Agent:
                                  headers={"Content-Type": "application/json", "X-API-Key": self.state.get("agent_token", ""),
                                           "X-Nyx4r4-Signature": signature}, method="POST")
                 with _transport(_ssl_context()).open(req, timeout=15) as resp:
-                    resp.read()
-            except (urllib.error.URLError, urllib.error.HTTPError, OSError) as exc:
-                print(f"[ship] server unavailable ({exc}); keeping {len(lines)} events buffered")
+                    result = json.loads(resp.read(1_048_577))
+                    accepted = result.get("accepted") if isinstance(result, dict) else None
+                    if type(accepted) is not int or accepted != len(batch):
+                        raise ValueError("incomplete acknowledgement")
+            except (OSError, ValueError, RecursionError):
+                print(f"[ship] no complete acknowledgement, keeping {len(lines)} events buffered")
                 break
             lines = lines[BATCH_SIZE:]
             sent += len(batch)
-        self.buffer_file.write_text("\n".join(lines) + ("\n" if lines else ""))
+        if sent:
+            self._replace_buffer(lines)
         return sent
 
     def heartbeat(self) -> None:

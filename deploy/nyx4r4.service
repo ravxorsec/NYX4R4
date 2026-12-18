@@ -1,5 +1,5 @@
 [Unit]
-Description=RAVXOR NYX4R4 security operations platform
+Description=RAVXOR NYXARA security operations platform
 After=network-online.target
 Wants=network-online.target
 

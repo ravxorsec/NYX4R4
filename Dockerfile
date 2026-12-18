@@ -1,4 +1,4 @@
-# RAVXOR NYX4R4 single-node image. Single process, non-root user, no build step for the UI.
+# RAVXOR NYXARA single-node image. Single process, non-root user, no build step for the UI.
 FROM docker.io/library/python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 NYX4R4_DATA=/data NYX4R4_HOST=0.0.0.0 \

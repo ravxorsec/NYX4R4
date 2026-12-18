@@ -46,3 +46,14 @@ def test_default_mfa_blocks_password_only_sessions(ctx, monkeypatch):
     assert client.post("/api/auth/mfa/confirm", json=code, headers=headers).status_code == 200
     assert client.get("/api/events").status_code == 200
     assert client.post("/api/auth/mfa/disable", json=code, headers=headers).status_code == 403
+
+
+def test_password_change_cancels_pending_enrollment(admin):
+    from nyx4r4.security import totp_now
+    client, headers = admin["client"], admin["headers"]
+    secret = client.post("/api/auth/mfa/enroll", headers=headers).json()["secret"]
+    response = client.post("/api/auth/password", headers=headers, json={
+        "current_password": admin["password"], "new_password": "Test-only-Fixture-83!"})
+    assert response.status_code == 200
+    assert client.post("/api/auth/mfa/confirm", headers=headers,
+                       json={"code": totp_now(secret)}).status_code == 400

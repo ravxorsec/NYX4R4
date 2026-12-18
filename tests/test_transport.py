@@ -34,3 +34,28 @@ def test_xml_restrictions():
     for parse in [parse_nmap_xml, parse_openvas]:
         with pytest.raises(ValueError, match="disabled"):
             parse("<!DOCTYPE report><report/>")
+
+
+@pytest.mark.parametrize("reply", [b"", b"{}", b"not-json", b'{"accepted":true}', b'{"accepted":0}', b'{"accepted":2}'])
+def test_agent_retains_unacknowledged_events(tmp_path, monkeypatch, reply):
+    import io
+    from types import SimpleNamespace
+    agent = runpy.run_path(str(ROOT / "agent/nyx4r4_agent.py"))["Agent"](
+        "https://example.test", token="test-only", state_dir=tmp_path)
+    agent.enqueue([{"data": {"message": "test"}}])
+    original = agent.buffer_file.read_bytes()
+    replies = iter([reply, b'{"accepted":1}'])
+    transport = SimpleNamespace(open=lambda *args, **kwargs: io.BytesIO(next(replies)))
+    monkeypatch.setitem(agent.flush.__globals__, "_transport", lambda ctx: transport)
+    assert agent.flush() == 0
+    assert agent.buffer_file.read_bytes() == original
+    assert agent.flush() == 1
+    assert agent.buffer_file.read_bytes() == b""
+
+
+def test_agent_keeps_damaged_record(tmp_path):
+    agent = runpy.run_path(str(ROOT / "agent/nyx4r4_agent.py"))["Agent"](
+        "https://example.test", token="test-only", state_dir=tmp_path)
+    agent.buffer_file.write_text('{"data":')
+    assert agent.flush() == 0
+    assert agent.buffer_file.read_text() == '{"data":'

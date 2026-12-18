@@ -1,4 +1,4 @@
-# Example reverse proxy for RAVXOR NYX4R4.
+# Example reverse proxy for RAVXOR NYXARA.
 # Terminates TLS on 443 and forwards to the console on loopback 9999.
 # Replace nyx4r4.example with your hostname and use real certificates.
 

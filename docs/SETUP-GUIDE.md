@@ -113,7 +113,7 @@ python3 tools/doctor.py --url https://127.0.0.1:9999
 ```
 
 In the console, **Command center** should load, **Detection studio** should list
-37 rules, and **SOAR playbooks** should list 6 playbooks.
+37 rules, and **SOAR playbooks** should list 13 playbooks.
 
 ---
 

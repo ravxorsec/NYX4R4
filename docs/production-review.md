@@ -35,4 +35,8 @@ The product name changes to RAVXOR NYXARA. The repository URL, `nyx4r4` service,
 | Supply chain | Require independent SBOM review, signing identity, image verification, offline trust roots, staged atomic installs and tested rollback. A checksum alone cannot establish provenance. |
 | Cryptography | Inventory TLS clients and certificate lifetimes first. Pilot provider-supported hybrid handshakes and standardized signatures in an isolated compatibility matrix. Keep classical interoperability and a documented rollback. No post-quantum guarantee. |
 
-This branch is a development candidate. A historical v1.0.0 already exists in this repository. Creating a lower production tag would mislead update clients. Keep the pull request unmerged until reviewers have evaluated the gaps.
+## Agent delivery and recovery
+
+The Python collector waits for the server to acknowledge the full batch before removing records. On an invalid response it keeps the pending records for retry. A lost response can produce duplicates. If the agent reports a damaged queue, stop it, make a private copy of the state directory and validate the JSON lines in buffer.jsonl before resuming. Do not publish that file. At capacity the oldest samples are discarded with a local warning.
+
+The main branch is intended for evaluation. The historical v1.0.0 archive predates NYXARA. Verify the source revision and security review before deploying.

@@ -145,9 +145,16 @@ def change_password(payload: dict, request: Request) -> dict:
         raise HTTPException(status_code=400, detail="; ".join(problems))
     if current == new:
         raise HTTPException(status_code=400, detail="new password must differ")
-    db.execute("UPDATE users SET password_hash=?, must_change_password=0, updated_at=? WHERE id=?",
-               (hash_password(new), utcnow(), user["id"]))
-    db.execute("UPDATE sessions SET revoked=1 WHERE user_id=? AND id<>?", (user["id"], user["session_id"]))
+    new_hash = hash_password(new)
+    with db.tx() as conn:
+        updated = conn.execute(
+            "UPDATE users SET password_hash=?, must_change_password=0, pending_mfa_secret=NULL, updated_at=?"
+            " WHERE id=? AND password_hash=? AND status='active'"
+            " AND EXISTS (SELECT 1 FROM sessions WHERE id=? AND user_id=users.id AND revoked=0 AND expires_at>?)",
+            (new_hash, utcnow(), user["id"], row["password_hash"], user["session_id"], utcnow()))
+        if updated.rowcount != 1:
+            raise HTTPException(status_code=409, detail="Account changed, sign in again")
+        conn.execute("UPDATE sessions SET revoked=1 WHERE user_id=? AND id<>?", (user["id"], user["session_id"]))
     (settings.data_dir / "initial-admin.txt").unlink(missing_ok=True)
     audit(user["tenant_id"], user["email"], "auth.password_changed")
     return {"ok": True}

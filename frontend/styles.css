@@ -62,11 +62,11 @@ p { margin: 0 0 10px; }
 .radar-ring.r2 { inset: 29%; } .radar-ring.r3 { inset: 44%; }
 .radar-sweep { position: absolute; inset: 0; border-radius: 50%;
   background: conic-gradient(from 0deg, rgba(76,215,240,.32), transparent 22%, transparent 100%);
-  animation: sweep 6s linear infinite; }
+  animation: sweep 4.5s ease-out 1; }
 .radar-core { position: absolute; inset: 47%; border-radius: 50%; background: var(--cyan); opacity: .8;
   box-shadow: 0 0 24px var(--cyan); }
 .radar-blip { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--violet);
-  box-shadow: 0 0 10px var(--violet); animation: pulse 3s ease-in-out infinite; }
+  box-shadow: 0 0 10px var(--violet); animation: pulse 2.5s ease-in-out 1; }
 .radar-blip.b1 { top: 28%; left: 62%; } .radar-blip.b2 { top: 66%; left: 34%; animation-delay: 1s; }
 .radar-blip.b3 { top: 48%; left: 74%; animation-delay: 2s; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 @keyframes sweep { to { transform: rotate(360deg); } }
@@ -396,7 +396,7 @@ body.presentation .topbar { padding: 8px 22px; }
 .monitor-card { border-color: var(--line-2); }
 .monitor-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .monitor-preset { text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text); cursor: pointer; font: inherit; }
-.monitor-preset:hover { border-color: var(--red); }
+.monitor-preset:hover { border-color: var(--cyan); }
 .monitor-preset strong { display: block; margin-bottom: 4px; }
 /* Dashboard scaling for wall screens */
 @media (min-width: 1900px) {
