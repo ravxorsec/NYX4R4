@@ -15,15 +15,15 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Str
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__, mcp
-from .auth import SESSION_COOKIE, check_csrf, resolve_session
+from .auth import check_csrf, resolve_session
 from .config import settings
 from .db import get_db
 from .maintenance import scheduler
 from .network_settings import client_allowed
-from .pipeline import metrics, stats
+from .pipeline import metrics
 from .seed import ensure_bootstrap
 from .syslog import syslog_listener
-from .security import audit, utcnow, verify_audit_chain
+from .security import utcnow, verify_audit_chain
 
 logger = logging.getLogger("nyx4r4")
 
@@ -124,7 +124,7 @@ def _stream_batch(tenant_id: str, cursor: int) -> list[dict]:
         " WHERE tenant_id=? AND rowid>? ORDER BY rowid LIMIT 20", (tenant_id, cursor))
 
 
-def create_app() -> FastAPI:
+def create_app() -> BodyLimitMiddleware:
     settings.ensure_dirs()
     app = FastAPI(lifespan=_lifespan, title="RAVXOR NYXARA", version=__version__, docs_url=None, redoc_url=None,
                   openapi_url=None)
@@ -234,7 +234,7 @@ def create_app() -> FastAPI:
             "status": "ok",
             "version": __version__,
             "profile": settings.profile,
-            "database": db.one("SELECT 1 AS ok")["ok"] == 1,
+            "database": db.required("SELECT 1 AS ok")["ok"] == 1,
             "audit_chain_probe": msg,
             "uptime_metrics": metrics.snapshot(),
             "tls": bool(settings.tls_cert),
@@ -277,7 +277,7 @@ def create_app() -> FastAPI:
                             open_alerts = db.one(
                                 "SELECT COUNT(*) c FROM alerts WHERE tenant_id=? AND status IN ('new','triaged','investigating')",
                                 (tenant_id,))["c"]
-                            events = db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,))["c"]
+                            events = db.required("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,))["c"]
                             yield "event: stats\ndata: " + json.dumps({"open_alerts": open_alerts, "events": events,
                                                                         "metrics": metrics.snapshot()}) + "\n\n"
                         if ticks % 15 == 0:

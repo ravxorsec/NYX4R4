@@ -205,7 +205,7 @@ def get_config(tenant_id: str) -> dict[str, Any]:
         stored = {}
     config: dict[str, Any] = {}
     for section, defaults in DEFAULT_CONFIG.items():
-        saved = stored.get(section) if isinstance(stored.get(section), dict) else {}
+        saved = stored[section] if isinstance(stored.get(section), dict) else {}
         config[section] = {**defaults}
         for key, default in defaults.items():
             value = saved.get(key, default)
@@ -651,7 +651,7 @@ def inspect_ids(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
     config = get_config(tenant_id)["ids_ips"]
     if not config.get("enabled", True):
         raise ValueError("IDS/IPS is disabled in defense settings")
-    events = payload.get("events") if isinstance(payload.get("events"), list) else [payload]
+    events = payload["events"] if isinstance(payload.get("events"), list) else [payload]
     if not events:
         raise ValueError("provide one event or an events list")
     if len(events) > 200:
@@ -731,7 +731,7 @@ def analyze_email(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
     subject = _text(payload.get("subject"), 500)
     body = _text(payload.get("body"), 20000)
     reply_to = _text(payload.get("reply_to"), 200).lower()
-    raw_headers = payload.get("headers") if isinstance(payload.get("headers"), dict) else {}
+    raw_headers = payload["headers"] if isinstance(payload.get("headers"), dict) else {}
     headers = {str(k).strip().lower(): v for k, v in list(raw_headers.items())[:50]}
     if not sender and not subject and not body:
         raise ValueError("provide sender, subject, or body")
@@ -761,7 +761,7 @@ def analyze_email(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
         findings.append({"type": "phishing_language", "severity": "medium",
                          "detail": ", ".join(matched_words[:5])})
         score += 15
-    links = payload.get("links") if isinstance(payload.get("links"), list) else []
+    links = payload["links"] if isinstance(payload.get("links"), list) else []
     urls = [str(x)[:500] for x in links[:50]] + re.findall(r"https?://[^\s<>'\"]{4,300}", body)[:50]
     bad_links = []
     for url in urls:
@@ -774,7 +774,7 @@ def analyze_email(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
         findings.append({"type": "suspicious_links", "severity": "high",
                          "detail": f"{len(bad_links)} suspicious link(s), for example {bad_links[0]}"})
         score += 30
-    attachments = payload.get("attachments") if isinstance(payload.get("attachments"), list) else []
+    attachments = payload["attachments"] if isinstance(payload.get("attachments"), list) else []
     risky_files = []
     for att in attachments[:50]:
         if isinstance(att, dict):
@@ -848,7 +848,7 @@ def get_integrations(tenant_id: str) -> dict[str, Any]:
     saved = stored if isinstance(stored, dict) else {}
     items = []
     for key, meta in INTEGRATIONS.items():
-        row = saved.get(key) if isinstance(saved.get(key), dict) else {}
+        row = saved[key] if isinstance(saved.get(key), dict) else {}
         items.append({
             "id": key, "name": meta["name"], "category": meta["category"],
             "requires_key": meta["requires_key"], "setup": meta["setup"],
@@ -870,7 +870,7 @@ def save_integration(tenant_id: str, provider: str, payload: Any, actor: str) ->
         raise ValueError("request body must be an object")
     stored = _setting(tenant_id, "integrations_config", {})
     saved = stored if isinstance(stored, dict) else {}
-    row = saved.get(provider) if isinstance(saved.get(provider), dict) else {}
+    row = saved[provider] if isinstance(saved.get(provider), dict) else {}
     if "enabled" in payload:
         if not isinstance(payload["enabled"], bool):
             raise ValueError("enabled must be true or false")
@@ -1113,7 +1113,7 @@ def asset_monitoring(tenant_id: str) -> dict[str, Any]:
     unmonitored: list[str] = []
     assets: list[dict[str, Any]] = []
     for row in rows:
-        asset_type = row.get("asset_type") if row.get("asset_type") in ASSET_TYPES else "other"
+        asset_type = row["asset_type"] if row.get("asset_type") in ASSET_TYPES else "other"
         counts[asset_type] = counts.get(asset_type, 0) + 1
         tags = unj(row.get("tags_json"), [])
         tags = tags if isinstance(tags, list) else []
@@ -1296,7 +1296,7 @@ def list_social_accounts(tenant_id: str, employee: str | None = None) -> dict[st
         if any(item.get("type") != "private_social_profile" and item.get("severity") not in
                ("informational", "low") for item in exposure):
             stats["with_findings"] += 1
-        accounts.append({**row, "platform_label": SOCIAL_PLATFORMS.get(row.get("platform"), row.get("platform")),
+        accounts.append({**row, "platform_label": SOCIAL_PLATFORMS.get(row["platform"], row.get("platform")),
                          "exposure": exposure})
     return {"accounts": accounts, "stats": stats, "platforms": SOCIAL_PLATFORMS,
             "providers": [i for i in get_integrations(tenant_id)["integrations"] if i["category"] == "social"]}
@@ -1516,7 +1516,7 @@ def darkweb_check(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
     provider_checks: list[dict[str, Any]] = []
     stored = _setting(tenant_id, "integrations_config", {})
     saved = stored if isinstance(stored, dict) else {}
-    row = saved.get("hibp") if isinstance(saved.get("hibp"), dict) else {}
+    row = saved["hibp"] if isinstance(saved.get("hibp"), dict) else {}
     if row.get("enabled") and row.get("api_key") and payload.get("online", config.get("online_lookup", True)) is not False:
         for value in cleanup[:5]:
             if EMAIL_RE.match(value):

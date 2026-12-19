@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import base64
 import csv
-import io
 import ipaddress
 import json
 import os
@@ -12,7 +11,6 @@ import shlex
 import shutil
 import socket
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -20,13 +18,12 @@ import urllib.error
 import urllib.request
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 from . import __version__, ai_runtime, backups, guardrail, honeypot, network_monitor, network_settings
-from .auth import capabilities_for, require, resolve_session
-from .config import settings, settings as _settings, validate_tenant_setting
+from .auth import capabilities_for, require
+from .config import settings, validate_tenant_setting
 from .db import get_db, j, unj
-from .models import Role
 from .security import audit, iso_in, new_token, token_hash, utcnow
 from .soar import PlaybookError, next_case_no, parse_playbook
 
@@ -398,7 +395,7 @@ def telemetry(request: Request) -> dict:
             cold_files = sorted(cold_dir.glob("nyx4r4-backup-*.zip"), reverse=True)
             cold_count = len(cold_files)
             cold_last = cold_files[0].name if cold_files else None
-    st = db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=? AND source='honeypot'", (tenant_id,)) or {"c": 0}
+    st = db.required("SELECT COUNT(*) c FROM events WHERE tenant_id=? AND source='honeypot'", (tenant_id,)) or {"c": 0}
     ai = ai_runtime.status()
     model = ai.get("configured_model")
     installed = {item["name"] for item in ai.get("models", []) if item.get("name")}
@@ -419,7 +416,7 @@ def telemetry(request: Request) -> dict:
         "storage": {
             "data_dir": str(settings.data_dir) if host_admin else None,
             "retention_days": tenant_settings.get("retention_days", settings.retention_days),
-            "events": db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,))["c"],
+            "events": db.required("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,))["c"],
         },
         "backups": {
             "schedule": tenant_settings.get("backup_schedule") or "Daily at 02:30 (system backup timer); manual on demand",
@@ -553,7 +550,6 @@ def dlp_policies(request: Request) -> dict:
 @router.put("/dlp/policies")
 def save_dlp_policy(payload: dict, request: Request) -> dict:
     user = require("admin")(request)
-    db = get_db()
     host = str(payload.get("host") or "").strip()
     if host != "*" and not HOST_RE.fullmatch(host):
         raise HTTPException(status_code=422, detail="host must be a hostname or * for the default policy")
@@ -615,7 +611,7 @@ def _ti_config(tenant_id: str) -> dict[str, Any]:
                            "requires_key": p["requires_key"], "feed_url": p["feed_url"],
                            "enabled": False, "api_key_set": False, "last_sync": None}
                  for p in TI_PROVIDERS}
-    saved = stored.get("providers") if isinstance(stored.get("providers"), dict) else {}
+    saved = stored["providers"] if isinstance(stored.get("providers"), dict) else {}
     for pid, row in saved.items():
         if pid in providers and isinstance(row, dict):
             providers[pid]["enabled"] = bool(row.get("enabled"))
@@ -694,7 +690,7 @@ def update_ti_providers(payload: dict, request: Request) -> dict:
         if not isinstance(payload["airgap_mode"], bool):
             raise HTTPException(status_code=422, detail="airgap_mode must be true or false")
         stored["airgap_mode"] = payload["airgap_mode"]
-    providers = stored.get("providers") if isinstance(stored.get("providers"), dict) else {}
+    providers = stored["providers"] if isinstance(stored.get("providers"), dict) else {}
     updates = payload.get("providers")
     if updates is not None:
         if not isinstance(updates, dict):
@@ -702,7 +698,7 @@ def update_ti_providers(payload: dict, request: Request) -> dict:
         for pid, update in updates.items():
             if pid not in {p["id"] for p in TI_PROVIDERS} or not isinstance(update, dict):
                 raise HTTPException(status_code=422, detail=f"unknown provider '{pid}'")
-            row = providers.get(pid) if isinstance(providers.get(pid), dict) else {}
+            row = providers[pid] if isinstance(providers.get(pid), dict) else {}
             if "enabled" in update:
                 if not isinstance(update["enabled"], bool):
                     raise HTTPException(status_code=422, detail="enabled must be true or false")
@@ -828,7 +824,7 @@ def ai_hunt(payload: dict, request: Request) -> dict:
     events = db.query(
         "SELECT event_type, source, ts, normalized_json FROM events WHERE tenant_id=? ORDER BY id DESC LIMIT 20",
         (tenant_id,))
-    context = {"alerts": alerts, "recent_events": [{"event_type": e["event_type"], "source": e["source"],
+    context: dict = {"alerts": alerts, "recent_events": [{"event_type": e["event_type"], "source": e["source"],
                                                     "ts": e["ts"]} for e in events]}
     if payload.get("focus"):
         context["focus"] = str(payload["focus"])[:300]

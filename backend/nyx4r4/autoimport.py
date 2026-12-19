@@ -189,9 +189,8 @@ def detect_tool(content: str) -> tuple[str, float]:
         add("tcpdump", 3)
 
     # CSV formats.
-    first = head
-    if "," in first:
-        header = [h.strip().strip('"').lower() for h in first.split(",")]
+    if "," in head:
+        header = [h.strip().strip('"').lower() for h in head.split(",")]
         hset = set(header)
         if "_ws.col.protocol" in hset or "frame.number" in hset or "ip.src" in hset and "ip.dst" in hset:
             add("wireshark", 5)

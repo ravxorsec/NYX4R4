@@ -97,7 +97,6 @@ def save_config(tenant_id: str, patch: Any, actor: str) -> dict[str, Any]:
     for key, value in patch.items():
         if key not in DEFAULT_CONFIG:
             raise ValueError(f"unknown AI automation setting '{key}'")
-        default = DEFAULT_CONFIG[key]
         if key in BOOL_KEYS:
             if not isinstance(value, bool):
                 raise ValueError(f"{key} must be true or false")
@@ -278,7 +277,7 @@ def extract_indicators(tenant_id: str, alert: dict[str, Any], events: list[dict[
             else:
                 add_domain(host)
 
-    entity = alert.get("entity") if isinstance(alert.get("entity"), dict) else {}
+    entity = alert["entity"] if isinstance(alert.get("entity"), dict) else {}
     add_host(entity.get("host"))
     add_user(entity.get("user"))
     add_ip(entity.get("ip"))
@@ -295,8 +294,8 @@ def extract_indicators(tenant_id: str, alert: dict[str, Any], events: list[dict[
         add_hash(entity.get("sha256") or entity.get("hash"))
 
     for event in events:
-        normalized = event.get("normalized") if isinstance(event.get("normalized"), dict) else {}
-        raw = event.get("raw") if isinstance(event.get("raw"), dict) else {}
+        normalized = event["normalized"] if isinstance(event.get("normalized"), dict) else {}
+        raw = event["raw"] if isinstance(event.get("raw"), dict) else {}
         add_ip(_get_path(normalized, "source.ip"))
         add_host(_get_path(normalized, "host.name"))
         add_user(_get_path(normalized, "user.name"))

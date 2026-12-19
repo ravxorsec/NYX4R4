@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request, Response
-from pydantic import BaseModel
 
 from .auth import (SESSION_COOKIE, create_session, issue_session, new_challenge, peek_challenge,
                    active_tenant, require, revoke_session, resolve_session)
@@ -10,7 +9,7 @@ from .config import settings
 from .db import get_db, j, unj
 from .models import LoginRequest, MFALoginRequest, SetupRequest
 from .security import (audit, hash_password, hash_recovery_codes, login_limiter, new_recovery_codes,
-                       new_token, new_totp_secret, password_problems, token_hash, totp_uri, totp_verify,
+                       new_totp_secret, password_problems, token_hash, totp_uri, totp_verify,
                        use_recovery_code, utcnow, verify_password)
 
 router = APIRouter(prefix="/api", tags=["auth"])
@@ -42,6 +41,7 @@ def setup_state(request: Request) -> dict:
     tenant_settings = unj(tenant["settings_json"], {}) if tenant else {}
     return {
         "product": "RAVXOR NYXARA",
+        "authenticated": bool(user),
         "setup_complete": bool(tenant_settings.get("setup_complete")),
         "organization": tenant["name"] if tenant else "",
         "initial_password_file": "initial-admin.txt",
@@ -279,7 +279,7 @@ def onboarding_status(request: Request) -> dict:
     db = get_db()
     tenant = db.one("SELECT * FROM tenants WHERE id=?", (user["tenant_id"],))
     t = unj(tenant["settings_json"], {}) if tenant else {}
-    me_row = db.one("SELECT mfa_enabled, must_change_password FROM users WHERE id=?", (user["id"],))
+    me_row = db.required("SELECT mfa_enabled, must_change_password FROM users WHERE id=?", (user["id"],))
     return {
         "setup_complete": bool(t.get("setup_complete")),
         "password_changed": not bool(me_row["must_change_password"]),

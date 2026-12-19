@@ -233,7 +233,7 @@ def ingest_event(tenant_id: str, source: str, payload: dict[str, Any], *, actor:
     except (TypeError, ValueError):
         severity = 0
     severity = max(0, min(severity, 10))
-    raw = payload.get("data") if isinstance(payload.get("data"), dict) else {
+    raw = payload["data"] if isinstance(payload.get("data"), dict) else {
         k: v for k, v in payload.items() if k not in ("ts", "event_type", "severity", "source", "data")
     }
     raw = dict(raw)
@@ -254,6 +254,8 @@ def ingest_event(tenant_id: str, source: str, payload: dict[str, Any], *, actor:
              j(raw), j(normalized), asset_id, identity_id),
         )
         row_id = cur.lastrowid
+        if row_id is None:
+            raise RuntimeError("missing event row ID")
         if asset_id:
             normalized.setdefault("asset", {})["id"] = asset_id
 
@@ -634,19 +636,19 @@ def _shape_event(row: dict[str, Any]) -> dict[str, Any]:
 
 def stats(tenant_id: str) -> dict[str, Any]:
     db = get_db()
-    fleet = db.one("SELECT COUNT(*) AS total, COUNT(CASE WHEN health='online' THEN 1 END) AS live "
+    fleet = db.required("SELECT COUNT(*) AS total, COUNT(CASE WHEN health='online' THEN 1 END) AS live "
                    "FROM agent_health WHERE tenant_id=?", (tenant_id,))
     counts = {
-        "events": db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,))["c"],
-        "alerts": db.one("SELECT COUNT(*) c FROM alerts WHERE tenant_id=?", (tenant_id,))["c"],
-        "open_alerts": db.one("SELECT COUNT(*) c FROM alerts WHERE tenant_id=? AND status IN ('new','triaged','investigating')", (tenant_id,))["c"],
-        "incidents": db.one("SELECT COUNT(*) c FROM incidents WHERE tenant_id=?", (tenant_id,))["c"],
+        "events": db.required("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,))["c"],
+        "alerts": db.required("SELECT COUNT(*) c FROM alerts WHERE tenant_id=?", (tenant_id,))["c"],
+        "open_alerts": db.required("SELECT COUNT(*) c FROM alerts WHERE tenant_id=? AND status IN ('new','triaged','investigating')", (tenant_id,))["c"],
+        "incidents": db.required("SELECT COUNT(*) c FROM incidents WHERE tenant_id=?", (tenant_id,))["c"],
         "agents": fleet["total"], "agents_online": fleet["live"],
-        "assets": db.one("SELECT COUNT(*) c FROM assets WHERE tenant_id=?", (tenant_id,))["c"],
-        "identities": db.one("SELECT COUNT(*) c FROM identities WHERE tenant_id=?", (tenant_id,))["c"],
-        "ai_calls": db.one("SELECT COUNT(*) c FROM ai_calls WHERE tenant_id=?", (tenant_id,))["c"],
-        "flagged_ai_calls": db.one("SELECT COUNT(*) c FROM ai_calls WHERE tenant_id=? AND flagged=1", (tenant_id,))["c"],
-        "runs": db.one("SELECT COUNT(*) c FROM runs WHERE tenant_id=?", (tenant_id,))["c"],
+        "assets": db.required("SELECT COUNT(*) c FROM assets WHERE tenant_id=?", (tenant_id,))["c"],
+        "identities": db.required("SELECT COUNT(*) c FROM identities WHERE tenant_id=?", (tenant_id,))["c"],
+        "ai_calls": db.required("SELECT COUNT(*) c FROM ai_calls WHERE tenant_id=?", (tenant_id,))["c"],
+        "flagged_ai_calls": db.required("SELECT COUNT(*) c FROM ai_calls WHERE tenant_id=? AND flagged=1", (tenant_id,))["c"],
+        "runs": db.required("SELECT COUNT(*) c FROM runs WHERE tenant_id=?", (tenant_id,))["c"],
     }
     by_sev = db.query(
         "SELECT severity, COUNT(*) c FROM alerts WHERE tenant_id=? AND status IN ('new','triaged','investigating')"

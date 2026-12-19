@@ -524,6 +524,9 @@
       $('#app').classList.add('hidden');
       return mfaSetupModal(true);
     }
+    const pref = await N.api('/display').catch(() => ({}));
+    if (u !== state.user) return;
+    display(pref);
     $('#user-label').textContent = u.email.split('@')[0];
     $('#avatar').textContent = (u.email[0] || 'A').toUpperCase();
     const set = await N.api('/setup/state').catch(() => null); state.setup = set;
@@ -572,6 +575,7 @@
         <div class="card"><h3>Installer one-time password</h3>
           <p class="small muted">The password is in a 0600 file on the server. It is deleted after the first password change.</p>
           <pre class="pre">${esc(st.initial_password_file)}</pre></div>
+        <div class="card"><h3>Setup guide</h3><p id="intent-hint">${intentText()}</p><button class="btn" data-onboard="guide">Choose deployment</button></div>
         <div class="card"><h3>Safe defaults</h3>
           <ul class="small muted" style="padding-left:18px;margin:0">
             <li>Console binds to 127.0.0.1 until you configure a proxy or TLS.</li>
@@ -582,6 +586,7 @@
       </div></div>`;
     root.querySelectorAll('[data-onboard]').forEach((b) => b.addEventListener('click', async () => {
       const a = b.dataset.onboard;
+      if (a === 'guide') preferences();
       if (a === 'btn-pw') passwordModal(true);
       if (a === 'btn-mfa') mfaSetupModal(true);
       if (a === 'btn-rules') { location.hash = '#/detections'; }
@@ -941,7 +946,7 @@
   // ---------------- auth event wiring ----------------
   function endSession() {
     N.disconnectStream();
-    state.user = null; state.csrf = null; state.setup = null;
+    display({}); state.user = null; state.csrf = null; state.setup = null;
     state.counts = {}; state.huntSeed = null; state.assetSeed = null;
     modalBusy = modalRequired = false;
     N.closeModal(); N.closeDrawer();
@@ -1013,7 +1018,63 @@
     $('#user-chip').addEventListener('click', accountSettings);
   }
 
+  const media = window.matchMedia('(prefers-color-scheme: light)');
+  function display(pref) {
+    state.display = pref;
+    const el = document.documentElement;
+    const light = pref.theme === 'light' || (pref.theme === 'system' && media.matches);
+    el.dataset.theme = light ? 'light' : pref.theme || 'dark';
+    const color = /^#[a-f0-9]{6}$/i.test(pref.accent) ? pref.accent : '#51e0ff';
+    el.style.setProperty('--accent', color);
+    el.style.setProperty('--cyan', pref.theme === 'contrast' ? '#9feaff' :
+      'color-mix(in srgb, ' + color + ' 42%, ' + (light ? 'black' : 'white') + ')');
+    const hint = $('#intent-hint');
+    if (hint) hint.textContent = intentText();
+  }
+  media.addEventListener('change', () => { if (state.user && state.display) display(state.display); });
+  function intentText(intent = state.display?.intent) {
+    return intent === 'direct' ?
+      'Direct implementation · Verify trusted TLS, MFA, tenant boundaries, retention and a restore drill before sending live logs.' :
+      'Test / home lab · Use synthetic events and keep the listener on a private interface.';
+  }
+  function preferences() {
+    const p = state.display || {};
+    N.modal('Workspace preferences', '<label>Theme<select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">High contrast</option><option value="system">Follow system</option></select></label>' +
+      '<label>Accent<input type="color" id="accent"></label><div class="row">' +
+      ['51e0ff','b8a5ff','3ddc97','ffb020','ff97b0','99bcff'].map(c => '<button class="btn" aria-label="Accent #' + c + '" data-color="#' + c + '" style="background:#' + c + '"></button>').join('') +
+      '</div><label>Setup guide<select id="intent"><option value="lab">Test / home lab</option><option value="direct">Direct implementation</option></select></label><p id="guide"></p><p>Changing the guide leaves security controls unchanged.</p>', [
+      {label:'Cancel'}, {label:'Save',kind:'primary',onClick:async () => {
+        display(await N.api('/display',{method:'PUT',body:{theme:$('#theme').value,accent:$('#accent').value,intent:$('#intent').value}}));
+      }}]);
+    $('#theme').value = p.theme || 'dark';
+    $('#accent').value = p.accent || '#51e0ff';
+    $('#intent').value = p.intent || 'lab';
+    $('#intent').onchange = () => { $('#guide').textContent = intentText($('#intent').value); };
+    $('#intent').onchange();
+    document.querySelectorAll('[data-color]').forEach(b => { b.onclick = () => { $('#accent').value = b.dataset.color; }; });
+  }
+  function palette() {
+    N.modal('Go to workspace','<input id="jump" aria-label="Filter workspaces" placeholder="Search views"><div id="choices" class="stack"></div>');
+    const input = $('#jump');
+    input.oninput = () => {
+      const list = $('#choices');
+      list.replaceChildren();
+      for (const [id,,label] of NAV.flatMap(group => group.items)) {
+        if (!label.toLowerCase().includes(input.value.trim().toLowerCase())) continue;
+        const b = document.createElement('button');
+        b.className = 'btn'; b.textContent = label;
+        b.onclick = () => { N.closeModal(); location.hash = '#/' + id; };
+        list.append(b);
+      }
+      if (!list.childElementCount) list.textContent = 'No matching views';
+    };
+    input.onkeydown = e => { if (e.key === 'Enter') $('#choices button')?.click(); };
+    input.oninput(); input.focus();
+  }
   function wireShell() {
+    $('#preferences').onclick = preferences;
+    $('#palette').onclick = palette;
+
     $('#mode-switch').addEventListener('click', (e) => { const b = e.target.closest('button[data-mode]'); if (b) switchMode(b.dataset.mode); });
     const monBtn = $('#monitor-btn'); if (monBtn) monBtn.addEventListener('click', () => N.openMonitors());
     const sndBtn = $('#sound-btn'); if (sndBtn) sndBtn.addEventListener('click', () => N.toggleSound());
@@ -1044,6 +1105,7 @@
       location.hash = '#/hunt'; N.toast('No page matched; opening Hunting for "' + q + '"');
     });
     document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && $('#modal').hidden && !$('#app').classList.contains('hidden') && state.user && !state.user.must_change_password) { e.preventDefault(); palette(); return; }
       if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $('#global-search').focus(); }
       if (e.key === 'Escape') { if (rail.classList.contains('open')) navigation(false, true); N.closeModal(); N.closeDrawer(); }
     });
@@ -1065,6 +1127,7 @@
       const tag = document.querySelector('.brand-line .tag'); if (tag && h.version) tag.textContent = 'v' + h.version.split('.')[0] + '.' + h.version.split('.')[1];
     }).catch(() => {});
     try {
+      if (!(await N.api('/setup/state')).authenticated) { showAuth('login'); return; }
       const me = await N.api('/auth/me');
       await afterLogin(me);
     } catch (e) { showAuth('login'); }

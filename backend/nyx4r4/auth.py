@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import secrets
 import sqlite3
-import threading
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable
 

@@ -78,8 +78,8 @@ class Listener(asyncio.DatagramProtocol):
         if limit <= 0:
             raise ValueError("syslog queue limit must be positive")
         self.sources = sources
-        self.queue = asyncio.Queue(maxsize=limit)
-        self.clients = {}
+        self.queue: asyncio.Queue[tuple[str, str, bytes]] = asyncio.Queue(maxsize=limit)
+        self.clients: dict[asyncio.StreamWriter, asyncio.Task] = {}
         pipeline.metrics.syslog_queue_capacity = limit
         self.closed = False
 

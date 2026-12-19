@@ -14,7 +14,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from .config import settings, settings as _settings
+from .config import settings
 from .db import get_db, j, unj
 from .security import audit, utcnow
 
@@ -106,7 +106,7 @@ def evaluate_host(tenant_id: str, hostname: str, agent_id: str | None = None) ->
             add("agent_status", "low", "open", "Agent is still pending its first heartbeat.",
                 "Start the agent service on the host.")
 
-    open_alerts = db.one(
+    open_alerts = db.required(
         "SELECT COUNT(*) c FROM alerts WHERE tenant_id=? AND entity_json LIKE ?"
         " AND status IN ('new','triaged','investigating')",
         (tenant_id, f'%"host": "{hostname}"%'))["c"]

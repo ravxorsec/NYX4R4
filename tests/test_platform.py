@@ -1,10 +1,7 @@
 """Platform behaviour tests: auth, RBAC, tenancy, detection, SOAR, AI, modes, audit."""
 from __future__ import annotations
 
-import hashlib
-import time
 
-import pytest
 
 from conftest import NEW_ADMIN_PASSWORD, ingest, login_user, make_key, make_user
 
@@ -39,7 +36,7 @@ def test_password_change_blocks_other_endpoints_until_done(ctx):
     client, data_dir = ctx
     from conftest import read_initial_password
     r = client.post("/api/auth/login", json={"email": "admin@nyx4r4.local", "password": read_initial_password(data_dir)}).json()
-    csrf = r["csrf"]
+    assert r["csrf"]
     resp = client.get("/api/overview")
     assert resp.status_code == 403 and "password change required" in resp.json()["detail"]
     # CSRF is required on state changes.
@@ -307,7 +304,6 @@ def test_dlp_scan_classifies_sensitive_text(api):
 # ------------------------------------------------------------------ modes and purple
 def test_blue_purple_red_gating(api, admin, monkeypatch):
     from nyx4r4 import config
-    client = admin["client"]
     assert api.get("/modes").json()["mode"]["mode"] == "blue"
     # Red is refused without a capability pack.
     r = api.post("/modes", {"mode": "red"})

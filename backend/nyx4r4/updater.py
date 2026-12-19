@@ -185,7 +185,7 @@ def weekly_update_check(force: bool = False, now: float | None = None) -> dict[s
     checked_at = status.get("checked_at")
     if not force and checked_at:
         try:
-            from datetime import datetime, timezone
+            from datetime import datetime
             last = datetime.fromisoformat(str(checked_at).replace("Z", "+00:00")).timestamp()
             if now - last < CHECK_INTERVAL:
                 return {"skipped": True, "next_check_in": int(CHECK_INTERVAL - (now - last)),

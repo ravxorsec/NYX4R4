@@ -4,3 +4,5 @@
 
 See [font files and licenses](frontend/brand/fonts/), [Python requirements](requirements.txt) and the release CycloneDX inventories. Third-party wheels, Python, OpenSSL and Alpine packages retain their respective licenses. Preserve bundled notices and review source distribution obligations before redistribution.
 The Fusion Center section of ADR 0004 also credits Elastic ECS, IETF RFC 5424, Zeek, scikit-learn and WireGuard as design references.
+
+The offline wheel set includes defusedxml 0.7.1 (PSF License). See [the source register](docs/third-party.md) and retain each wheel's own license metadata.

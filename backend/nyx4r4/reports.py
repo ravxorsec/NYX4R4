@@ -58,7 +58,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
     incidents = db.query(
         "SELECT case_no, title, severity, status, assignee, created_at, sla_due FROM incidents"
         " WHERE tenant_id=? ORDER BY created_at DESC LIMIT 50", (tenant_id,))
-    counts = db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,)) or {"c": 0}
+    counts = db.required("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,)) or {"c": 0}
 
     if kind in ("posture", "incident", "compliance", "audit", "executive", "soc_shift", "host_onboarding", "network"):
         sections.append(("Scope and data", (
@@ -80,7 +80,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
                 "SELECT title, severity, risk_score, status, assignee, last_seen FROM alerts WHERE tenant_id=?"
                 " AND status IN ('new','triaged','investigating') ORDER BY risk_score DESC LIMIT 15", (tenant_id,))
             sections.append(("Top open risks", _table(top, ["title", "severity", "risk_score", "status", "assignee", "last_seen"])))
-        risks = db.one(
+        risks = db.required(
             "SELECT COALESCE(AVG(risk_score),0) avg_risk, COUNT(*) c FROM alerts WHERE tenant_id=?"
             " AND status IN ('new','triaged','investigating')", (tenant_id,))
         sections.append(("Risk posture", (
@@ -128,7 +128,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
         calls = db.query(
             "SELECT agent_name, model, tool, mcp_server, verdict, risk, created_at FROM ai_calls"
             " WHERE tenant_id=? ORDER BY created_at DESC LIMIT 50", (tenant_id,))
-        shadow = db.one("SELECT COUNT(*) c FROM ai_assets WHERE tenant_id=? AND status='shadow'", (tenant_id,))
+        shadow = db.required("SELECT COUNT(*) c FROM ai_assets WHERE tenant_id=? AND status='shadow'", (tenant_id,))
         sections.append(("AI-BOM", _table(assets, ["kind", "name", "provider", "model", "owner", "status"])))
         sections.append(("Agent calls", _table(calls, ["agent_name", "model", "tool", "verdict", "risk", "created_at"])))
         sections.append(("Shadow AI", f"Shadow AI assets recorded: **{shadow['c']}**.\n"))

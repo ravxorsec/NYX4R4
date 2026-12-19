@@ -1,7 +1,6 @@
 """Zero-trust, layered defense, OSINT, integrations, CA, and update endpoints."""
 from __future__ import annotations
 
-from typing import Any
 
 from fastapi import APIRouter, Body, Header, HTTPException, Request
 from fastapi.responses import PlainTextResponse

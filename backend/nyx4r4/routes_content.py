@@ -1,7 +1,7 @@
 """Detections, intel, SOAR, AI security, modes, purple, reports, DLP, deception."""
 from __future__ import annotations
 
-import json
+from hashlib import sha256
 import re
 import uuid
 from datetime import datetime, timezone
@@ -20,7 +20,6 @@ from .guardrail import analyze, check_mcp_call, data_classification, record_call
 from .models import ROLE_RANK, Role
 from .pipeline import normalize
 from .purple import CATALOG, coverage, plan
-from .seed import load_content
 from .security import audit, utcnow
 from .soar import PlaybookError, approve_run, parse_playbook, run_playbook
 from . import reports as reports_mod
@@ -58,10 +57,16 @@ def _strict_bool(value: Any, default: bool) -> bool:
 def list_rules(request: Request) -> dict:
     user = require("read")(request)
     rows = get_db().query("SELECT * FROM rules WHERE tenant_id=? ORDER BY rule_key", (user["tenant_id"],))
+    from .replay import bundled
+    reference = bundled()
     rules = []
     for row in rows:
         rule = yaml.safe_load(row["yaml"]) or {}
+        result = reference.get(row["rule_key"])
+        if result and result["digest"] != sha256(row["yaml"].encode()).hexdigest():
+            result = None
         rules.append({
+            "replay": result,
             "key": row["rule_key"], "name": row["name"], "level": row["level"], "status": row["status"],
             "attack": unj(row["attack_json"], []), "updated_at": row["updated_at"],
             "logsource": (rule.get("logsource") or {}), "description": rule.get("description", ""),
@@ -117,6 +122,8 @@ def update_rule(key: str, payload: dict, request: Request) -> dict:
         raise HTTPException(status_code=404, detail="rule not found")
     text = str(payload.get("yaml", row["yaml"]))
     rule = _validate_rule_text(text)
+    if rule["key"] != key:
+        raise HTTPException(422, "rule key must match the stored rule")
     status = payload.get("status", row["status"])
     if status not in ("draft", "test", "review", "published", "deprecated"):
         raise HTTPException(status_code=422, detail="invalid rule status")
@@ -420,9 +427,9 @@ def _ai_overview(tenant_id: str) -> dict:
         "assets": assets,
         "mcp_servers": mcp,
         "counts": {
-            "calls": db.one("SELECT COUNT(*) c FROM ai_calls WHERE tenant_id=?", (tenant_id,))["c"],
-            "flagged": db.one("SELECT COUNT(*) c FROM ai_calls WHERE tenant_id=? AND flagged=1", (tenant_id,))["c"],
-            "shadow": db.one("SELECT COUNT(*) c FROM ai_assets WHERE tenant_id=? AND status='shadow'", (tenant_id,))["c"],
+            "calls": db.required("SELECT COUNT(*) c FROM ai_calls WHERE tenant_id=?", (tenant_id,))["c"],
+            "flagged": db.required("SELECT COUNT(*) c FROM ai_calls WHERE tenant_id=? AND flagged=1", (tenant_id,))["c"],
+            "shadow": db.required("SELECT COUNT(*) c FROM ai_assets WHERE tenant_id=? AND status='shadow'", (tenant_id,))["c"],
             "mcp": len(mcp),
         },
         "note": "Guardrails are deterministic heuristics, not a complete defence. "
@@ -629,7 +636,7 @@ def dlp_scan(payload: dict, request: Request) -> dict:
         types = [str(t).lower() for t in (policy.get("file_types") or [])]
         matched_type = next((t for t in types if t == "*" or lower.endswith(t.replace("*", ""))), None)
     findings = list(result["reasons"])
-    if matched_type:
+    if matched_type and policy:
         findings.append(f"file type {matched_type} is monitored by host DLP policy {policy.get('name', '')}")
     return {"data_class": data_classification(text), "findings": findings,
             "redacted_preview": result["redacted"][:500],
@@ -870,3 +877,54 @@ def dns_observation(payload: dict, request: Request) -> dict:
     except ValueError:
         raise HTTPException(422, "invalid resolver IP")
     return record(item, resolver, {"method": "DNS", "resolver": resolver}, actor=user["email"])
+
+
+@router.get("/visibility")
+def visibility(request: Request) -> dict:
+    """Bound by arrival order so delayed events cannot age out of the sample."""
+    user = require("read")(request)
+    rows = get_db().query(
+        "SELECT ts,ingest_at,source,category FROM events WHERE tenant_id=? ORDER BY id DESC LIMIT 1000",
+        (user["tenant_id"],))
+    now = datetime.now(timezone.utc)
+    sources: dict[str, dict] = {}
+    categories = set()
+    for row in rows:
+        categories.add(row["category"])
+        item = sources.setdefault(row["source"], dict(source=row["source"], count=0, invalid=0,
+                                                      skew=0, last=row["ingest_at"], stale=False))
+        item["count"] += 1
+        try:
+            arrival, observed = (datetime.fromisoformat(row[k].replace("Z", "+00:00"))
+                                 for k in ("ingest_at", "ts"))
+            if item["count"] == 1:
+                item["stale"] = (now - arrival).total_seconds() > 3600
+            if abs((arrival - observed).total_seconds()) > 300:
+                item["skew"] += 1
+        except (TypeError, ValueError, OverflowError):
+            item["invalid"] += 1
+    return {"sample": len(rows), "sources": list(sources.values()), "categories": sorted(categories)}
+
+
+@router.get("/display")
+def display(request: Request) -> dict:
+    user = require("read")(request)
+    row = get_db().one("SELECT value_json FROM settings WHERE tenant_id=? AND key=?",
+                       (user["tenant_id"], "display." + user["id"]))
+    return unj(row["value_json"], {}) if row else {}
+
+
+@router.put("/display")
+def save_display(payload: dict, request: Request) -> dict:
+    user = require("read")(request)
+    if (set(payload) != {"theme", "accent", "intent"}
+            or payload["theme"] not in ("dark", "contrast", "light", "system")
+            or payload["intent"] not in ("lab", "direct")
+            or not isinstance(payload["accent"], str)
+            or not re.fullmatch(r"#[a-fA-F0-9]{6}", payload["accent"])):
+        raise HTTPException(422, "Invalid display preferences")
+    with get_db().tx() as conn:
+        conn.execute("INSERT OR REPLACE INTO settings(tenant_id,key,value_json,updated_at) VALUES(?,?,?,?)",
+                     (user["tenant_id"], "display." + user["id"], j(payload), utcnow()))
+        audit(user["tenant_id"], user["email"], "display.update", target=user["id"], transaction=conn)
+    return payload

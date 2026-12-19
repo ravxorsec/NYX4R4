@@ -134,7 +134,6 @@ def _count(sql: str, params: tuple) -> int:
 
 
 def evidence(tenant_id: str, key: str) -> tuple[str, bool]:
-    db = get_db()
     if key == "asset_inventory":
         n = _count("SELECT COUNT(*) c FROM assets WHERE tenant_id=?", (tenant_id,))
         return f"{n} assets inventoried", n > 0

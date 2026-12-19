@@ -17,7 +17,7 @@ import csv
 import io
 import json
 import re
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
 from datetime import datetime, timezone
 from typing import Any, Callable
 
@@ -88,14 +88,14 @@ def _event(event_type: str, source: str, data: dict[str, Any], severity: int = 0
 
 
 # ------------------------------------------------------------------ nmap
-def _parse_xml(content: str) -> ET.Element:
+def _parse_xml(content: str) -> Any:
     # Nmap routinely emits a bare nmaprun declaration. Permit no external or internal subsets.
     if len(content) > MAX_TEXT or "\x00" in content:
         raise ValueError("invalid XML size or encoding")
     content = re.sub(r"<!DOCTYPE\s+nmaprun\s*>", "", content, count=1)
     if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", content, re.IGNORECASE):
         raise ValueError("XML entities and DTDs are disabled")
-    return ET.fromstring(content)
+    return ET.fromstring(content, forbid_dtd=True)
 
 
 def parse_nmap_xml(content: str, target: str | None = None) -> tuple[list[dict], list[str]]:
@@ -636,12 +636,12 @@ def parse_ossec(content: str, target: str | None = None) -> tuple[list[dict], li
         }, severity=_ossec_score(int(level)), ts=ts))
 
     for rec in _iter_json_lines(content):
-        rule = rec.get("rule") if isinstance(rec.get("rule"), dict) else {}
+        rule = rec["rule"] if isinstance(rec.get("rule"), dict) else {}
         if not rule and not rec.get("full_log"):
             continue
-        agent = rec.get("agent") if isinstance(rec.get("agent"), dict) else {}
+        agent = rec["agent"] if isinstance(rec.get("agent"), dict) else {}
         level = _int(rule.get("level")) or 0
-        groups = rule.get("groups") if isinstance(rule.get("groups"), list) else []
+        groups = rule["groups"] if isinstance(rule.get("groups"), list) else []
         ts = _iso_from_text(str(rec.get("timestamp") or ""))
         add(str(agent.get("name") or agent.get("id") or "ossec"), rule.get("id"), level,
             str(rule.get("description") or ""), rec.get("srcip") or rec.get("src_ip"),
@@ -1022,25 +1022,25 @@ def parse_anyrun(content: str, target: str | None = None) -> tuple[list[dict], l
     notes: list[str] = []
     data = _json_or_none(content)
     if isinstance(data, dict):
-        analysis = data.get("analysis") if isinstance(data.get("analysis"), dict) else {}
+        analysis = data["analysis"] if isinstance(data.get("analysis"), dict) else {}
         verdict = _normalize_verdict(analysis.get("verdict") or data.get("verdict"))
-        score = analysis.get("scores") if isinstance(analysis.get("scores"), dict) else {}
+        score = analysis["scores"] if isinstance(analysis.get("scores"), dict) else {}
         signatures = []
         for sig in data.get("signatures") or []:
             if isinstance(sig, dict):
                 signatures.append({"name": str(sig.get("name") or sig.get("title") or "")[:200],
                                    "severity": str(sig.get("severity") or "")[:40],
                                    "description": str(sig.get("description") or "")[:300]})
-        network = data.get("network") if isinstance(data.get("network"), dict) else {}
+        network = data["network"] if isinstance(data.get("network"), dict) else {}
         urls = []
         for entry in network.get("http") or network.get("httpRequests") or []:
             if isinstance(entry, dict):
-                req = entry.get("request") if isinstance(entry.get("request"), dict) else entry
+                req = entry["request"] if isinstance(entry.get("request"), dict) else entry
                 url = req.get("url") or entry.get("url")
                 if url:
                     urls.append(str(url)[:400])
-        processes = data.get("processes") if isinstance(data.get("processes"), list) else []
-        sample = data.get("sample") if isinstance(data.get("sample"), dict) else {}
+        processes = data["processes"] if isinstance(data.get("processes"), list) else []
+        sample = data["sample"] if isinstance(data.get("sample"), dict) else {}
         sample_name = target or str(sample.get("name") or data.get("filename") or "sample")
         events.append(_event("sandbox_report", "artifact:anyrun", {
             "hostname": target or "anyrun-sandbox",
@@ -1088,9 +1088,9 @@ def parse_cuckoo(content: str, target: str | None = None) -> tuple[list[dict], l
     notes: list[str] = []
     data = _json_or_none(content)
     if isinstance(data, dict):
-        info = data.get("info") if isinstance(data.get("info"), dict) else {}
-        target_info = data.get("target") if isinstance(data.get("target"), dict) else {}
-        file_info = target_info.get("file") if isinstance(target_info.get("file"), dict) else {}
+        info = data["info"] if isinstance(data.get("info"), dict) else {}
+        target_info = data["target"] if isinstance(data.get("target"), dict) else {}
+        file_info = target_info["file"] if isinstance(target_info.get("file"), dict) else {}
         try:
             score = float(info.get("score") or data.get("score") or 0)
         except (TypeError, ValueError):
@@ -1102,8 +1102,8 @@ def parse_cuckoo(content: str, target: str | None = None) -> tuple[list[dict], l
                 signatures.append({"name": str(sig.get("name") or "")[:200],
                                    "severity": str(sig.get("severity") or "")[:40],
                                    "description": str(sig.get("description") or "")[:300]})
-        behavior = data.get("behavior") if isinstance(data.get("behavior"), dict) else {}
-        network = data.get("network") if isinstance(data.get("network"), dict) else {}
+        behavior = data["behavior"] if isinstance(data.get("behavior"), dict) else {}
+        network = data["network"] if isinstance(data.get("network"), dict) else {}
         hosts = [str(h) for h in network.get("hosts") or []][:50]
         urls = []
         for entry in network.get("http") or []:
@@ -1112,7 +1112,7 @@ def parse_cuckoo(content: str, target: str | None = None) -> tuple[list[dict], l
                 if url:
                     host = entry.get("host") or ""
                     urls.append(f"{host}{url}" if host and str(url).startswith("/") else str(url))
-        dropped = data.get("dropped") if isinstance(data.get("dropped"), list) else []
+        dropped = data["dropped"] if isinstance(data.get("dropped"), list) else []
         events.append(_event("sandbox_report", "artifact:cuckoo", {
             "hostname": target or "cuckoo-sandbox",
             "file": {"name": str(target or file_info.get("name") or "sample")[:200],
@@ -1157,7 +1157,7 @@ def parse_misp_attributes(content: str) -> list[dict[str, Any]]:
     if isinstance(data, dict) and isinstance(data.get("response"), list):
         events = [item["Event"] for item in data["response"] if isinstance(item, dict) and isinstance(item.get("Event"), dict)]
     elif isinstance(data, dict):
-        events = data.get("Event") if isinstance(data.get("Event"), list) else [data.get("Event", data)]
+        events = data["Event"] if isinstance(data.get("Event"), list) else [data.get("Event", data)]
     elif isinstance(data, list):
         events = [item.get("Event", item) for item in data if isinstance(item, dict)]
     rows: list[dict[str, Any]] = []
@@ -1368,8 +1368,14 @@ def parse_artifact(tool: str, content: str, target: str | None = None) -> tuple[
     if not content.strip():
         raise ValueError("artifact is empty")
     _, parser = PARSERS[tool]
-    events, notes = parser(content, target)
-    return events[:MAX_EVENTS], notes
+    try:
+        content.encode("utf-8")
+        events, notes = parser(content, target)
+        result = events[:MAX_EVENTS], notes
+        json.dumps(result, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        return result
+    except (RecursionError, OverflowError, AttributeError, LookupError, TypeError, OSError, csv.Error, ET.ParseError) as exc:
+        raise ValueError("invalid artifact structure") from exc
 
 
 def describe_tools() -> list[dict[str, Any]]:

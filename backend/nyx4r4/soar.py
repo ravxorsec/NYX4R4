@@ -9,7 +9,6 @@ recorded in the audit chain.
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 import uuid
 from typing import Any
