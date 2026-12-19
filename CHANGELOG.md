@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Replay synthetic positives and negatives for 38 rules, inspect recent source arrivals and translate a limited Sigma subset offline.
+- Separate ambiguous threshold groups, honor missing-field predicates and reject rule-key changes.
+- Read LEEF attributes and common JSON aliases. Handle malformed CSV and enforce a second XML boundary.
+- Save per-user display choices, search workspaces and disable selected AI tasks. Hash-lock Python runtime dependencies.
+- Back up before upgrade. Startup adds an index on tenant and arrival ID. Allow disk space and a maintenance window for existing event tables. Old binaries can ignore the index.
+
 ## 1.1.2
 
 - Keep setup status and names scoped to the selected tenant. Anonymous setup checks omit organization details. Record activity against the current session and reject invalid expiry timestamps. Session lifetime is fixed at issuance. No schema change from 1.1.1.

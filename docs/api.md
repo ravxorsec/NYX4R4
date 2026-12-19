@@ -262,3 +262,11 @@ Use **Alerts → Unassigned** to find work. Select **Claim** on an open alert, t
 - Claim, PATCH and take-action writes commit together with their audit records. If a request fails, refresh before retrying. A timeout may occur after the server commits.
 - `GET /api/overview` distinguishes total registrations from `stats.agents_online`. An online registration needs a valid heartbeat no more than 900 seconds old. Revoked agents never qualify.
 - `GET /api/telemetry` returns null for server paths, backup file details and model endpoint without admin access. Model installation reflects the runtime inventory. It does not test inference.
+
+## Detection evidence and workspace
+
+Use the current authenticated session with read access. PUT also requires the session CSRF header. All three endpoints use the active tenant.
+
+- `GET /api/rules` adds nullable replay results with the YAML SHA-256 digest, event count, TP, TN, FP, FN, precision and recall. Updating a rule cannot rename its key.
+- `GET /api/visibility` samples up to 1,000 arrivals in descending database ID order. Each source includes count, last ingestion time, invalid timestamps, skew over 300 seconds in either direction and a stale flag after 3,600 seconds. Missing time zones count as invalid. Categories are distinct strings. Historical imports can trigger skew.
+- `GET /api/display` returns the signed-in user's preferences or an empty object. `PUT /api/display` replaces all preferences and records an audit entry. Send e.g. `{"theme":"contrast","accent":"#51e0ff","intent":"direct"}`. Themes are system, dark, light or contrast. Intent is lab or direct and changes guidance only.

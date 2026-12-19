@@ -493,3 +493,9 @@ and network kinds; compliance adds NIST 800-171, CMMC 2.0, ISO 27017, ATT&CK cov
 regional cybersecurity requirements. Limits: no raw packet capture, no native signed
 Windows `.exe` (PowerShell + Python), no file-content DLP, and external TI sync needs
 outbound HTTPS.
+
+### Workspace and validation shortcuts
+
+After sign-in open **Workspace preferences** in the header or **Choose deployment** during setup. Select the lab or direct implementation guide and save. This changes the checklist only. Administrators still control networking and access. Choose a theme and accent in the same dialog. High contrast fixes the focus color. Press Ctrl+K or Command+K, type part of a view name and press Enter to open the first result.
+
+In **Detection studio**, expand **Source visibility**. Check the most recent arrival time before investigating a sudden drop in alerts. Compare absent categories with the labels your devices actually emit. A busy sender may displace quiet senders from the sample. A missing sender requires a separate heartbeat check. See the [replay guide](detection-guide.md) before interpreting the adjacent synthetic scores.
