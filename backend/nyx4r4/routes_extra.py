@@ -317,7 +317,7 @@ def ai_set_model(payload: dict, request: Request) -> dict:
     if model and not ai_runtime.MODEL_NAME_RE.match(model):
         raise HTTPException(status_code=422, detail="invalid model name")
     db = get_db()
-    tenant = db.one("SELECT settings_json FROM tenants WHERE id=?", (user["tenant_id"],))
+    tenant = db.required("SELECT settings_json FROM tenants WHERE id=?", (user["tenant_id"],))
     tenant_settings = unj(tenant["settings_json"], {})
     tenant_settings["llm_model"] = model
     db.execute("UPDATE tenants SET settings_json=? WHERE id=?", (j(tenant_settings), user["tenant_id"]))
@@ -458,7 +458,7 @@ def ai_assist(payload: dict, request: Request) -> dict:
 
 
 def _tenant_model(tenant_id: str) -> str:
-    row = get_db().one("SELECT settings_json FROM tenants WHERE id=?", (tenant_id,))
+    row = get_db().required("SELECT settings_json FROM tenants WHERE id=?", (tenant_id,))
     return str(unj(row["settings_json"], {}).get("llm_model", "") or "")
 
 

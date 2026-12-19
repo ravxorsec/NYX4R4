@@ -137,7 +137,7 @@ def test_must_change_password_blocks_stream_and_artifact_import(api, admin):
 
 
 def test_malformed_ingest_events_do_not_crash(api):
-    from conftest import ingest, make_key
+    from conftest import make_key
     key = make_key(api)
     r = ingest(api, key, [
         {"event_type": {"bad": True}, "severity": "high", "source": {"x": 1},
@@ -241,7 +241,7 @@ def test_same_email_in_two_tenants_logs_into_the_right_account(api, admin):
 
 
 def test_system_and_capacity_counts_are_tenant_scoped(api, admin):
-    from conftest import ingest, make_key
+    from conftest import make_key
     client = admin["client"]
     key = make_key(api)
     ingest(api, key, [{"event_type": "process_start", "data": {"hostname": "scope-host", "process": "x"}}])
@@ -415,7 +415,7 @@ def test_boolean_flags_are_strict(api):
 
 
 def test_playbook_params_survive_approval(api, admin):
-    from conftest import ingest, login_user, make_key, make_user
+    from conftest import login_user, make_key, make_user
     client = admin["client"]
     playbook = """key: nyx-pb-params-resume
 name: Params resume
@@ -459,7 +459,7 @@ def test_heartbeat_reports_isolation_state(api, admin):
     agent = r.json()
     asset = [a for a in api.get("/assets").json()["assets"] if a["hostname"] == "iso-host-1"][0]
     assert api.patch("/assets/" + asset["id"], {"tags": ["isolated"]}).status_code == 403
-    from conftest import ingest, make_key, make_user, login_user
+    from conftest import make_key, make_user, login_user
     ingest(api, make_key(api), [{"event_type": "process_start",
                               "data": {"hostname": "iso-host-1", "process": "mimikatz.exe"}}])
     alert = next(a for a in api.get("/alerts").json()["alerts"] if a["rule_key"] == "nyx-1003")
@@ -478,7 +478,6 @@ def test_heartbeat_reports_isolation_state(api, admin):
 
 def test_analyst_can_disable_own_mfa(api, admin):
     from conftest import login_user, make_user
-    from nyx4r4.security import totp_now
     client = admin["client"]
     user = make_user(api, email="mfa-user@example.test", role="analyst")
     sess = login_user(client, user["email"], user["temp"])
@@ -529,7 +528,6 @@ detection:
 
 def test_mfa_challenge_survives_a_wrong_code(api, admin):
     from conftest import make_user
-    from nyx4r4.security import totp_now
     client = admin["client"]
     user = make_user(api, email="mfa-retry@example.test", role="analyst")
     sess = login_user(client, user["email"], user["temp"])
@@ -735,7 +733,7 @@ def test_concurrent_first_events_create_one_asset_one_identity_one_alert(api, ad
             "/api/ingest", json={"source": "race", "events": [ev]},
             headers={"X-API-Key": key}), events))
     assert all(r.status_code == 200 for r in results), [r.text[:200] for r in results if r.status_code != 200]
-    ok = [r.json() for r in results if r.status_code == 200]
+    assert [r.json() for r in results if r.status_code == 200]
 
     alerts = api.get("/alerts").json()["alerts"]
     by_rule: dict[str, list] = {}
@@ -776,7 +774,6 @@ def test_event_ids_are_not_reused_by_siblings(api, admin):
 def test_recovery_code_can_be_used_once(api, admin):
     """A recovery code logs in once and a second use is rejected."""
     from nyx4r4 import db as _db
-    from nyx4r4.security import totp_now
 
     client = admin["client"]
     # Enrol MFA on the admin session, then confirm with a valid TOTP code.

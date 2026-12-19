@@ -35,7 +35,7 @@ def ctx(tmp_path, monkeypatch):
     monkeypatch.setattr(config.settings, "tls_cert", "")
     monkeypatch.setattr(config.settings, "red_enabled", False)
     config.settings.ensure_dirs()
-    from nyx4r4 import auth, db, detection, pipeline, security
+    from nyx4r4 import db, detection, pipeline, security
     db.reset_db(tmp_path / "nyx4r4.db")
     detection.reset_engines()
     pipeline.metrics.__init__()
@@ -69,7 +69,7 @@ def admin(ctx):
 @pytest.fixture()
 def api(admin):
     """Convenience: authenticated JSON methods bound to one admin."""
-    client = admin["client"]; headers = admin["headers"]
+    client = admin["client"]
 
     class Api:
         csrf = admin["csrf"]

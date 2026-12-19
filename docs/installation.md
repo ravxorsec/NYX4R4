@@ -12,7 +12,7 @@
 
 - Linux on x86_64 or arm64: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf or yum), Arch/Manjaro (pacman), openSUSE/SLES (zypper), Alpine (apk). Other distributions work if you install the packages yourself and pass `--skip-deps`.
 - Init system: systemd, OpenRC, runit, or SysV. The installer picks the right service script.
-- Python 3.11 or newer, the venv module, `openssl` for TLS. The installer installs these OS packages when they are missing.
+- Python 3.11 or newer, the venv module, `openssl` for TLS. The service setup also requires runuser or su. The installer installs these OS packages when they are missing.
 - Port 9999 by default (change with `--port`).
 - No paid account and no outbound internet access is needed after installation.
 
@@ -39,7 +39,7 @@ What the installer does and explains before it starts:
 6. Creates `secret.key` (0600) and, unless `--no-tls`, a self-signed certificate for localhost and the detected LAN IP.
 7. Writes `/etc/nyx4r4.env` (0640), initialises the database, and loads 38 rules and 13 playbooks.
 8. Installs and starts the `nyx4r4` service with systemd, OpenRC, runit, or SysV; waits for `/healthz`; and prints the URL and one-time password.
-9. Unless `--no-ai` or `--offline` is set, installs Ollama, enables it, and pulls `qwen2.5:3b-instruct` (best effort; a failure does not stop the install). Set `NYX4R4_LLM_MODEL` to change the model.
+9. Unless `--no-ai` or `--offline` is set, uses an existing local Ollama service to pull `qwen2.5:3b-instruct` (best effort; a failure does not stop the install). Set `NYX4R4_LLM_MODEL` to change the model.
 10. Schedules a daily backup at 02:30 (systemd timer, or `/etc/cron.d/nyx4r4-backup` when cron exists). Old archives are pruned to `NYX4R4_BACKUP_KEEP` (default 14).
 11. Creates the artifact drop folder `${DATA_DIR}/import`. Any supported export copied there is auto-detected and imported by the scheduler.
 12. With `--mcp`, creates a read+write MCP agent token and prints it once.
@@ -49,7 +49,7 @@ What the installer does and explains before it starts:
 | Family | Package manager | Init (typical) | OS packages installed |
 |---|---|---|---|
 | Debian, Ubuntu, Mint | apt | systemd | python3, python3-venv, python3-pip, openssl, curl, ca-certificates, iproute2 |
-| Fedora, RHEL, Rocky, Alma | dnf or yum | systemd | python3, python3-pip, openssl, curl, ca-certificates, iproute |
+| Fedora, RHEL, Rocky, Alma | dnf or yum | systemd | python3, python3-pip, openssl, curl, ca-certificates, iproute, util-linux |
 | Arch, Manjaro, EndeavourOS | pacman | systemd (OpenRC on Artix) | python, python-pip, openssl, curl, ca-certificates, iproute2 |
 | openSUSE, SLES | zypper | systemd | python3, python3-pip, openssl, curl, ca-certificates, iproute2 |
 | Alpine | apk | OpenRC | python3, py3-pip, openssl, curl, ca-certificates, iproute2 |
@@ -57,7 +57,7 @@ What the installer does and explains before it starts:
 
 Notes for specific systems:
 
-- **Alpine**: the service user is created with `adduser -S`; the service uses OpenRC (`deploy/nyx4r4.openrc`). `runuser` may be absent, so the scripts fall back to `su -s /bin/sh`.
+- **Alpine**: install Bash before running the installer. The installer creates a dedicated service user and group; the service uses OpenRC (`deploy/nyx4r4.openrc`). `runuser` may be absent, so the scripts fall back to `su -s /bin/sh`.
 - **OpenRC (Gentoo, Artix)**: `rc-update add nyx4r4 default` and `rc-service nyx4r4 start` are done by the installer.
 - **runit (Void)**: the installer writes `/etc/sv/nyx4r4/run` and links it into the active service directory.
 - **SysV only**: `deploy/nyx4r4.initd` is installed to `/etc/init.d/nyx4r4`.

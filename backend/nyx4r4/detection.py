@@ -16,10 +16,10 @@ always preserved; detection runs on the normalized view plus the raw fields.
 from __future__ import annotations
 
 import json
+import math
 import re
 import threading
 import time
-from datetime import datetime, timezone
 from typing import Any, Callable
 
 import yaml
@@ -76,6 +76,8 @@ def _match_scalar(actual: Any, expected: Any) -> bool:
 
 
 def _match_matcher(actual: Any, matcher: dict[str, Any]) -> bool:
+    if len(matcher) == 1 and "exists" in matcher:
+        return bool(matcher["exists"]) == (actual is not MISSING)
     if actual is MISSING or actual is None:
         return False
     text = _as_text(actual)
@@ -99,7 +101,9 @@ def _match_matcher(actual: Any, matcher: dict[str, Any]) -> bool:
             try:
                 number = float(actual)
                 threshold = float(operand)
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
+                return False
+            if not math.isfinite(number) or not math.isfinite(threshold):
                 return False
             if op == "gt" and not number > threshold:
                 return False
@@ -181,11 +185,11 @@ def parse_condition(condition: str, selection_names: list[str]) -> Callable[[dic
             raise ConditionError(f"unexpected operator '{tok}'")
         if tok not in selection_names:
             raise ConditionError(f"unknown selection '{tok}'")
-        return lambda res, name=tok: bool(res.get(name))
+        return lambda res: bool(res.get(tok))
 
     def conjunction() -> Callable[[dict[str, bool]], bool]:
         left = primary()
-        while peek() and peek().lower() == "and":
+        while (peek() or "").lower() == "and":
             take()
             right = primary()
             left = (lambda l, r: lambda res: l(res) and r(res))(left, right)
@@ -193,7 +197,7 @@ def parse_condition(condition: str, selection_names: list[str]) -> Callable[[dic
 
     def disjunction() -> Callable[[dict[str, bool]], bool]:
         left = conjunction()
-        while peek() and peek().lower() == "or":
+        while (peek() or "").lower() == "or":
             take()
             right = conjunction()
             left = (lambda l, r: lambda res: l(res) or r(res))(left, right)
@@ -222,6 +226,8 @@ def _validate_matcher(name: str, field: str, expected: Any) -> None:
         values = operand if isinstance(operand, list) else [operand]
         if any(isinstance(v, (dict, list)) for v in values):
             raise ValueError(f"selection '{name}' matcher '{op}' needs scalar values")
+        if op == "exists" and not isinstance(operand, bool):
+            raise ValueError("exists requires a boolean")
         if op == "re":
             for pattern in values:
                 try:
@@ -230,8 +236,9 @@ def _validate_matcher(name: str, field: str, expected: Any) -> None:
                     raise ValueError(f"selection '{name}' field '{field}' has invalid regex: {exc}")
         elif op in ("gt", "gte", "lt", "lte"):
             try:
-                float(operand)
-            except (TypeError, ValueError):
+                if not math.isfinite(float(operand)):
+                    raise ValueError
+            except (TypeError, ValueError, OverflowError):
                 raise ValueError(f"selection '{name}' matcher '{op}' needs a number")
 
 
@@ -257,7 +264,7 @@ def parse_rule(text: str) -> dict[str, Any]:
     for key in ("key", "name", "level", "detection"):
         if key not in rule:
             raise ValueError(f"rule missing required field '{key}'")
-    if rule["level"] not in LEVEL_WEIGHT:
+    if not isinstance(rule["level"], str) or rule["level"] not in LEVEL_WEIGHT:
         raise ValueError(f"unknown level '{rule['level']}'")
     if not isinstance(rule["key"], str) or not rule["key"].strip():
         raise ValueError("rule key must be non-empty text")
@@ -266,7 +273,7 @@ def parse_rule(text: str) -> dict[str, Any]:
     if "confidence" in rule:
         try:
             confidence = float(rule["confidence"])
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise ValueError("confidence must be a number between 0 and 1")
         if not 0.0 <= confidence <= 1.0:
             raise ValueError("confidence must be a number between 0 and 1")
@@ -284,11 +291,19 @@ def parse_rule(text: str) -> dict[str, Any]:
     for name in selections:
         _validate_selection(name, detection[name])
     threshold = rule.get("threshold")
+    for config in (rule, threshold):
+        if isinstance(config, dict) and "group_by" in config:
+            fields = config["group_by"]
+            if isinstance(fields, str):
+                fields = [fields]
+            if not isinstance(fields, list) or not all(isinstance(f, str) and f.strip() for f in fields):
+                raise ValueError("group_by needs field names")
     if threshold is not None:
         if not isinstance(threshold, dict):
             raise ValueError("threshold must be a mapping")
         try:
-            if int(threshold.get("count", 5)) < 1:
+            count = threshold.get("count", 5)
+            if isinstance(count, bool) or not isinstance(count, (str, int)) or int(count) < 1:
                 raise ValueError("threshold.count must be at least 1")
         except (TypeError, ValueError):
             raise ValueError("threshold.count must be a positive whole number")
@@ -342,19 +357,18 @@ def _seconds(value: Any, default: int = 300) -> int:
 class DetectionEngine:
     """Evaluates rules for one tenant and keeps short-lived aggregation state."""
 
-    def __init__(self, tenant_id: str) -> None:
+    def __init__(self, tenant_id: str, *, replay_text: str | None = None) -> None:
         self.tenant_id = tenant_id
         self._lock = threading.Lock()
         self._thresholds: dict[str, dict[str, list[float]]] = {}
         self._sequences: dict[str, dict[str, dict[str, Any]]] = {}
         self._rules: list[dict[str, Any]] = []
         self._compiled: dict[str, Callable[[dict[str, bool]], bool]] = {}
-        self.load()
+        self.load(replay_text)
 
     # -------------------------------------------------------------- rule loading
-    def load(self) -> None:
-        db = get_db()
-        rows = db.query(
+    def load(self, replay_text: str | None = None) -> None:
+        rows = [{"yaml": replay_text, "id": "fixture", "attack_json": "[]"}] if replay_text is not None else get_db().query(
             "SELECT * FROM rules WHERE tenant_id=? AND status='published' ORDER BY rule_key", (self.tenant_id,)
         )
         rules = []
@@ -446,7 +460,7 @@ class DetectionEngine:
         group_fields = threshold.get("group_by") or []
         if isinstance(group_fields, str):
             group_fields = [group_fields]
-        group = "|".join(_as_text(get_field(event, f)) for f in group_fields) or "all"
+        group = j([_as_text(get_field(event, f)) for f in group_fields])
         now = time.time()
         with self._lock:
             buckets = self._thresholds.setdefault(key, {})
@@ -473,7 +487,7 @@ class DetectionEngine:
             group_fields = rule.get("group_by") or ["host.name"]
             if isinstance(group_fields, str):
                 group_fields = [group_fields]
-            group = "|".join(_as_text(get_field(event, f)) for f in group_fields) or "all"
+            group = j([_as_text(get_field(event, f)) for f in group_fields])
             entry = state_map.setdefault(group, {"index": 0, "first": now, "last": now})
             if now - entry["first"] > within:
                 entry.update({"index": 0})

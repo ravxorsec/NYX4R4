@@ -45,7 +45,7 @@ Minimal: 4 CPU, 8 GB RAM, 50 GB disk, Linux with systemd, Python 3.11+. Standard
 **Audience:** Administrators with sudo.
 **Prerequisites:** The repository and port 9999 free.
 1. `git clone https://github.com/ravxorsec/NYX4R4.git && cd NYX4R4`
-2. `sudo ./install.sh` (options: `--port`, `--profile`, `--no-tls`, `--offline`, `--no-ai`, `--loopback`, `--lan`, `--check`). By default it listens on `127.0.0.1` and installs Ollama with a small model.
+2. `sudo ./install.sh` (options: `--port`, `--profile`, `--no-tls`, `--offline`, `--no-ai`, `--loopback`, `--lan`, `--check`). By default it listens on `127.0.0.1` and uses an existing local Ollama service if available.
 3. Read the change summary. The installer creates the `nyx4r4` user, `/opt/nyx4r4`, `/var/lib/nyx4r4`, a virtual environment, a certificate, `/etc/nyx4r4.env`, the database, and a systemd service.
 4. Wait for the health check.
 **Expected result:** The console URL and the one-time password appear. `systemctl status nyx4r4` is active.
@@ -478,8 +478,7 @@ API key scopes are now enforced: an MCP-only key cannot call ingest routes.
 or macOS, paste a single-use enrollment token, and the server builds a per-host installer
 with its auto-detected URL. Tokens bind to one host; static mode pins the host IP and
 dynamic mode accepts an IP change. Enrollment runs an automatic host posture check and
-saves a `host_onboarding` report. The installer binds to loopback by default, installs Ollama
-unless `--no-ai`, and Settings → Network manages LAN reachability, IP allowlist CIDRs,
+saves a `host_onboarding` report. The installer binds to loopback by default. Local AI requires a separately installed runtime. Settings → Network manages LAN reachability, IP allowlist CIDRs,
 and the agent server URL. The top bar has **Displays** (open any view or preset wall in a
 separate window in presentation mode) and a bell for alert sound; a telemetry strip shows
 disk, memory, data size, hot/cold backups, AI status, and honeypot hits. **Alerts** have a
@@ -493,3 +492,9 @@ and network kinds; compliance adds NIST 800-171, CMMC 2.0, ISO 27017, ATT&CK cov
 regional cybersecurity requirements. Limits: no raw packet capture, no native signed
 Windows `.exe` (PowerShell + Python), no file-content DLP, and external TI sync needs
 outbound HTTPS.
+
+### Workspace and validation shortcuts
+
+After sign-in open **Workspace preferences** in the header or **Choose deployment** during setup. Select the lab or direct implementation guide and save. This changes the checklist only. Administrators still control networking and access. Choose a theme and accent in the same dialog. High contrast fixes the focus color. Press Ctrl+K or Command+K, type part of a view name and press Enter to open the first result.
+
+In **Detection studio**, expand **Source visibility**. Check the most recent arrival time before investigating a sudden drop in alerts. Compare absent categories with the labels your devices actually emit. A busy sender may displace quiet senders from the sample. A missing sender requires a separate heartbeat check. See the [replay guide](detection-guide.md) before interpreting the adjacent synthetic scores.

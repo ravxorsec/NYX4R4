@@ -1,7 +1,6 @@
 """Tests for the MCP (Model Context Protocol) server and its console helpers."""
 from __future__ import annotations
 
-import json
 
 from conftest import ingest, make_key
 

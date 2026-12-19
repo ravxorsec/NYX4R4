@@ -152,3 +152,22 @@ In the console: Detections → Open → edit YAML → Test with an event → Sav
 - `nyx-1026` Host intrusion detection raised a high-level alert — fires on `event.type: hids_alert` with `raw.hids.level` at or above 10 (OSSEC, Wazuh).
 
 Rules can read raw fields with the `raw.<field>` path and compare numbers with `gt`, `gte`, `lt`, `lte`. See [tool-integrations.md](tool-integrations.md).
+
+## Replay before publication
+
+Open **Detection studio**. Compare the rule key and the four counts with the expected event sequence in [replay.py](../backend/nyx4r4/replay.py). A correct scenario fires once on the last positive event. Early matches, near-miss matches and benign matches count as false positives. Recall has a denominator of one per rule. Precision is undefined without any match. The score belongs to a byte-identical YAML revision. An edit removes that evidence. A high score on these tiny synthetic scenarios gives no estimate of field performance.
+
+Run `python -m pytest -q tests/test_quality.py` in the development environment. Change a fixture deliberately in a temporary checkout to confirm that a missing or extra match fails the gate. Before promoting a custom rule, replay locally labeled positives and common benign activity for the same product, version and log source. Review exclusions, retention, clock offsets and sensor coverage with another analyst.
+
+### Review external Sigma
+
+Use a local directory of YAML that you have permission to process. Run from the repository root. Use a new output directory outside the application.
+
+```sh
+python tools/sigma_convert.py /path/to/rules > compatibility.jsonl
+python tools/sigma_convert.py /path/to/rules --drafts /path/to/new-review-dir > conversion.jsonl
+```
+
+Review the final JSON line for totals and earlier lines for rejected files. The converter maps process creation, network connection, DNS query, file and registry events with explicit field lists. It supports literal selections and a limited set of string modifiers. Source scope tests event.type and, when specified, host.os. Verify that sensors emit those exact normalized fields. A path suffix cannot match an image basename alone. Review [the mappings](../tools/sigma_convert.py) before trusting a match. Unknown fields, wildcard values, aliases and condition expansions are rejected. Each .draft records the original digest, status, severity, technique and unverified quality tag. Inspect drafts as text and use the studio to test a new rule. Never place third-party drafts into the automatic seed directory.
+
+A read-only survey of SigmaHQ commit 5ba74f214919cf937f1f1c37ea0044940913eca0 translated 363 of 3,610 inputs. The largest rejection group was 1,071 condition expansions. This counts syntactic translations only. No SigmaHQ content was activated or redistributed.

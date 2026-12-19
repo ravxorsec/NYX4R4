@@ -32,7 +32,6 @@ import shutil
 import signal
 import socket
 import ssl
-import stat
 import sys
 import time
 import tempfile
@@ -496,7 +495,7 @@ def main() -> int:
     run.add_argument("--url", default=os.environ.get("NYX4R4_URL", "http://127.0.0.1:9999"))
     run.add_argument("--interval", type=int, default=int(os.environ.get("NYX4R4_INTERVAL", "5")))
     run.add_argument("--once", action="store_true")
-    status = sub.add_parser("status", help="show local agent state")
+    sub.add_parser("status", help="show local agent state")
     args = parser.parse_args()
     if args.cmd == "enroll":
         Agent(args.url, state_dir=STATE_DIR).enroll(args.token)

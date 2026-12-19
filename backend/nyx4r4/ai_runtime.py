@@ -372,8 +372,8 @@ def run_task(task: str, payload: dict[str, Any], *, model: str | None = None) ->
     from .guardrail import analyze
     context = build_context(task, payload)
     review = analyze(context)
-    if settings.ai_disabled or review["verdict"] != "allow":
-        reason = "server policy" if settings.ai_disabled else "untrusted context"
+    if settings.ai_disabled or task in settings.ai_disabled_tasks or review["verdict"] != "allow":
+        reason = "server policy" if settings.ai_disabled or task in settings.ai_disabled_tasks else "untrusted context"
         return {"ok": False, "fallback": True, "model": None, "content": "Model request withheld by " + reason + ".",
                 "guardrail": {k: v for k, v in review.items() if k != "redacted"}, "latency_ms": 0}
     if not resolve_model(model):

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# RAVXOR NYXARA installer v1.1.2 (single node, Linux).
+# RAVXOR NYXARA installer v1.2.0 (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
 #        [--offline <bundle-dir>] [--no-tls] [--skip-deps] [--mcp] [--check]
 #        [--no-ai] [--loopback|--lan] [--update]
-# Default: listens on 127.0.0.1 and installs Ollama + a small model.
+# Default: listens on 127.0.0.1 and uses an existing local Ollama service if available.
 # Use --lan for remote agents over TLS and --no-ai to skip the local AI runtime.
 set -euo pipefail
 
@@ -116,7 +116,7 @@ cat <<EOF
   Python:    ${PYVER}
   Port ${PORT}: $([ "$PORT_FREE" = 1 ] && echo free || echo IN USE)
   Bind:      ${BIND_HOST}:${PORT} (LAN IP: ${LAN_IP})
-  Local AI:  $([ "$NO_AI" = 1 ] || [ -n "$OFFLINE_DIR" ] && echo "skipped (--no-ai or offline)" || echo "Ollama + ${AI_MODEL} (default)")
+  Local AI:  $([ "$NO_AI" = 1 ] || [ -n "$OFFLINE_DIR" ] && echo "skipped (--no-ai or offline)" || echo "existing Ollama service + ${AI_MODEL}")
 EOF
 
 if [ "$PROFILE" = "" ]; then
@@ -138,6 +138,9 @@ fi
 
 if [ "$CHECK_ONLY" = 1 ]; then
   say "Check complete. No changes were made."
+  if ! command -v runuser >/dev/null 2>&1 && ! command -v su >/dev/null 2>&1; then
+    warn "Missing runuser or su. On minimal Fedora, install util-linux."
+  fi
   [ "$HAS_PY" = 1 ] || warn "python3 missing: run without --check to install it (${PKG})."
   exit 0
 fi
@@ -153,7 +156,7 @@ The installer will now:
   5. Create a local application secret and, unless --no-tls, a self-signed TLS certificate.
   6. Write ${ENV_FILE} and initialise the database, rules, and playbooks.
   7. Install a '${INIT}' service named 'nyx4r4' listening on ${BIND_HOST}:${PORT}.
-  8. Install Ollama (local AI runtime) and pull ${AI_MODEL} unless --no-ai or --offline is given.
+  8. Use an existing local Ollama service to pull ${AI_MODEL} unless --no-ai or --offline is given.
   9. Schedule a daily backup (02:30) with retention (NYX4R4_BACKUP_KEEP, default 14).
  10. Wait for /healthz, then print the console URL and the one-time administrator password.
 The running service makes no outbound call for core functions. Local AI uses only 127.0.0.1.
@@ -177,11 +180,11 @@ install_deps() {
       ;;
     dnf)
       say "Installing OS packages with dnf…"
-      dnf install -y -q python3 python3-pip openssl curl ca-certificates iproute >/dev/null
+      dnf install -y -q python3 python3-pip openssl curl ca-certificates iproute util-linux >/dev/null
       ;;
     yum)
       say "Installing OS packages with yum…"
-      yum install -y -q python3 python3-pip openssl curl ca-certificates iproute >/dev/null
+      yum install -y -q python3 python3-pip openssl curl ca-certificates iproute util-linux >/dev/null
       ;;
     pacman)
       say "Installing OS packages with pacman…"
@@ -201,7 +204,12 @@ install_deps() {
   esac
 }
 
+has_user_switch() {
+  command -v runuser >/dev/null 2>&1 || command -v su >/dev/null 2>&1
+}
+
 NEED_DEPS=0
+has_user_switch || NEED_DEPS=1
 [ "$HAS_PY" = 1 ] || NEED_DEPS=1
 if [ "$HAS_PY" = 1 ]; then
   python3 -m venv --help >/dev/null 2>&1 || NEED_DEPS=1
@@ -210,7 +218,7 @@ fi
 [ "$NO_TLS" = 1 ] || command -v openssl >/dev/null 2>&1 || NEED_DEPS=1
 if [ "$NEED_DEPS" = 1 ]; then
   if [ -n "$OFFLINE_DIR" ]; then
-    fail "Install Python, ensurepip, venv and OpenSSL from the offline OS mirror before retrying."
+    fail "Install Python, ensurepip, venv, OpenSSL and runuser or su from the offline OS mirror before retrying."
   fi
   if [ "$SKIP_DEPS" = 1 ]; then
     warn "--skip-deps set: not installing missing packages."
@@ -221,12 +229,13 @@ if [ "$NEED_DEPS" = 1 ]; then
   PYVER="$([ "$HAS_PY" = 1 ] && python3 -c 'import sys;print("%d.%d"%sys.version_info[:2])' || echo none)"
 fi
 
+has_user_switch || fail "Install runuser or su before setup. On minimal Fedora, install util-linux."
 [ "$HAS_PY" = 1 ] || fail "python3 is required (3.11 or newer)."
 python3 - <<'PY' || fail "Python 3.11 or newer is required. Install a newer python3 and retry."
 import sys
 sys.exit(0 if sys.version_info >= (3, 11) else 1)
 PY
-[ "$PYVER" = "3.14" ] && warn "Python 3.14 is newer than the tested baseline (3.11–3.13); the test suite passes on it."
+[ "$PYVER" = "3.14" ] && warn "Python 3.14 is newer than the tested baseline (3.11–3.13); validate your workload before deployment."
 
 # ---------------------------------------------------------------- user and directories
 if ! id "$SERVICE_USER" >/dev/null 2>&1; then
@@ -234,10 +243,19 @@ if ! id "$SERVICE_USER" >/dev/null 2>&1; then
     useradd --system --home-dir "$DATA_DIR" --shell /usr/sbin/nologin "$SERVICE_USER" 2>/dev/null || \
       useradd -r -d "$DATA_DIR" -s /sbin/nologin "$SERVICE_USER"
   elif command -v adduser >/dev/null 2>&1; then
-    adduser -S -D -H -h "$DATA_DIR" -s /sbin/nologin "$SERVICE_USER"
+    if ! grep -q "^$SERVICE_USER:" /etc/group; then
+      addgroup -S "$SERVICE_USER"
+    fi
+    adduser -S -D -H -G "$SERVICE_USER" -h "$DATA_DIR" -s /sbin/nologin "$SERVICE_USER"
   else
     fail "Cannot create the '${SERVICE_USER}' user: neither useradd nor adduser exists."
   fi
+fi
+
+# Repair a previous BusyBox install interrupted before the group existed.
+if [ "$PKG" = apk ] && ! grep -q "^$SERVICE_USER:" /etc/group; then
+  addgroup -S "$SERVICE_USER"
+  addgroup "$SERVICE_USER" "$SERVICE_USER"
 fi
 
 mkdir -p /opt/nyx4r4 && chmod 0755 /opt/nyx4r4
@@ -362,7 +380,7 @@ chmod 0600 "$INIT_LOG"
 trap 'rm -f "$INIT_LOG"' EXIT
 say "Initialising database and baseline content…"
 run_as_service "${VENV_DIR}/bin/python -m nyx4r4 init" > "$INIT_LOG" 2>&1 \
-  || { cat "$INIT_LOG"; fail "Database initialisation failed."; }
+  || fail "Database initialisation failed. Check service account permissions and disk capacity."
 rm -f "$INIT_LOG"
 
 # ---------------------------------------------------------------- local AI runtime (default)
@@ -372,21 +390,11 @@ elif [ -n "$OFFLINE_DIR" ]; then
   warn "Offline install: Ollama install skipped. Install it from your offline mirror later or run deploy/setup-ai.sh."
 else
   if ! command -v ollama >/dev/null 2>&1; then
-    say "Installing local AI runtime (Ollama)…"
-    if command -v curl >/dev/null 2>&1 && curl -fsSL https://ollama.com/install.sh | sh >/dev/null 2>&1; then
-      say "Ollama installed."
-    else
-      warn "Could not install Ollama automatically (no network or install script failed). AI stays optional; re-run deploy/setup-ai.sh later."
-    fi
+    warn "To enable AI, install Ollama from a trusted package source, start it and run deploy/setup-ai.sh."
+  elif ! curl -fsS -m 3 --noproxy '*' http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
+    warn "Local Ollama is offline. Start it separately and run deploy/setup-ai.sh."
   else
-    say "Ollama is already installed: $(command -v ollama)"
-  fi
-  if command -v ollama >/dev/null 2>&1; then
-    if command -v systemctl >/dev/null 2>&1; then systemctl enable --now ollama >/dev/null 2>&1 || true; fi
-    if ! curl -fsS -m 3 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
-      (nohup ollama serve >/dev/null 2>&1 &) || true
-      sleep 2
-    fi
+    export OLLAMA_HOST=http://127.0.0.1:11434
     if ollama list 2>/dev/null | awk -v model="$AI_MODEL" '$1==model {found=1} END {exit !found}' ; then
       say "Model ${AI_MODEL} is already present."
     else
@@ -509,7 +517,7 @@ fi
 
 # ---------------------------------------------------------------- finish
 echo
-say "RAVXOR NYXARA 1.1.2 is installed and running."
+say "RAVXOR NYXARA 1.2.0 is installed and running."
 echo "  Console:  ${SCHEME}://localhost:${PORT}"
 echo "  Admin:    admin@nyx4r4.local"
 if [ -f "$DATA_DIR/initial-admin.txt" ]; then

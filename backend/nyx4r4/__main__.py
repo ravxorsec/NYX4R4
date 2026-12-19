@@ -114,7 +114,7 @@ def seed_demo_command() -> int:
         print("Set NYX4R4_DEMO_MODE=1 to allow synthetic demo data.")
         return 2
     ensure_bootstrap()
-    tenant = get_db().one("SELECT id, name FROM tenants ORDER BY created_at LIMIT 1")
+    tenant = get_db().required("SELECT id, name FROM tenants ORDER BY created_at LIMIT 1")
     result = seed_demo(tenant["id"])
     print(f"Synthetic demo data added to tenant {tenant['name']}: {result}")
     return 0

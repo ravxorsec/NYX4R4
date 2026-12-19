@@ -1,0 +1,31 @@
+# Source and license register
+
+GitHub repository metadata and revision survey, 20 December 2026. These are references. No code, rules, dashboards, licensed datasets or attack procedures from these projects were copied. Where repository metadata did not identify one license, no reuse rights are assumed. Recheck individual file terms before any import or redistribution.
+
+| Reference at surveyed revision | License metadata or restriction | Design observation |
+|---|---|---|
+| [SigmaHQ/sigma · 5ba74f214919](https://github.com/SigmaHQ/sigma/tree/5ba74f214919) | Detection Rule License, check per file | Log source and selection separation |
+| [Yara-Rules/rules · 0f93570194a8](https://github.com/Yara-Rules/rules/tree/0f93570194a8) | GPL-2.0 | Metadata and match tags |
+| [mitre-attack/attack-stix-data · a8db2f52eb93](https://github.com/mitre-attack/attack-stix-data/tree/a8db2f52eb93) | MITRE terms | Stable technique references |
+| [mitre-attack/car · 1b922fe1527d](https://github.com/mitre-attack/car/tree/1b922fe1527d) | Apache-2.0 | Separate analytic hypotheses and evidence |
+| [redcanaryco/atomic-red-team · a0e3f9bc69fe](https://github.com/redcanaryco/atomic-red-team/tree/a0e3f9bc69fe) | MIT | Repeatable fixture scenarios only |
+| [wazuh/wazuh · ce5e4b54d993](https://github.com/wazuh/wazuh/tree/ce5e4b54d993) | Mixed, inspect file | Decoder and rule testing |
+| [Velocidex/velociraptor · f49eb271a4c4](https://github.com/Velocidex/velociraptor/tree/f49eb271a4c4) | Mixed, inspect file | Explicit collection artifacts |
+| [OpenCTI-Platform/opencti · 1324bc54a35b](https://github.com/OpenCTI-Platform/opencti/tree/1324bc54a35b) | Mixed, inspect file | Source provenance |
+| [MISP/MISP · b7c9f7cbfc44](https://github.com/MISP/MISP/tree/b7c9f7cbfc44) | AGPL-3.0 | Indicator types and lifecycle |
+| [TheHive-Project/TheHive · d390a0316ccd](https://github.com/TheHive-Project/TheHive/tree/d390a0316ccd) | AGPL-3.0, archived | Case tasks and assignment |
+| [TheHive-Project/Cortex · c467eb8f191c](https://github.com/TheHive-Project/Cortex/tree/c467eb8f191c) | AGPL-3.0 | Separate analysis and response |
+| [Shuffle/Shuffle · 9d11d6940e25](https://github.com/Shuffle/Shuffle/tree/9d11d6940e25) | AGPL-3.0 | Workflow approvals |
+| [StackStorm/st2 · d7293fed0f21](https://github.com/StackStorm/st2/tree/d7293fed0f21) | Apache-2.0 | Typed action boundaries |
+| [zeek/zeek · 13366d62d5ef](https://github.com/zeek/zeek/tree/13366d62d5ef) | Inspect file | Connection records and field headers |
+| [osquery/osquery · 3317ed8565c6](https://github.com/osquery/osquery/tree/3317ed8565c6) | Multiple terms | Inventory snapshots |
+| [falcosecurity/falco · 7b0da58d853c](https://github.com/falcosecurity/falco/tree/7b0da58d853c) | Apache-2.0 | Runtime event context |
+| [elastic/detection-rules · b7ce16ae6827](https://github.com/elastic/detection-rules/tree/b7ce16ae6827) | Elastic terms | Regression fixtures |
+| [opensearch-project/security-analytics · cb18110f26ce](https://github.com/opensearch-project/security-analytics/tree/cb18110f26ce) | Apache-2.0 | Mapping before detection |
+| [grafana/grafana · ab3d9b945a33](https://github.com/grafana/grafana/tree/ab3d9b945a33) | AGPL-3.0 | Distinguish missing measurements from zero |
+| [OISF/suricata · 1699232e2e75](https://github.com/OISF/suricata/tree/1699232e2e75) | GPL-2.0 | EVE records |
+| [snort3/snort3 · 8c5d93cfcd3a](https://github.com/snort3/snort3/tree/8c5d93cfcd3a) | Inspect file | Signature identity versus event identity |
+
+[ET Open](https://rules.emergingthreats.net/), [D3FEND](https://d3fend.mitre.org/), [CAR](https://car.mitre.org/), [ATT&CK](https://attack.mitre.org/), [Sigma specification](https://sigmahq.io/sigma-specification/specification/sigma-rules-specification.html), [ECS](https://www.elastic.co/guide/en/ecs/current/ecs-field-reference.html) and [OCSF](https://schema.ocsf.io/) are reference publications as consulted on the survey date. No version of those feeds is shipped. Review the publisher's terms before loading content. See [distributed components](../THIRD_PARTY_NOTICES.md), [design references](adr/0004-defensive-controls.md) and release CycloneDX files for the runtime.
+
+[defusedxml 0.7.1](https://pypi.org/project/defusedxml/0.7.1/) is a PSF-licensed runtime dependency installed from the hash-locked distribution. Its code was not copied into the project. The complete Python distribution versions and accepted hashes are in [requirements.txt](../requirements.txt).

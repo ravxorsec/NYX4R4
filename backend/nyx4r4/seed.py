@@ -198,7 +198,7 @@ def seed_demo(tenant_id: str) -> dict[str, Any]:
         (str(uuid.uuid4()), tenant_id, "ticketing-mcp", "stdio://mcp-ticketing", j({"signed": True}),
          j({"create_ticket": True, "close_ticket": True, "export_all": False}), "active", 1, utcnow(), utcnow()),
     )
-    demo = [
+    demo: list[dict] = [
         {"event_type": "auth_failure", "source": "agent", "data": {"hostname": "demo-ws-01", "username": "a.hasan", "src_ip": "203.0.113.9"}},
         {"event_type": "auth_failure", "source": "agent", "data": {"hostname": "demo-ws-01", "username": "a.hasan", "src_ip": "203.0.113.9"}},
         {"event_type": "auth_failure", "source": "agent", "data": {"hostname": "demo-ws-01", "username": "a.hasan", "src_ip": "203.0.113.9"}},

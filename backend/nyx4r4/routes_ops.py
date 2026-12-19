@@ -537,7 +537,7 @@ def list_assets(request: Request, q: str | None = None) -> dict:
         asset["agent"] = db.one("SELECT id, status, version, last_seen, health FROM agent_health"
                                 " WHERE tenant_id=? AND hostname=? ORDER BY status='revoked', created_at DESC LIMIT 1",
                                 (user["tenant_id"], asset["hostname"]))
-        asset["open_alerts"] = db.one(
+        asset["open_alerts"] = db.required(
             "SELECT COUNT(*) c FROM alerts WHERE tenant_id=? AND status IN ('new','triaged','investigating')"
             " AND json_extract(entity_json,'$.host')=?", (user["tenant_id"], asset["hostname"]))["c"]
     return {"assets": assets}
@@ -584,7 +584,7 @@ def list_identities(request: Request) -> dict:
     db = get_db()
     people = db.query("SELECT * FROM identities WHERE tenant_id=? ORDER BY username LIMIT 500", (user["tenant_id"],))
     for person in people:
-        person["open_alerts"] = db.one(
+        person["open_alerts"] = db.required(
             "SELECT COUNT(*) c FROM alerts WHERE tenant_id=? AND status IN ('new','triaged','investigating')"
             " AND json_extract(entity_json,'$.user')=?", (user["tenant_id"], person["username"]))["c"]
     return {"identities": people}

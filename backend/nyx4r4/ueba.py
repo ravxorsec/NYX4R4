@@ -59,7 +59,7 @@ def _prior_view(tenant_id: str, username: str, row_id: int) -> dict[str, Any]:
         (tenant_id, row_id, username),
     )
     ip_set = {row["ip"] for row in ips if row["ip"]}
-    count = db.one(
+    count = db.required(
         "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND event_type='auth_success' AND json_valid(normalized_json) AND id<>?"
         " AND json_extract(normalized_json,'$.user.name')=?", (tenant_id, row_id, username))["c"]
     return {"ips": ip_set, "auth_success_count": count}
@@ -156,10 +156,10 @@ def _process_matches(tenant_id: str, event: dict[str, Any], row_id: int) -> list
     entity = _extract_entity(event)
     matches: list[dict[str, Any]] = []
 
-    history = db.one(
+    history = db.required(
         "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND id<>?"
         " AND json_extract(normalized_json,'$.host.name')=?", (tenant_id, row_id, host))["c"]
-    seen = db.one(
+    seen = db.required(
         "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND id<>? AND event_type='process_start'"
         " AND json_extract(normalized_json,'$.host.name')=?"
         " AND json_extract(normalized_json,'$.process.name')=?", (tenant_id, row_id, host, process))["c"]
@@ -181,7 +181,7 @@ def _process_matches(tenant_id: str, event: dict[str, Any], row_id: int) -> list
     except ValueError:
         ts = datetime.now(timezone.utc)
     cutoff = (ts - timedelta(seconds=SPIKE_WINDOW_SECONDS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    recent = db.one(
+    recent = db.required(
         "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND id<>? AND ts >= ?"
         " AND json_extract(normalized_json,'$.host.name')=?", (tenant_id, row_id, cutoff, host))["c"] + 1
     if recent >= SPIKE_THRESHOLD:

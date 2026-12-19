@@ -4,10 +4,16 @@ Collect logs, investigate alerts, and coordinate response on one Linux server. N
 
 [Project site](https://ravxorsec.github.io/NYX4R4/) · [Quick start](#quick-start-on-linux) · [Documentation](#documentation) · [Download source](https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip) · [Report a vulnerability](SECURITY.md)
 
-[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-1.1.2-cyan.svg)](CHANGELOG.md) [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-1.2.0-cyan.svg)](CHANGELOG.md) [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 
 > **Single-node evaluation build**
 > Use a private Linux host. Read the [deployment limits](docs/production-review.md) before installation. The repository keeps its original URL and service identifiers for compatibility.
+
+## What distinguishes NYXARA
+
+Open Detection studio to see which shipped rules still match their tested YAML revision. Compare synthetic replay counts with recent source activity before interpreting a quiet alert queue. Review [coverage limits](docs/VERIFICATION.md) and the [competitive analysis](docs/competitive-analysis.md).
+
+![Detection studio showing synthetic per-rule replay results in a local training workspace](docs/assets/replay.png)
 
 | Goal | Start here |
 |---|---|
@@ -57,7 +63,7 @@ Read the [agent setup](agent/collector/README.md) and the [architecture decision
 | **MCP server (AI agents)** | Real MCP endpoint at `POST /mcp` (Streamable HTTP, JSON-RPC 2.0, revision 2025-06-18) with scoped keys, 8 tools, audit trail, and a stdlib-only stdio bridge for desktop AI clients. Agents can read alerts and stats and import artifacts; they cannot run tools or actions |
 | **Behavior analytics** | UEBA-lite checks: new source IP, off-hours login, dormant account, multi-host fan-out, first-seen process, event-rate spike. Deterministic and explainable |
 | **Tool artifact import (automatic)** | Parses captured output from 21 tools: nmap, Wireshark/tshark, tcpdump, Zeek (Bro), Suricata, Snort, OSSEC/Wazuh, Security Onion, Splunk, ELK Stack, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, and Metasploit. Auto-detects the format; the drop folder `<data>/import` is imported by the scheduler. Never runs those tools |
-| **Local AI runtime (optional)** | Free, local by default (Ollama-compatible). The installer installs Ollama and pulls a small model by default; skip with `--no-ai` or use `--offline`. Explain an alert, ask questions, summarize a case, draft a rule, run an AI hunt, draft a playbook. Deterministic fallback when no model is configured. Model text cannot run actions |
+| **Local AI runtime (optional)** | Free, local by default (Ollama-compatible). The installer can pull a small model through an existing local Ollama service. Skip with `--no-ai` or use `--offline`. Explain an alert, ask questions, summarize a case, draft a rule, run an AI hunt, draft a playbook. Deterministic fallback when no model is configured. Model text cannot run actions |
 | **Local AI automation** | Detect records recommendations. Protect can open cases and propose containment for independent review. |
 | **Zero trust & layered defense** | Zero-trust decisions (default deny for unmanaged assets, posture, MFA, isolation, block list), OSI layer 1–7 coverage view, IDS/IPS signature checks with detect/block modes, email threat checks with sender/domain blocking, automatic defense action log |
 | **Asset inventory** | Add and monitor servers, workstations, network devices, IoT, mobile (Android/iPhone), cameras, printers, PLC/OT, payment and ERP assets. Each type has a guide. Shows monitored and unmonitored assets |

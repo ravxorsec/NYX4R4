@@ -53,6 +53,7 @@ class Settings:
     retention_days: int = field(default_factory=lambda: _env_int("NYX4R4_RETENTION_DAYS", 90))
     red_enabled: bool = False  # No signed capability pack is distributed or loaded.
     ai_disabled: bool = field(default_factory=lambda: _env_bool("NYX4R4_AI_DISABLED", False))
+    ai_disabled_tasks: tuple[str, ...] = field(default_factory=lambda: tuple(t.strip() for t in os.getenv("NYX4R4_AI_DISABLED_TASKS", "").split(",") if t.strip()))
     ollama_url: str = field(default_factory=lambda: _env("NYX4R4_OLLAMA_URL", "http://127.0.0.1:11434"))
     llm_model: str = field(default_factory=lambda: _env("NYX4R4_LLM_MODEL", ""))
     check_updates: bool = field(default_factory=lambda: _env_bool("NYX4R4_CHECK_UPDATES", True))
@@ -60,7 +61,7 @@ class Settings:
     maintenance_interval: int = field(default_factory=lambda: _env_int("NYX4R4_MAINTENANCE_INTERVAL", 300))
     backup_dir_override: str = field(default_factory=lambda: _env("NYX4R4_BACKUP_DIR"))
     backup_keep: int = field(default_factory=lambda: _env_int("NYX4R4_BACKUP_KEEP", 14))
-    build: str = "1.1.2"
+    build: str = "1.2.0"
 
     def __post_init__(self) -> None:
         self.data_dir = Path(self.data_dir).expanduser().resolve()
@@ -117,7 +118,7 @@ def validate_tenant_setting(key: str, value: object) -> object:
             raise ValueError("notifications object is too large")
         return value
     if key == "retention_days":
-        if type(value) not in (int, str):
+        if not isinstance(value, (int, str)) or isinstance(value, bool):
             raise ValueError("retention_days must be a number between 1 and 3650")
         try:
             days = int(value)

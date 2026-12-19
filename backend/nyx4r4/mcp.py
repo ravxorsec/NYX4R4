@@ -203,7 +203,7 @@ def _tool_health(auth: dict[str, Any], args: dict[str, Any]) -> dict[str, Any]:
         "status": "ok",
         "version": __version__,
         "profile": settings.profile,
-        "database": db.one("SELECT 1 AS ok")["ok"] == 1,
+        "database": db.required("SELECT 1 AS ok")["ok"] == 1,
         "audit_chain": {"valid": ok, "records": length, "message": message},
         "scheduler": {"enabled": settings.scheduler_enabled, "last_run": scheduler.last_run},
         "tls": bool(settings.tls_cert),
@@ -288,7 +288,7 @@ def _tool_explain_alert(auth: dict[str, Any], args: dict[str, Any]) -> dict[str,
             rule_doc = _yaml.safe_load(rule["yaml"]) or {}
         except _yaml.YAMLError:
             rule_doc = {}
-    context = {
+    context: dict = {
         "alert": {k: row[k] for k in ("id", "title", "rule_key", "severity", "confidence", "risk_score",
                                       "status", "count", "first_seen", "last_seen", "explanation")},
         "rule_response": str(rule_doc.get("response") or ""),

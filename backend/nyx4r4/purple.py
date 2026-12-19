@@ -94,7 +94,7 @@ def coverage(tenant_id: str) -> dict[str, Any]:
         else:
             status = "partial"
         techniques.append({**item, "rules": mapped, "status": status})
-    summary = {
+    summary: dict[str, float] = {
         "total": len(techniques),
         "covered": sum(1 for t in techniques if t["status"] == "covered"),
         "partial": sum(1 for t in techniques if t["status"] == "partial"),

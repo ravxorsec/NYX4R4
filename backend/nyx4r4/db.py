@@ -99,6 +99,7 @@ CREATE TABLE IF NOT EXISTS events (
   raw_json TEXT NOT NULL, normalized_json TEXT NOT NULL, asset_id TEXT, identity_id TEXT,
   processed INTEGER NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS idx_events_arrival ON events(tenant_id,id DESC);
 CREATE INDEX IF NOT EXISTS idx_events_tenant_ts ON events(tenant_id, ts DESC);
 CREATE INDEX IF NOT EXISTS idx_events_user_auth ON events(tenant_id,json_extract(normalized_json,'$.user.name'),id)
   WHERE event_type='auth_success' AND json_valid(normalized_json);
@@ -387,6 +388,12 @@ class Database:
         with self._lock:
             rows = self._conn.execute(sql, tuple(params)).fetchall()
             return [dict(r) for r in rows]
+
+    def required(self, sql: str, params: Iterable[Any] = ()) -> dict[str, Any]:
+        row = self.one(sql, params)
+        if row is None:
+            raise LookupError("expected a database row")
+        return row
 
     def one(self, sql: str, params: Iterable[Any] = ()) -> dict[str, Any] | None:
         rows = self.query(sql, params)

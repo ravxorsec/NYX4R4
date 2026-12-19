@@ -5,7 +5,6 @@ import os
 import platform
 import shutil
 import uuid
-from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
@@ -15,8 +14,8 @@ from .auth import require
 from .config import settings, validate_tenant_setting
 from .db import get_db, j, unj
 from .models import Role
-from .pipeline import metrics, stats
-from .security import audit, hash_password, new_token, password_problems, token_hash, utcnow, verify_audit_chain
+from .pipeline import metrics
+from .security import audit, hash_password, new_token, token_hash, utcnow, verify_audit_chain
 
 router = APIRouter(prefix="/api", tags=["admin"])
 
@@ -326,7 +325,7 @@ def create_tenant(payload: dict, request: Request) -> dict:
 def capacity(request: Request) -> dict:
     user = require("read")(request)
     db = get_db()
-    count = db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (user["tenant_id"],))["c"]
+    count = db.required("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (user["tenant_id"],))["c"]
     fields = {"status": "ok", "events": count,
               "disk_percent": (lambda d: round(100 * d.used / d.total, 1))(shutil.disk_usage(settings.data_dir)),
               "metrics": metrics.snapshot()}

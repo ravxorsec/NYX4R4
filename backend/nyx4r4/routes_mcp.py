@@ -27,7 +27,7 @@ def _rpc_error(request_id: Any, code: int, message: str) -> JSONResponse:
 
 @router.post("/mcp")
 async def mcp_endpoint(request: Request, authorization: str | None = Header(default=None),
-                       x_api_key: str | None = Header(default=None)) -> JSONResponse:
+                       x_api_key: str | None = Header(default=None)) -> Response:
     """MCP Streamable HTTP endpoint. One JSON-RPC message per request."""
     try:
         auth = mcp.authenticate(authorization, x_api_key)

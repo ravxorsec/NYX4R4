@@ -4,3 +4,5 @@ This branch includes changes to RAVXOR NYX4R4 for NYXARA.
 The core is licensed under Apache License 2.0 by permission of the owner.
 Space Grotesk and DejaVu remain under their respective licenses in frontend/brand/fonts/.
 Third-party software retains its own licenses. See requirements.txt for the runtime dependencies.
+The release design survey and source revisions are recorded in docs/third-party.md. No third-party rule corpus is included.
+XML input hardening uses defusedxml 0.7.1 under the Python Software Foundation License. See docs/third-party.md.

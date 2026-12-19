@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-from conftest import ingest, make_key, make_user
+from conftest import make_user
 
 
 def test_network_settings_and_allowlist(api, admin):

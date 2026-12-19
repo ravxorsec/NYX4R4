@@ -186,6 +186,14 @@
   // ---------------- detections ----------------
   V.detections = { title: 'Detection studio', async render(root) {
     const data = await api('/rules');
+    const sample = await api('/visibility').catch(() => null);
+    const unseen = sample && [...new Set(data.rules.filter(r => r.status === 'published').map(r => r.logsource.category).filter(c => c && c !== 'any' && !sample.categories.includes(c)))];
+    const replay = r => {
+      if (!r) return '<span class="muted">No matching fixture</span>';
+      const percent = x => x == null ? '—' : Math.round(x * 100) + '%';
+      return '<strong>' + percent(r.precision) + ' / ' + percent(r.recall) + '</strong>' +
+        '<div class="small muted">' + r.tp + ' TP · ' + r.fp + ' FP · ' + r.fn + ' FN · ' + r.tn + ' TN</div>';
+    };
     const TEMPLATE = `key: nyx-custom-001
 name: My new detection
 level: medium
@@ -207,11 +215,17 @@ falsepositives:
 response: Check the parent process, then review what the process did.
 `;
     root.innerHTML = N.pageHead('Detection studio', 'Write Sigma-style rules, test them against events, and publish only after a positive and a negative test pass.', `<button class="btn primary" id="new-rule">New rule</button>`) + `
-      <div class="card"><div class="table-wrap"><table><thead><tr><th>Key</th><th>Name</th><th>Severity</th><th>Status</th><th>ATT&amp;CK</th><th>Updated</th><th></th></tr></thead><tbody>
+      <details class="card"><summary>Source visibility · ${sample ? sample.sample + ' recent arrivals' : 'sample unavailable'}</summary>
+      ${sample ? `<p>Up to 1,000 arrivals. Delayed delivery can look like clock skew. Sources outside the sample are invisible here.</p>
+      <p>Published rule categories absent by exact label · ${unseen.map(esc).join(', ') || 'None'}</p>
+      <div class="table-wrap"><table><thead><tr><th>Source</th><th>Events</th><th>Last arrival</th><th>Invalid time</th><th>Offset over 5 min</th></tr></thead><tbody>
+      ${sample.sources.map(s => `<tr><td>${esc(s.source)}</td><td>${s.count}</td><td>${esc(s.last)} ${s.stale ? '· silent over 1 h' : ''}</td><td>${s.invalid}</td><td>${s.skew}</td></tr>`).join('')}</tbody></table></div>` : 'Retry after checking service health.'}</details>
+      <div class="callout small">Synthetic replay · Precision / recall on one expected match, a near miss and a benign stream per bundled rule. Thresholds and sequences run with isolated state. Modified rules need new fixtures. These are regression checks, not field accuracy.</div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Key</th><th>Name</th><th>Severity</th><th>Status</th><th>ATT&amp;CK</th><th>Precision / recall</th><th>Updated</th><th></th></tr></thead><tbody>
         ${data.rules.map((r) => `<tr><td class="mono small">${esc(r.key)}</td><td>${esc(r.name)}</td><td>${badge(r.level)}</td>
           <td><span class="chip ${r.status === 'published' ? 'cyan' : ''}">${esc(r.status)}</span></td>
           <td>${r.attack.map((a) => `<span class="chip">${esc(a)}</span>`).join(' ') || '—'}</td>
-          <td class="small muted">${fmtAgo(r.updated_at)}</td>
+          <td>${replay(r.replay)}</td><td class="small muted">${fmtAgo(r.updated_at)}</td>
           <td><button class="btn tiny" data-rule="${esc(r.key)}">Open</button>
           ${r.status !== 'published' ? `<button class="btn tiny primary" data-pub="${esc(r.key)}">Publish…</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div></div>
