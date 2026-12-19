@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-dwB3SjoWoqwzwxFBkrPf3EK3tX4OZdXBHyyIKXYlDDE='; script-src 'sha256-xVphDv15YiNsbroOMOq9HdN6otGDvZtHjiXEUyhfFPQ='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-It+Xvpb53+h1rb1l+ZmjLGIYk8i+pOPhTF1NxUcUozk='; script-src 'sha256-LXR6r+xa/h5D+8/mUrK+zwiv4X0OjXnwC3bAIDa/9Go='; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAVXOR NYXARA — Self-Hosted SIEM, SOAR &amp; Security Operations Platform</title>
@@ -153,14 +153,6 @@
     .mast nav a:hover, footer a:hover { text-decoration: underline; }
     .mast img { display: block; max-width: 100%; }
     .hero { display: grid; grid-template-columns: 1.9fr 1fr; align-items: center; gap: 36px; }
-    aside { border: 1px solid #324b6a; border-radius: 14px; padding: 22px; background: #0c1625; }
-    aside strong { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #6ce3ff; }
-    aside ol { list-style: none; padding: 0; margin: 18px 0 0 6px; }
-    aside li { position: relative; padding: 0 0 15px 20px; margin: 0; font-size: 14px; color: #c2d2e3; }
-    aside li:not(:last-child) { border-left: 1px solid #345477; }
-    aside li:last-child { padding-bottom: 0; }
-    aside li::before { content: ""; position: absolute; top: 7px; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: #69eafa; box-shadow: 0 0 0 4px #19324b; }
-    aside b { display: block; color: #fff; font-size: 16px; }
     .guides a { display: block; padding: 6px 0; text-underline-offset: .2em; }
     .guides h3 { margin-bottom: 10px; }
     @media (max-width: 960px) { .hero { grid-template-columns: minmax(0,1fr); gap: 0; } }
@@ -187,17 +179,7 @@
     }
     .hero { position: relative; isolation: isolate; }
     .hero::before { content: ""; position: absolute; inset: -25px 0; z-index: -1; background: repeating-linear-gradient(90deg,#6acaff0a 0 1px,transparent 1px 34px),repeating-linear-gradient(#6acaff0a 0 1px,transparent 1px 34px); mask-image: linear-gradient(110deg,transparent,#000); }
-    aside { background: radial-gradient(ellipse at top,#132f49,#0a1423 68%); }
-    .scope { position: relative; width: 138px; aspect-ratio: 1; margin: 0 auto 18px; border: 1px solid #52dfff87; border-radius: 50%; background: repeating-radial-gradient(circle,transparent 0 20px,#52dfff49 21px 22px), linear-gradient(90deg,transparent 49.5%,#adc9ff55 50%,transparent 50.5%),linear-gradient(transparent 49.5%,#adc9ff55 50%,transparent 50.5%); }
-    .scope::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: conic-gradient(from 20deg,transparent 74%,#50deff75); }
-    .scope i { position:absolute; top:28%; left:67%; width:6px; height:6px; border-radius: 50%; background:#85faff; box-shadow:0 0 10px #50deff; }
-    .scope i:nth-child(2) { top:59%; left:22%; }
-    .scope i:last-child { top:72%; left:61%; background:#beabff; }
-    @media (prefers-reduced-motion: no-preference) { .scope::before { animation: sweep 4.5s ease-out 1; } }
-    @keyframes sweep { to { transform:rotate(360deg); } }
-    @media (max-width:960px) { .scope { float:right; margin:0 0 12px 18px; } }
-    @media (max-width:560px) { .scope { display:none; } }
-    @media (prefers-contrast:more) { aside,.card,details { border-color:#abddff; } .card p,.lead,aside li { color:white; } }
+    @media (prefers-contrast:more) { .card,details { border-color:#abddff; } .card p,.lead { color:white; } }
     .inventory { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:32px; border-block:1px solid #28415a; }
     .inventory a { display:flex; align-items:center; gap:12px; padding:18px 12px; color:#c8d9ee; text-decoration:none; }
     .inventory a:hover { background:#102138; text-decoration:underline; }
@@ -205,7 +187,6 @@
     .inventory a:nth-child(2) b { color:#b8a5ff; }
     .card { background:linear-gradient(145deg,#101f33,#09121f); border-color:#253952; }
     .card h3 { color:#dceaff; }
-    .scope { box-shadow:0 0 44px #45d5ff1f,inset 0 0 20px #50aaff14; }
     @media(max-width:760px) { .inventory { grid-template-columns:1fr; } .inventory a { padding:10px 6px; } .inventory b { min-width:112px; } }
     @media(max-width:560px) { .tag { font-size:10px; letter-spacing:.04em; } .actions a { padding:11px 12px; } }
     .tour { margin: 26px 0; }
@@ -229,6 +210,43 @@
     #planner meter{width:100%;height:18px;accent-color:#50dad6}
     #planner h2{margin-top:0}
     #planner img{display:block;width:100%;border-radius:10px;margin-top:18px}
+    main { max-width:1220px }
+    .hero { grid-template-columns:minmax(0, .87fr) minmax(0, 1.13fr); padding-block:22px; gap:clamp(24px,4vw,64px) }
+    h1 { font-size:clamp(46px,7.4vw,94px); letter-spacing:-.055em; line-height:1 }
+    h1 small { display:block; color:#76ebff; font:600 15px ui-monospace,monospace; letter-spacing:.42em; margin:12px 0 }
+    .lead strong { display:block; color:#f2f7ff; margin-bottom:8px }
+    .actions { margin-bottom:0 }
+    a.primary { background:#74ebff; color:#041524 }
+    a.primary:hover { background:#abf6ff }
+    .preview { margin:0; border:1px solid #365877; border-radius:16px; background:#091422; padding:12px; box-shadow:0 24px 60px #0006 }
+    .preview figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; color:#c6def7; font:12px ui-monospace,monospace; padding:4px 4px 14px }
+    .preview figcaption span { color:#c8b6ff }
+    .preview img { width:100%; height:auto; display:block; border-radius:6px; border:1px solid #263850 }
+    .preview a { display:block; cursor:zoom-in }
+    .preview div { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px }
+    .preview button { flex:1; font:600 14px system-ui; background:#101e33; color:#c2d4e8; border:1px solid transparent; border-radius:6px; min-height:44px; cursor:pointer }
+    .preview button:hover { border-color:#9eb7d4 }
+    .preview [aria-pressed=true] { background:#10354a; color:#8af4ff; border-color:#49c8e8 }
+    .inventory { margin-top:44px }
+    main > h2 { font-size:clamp(24px,3vw,36px); letter-spacing:-.03em; margin-top:64px }
+    #features + p + .grid { counter-reset:feature }
+    #features + p + .grid h3::before { counter-increment:feature; content:counter(feature,decimal-leading-zero) " / "; color:#75e6ff; font:14px monospace }
+    .card { background:#0a1625; border-top:2px solid #365677 }
+    #planner .grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    #split { display:flex; gap:12px; flex-wrap:wrap }
+    #split label { flex:1 1 200px }
+    #split progress { width:100%; accent-color:#5ce2f7; height:16px }
+    #split #cold-share { accent-color:#b7a1ff }
+    @media(max-width:960px) {
+      .hero { grid-template-columns:minmax(0,1fr); padding-top:0 }
+      .preview { max-width:740px; width:100%; margin:auto }
+      #planner .grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    }
+    @media(max-width:490px) {
+      .preview { padding:8px }
+      .preview button { font-size:12px; padding:4px }
+      #planner .grid { grid-template-columns:1fr }
+    }
   </style>
 </head>
 <body>
@@ -237,30 +255,30 @@
   <header class="mast">
     <img src="assets/wordmark.svg" alt="RAVXOR" width="166" height="27">
     <nav aria-label="Page navigation">
-      <a href="#features">Features</a><a href="#tour">Console tour</a><a href="#install">Install</a><a href="#docs">Guides</a><a href="#faq">FAQ</a>
+      <a href="#features">Features</a><a href="#tour">Console tour</a><a href="#install">Install</a><a href="#docs">Guides</a><a href="https://github.com/ravxorsec/NYX4R4">GitHub ↗</a><a href="#faq">FAQ</a>
       <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">Security</a>
     </nav>
   </header>
   <section class="hero" aria-labelledby="product">
     <div class="intro">
     <div class="tag">Self-hosted · Apache-2.0 · v1.2.0 evaluation</div>
-    <h1 id="product">RAVXOR <span>NYXARA</span></h1>
-    <p class="lead"><strong>Investigate alerts on one Linux server.</strong> Connect endpoint and network logs, see why a detection fired and preview a response playbook before you approve it.</p>
+    <h1 id="product"><small>RAVXOR</small>NYXARA</h1>
+    <p class="lead"><strong>Trace an alert from log to response.</strong> Collect endpoint and network events on one Linux server. Replay a detection, examine the evidence and preview your next action.</p>
     <div class="actions">
       <a class="btn primary" href="#install">Get started</a>
       <a class="btn secondary" href="#planner">Estimate EPS &amp; storage</a>
-      <a class="btn secondary" href="https://github.com/ravxorsec/NYX4R4">GitHub ↗</a>
+
     </div>
     </div>
-    <aside aria-label="Example incident workflow">
-      <div class="scope" aria-hidden="true"><i></i><i></i><i></i></div>
-      <strong>Example investigation</strong>
-      <ol>
-        <li><b>Detect</b>Repeated login failures trigger an alert.</li>
-        <li><b>Investigate</b>Compare source IPs and affected accounts.</li>
-        <li><b>Respond</b>Preview a playbook and request approval.</li>
-      </ol>
-    </aside>
+    <figure class="preview">
+      <figcaption>Console preview <span>Synthetic data</span></figcaption>
+      <a id="enlarge" href="assets/overview.png"><img id="screen" width="1440" height="920" src="assets/overview.png" alt="Command center showing synthetic alerts by severity and rule"></a>
+      <div role="group" aria-label="Choose a console screenshot">
+        <button aria-pressed="true" data-shot="overview" data-description="Command center showing synthetic alerts by severity and rule">Overview</button>
+        <button aria-pressed="false" data-shot="network" data-description="Network view with synthetic flow activity">Network</button>
+        <button aria-pressed="false" data-shot="replay" data-description="Detection Studio with synthetic replay scores">Detections</button>
+      </div>
+    </figure>
   </section>
   <div class="inventory" aria-label="Included tools">
     <a href="https://github.com/ravxorsec/NYX4R4/tree/main/detections"><b>38</b> detection rules</a>
@@ -268,6 +286,7 @@
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/syslog.md"><b>UDP / TCP</b> syslog ingestion</a>
   </div>
   <h2 id="features">From event to response</h2>
+  <p>Example investigation · Repeated login failures trigger an alert. Compare the affected accounts and source IPs, then preview the response and request approval.</p>
   <div class="grid">
     <div class="card"><h3>Detect</h3><p>Explore 38 bundled rules. Test a threshold or sequence against sample events and review the ATT&amp;CK mapping before publishing.</p></div>
     <div class="card"><h3>Triage and hunt</h3><p>Alert queue, transparent risk breakdown, cases with tasks and evidence, entity graph, and a safe structured hunt query language.</p></div>
@@ -347,6 +366,11 @@ sudo ./install.sh --loopback --no-ai</pre>
 <label>Available hot GB<input id="disk" type="number" required min="1" max="100000000" step="1" value="500"></label>
 </div>
     <output id="forecast" aria-live="polite"></output><meter id="fit" aria-label="Estimated hot storage utilization" min="0" max="1"></meter>
+    <p>Estimated storage by tier</p>
+    <div id="split">
+      <label>Hot storage <span id="hot-label"></span><progress id="hot-share" max="100" value="0"></progress></label>
+      <label>Cold storage <span id="cold-label"></span><progress id="cold-share" max="100" value="0"></progress></label>
+    </div>
     <p>Uses decimal GB and 30% hot headroom. Cold estimates use raw size. Measure indexes, compression, bursts, normalized copies and backups separately. This estimate cannot predict sustainable throughput.</p>
     <label>Input compatibility<select id="compat">
       <option data-info="Map the sender IP to one tenant. Use UDP or TCP inside a protected network. Validate framing before rollout.">Firewall, router, switch or Wi-Fi · syslog</option>
@@ -359,10 +383,23 @@ sudo ./install.sh --loopback --no-ai</pre>
   </section>
   <script>(()=>{
 const el=id=>document.getElementById(id);
+const shots=document.querySelectorAll('[data-shot]');
+shots.forEach(button=>button.addEventListener('click',()=>{
+ const path='assets/'+button.dataset.shot+'.png';
+ el('screen').src=path;
+ el('screen').alt=button.dataset.description;
+ el('enlarge').href=path;
+ shots.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+}));
 const fields=['nodes','rate','bytes','hot','cold','disk'].map(el);
 function plan(){
  const [n,r,b,h,c,g]=fields.map(f=>f.valueAsNumber);
  const eps=n*r,day=eps*b*86400/1e9,live=day*h*1.3,archive=day*c,valid=fields.every(f=>f.checkValidity());
+ for (const [tier,size] of [['hot',live],['cold',archive]]) {
+  const share=valid?100*size/(live+archive):0;
+  el(tier+'-share').value=share;
+  el(tier+'-label').textContent=valid?size.toLocaleString('en-US',{maximumFractionDigits:2})+' GB · '+share.toFixed(1)+'%':'Unavailable';
+ }
  el('fit').value=valid?Math.min(1,live/g):0;
  el('forecast').textContent=valid?
   eps.toLocaleString('en-US',{maximumFractionDigits:3})+' EPS · '+day.toFixed(2)+' GB/day · '+live.toFixed(2)+' GB hot · '+archive.toFixed(2)+' GB cold. '+(live>g?'Hot capacity exceeded.':'Within entered hot capacity.'):'Enter valid values in all six fields.';
