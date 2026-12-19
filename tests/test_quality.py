@@ -121,3 +121,59 @@ def test_feature_block(monkeypatch):
     monkeypatch.setattr(ai.settings, "ai_disabled_tasks", ("hunt",))
     monkeypatch.setattr(ai, "chat", lambda *a, **kw: pytest.fail("model called"))
     assert "server policy" in ai.run_task("hunt", {}, model="test")["content"]
+
+
+def test_matcher_boundaries():
+    from nyx4r4.detection import (
+        match_selection,
+        parse_condition,
+        parse_rule,
+        DetectionEngine,
+    )
+
+    assert match_selection({"x": {"exists": False}}, {})
+    assert not match_selection({"x": {"exists": False}}, {"x": None})
+    assert match_selection({"x": {"exists": True}}, {"x": None})
+    for op, limit, expected in [
+        ("lt", 2, False),
+        ("lte", 2, True),
+        ("gt", 2, False),
+        ("gte", 2, True),
+    ]:
+        assert match_selection({"x": {op: limit}}, {"x": 2}) is expected
+        for bad in ["nan", "inf", {}, None, "bad"]:
+            assert not match_selection({"x": {op: limit}}, {"x": bad})
+    for op in ["startswith", "endswith", "contains|all"]:
+        assert match_selection({"x": {op: "ABC"}}, {"x": "abc"})
+        assert not match_selection({"x": {op: "zzz"}}, {"x": "abc"})
+    assert match_selection({"keywords": ["test"]}, {"log": "Test"})
+    assert not match_selection({"keywords": ["test"]}, {"log": "other"})
+    for cond in ["1 of them", "all of sel*", "not sel2 or sel1"]:
+        assert parse_condition(cond, ["sel1", "sel2"])({"sel1": True, "sel2": True})
+    for cond in ["1 of other*", "sel1 sel2", "and", "(", "not", "sel1 and"]:
+        with pytest.raises(ValueError):
+            parse_condition(cond, ["sel1", "sel2"])
+    rule = convert(SOURCE)
+    for patch in [dict(threshold=dict(count=x)) for x in [0, False, 1.5, "zero"]] + [
+        dict(sequence=[]),
+        dict(sequence=[{}]),
+        dict(group_by=[1]),
+        dict(attack="bad"),
+        dict(confidence=-1),
+        dict(confidence="bad"),
+        dict(logsource=[]),
+        dict(key=""),
+        dict(name=""),
+    ]:
+        with pytest.raises(ValueError):
+            parse_rule(yaml.safe_dump({**rule, **patch}))
+    for invalid in [{"exists": "false"}, {"gte": "NaN"}, {"lt": "bad"}, {"other": 1}]:
+        broken = {"selected": {"x": invalid}, "condition": "selected"}
+        with pytest.raises(ValueError):
+            parse_rule(yaml.safe_dump(dict(rule, detection=broken)))
+    engine = DetectionEngine("synthetic", replay_text=yaml.safe_dump(rule))
+    config = {"group_by": ["first", "second"], "count": 2}
+    record = engine._record_threshold
+    assert record("lab", config, {"first": "a|b", "second": "c"}) is None
+    assert record("lab", config, {"first": "a", "second": "b|c"}) is None
+    assert record("lab", config, {"first": "a|b", "second": "c"}) == 2

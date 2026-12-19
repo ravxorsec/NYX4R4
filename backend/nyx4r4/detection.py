@@ -16,6 +16,7 @@ always preserved; detection runs on the normalized view plus the raw fields.
 from __future__ import annotations
 
 import json
+import math
 import re
 import threading
 import time
@@ -100,7 +101,9 @@ def _match_matcher(actual: Any, matcher: dict[str, Any]) -> bool:
             try:
                 number = float(actual)
                 threshold = float(operand)
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
+                return False
+            if not math.isfinite(number) or not math.isfinite(threshold):
                 return False
             if op == "gt" and not number > threshold:
                 return False
@@ -223,6 +226,8 @@ def _validate_matcher(name: str, field: str, expected: Any) -> None:
         values = operand if isinstance(operand, list) else [operand]
         if any(isinstance(v, (dict, list)) for v in values):
             raise ValueError(f"selection '{name}' matcher '{op}' needs scalar values")
+        if op == "exists" and not isinstance(operand, bool):
+            raise ValueError("exists requires a boolean")
         if op == "re":
             for pattern in values:
                 try:
@@ -231,8 +236,9 @@ def _validate_matcher(name: str, field: str, expected: Any) -> None:
                     raise ValueError(f"selection '{name}' field '{field}' has invalid regex: {exc}")
         elif op in ("gt", "gte", "lt", "lte"):
             try:
-                float(operand)
-            except (TypeError, ValueError):
+                if not math.isfinite(float(operand)):
+                    raise ValueError
+            except (TypeError, ValueError, OverflowError):
                 raise ValueError(f"selection '{name}' matcher '{op}' needs a number")
 
 
@@ -267,7 +273,7 @@ def parse_rule(text: str) -> dict[str, Any]:
     if "confidence" in rule:
         try:
             confidence = float(rule["confidence"])
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise ValueError("confidence must be a number between 0 and 1")
         if not 0.0 <= confidence <= 1.0:
             raise ValueError("confidence must be a number between 0 and 1")
@@ -296,7 +302,8 @@ def parse_rule(text: str) -> dict[str, Any]:
         if not isinstance(threshold, dict):
             raise ValueError("threshold must be a mapping")
         try:
-            if int(threshold.get("count", 5)) < 1:
+            count = threshold.get("count", 5)
+            if isinstance(count, bool) or not isinstance(count, (str, int)) or int(count) < 1:
                 raise ValueError("threshold.count must be at least 1")
         except (TypeError, ValueError):
             raise ValueError("threshold.count must be a positive whole number")

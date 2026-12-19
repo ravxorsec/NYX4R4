@@ -2,7 +2,7 @@
 
 This is the current claims register. Earlier reviews describe earlier builds. Use a single Linux node for evaluation. Validate workload, retention and access boundaries before trusting live data.
 
-The inventory contains 38 detections, 13 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The release suite collects 293 tests.
+The inventory contains 38 detections, 13 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The release suite collects 294 tests.
 
 | Implemented | Tested evidence | Not built or unverified |
 |---|---|---|
@@ -33,3 +33,9 @@ The [pipeline](../.github/workflows/ci.yml) runs unit and integration tests, col
 | Security | Hash-locked runtime, strict XML reader, session bootstrap, [transport limits](pqc.md) | Federation, passkeys, stronger session binding, universal key rotation, field encryption, independent audit anchoring and post-quantum signatures need identity, KMS, recovery and issuer infrastructure. Development tools and OS packages have separate release cycles. Readiness mappings confer no certification. |
 | Console | Server-saved themes, accent presets and picker, setup guidance, searchable navigation and replay evidence. Browser trials are manual. | Complete Bangla and RTL localization, full icon replacement, guaranteed flash-free rendering and WCAG AA across every chart need language and accessibility review. |
 | Delivery | [CI](../.github/workflows/ci.yml), isolated installer checks and signed checksum provenance when the release workflow succeeds | No four-distribution VM certification, sustained EPS or HA guarantee. A working container cannot validate host init systems. Coverage and remaining scan findings are reported separately. |
+
+### Measurement context
+
+On the 1.2 review candidate, a single Python process submitted 1,000 synthetic generic events to ingest_event on a fresh local SQLite database with AI off. In one run it processed 652 events per second with a 2.07 ms p95 call time. The row count was 1,000 and integrity_check returned ok. This excludes transport, concurrent queries, replication, and sustained disk pressure. Size a deployment from its own representative replay.
+
+The installer ran in disposable Debian 13, Ubuntu 24.04 and Python 3.12 Alpine containers. Debian used the offline bundle with only loopback. Alpine required Bash and the dedicated group fix. An isolated named volume preserved the test tenant and valid SQLite backup through upgrade, rollback and re-upgrade between 1.1.2 and 1.2.0. Host boot integration remains unverified.

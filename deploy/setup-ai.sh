@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Optional helper: install a free local AI runtime (Ollama) and pull a small model.
+# Optional helper: use an existing local Ollama service to pull a small model.
 # NYXARA works without any model. This script is opt-in and makes outbound network
-# calls to install Ollama and download the model. Run it only if you want local AI.
+# calls to download the model. Run it only if you want local AI.
 #
 # Usage: ./deploy/setup-ai.sh [model]
 # Default model: qwen2.5:3b-instruct (small, CPU-friendly; slow on CPU only).
@@ -13,9 +13,7 @@ warn() { printf '\033[1;33mWARN:\033[0m %s\n' "$*"; }
 
 if ! command -v ollama >/dev/null 2>&1; then
   say "Ollama is not installed."
-  echo "Install it with one of these:"
-  echo "  curl -fsSL https://ollama.com/install.sh | sh     # official installer (needs network)"
-  echo "  or your distribution package, e.g. pacman -S ollama"
+  echo "Use a trusted distribution package and start the service."
   echo "Then run this script again."
   exit 1
 fi
@@ -33,6 +31,8 @@ else
   exit 1
 fi
 
+export OLLAMA_HOST=http://127.0.0.1:11434
+[[ "$MODEL" =~ ^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$ ]] || { warn "Invalid model name"; exit 1; }
 say "Pulling model '${MODEL}'. This downloads several GB and can take a while."
 ollama pull "${MODEL}"
 

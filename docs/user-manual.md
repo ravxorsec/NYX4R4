@@ -45,7 +45,7 @@ Minimal: 4 CPU, 8 GB RAM, 50 GB disk, Linux with systemd, Python 3.11+. Standard
 **Audience:** Administrators with sudo.
 **Prerequisites:** The repository and port 9999 free.
 1. `git clone https://github.com/ravxorsec/NYX4R4.git && cd NYX4R4`
-2. `sudo ./install.sh` (options: `--port`, `--profile`, `--no-tls`, `--offline`, `--no-ai`, `--loopback`, `--lan`, `--check`). By default it listens on `127.0.0.1` and installs Ollama with a small model.
+2. `sudo ./install.sh` (options: `--port`, `--profile`, `--no-tls`, `--offline`, `--no-ai`, `--loopback`, `--lan`, `--check`). By default it listens on `127.0.0.1` and uses an existing local Ollama service if available.
 3. Read the change summary. The installer creates the `nyx4r4` user, `/opt/nyx4r4`, `/var/lib/nyx4r4`, a virtual environment, a certificate, `/etc/nyx4r4.env`, the database, and a systemd service.
 4. Wait for the health check.
 **Expected result:** The console URL and the one-time password appear. `systemctl status nyx4r4` is active.
@@ -478,8 +478,7 @@ API key scopes are now enforced: an MCP-only key cannot call ingest routes.
 or macOS, paste a single-use enrollment token, and the server builds a per-host installer
 with its auto-detected URL. Tokens bind to one host; static mode pins the host IP and
 dynamic mode accepts an IP change. Enrollment runs an automatic host posture check and
-saves a `host_onboarding` report. The installer binds to loopback by default, installs Ollama
-unless `--no-ai`, and Settings → Network manages LAN reachability, IP allowlist CIDRs,
+saves a `host_onboarding` report. The installer binds to loopback by default. Local AI requires a separately installed runtime. Settings → Network manages LAN reachability, IP allowlist CIDRs,
 and the agent server URL. The top bar has **Displays** (open any view or preset wall in a
 separate window in presentation mode) and a bell for alert sound; a telemetry strip shows
 disk, memory, data size, hot/cold backups, AI status, and honeypot hits. **Alerts** have a

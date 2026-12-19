@@ -204,7 +204,7 @@ The platform works fully without a model. For local AI answers (alert
 explanation, case summary, rule draft):
 
 ```bash
-sudo deploy/setup-ai.sh          # installs Ollama and a small model on Linux
+deploy/setup-ai.sh          # requires a running local Ollama service
 ```
 
 Then in **AI & MCP → AI runtime**, set the model name (for example
