@@ -62,7 +62,15 @@ def test_archive_policy(api, monkeypatch, tmp_path):
     file, = tmp_path.glob("*/*.jsonl.gz")
     assert hashlib.sha256(file.read_bytes()).hexdigest()==file.name.split(".")[0]
     assert json.loads(gzip.decompress(file.read_bytes()))["tenant_id"]==tenant
+    import os
+    unrelated = file.with_name("a"*64+".jsonl.gz")
+    unrelated.write_bytes(b"separate fixture")
+    for item in (file, unrelated):
+        os.utime(item, (1,1))
+    archive.rotate(db,tenant,"2021",now)
+    assert file.exists()
     archive.rotate(db,tenant,"2021",now+timedelta(days=31))
+    assert unrelated.exists()
     assert not file.exists()
 
 

@@ -60,30 +60,33 @@ def create_user(payload: dict, request: Request) -> dict:
 @router.patch("/users/{user_id}")
 def update_user(user_id: str, payload: dict, request: Request) -> dict:
     user = require("manage_users")(request)
-    db = get_db()
-    target = db.one("SELECT * FROM users WHERE tenant_id=? AND id=?", (user["tenant_id"], user_id))
-    if not target:
-        raise HTTPException(status_code=404, detail="user not found")
-    actor_is_super = user["role"] == Role.SUPER_ADMIN.value
-    if target["role"] == Role.SUPER_ADMIN.value and not actor_is_super:
-        raise HTTPException(status_code=403, detail="only a super admin can change a super admin")
-    if target["id"] == user["id"] and payload.get("status") == "disabled":
-        raise HTTPException(status_code=422, detail="you cannot disable your own account")
-    if payload.get("role") is not None and payload.get("role") != "":
-        role_value = payload["role"]
-        if not isinstance(role_value, str) or role_value not in {r.value for r in Role}:
-            raise HTTPException(status_code=422, detail="invalid role")
-        if role_value == Role.SUPER_ADMIN.value and not actor_is_super:
-            raise HTTPException(status_code=403, detail="only a super admin can grant super admin")
-        if target["id"] == user["id"] and role_value != target["role"]:
-            raise HTTPException(status_code=422, detail="you cannot change your own role")
-        db.execute("UPDATE users SET role=?, updated_at=? WHERE id=?", (role_value, utcnow(), user_id))
-    if payload.get("status") in ("active", "disabled"):
-        db.execute("UPDATE users SET status=?, updated_at=? WHERE id=?", (payload["status"], utcnow(), user_id))
-        if payload["status"] == "disabled":
-            db.execute("UPDATE sessions SET revoked=1 WHERE user_id=?", (user_id,))
-    audit(user["tenant_id"], user["email"], "user.update", target=user_id, detail=payload)
-    return {"ok": True}
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        target = conn.execute("SELECT * FROM users WHERE tenant_id=? AND id=?", (user["tenant_id"], user_id)).fetchone()
+        if not target:
+            raise HTTPException(status_code=404, detail="user not found")
+        actor_is_super = user["role"] == Role.SUPER_ADMIN.value
+        if target["role"] == Role.SUPER_ADMIN.value and not actor_is_super:
+            raise HTTPException(status_code=403, detail="only a super admin can change a super admin")
+        if target["id"] == user["id"] and payload.get("status") == "disabled":
+            raise HTTPException(status_code=422, detail="you cannot disable your own account")
+        if payload.get("role") is not None and payload.get("role") != "":
+            role_value = payload["role"]
+            if not isinstance(role_value, str) or role_value not in {r.value for r in Role}:
+                raise HTTPException(status_code=422, detail="invalid role")
+            if role_value == Role.SUPER_ADMIN.value and not actor_is_super:
+                raise HTTPException(status_code=403, detail="only a super admin can grant super admin")
+            if target["id"] == user["id"] and role_value != target["role"]:
+                raise HTTPException(status_code=422, detail="you cannot change your own role")
+            conn.execute("UPDATE users SET role=?, updated_at=? WHERE id=?", (role_value, utcnow(), user_id))
+        if "status" in payload and payload["status"] not in ("active", "disabled"):
+            raise HTTPException(422, "invalid status")
+        if payload.get("status") in ("active", "disabled"):
+            conn.execute("UPDATE users SET status=?, updated_at=? WHERE id=?", (payload["status"], utcnow(), user_id))
+            if payload["status"] == "disabled":
+                conn.execute("UPDATE sessions SET revoked=1 WHERE user_id=?", (user_id,))
+        audit(user["tenant_id"], user["email"], "user.update", target=user_id, detail={k: payload[k] for k in ("role", "status") if payload.get(k)}, transaction=conn)
+        return {"ok": True}
 
 
 @router.post("/users/{user_id}/reset")
@@ -168,6 +171,12 @@ def revoke_key(key_id: str, request: Request) -> dict:
     return {"ok": True}
 
 
+def _visible_settings(user, values):
+    if user["role"] == Role.SUPER_ADMIN.value:
+        return values
+    return {k: v for k, v in values.items() if k != "cold_backup_dir"}
+
+
 @router.get("/settings")
 def get_settings(request: Request) -> dict:
     user = require("admin")(request)
@@ -175,10 +184,10 @@ def get_settings(request: Request) -> dict:
     tenant_settings = unj(tenant["settings_json"], {}) if tenant else {}
     return {
         "tenant": {k: tenant[k] for k in ("id", "name", "slug", "status", "created_at")} if tenant else None,
-        "settings": tenant_settings,
+        "settings": _visible_settings(user, tenant_settings),
         "runtime": {
             "profile": settings.profile, "port": settings.port, "tls": bool(settings.tls_cert),
-            "data_dir": str(settings.data_dir), "demo_mode": settings.demo_mode,
+            "data_dir": str(settings.data_dir) if user["role"] == "super_admin" else None, "demo_mode": settings.demo_mode,
             "red_capability_pack": settings.red_enabled,
             "retention_days": tenant_settings.get("retention_days", settings.retention_days),
             "llm": {"endpoint": settings.ollama_url, "model": settings.llm_model or "not configured"},
@@ -189,28 +198,33 @@ def get_settings(request: Request) -> dict:
 @router.patch("/settings")
 def update_settings(payload: dict, request: Request) -> dict:
     user = require("admin")(request)
-    db = get_db()
-    tenant = db.one("SELECT * FROM tenants WHERE id=?", (user["tenant_id"],))
-    if not tenant:
-        raise HTTPException(status_code=400, detail="tenant missing")
-    tenant_settings = unj(tenant["settings_json"], {})
-    if not isinstance(tenant_settings, dict):
-        tenant_settings = {}
-    for key in ("retention_days", "notifications", "organization", "site", "onboarding", "ueba_enabled",
-                "llm_model", "backup_schedule", "cold_backup_dir", "ai_proactive_hunting"):
-        if key in payload:
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        tenant = conn.execute("SELECT * FROM tenants WHERE id=?", (user["tenant_id"],)).fetchone()
+        if not tenant:
+            raise HTTPException(status_code=400, detail="tenant missing")
+        tenant_settings = unj(tenant["settings_json"], {})
+        if not isinstance(tenant_settings, dict):
+            tenant_settings = {}
+        if "cold_backup_dir" in payload and user["role"] != Role.SUPER_ADMIN.value:
+            raise HTTPException(403, "Only a super administrator can select a server path")
+        changed = []
+        for key in ("retention_days", "notifications", "organization", "site", "onboarding", "ueba_enabled",
+                    "llm_model", "backup_schedule", "cold_backup_dir", "ai_proactive_hunting"):
+            if key in payload:
+                try:
+                    tenant_settings[key] = validate_tenant_setting(key, payload[key])
+                    changed.append(key)
+                except ValueError as exc:
+                    raise HTTPException(status_code=422, detail=str(exc))
+        if "retention_days" in tenant_settings:
             try:
-                tenant_settings[key] = validate_tenant_setting(key, payload[key])
-            except ValueError as exc:
-                raise HTTPException(status_code=422, detail=str(exc))
-    if "retention_days" in tenant_settings:
-        try:
-            tenant_settings["retention_days"] = max(1, min(3650, int(tenant_settings["retention_days"])))
-        except (TypeError, ValueError):
-            raise HTTPException(status_code=422, detail="retention_days must be a number between 1 and 3650")
-    db.execute("UPDATE tenants SET settings_json=? WHERE id=?", (j(tenant_settings), tenant["id"]))
-    audit(user["tenant_id"], user["email"], "settings.update", detail={k: payload[k] for k in payload if k in tenant_settings})
-    return {"ok": True, "settings": tenant_settings}
+                tenant_settings["retention_days"] = max(1, min(3650, int(tenant_settings["retention_days"])))
+            except (TypeError, ValueError):
+                raise HTTPException(status_code=422, detail="retention_days must be a number between 1 and 3650")
+        conn.execute("UPDATE tenants SET settings_json=? WHERE id=?", (j(tenant_settings), tenant["id"]))
+        audit(user["tenant_id"], user["email"], "settings.update", detail={"settings_keys": changed}, transaction=conn)
+        return {"ok": True, "settings": _visible_settings(user, tenant_settings)}
 
 
 @router.get("/notifications")

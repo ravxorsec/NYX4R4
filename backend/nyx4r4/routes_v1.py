@@ -383,8 +383,11 @@ def telemetry(request: Request) -> dict:
         process_memory = rss_pages * os.sysconf("SC_PAGE_SIZE")
     except (OSError, ValueError, IndexError):
         process_memory = 0
-    hot_items = backups.list_backups(limit=None)
+    host_admin = user["role"] == "super_admin"
+    hot_items = backups.list_backups(limit=None) if host_admin else []
     cold_dir_raw = str(tenant_settings.get("cold_backup_dir") or os.environ.get("NYX4R4_COLD_BACKUP_DIR") or "").strip()
+    if not host_admin:
+        cold_dir_raw = ""
     cold_count = 0
     cold_exists = False
     cold_last = None
@@ -414,14 +417,14 @@ def telemetry(request: Request) -> dict:
             "data_dir_bytes": _dir_size(settings.data_dir),
         },
         "storage": {
-            "data_dir": str(settings.data_dir) if admin else None,
+            "data_dir": str(settings.data_dir) if host_admin else None,
             "retention_days": tenant_settings.get("retention_days", settings.retention_days),
             "events": db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,))["c"],
         },
         "backups": {
             "schedule": tenant_settings.get("backup_schedule") or "Daily at 02:30 (system backup timer); manual on demand",
             "retention_keep": settings.backup_keep,
-            "hot": {"location": str(settings.backup_dir) if admin else None, "count": len(hot_items),
+            "hot": {"location": str(settings.backup_dir) if host_admin else None, "count": len(hot_items),
                     "last": hot_items[0] if admin and hot_items else None,
                     "status": "active" if hot_items else "empty",
                     "note": "Local fast backup on the server for quick restore."},
@@ -944,46 +947,49 @@ def alert_take_action(alert_id: str, payload: dict, request: Request) -> dict:
 @router.patch("/tenants/{tenant_id}")
 def update_tenant(tenant_id: str, payload: dict, request: Request) -> dict:
     user = require("manage_tenants")(request)
-    db = get_db()
-    tenant = db.one("SELECT * FROM tenants WHERE id=?", (tenant_id,))
-    if not tenant:
-        raise HTTPException(status_code=404, detail="tenant not found")
-    name = payload.get("name")
-    if name is not None:
-        name = str(name).strip()
-        if len(name) < 2 or len(name) > 80:
-            raise HTTPException(status_code=422, detail="tenant name must be 2 to 80 characters")
-        db.execute("UPDATE tenants SET name=? WHERE id=?", (name, tenant_id))
-    status = payload.get("status")
-    if status is not None:
-        if status not in ("active", "suspended"):
-            raise HTTPException(status_code=422, detail="status must be active or suspended")
-        if tenant_id == user["tenant_id"] and status == "suspended":
-            raise HTTPException(status_code=422, detail="you cannot suspend your own tenant")
-        db.execute("UPDATE tenants SET status=? WHERE id=?", (status, tenant_id))
-    merged = unj(tenant["settings_json"], {})
-    if not isinstance(merged, dict):
-        merged = {}
-    settings_update = payload.get("settings")
-    settings_keys: list[str] = []
-    if settings_update is not None:
-        if not isinstance(settings_update, dict):
-            raise HTTPException(status_code=422, detail="settings must be an object")
-        allowed = ("api_events_per_minute", "retention_days", "backup_schedule", "cold_backup_dir", "notifications", "ueba_enabled",
-                   "ai_proactive_hunting")
-        for key, value in settings_update.items():
-            if key in allowed:
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        tenant = conn.execute("SELECT * FROM tenants WHERE id=?", (tenant_id,)).fetchone()
+        if not tenant:
+            raise HTTPException(status_code=404, detail="tenant not found")
+        name = payload.get("name")
+        if name is not None:
+            if not isinstance(name, str):
+                raise HTTPException(422, "tenant name must be text")
+            name = name.strip()
+            if len(name) < 2 or len(name) > 80:
+                raise HTTPException(status_code=422, detail="tenant name must be 2 to 80 characters")
+            conn.execute("UPDATE tenants SET name=? WHERE id=?", (name, tenant_id))
+        status = payload.get("status")
+        if status is not None:
+            if status not in ("active", "suspended"):
+                raise HTTPException(status_code=422, detail="status must be active or suspended")
+            if tenant_id == user.get("user_tenant", user["tenant_id"]) and status == "suspended":
+                raise HTTPException(status_code=422, detail="you cannot suspend your own tenant")
+            conn.execute("UPDATE tenants SET status=? WHERE id=?", (status, tenant_id))
+        merged = unj(tenant["settings_json"], {})
+        if not isinstance(merged, dict):
+            merged = {}
+        settings_update = payload.get("settings")
+        settings_keys: list[str] = []
+        if settings_update is not None:
+            if not isinstance(settings_update, dict):
+                raise HTTPException(status_code=422, detail="settings must be an object")
+            allowed = ("api_events_per_minute", "retention_days", "backup_schedule", "cold_backup_dir", "notifications", "ueba_enabled",
+                       "ai_proactive_hunting")
+            for key, value in settings_update.items():
+                if key in allowed:
+                    try:
+                        merged[key] = validate_tenant_setting(key, value)
+                    except ValueError as exc:
+                        raise HTTPException(status_code=422, detail=str(exc))
+                    settings_keys.append(key)
+            if "retention_days" in merged:
                 try:
-                    merged[key] = validate_tenant_setting(key, value)
-                except ValueError as exc:
-                    raise HTTPException(status_code=422, detail=str(exc))
-                settings_keys.append(key)
-        if "retention_days" in merged:
-            try:
-                merged["retention_days"] = max(1, min(3650, int(merged["retention_days"])))
-            except (TypeError, ValueError):
-                raise HTTPException(status_code=422, detail="retention_days must be a number between 1 and 3650")
-        db.execute("UPDATE tenants SET settings_json=? WHERE id=?", (j(merged), tenant_id))
-    audit(user["tenant_id"], user["email"], "tenant.update", target=tenant_id,
-          detail={"name": name, "status": status, "settings_keys": settings_keys})
-    return {"ok": True}
+                    merged["retention_days"] = max(1, min(3650, int(merged["retention_days"])))
+                except (TypeError, ValueError):
+                    raise HTTPException(status_code=422, detail="retention_days must be a number between 1 and 3650")
+            conn.execute("UPDATE tenants SET settings_json=? WHERE id=?", (j(merged), tenant_id))
+        audit(user["tenant_id"], user["email"], "tenant.update", target=tenant_id,
+              detail={"name": name, "status": status, "settings_keys": settings_keys}, transaction=conn)
+        return {"ok": True}

@@ -529,19 +529,22 @@ def add_mcp(payload: dict, request: Request) -> dict:
 @router.patch("/ai/mcp/{server_id}")
 def update_mcp(server_id: str, payload: dict, request: Request) -> dict:
     user = require("admin")(request)
-    db = get_db()
-    server = db.one("SELECT * FROM mcp_servers WHERE tenant_id=? AND id=?", (user["tenant_id"], server_id))
-    if not server:
-        raise HTTPException(status_code=404, detail="MCP server not found")
-    if "allowed" in payload:
-        allowed = _strict_bool(payload.get("allowed"), True)
-        db.execute("UPDATE mcp_servers SET allowed=?, updated_at=? WHERE id=?",
-                   (1 if allowed else 0, utcnow(), server_id))
-    if isinstance(payload.get("tool_perms"), dict):
-        db.execute("UPDATE mcp_servers SET tool_perms_json=?, updated_at=? WHERE id=?",
-                   (j(payload["tool_perms"]), utcnow(), server_id))
-    audit(user["tenant_id"], user["email"], "ai.mcp.update", target=server_id, detail=payload)
-    return {"ok": True}
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        server = conn.execute("SELECT * FROM mcp_servers WHERE tenant_id=? AND id=?", (user["tenant_id"], server_id)).fetchone()
+        if not server:
+            raise HTTPException(status_code=404, detail="MCP server not found")
+        if "allowed" in payload:
+            allowed = _strict_bool(payload.get("allowed"), True)
+            conn.execute("UPDATE mcp_servers SET allowed=?, updated_at=? WHERE id=?",
+                       (1 if allowed else 0, utcnow(), server_id))
+        if "tool_perms" in payload and not isinstance(payload["tool_perms"], dict):
+            raise HTTPException(422, "tool_perms must be an object")
+        if isinstance(payload.get("tool_perms"), dict):
+            conn.execute("UPDATE mcp_servers SET tool_perms_json=?, updated_at=? WHERE id=?",
+                       (j(payload["tool_perms"]), utcnow(), server_id))
+        audit(user["tenant_id"], user["email"], "ai.mcp.update", target=server_id, detail={"allowed": allowed if "allowed" in payload else None, "permissions_changed": "tool_perms" in payload}, transaction=conn)
+        return {"ok": True}
 
 
 @router.get("/ai/calls")

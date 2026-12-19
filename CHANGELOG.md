@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Commit administration changes with audit entries and limit recorded fields. Restrict backup path configuration, reject invalid retention periods and correct security administrator saves.
+- Require a tenant archive write record before expiry. A missing audit record prevents automatic expiration. Review the [upgrade notes](docs/administration.md). No schema change from 1.1.0.
+
 ## 1.1.0
 
 - Added Fusion Center, response timings, reviewed team escalation, source hints, archive policy and a local EPS planner.
