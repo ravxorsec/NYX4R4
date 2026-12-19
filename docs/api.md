@@ -251,3 +251,12 @@ Toggle per tenant: `PATCH /api/settings {"ueba_enabled": false}`.
 | GET `/api/defense/ca` · GET `/nyx4r4-ca.crt` | read / public | CA certificate info and download |
 | GET `/api/defense/update/status` · POST `/api/defense/update/check` | read / admin | weekly update status and manual GitHub check |
 | GET/PATCH `/api/defense/honeypot` and `/api/defense/honeypot/config` | read / admin | honeypot scenario, organization, and geo settings |
+
+## Shift handoff and triage
+
+Use **Alerts → Unassigned** to find work. Select **Claim** on an open alert, then **Assigned to me** to review your queue. Select the title for evidence and risk. New events change the refresh label without resetting your filters. Refresh returns to the first page. The CSV export covers the tenant and does not follow the owner filter.
+
+- `GET /api/alerts?owner=mine&limit=50&offset=0` accepts `all`, `mine` and `unassigned`. Combine with status and severity. The response includes `has_more` and `can_claim`. Advance by the page size, up to 500. Live changes can shift page boundaries. Deduplicate by alert ID when automating.
+- `POST /api/alerts/{id}/claim` requires an authenticated investigator and CSRF token. The server assigns the signed-in email and logs `alert.claim`. A competing claim or closed alert returns 409. An unknown or other-tenant ID returns 404. The existing investigator PATCH operation still allows explicit reassignment.
+- `GET /api/overview` distinguishes total registrations from `stats.agents_online`. An online registration needs a valid heartbeat no more than 900 seconds old. Revoked agents never qualify.
+- `GET /api/telemetry` returns null for server paths, backup file details and model endpoint without admin access. Model installation reflects the runtime inventory. It does not test inference.

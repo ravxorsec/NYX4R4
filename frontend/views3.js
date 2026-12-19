@@ -8,9 +8,9 @@
   const agentsView = V.agents = { title: 'Agents', async render(root) {
     const data = await api('/agents');
     root.innerHTML = N.pageHead('Endpoint agents', 'Enrolled hosts, version drift, and last-seen health. Offline agents are flagged after 15 minutes.', `<button class="btn" id="ag-install">Install agent</button><button class="btn primary" id="ag-enroll">Create enrollment token</button>`) + `
-      <div class="card"><div class="table-wrap"><table><thead><tr><th>Host</th><th>Site</th><th>Version</th><th>Status</th><th>Health</th><th>Last seen</th><th>Policy</th><th></th></tr></thead><tbody>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Host</th><th>Site</th><th>Version</th><th>Enrollment</th><th>Health</th><th>Last seen</th><th>Policy</th><th></th></tr></thead><tbody>
         ${data.agents.length ? data.agents.map((a) => `<tr><td class="mono">${esc(a.hostname)}</td><td class="small">${esc(a.site || '—')}</td><td class="mono small">${esc(a.version || '—')}</td>
-          <td><span class="chip ${a.status === 'online' ? 'cyan' : ''}">${esc(a.status)}</span></td>
+          <td><span class="chip ${a.status === 'online' ? 'cyan' : ''}">${a.status === 'online' ? 'enrolled' : esc(a.status)}</span></td>
           <td>${a.health === 'online' ? '<span class="dot"></span> online' : `<span class="dot warn"></span> ${esc(a.health)}`}</td>
           <td class="small muted">${a.last_seen ? fmtAgo(a.last_seen) : 'never'}</td>
           <td class="small mono">${esc((a.policy.collect || []).join(', '))}</td>

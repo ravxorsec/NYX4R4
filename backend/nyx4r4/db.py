@@ -68,6 +68,16 @@ CREATE TABLE IF NOT EXISTS agents (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_agents_tenant ON agents(tenant_id);
+CREATE VIEW IF NOT EXISTS agent_health AS
+SELECT id, tenant_id, hostname, site, version, status, last_seen, policy_json, created_at,
+       CASE WHEN status='revoked' THEN 'revoked'
+            WHEN last_seen IS NULL THEN 'never_seen'
+            WHEN age_seconds IS NULL OR age_seconds < 0 THEN 'unknown'
+            WHEN status='online' AND age_seconds <= 900 THEN 'online'
+            ELSE 'offline' END AS health,
+       CASE WHEN age_seconds >= 0 THEN round(age_seconds / 60.0, 1) END AS offline_minutes
+FROM (SELECT *, strftime('%s','now') - strftime('%s',last_seen) AS age_seconds FROM agents);
+
 
 CREATE TABLE IF NOT EXISTS enrollment_tokens (
   id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, site TEXT,
@@ -103,6 +113,7 @@ CREATE TABLE IF NOT EXISTS alerts (
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_alerts_tenant ON alerts(tenant_id, last_seen DESC);
+CREATE INDEX IF NOT EXISTS idx_alerts_queue ON alerts(tenant_id, risk_score DESC, last_seen DESC, id);
 CREATE INDEX IF NOT EXISTS idx_alerts_dedup ON alerts(tenant_id, dedup_key);
 
 CREATE TABLE IF NOT EXISTS alert_events (

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 270" role="img" aria-labelledby="title desc">
+<title id="title">NYXARA event flow</title>
+<desc id="desc">Mapped sources enter a shared tenant pipeline. Detection and risk scoring produce alerts for investigators. A single SQLite database stores operational state.</desc>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#142538"/></pattern></defs>
+<rect width="1080" height="270" rx="18" fill="#080f1a"/><rect width="1080" height="270" fill="url(#grid)"/>
+<g font-family="sans-serif" fill="#edf7ff">
+<text x="28" y="38" font-size="16" fill="#69def5" letter-spacing="3">NYXARA   /   EVENT FLOW</text>
+<g transform="translate(26 62)">
+<rect width="236" height="134" rx="12" stroke="#61e2ff" stroke-opacity=".6" fill="#0e1c2c"/>
+<text x="17" y="37" fill="#61e2ff" font-size="22" font-weight="bold">01  Collect</text>
+<text x="17" y="76" font-size="19">Agent · API · syslog</text><text x="17" y="106" font-size="19">Source mapping</text>
+</g>
+<path transform="translate(265 129)" d="M0 0h19m-7 -7 7 7-7 7" stroke="#78daff" stroke-width="2" fill="none"/><g transform="translate(289 62)">
+<rect width="236" height="134" rx="12" stroke="#61e2ff" stroke-opacity=".6" fill="#0e1c2c"/>
+<text x="17" y="37" fill="#61e2ff" font-size="22" font-weight="bold">02  Normalize</text>
+<text x="17" y="76" font-size="19">Tenant context</text><text x="17" y="106" font-size="19">Shared pipeline</text>
+</g>
+<path transform="translate(528 129)" d="M0 0h19m-7 -7 7 7-7 7" stroke="#78daff" stroke-width="2" fill="none"/><g transform="translate(552 62)">
+<rect width="236" height="134" rx="12" stroke="#b69aff" stroke-opacity=".6" fill="#0e1c2c"/>
+<text x="17" y="37" fill="#b69aff" font-size="22" font-weight="bold">03  Detect</text>
+<text x="17" y="76" font-size="19">Rules · correlation</text><text x="17" y="106" font-size="19">Risk breakdown</text>
+</g>
+<path transform="translate(791 129)" d="M0 0h19m-7 -7 7 7-7 7" stroke="#78daff" stroke-width="2" fill="none"/><g transform="translate(815 62)">
+<rect width="236" height="134" rx="12" stroke="#ffca76" stroke-opacity=".6" fill="#0e1c2c"/>
+<text x="17" y="37" fill="#ffca76" font-size="22" font-weight="bold">04  Investigate</text>
+<text x="17" y="76" font-size="19">Claim · review</text><text x="17" y="106" font-size="19">Case · playbook</text>
+</g>
+<path d="M408 196v20h525v-20m-263 0v20" stroke="#7795b7" fill="none"/>
+<text x="670" y="248" text-anchor="middle" fill="#bad2ec" font-size="18">Single node   /   SQLite   /   Audit history</text></g></svg>

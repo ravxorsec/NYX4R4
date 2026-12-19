@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-DIGW0+cNEtakzMM8sCHfKCDCa7JTTEmYgf4ah5wUHLE='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-e/K0bVh9d/8gjAGWjdeDBJpStfT0Mxp47hHJZ3T3X7A='; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAVXOR NYXARA — Self-Hosted SIEM, SOAR &amp; Security Operations Platform</title>
@@ -206,6 +206,13 @@
     .scope { box-shadow:0 0 44px #45d5ff1f,inset 0 0 20px #50aaff14; }
     @media(max-width:760px) { .inventory { grid-template-columns:1fr; } .inventory a { padding:10px 6px; } .inventory b { min-width:112px; } }
     @media(max-width:560px) { .tag { font-size:10px; letter-spacing:.04em; } .actions a { padding:11px 12px; } }
+    .tour { margin: 26px 0; }
+    .tour img { display:block; width:100%; height:auto; border:1px solid #294560; border-radius:12px; box-sizing:border-box; }
+    .tour a { display:block; border-radius:12px; }
+    .tour a:is(:hover,:focus-visible) { outline:2px solid #72eaff; outline-offset:3px; }
+    .tour figcaption { color:#b5c9e0; margin:12px 0 18px; line-height:1.6; }
+    .pair { display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); }
+    .pair .tour { margin:0; }
   </style>
 </head>
 <body>
@@ -254,6 +261,14 @@
     <div class="card"><h3>Audit and operations</h3><p>Hash-chained audit log, Argon2id, TOTP MFA, RBAC, tenant isolation, backups with SHA-256 manifest, CSV export, and an offline-first design.</p></div>
   </div>
 
+  <h2 id="tour">Inside a training shift</h2>
+  <p>These screens show synthetic events. Open any image for a closer look.</p>
+  <figure class="tour"><a href="assets/overview.png"><img loading="lazy" width="1440" height="920" src="assets/overview.png" alt="Command center with severity and detection charts"></a><figcaption>Start with the four open alerts. The severity chart shows urgency, while the rule bars show which detections fired.</figcaption></figure>
+  <div class="pair">
+  <figure class="tour"><a href="assets/alerts.png"><img loading="lazy" width="1440" height="920" src="assets/alerts.png" alt="Risk-ranked alerts with owner and severity filters"></a><figcaption>Filter by Unassigned and claim an alert. The queue records ownership so a second analyst can pick another alert.</figcaption></figure>
+  <figure class="tour"><a href="assets/network.png"><img loading="lazy" width="1440" height="920" src="assets/network.png" alt="Network flow analysis and recent DNS events"></a><figcaption>Compare recent DNS events with imported flow records before escalating an incident.</figcaption></figure>
+  </div>
+  <figure class="tour"><a href="assets/flow.svg"><img loading="lazy" src="assets/flow.svg" width="1080" height="270" alt="Sources enter a shared tenant pipeline. Rules score alerts for investigation on a single SQLite node."></a></figure>
   <h2 id="install">Evaluate on Linux</h2>
   <p>Start on a private test host with 4 CPU cores, 8 GB of RAM and 50 GB of disk space. This single-node build uses SQLite. Review the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/production-review.md">deployment limits</a> and the installer before granting root access.</p>
   <pre tabindex="0" aria-label="Linux installation commands">git clone https://github.com/ravxorsec/NYX4R4.git

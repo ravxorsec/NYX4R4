@@ -23,7 +23,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from . import __version__, ai_runtime, backups, guardrail, honeypot, network_monitor, network_settings
-from .auth import require, resolve_session
+from .auth import capabilities_for, require, resolve_session
 from .config import settings, settings as _settings, validate_tenant_setting
 from .db import get_db, j, unj
 from .models import Role
@@ -397,6 +397,9 @@ def telemetry(request: Request) -> dict:
             cold_last = cold_files[0].name if cold_files else None
     st = db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=? AND source='honeypot'", (tenant_id,)) or {"c": 0}
     ai = ai_runtime.status()
+    model = ai.get("configured_model")
+    installed = {item["name"] for item in ai.get("models", []) if item.get("name")}
+    admin = "admin" in capabilities_for(user["role"])
     return {
         "version": __version__,
         "resources": {
@@ -411,24 +414,25 @@ def telemetry(request: Request) -> dict:
             "data_dir_bytes": _dir_size(settings.data_dir),
         },
         "storage": {
-            "data_dir": str(settings.data_dir),
+            "data_dir": str(settings.data_dir) if admin else None,
             "retention_days": tenant_settings.get("retention_days", settings.retention_days),
             "events": db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,))["c"],
         },
         "backups": {
             "schedule": tenant_settings.get("backup_schedule") or "Daily at 02:30 (system backup timer); manual on demand",
             "retention_keep": settings.backup_keep,
-            "hot": {"location": str(settings.backup_dir), "count": len(hot_items),
-                    "last": hot_items[0] if hot_items else None,
+            "hot": {"location": str(settings.backup_dir) if admin else None, "count": len(hot_items),
+                    "last": hot_items[0] if admin and hot_items else None,
                     "status": "active" if hot_items else "empty",
                     "note": "Local fast backup on the server for quick restore."},
-            "cold": {"location": cold_dir_raw or None, "configured": bool(cold_dir_raw),
-                     "exists": cold_exists, "count": cold_count, "last": cold_last,
+            "cold": {"location": cold_dir_raw if admin and cold_dir_raw else None, "configured": bool(cold_dir_raw),
+                     "exists": cold_exists, "count": cold_count, "last": cold_last if admin else None,
                      "status": "configured" if cold_exists else ("not_configured" if not cold_dir_raw else "missing"),
                      "note": "Copy encrypted backup archives off the server for air-gap or disaster recovery."},
         },
         "ai": {"model": ai.get("configured_model"), "reachable": ai.get("reachable"),
-               "endpoint": ai.get("endpoint")},
+               "model_installed": bool(model and (model in installed or f"{model}:latest" in installed)),
+               "endpoint": ai.get("endpoint") if admin else None},
         "honeypot_hits": st["c"],
         "tasks": ["Retention purge", "Artifact drop-folder import", "Session cleanup", "Backup timer 02:30"],
     }

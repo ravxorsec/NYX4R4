@@ -6,12 +6,11 @@ import hmac
 import json
 import re
 import uuid
-from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Header, HTTPException, Request
 
-from .auth import require
+from .auth import capabilities_for, require
 from .config import settings
 from .db import get_db, j, unj
 from .pipeline import _shape_event, hunt, ingest_event, queue_release, queue_slot, stats
@@ -182,7 +181,8 @@ def delete_hunt(name: str, request: Request) -> dict:
 # ------------------------------------------------------------------ alerts
 @router.get("/alerts")
 def list_alerts(request: Request, status: str | None = None, severity: str | None = None,
-                rule_prefix: str | None = None, limit: int = 100) -> dict:
+                rule_prefix: str | None = None, limit: int = 100, offset: int = 0,
+                owner: str = "all") -> dict:
     user = require("read")(request)
     clauses = ["tenant_id=?"]
     params: list[Any] = [user["tenant_id"]]
@@ -195,15 +195,45 @@ def list_alerts(request: Request, status: str | None = None, severity: str | Non
     if rule_prefix:
         clauses.append("rule_key LIKE ?")
         params.append(rule_prefix.replace("%", "") + "%")
-    params.append(max(1, min(limit, 500)))
+    if owner == "mine":
+        clauses.append("assignee=?")
+        params.append(user["email"])
+    elif owner == "unassigned":
+        clauses.append("COALESCE(assignee, '')=''")
+    elif owner != "all":
+        raise HTTPException(status_code=422, detail="invalid ownership filter")
+    if not 0 <= offset <= 2**63 - 1:
+        raise HTTPException(status_code=422, detail="invalid offset")
+    size = max(1, min(limit, 500))
+    params.extend((size + 1, offset))
     rows = get_db().query(
-        f"SELECT * FROM alerts WHERE {' AND '.join(clauses)} ORDER BY risk_score DESC, last_seen DESC LIMIT ?",
+        f"SELECT * FROM alerts WHERE {' AND '.join(clauses)} ORDER BY risk_score DESC, last_seen DESC, id LIMIT ? OFFSET ?",
         params)
+    more = len(rows) > size
+    rows = rows[:size]
     for row in rows:
         row["risk_breakdown"] = unj(row["risk_breakdown_json"], {})
         row["entity"] = unj(row["entity_json"], {})
         row["attack"] = unj(row["attack_json"], [])
-    return {"alerts": rows}
+    return {"alerts": rows, "has_more": more, "can_claim": "investigate" in capabilities_for(user["role"])}
+
+
+@router.post("/alerts/{alert_id}/claim")
+def claim_alert(alert_id: str, request: Request) -> dict:
+    """Only one investigator can take an unassigned open alert."""
+    user = require("investigate")(request)
+    db = get_db()
+    tenant = user["tenant_id"]
+    changed = db.execute(
+        "UPDATE alerts SET assignee=?, updated_at=? WHERE tenant_id=? AND id=? "
+        "AND COALESCE(assignee, '')='' AND status IN ('new','triaged','investigating')",
+        (user["email"], utcnow(), tenant, alert_id))
+    if not changed.rowcount:
+        if not db.one("SELECT id FROM alerts WHERE tenant_id=? AND id=?", (tenant, alert_id)):
+            raise HTTPException(status_code=404, detail="alert not found")
+        raise HTTPException(status_code=409, detail="Alert already assigned or closed. Refresh the queue.")
+    audit(tenant, user["email"], "alert.claim", target=alert_id)
+    return {"assignee": user["email"]}
 
 
 @router.get("/alerts/{alert_id}")
@@ -470,7 +500,8 @@ def list_assets(request: Request, q: str | None = None) -> dict:
     assets = db.query(sql + " ORDER BY hostname LIMIT 500", params)
     for asset in assets:
         asset["tags"] = unj(asset["tags_json"], [])
-        asset["agent"] = db.one("SELECT id, status, version, last_seen FROM agents WHERE tenant_id=? AND hostname=?",
+        asset["agent"] = db.one("SELECT id, status, version, last_seen, health FROM agent_health"
+                                " WHERE tenant_id=? AND hostname=? ORDER BY status='revoked', created_at DESC LIMIT 1",
                                 (user["tenant_id"], asset["hostname"]))
         asset["open_alerts"] = db.one(
             "SELECT COUNT(*) c FROM alerts WHERE tenant_id=? AND status IN ('new','triaged','investigating')"
@@ -587,17 +618,11 @@ def entity_graph(request: Request, entity: str) -> dict:
 def list_agents(request: Request) -> dict:
     user = require("read")(request)
     db = get_db()
-    agents = db.query("SELECT id, hostname, site, version, status, last_seen, policy_json, created_at"
-                      " FROM agents WHERE tenant_id=? ORDER BY hostname", (user["tenant_id"],))
-    now = datetime.now(timezone.utc)
+    agents = db.query("SELECT id, hostname, site, version, status, last_seen, policy_json, created_at,"
+                      " health, offline_minutes FROM agent_health WHERE tenant_id=? ORDER BY hostname",
+                      (user["tenant_id"],))
     for agent in agents:
         agent["policy"] = unj(agent["policy_json"], {})
-        if agent["last_seen"]:
-            last = datetime.fromisoformat(agent["last_seen"].replace("Z", "+00:00"))
-            agent["offline_minutes"] = round((now - last).total_seconds() / 60, 1)
-            agent["health"] = "offline" if agent["offline_minutes"] > 15 else "online"
-        else:
-            agent["health"] = "never_seen"
     return {"agents": agents}
 
 

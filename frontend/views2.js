@@ -13,7 +13,7 @@
           <td><span class="link" data-asset="${esc(a.id)}">${esc(a.hostname)}</span></td><td class="mono small">${esc(a.ip || '—')}</td>
           <td class="small">${esc(a.os || '—')}</td><td class="small">${esc(a.site || '—')}</td><td>${badge(a.criticality)}</td>
           <td>${a.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join(' ')}</td>
-          <td>${a.agent ? `<span class="chip ${a.agent.status === 'online' ? 'cyan' : ''}">${esc(a.agent.status)}</span>` : '<span class="faint">none</span>'}</td>
+          <td>${a.agent ? `<span class="chip ${a.agent.health === 'online' ? 'cyan' : ''}">${esc(a.agent.health)}</span>` : '<span class="faint">none</span>'}</td>
           <td class="mono">${a.open_alerts}</td></tr>`).join('') : `<tr><td colspan="8">${empty('No assets yet', 'Assets are created from agent enrolment and incoming event hostnames.')}</td></tr>`}
       </tbody></table></div></div>`;
     on(root, '[data-asset]', async (e) => {
@@ -29,7 +29,7 @@
         <button class="btn tiny primary" id="as-save" style="margin-top:10px">Save</button>
         <h3 style="margin-top:16px">Relationships</h3>
         <div class="breakdown">${g.nodes.filter((n) => n.id !== 'host:' + a.hostname).map((n) => `<div class="item"><span class="chip">${esc(n.kind)}</span><span class="mono small">${esc(n.label)}</span></div>`).join('') || '<span class="muted small">No linked users, tags, or alerts found.</span>'}</div>
-        ${a.agent ? `<h3 style="margin-top:14px">Agent</h3><p class="small muted">Version ${esc(a.agent.version)} · status ${esc(a.agent.status)} · last seen ${fmtAgo(a.agent.last_seen)}</p>` : ''}`);
+        ${a.agent ? `<h3 style="margin-top:14px">Agent</h3><p class="small muted">Version ${esc(a.agent.version)} · status ${esc(a.agent.health)} · last seen ${fmtAgo(a.agent.last_seen)}</p>` : ''}`);
       document.getElementById('as-save').addEventListener('click', async () => {
         try { await api('/assets/' + a.id, { method: 'PATCH', body: { criticality: document.getElementById('as-crit').value, tags: document.getElementById('as-tags').value.split(',').map((s) => s.trim()).filter(Boolean) } });
           N.toast('Asset updated', 'ok'); N.closeDrawer(); N.reload(); } catch (err) { N.toast(err.message, 'bad'); }
