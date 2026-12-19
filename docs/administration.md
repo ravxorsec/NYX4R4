@@ -104,3 +104,9 @@ sudo -u nyx4r4 env $(grep -v '^$' /etc/nyx4r4.env | xargs) PYTHONPATH=/opt/nyx4r
 ## 11. Release gate (for maintainers)
 
 No unresolved critical or high security findings. Medium findings need a mitigation or acceptance note. Every release includes: test summary, security summary, breaking changes, migration notes, known limitations, checksums, SBOM (once automation lands).
+
+## Administration safeguards in 1.1.1
+
+Only super administrators can rename a tenant or configure a monitored server backup path. Security administrators can save tenant settings without those privileges. Set retention to a whole number from 1 through 3650 days. The API rejects invalid durations. An invalid multi-field update rolls back the whole change.
+
+Tenant, user, settings, identity and MCP inventory edits commit with their audit entries. Settings history records changed field names. Avoid placing credentials in settings, notes or imported metadata. Existing audit history is preserved. Review access to historical exports and rotate any credentials previously entered into free-text fields. See the [cold archive rules](fusion.md) before shortening retention.

@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from .security import audit
 
@@ -31,13 +31,20 @@ def capacity(root):
         kind = {"0": "non-rotating", "1": "rotating"}.get((block / "queue/rotational").read_text().strip(), kind)
     except OSError:
         pass
-    return {"media": kind, "free": shutil.disk_usage(root).free}
+    try:
+        free = shutil.disk_usage(root).free
+    except OSError:
+        free = None
+    return {"media": kind, "free": free}
 
 
 def rotate(db, tenant, cutoff, now):
-    policy = db.one("SELECT * FROM archive_policy WHERE tenant_id=?", (tenant,))
-    if not policy:
-        return db.execute("DELETE FROM events WHERE tenant_id=? AND ts < ?", (tenant, cutoff)).rowcount
+    with db.tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        record = conn.execute("SELECT * FROM archive_policy WHERE tenant_id=?", (tenant,)).fetchone()
+        if not record:
+            return conn.execute("DELETE FROM events WHERE tenant_id=? AND ts < ?", (tenant, cutoff)).rowcount
+        policy = dict(record)
     try:
         root = volumes()[policy["volume"]]
         directory = root / ("nyx4r4-" + hashlib.sha256(tenant.encode()).hexdigest())
@@ -66,15 +73,34 @@ def rotate(db, tenant, cutoff, now):
             finally:
                 os.close(fd)
             with db.tx() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                if not _current(conn, tenant, policy):
+                    return 0
                 conn.executemany("DELETE FROM events WHERE tenant_id=? AND id=? AND event_id=?",
                                  [(tenant, r["id"], r["event_id"]) for r in rows])
                 audit(tenant, "scheduler", "archive.write", target=digest, detail={"rows": len(rows)}, transaction=conn)
         expiry = (now - timedelta(days=policy["days"])).timestamp()
         for f in directory.glob("*.jsonl.gz"):
             if re.fullmatch(r"[0-9a-f]{64}\.jsonl\.gz", f.name) and not f.is_symlink() and f.stat().st_mtime < expiry:
-                f.unlink()
-                audit(tenant, "scheduler", "archive.expire", target=f.name)
+                # Old timestamps alone do not establish ownership or retention age.
+                with db.tx() as conn:
+                    conn.execute("BEGIN IMMEDIATE")
+                    if not _current(conn, tenant, policy):
+                        break
+                    write = conn.execute(
+                        "SELECT ts FROM audit_events WHERE tenant_id=? AND action='archive.write' "
+                        "AND actor='scheduler' AND target=? ORDER BY id DESC LIMIT 1",
+                        (tenant, f.name[:64])).fetchone()
+                    if not write or datetime.fromisoformat(write["ts"]).timestamp() >= expiry:
+                        continue
+                    f.unlink()
+                    audit(tenant, "scheduler", "archive.expire", target=f.name, transaction=conn)
         return len(rows)
     except (KeyError, OSError):
         audit(tenant, "scheduler", "archive.unavailable", outcome="error")
         return 0
+
+
+def _current(conn, tenant, expected):
+    row = conn.execute("SELECT * FROM archive_policy WHERE tenant_id=?", (tenant,)).fetchone()
+    return row is not None and dict(row) == expected

@@ -593,17 +593,22 @@ def list_identities(request: Request) -> dict:
 @router.patch("/identities/{identity_id}")
 def update_identity(identity_id: str, payload: dict, request: Request) -> dict:
     user = require("investigate")(request)
-    db = get_db()
-    if not db.one("SELECT id FROM identities WHERE tenant_id=? AND id=?", (user["tenant_id"], identity_id)):
-        raise HTTPException(status_code=404, detail="identity not found")
-    if payload.get("status") in ("active", "disabled", "dormant"):
-        db.execute("UPDATE identities SET status=?, updated_at=? WHERE id=?",
-                   (payload["status"], utcnow(), identity_id))
-    if payload.get("privilege") in ("standard", "service", "privileged", "admin", "unknown"):
-        db.execute("UPDATE identities SET privilege=?, updated_at=? WHERE id=?",
-                   (payload["privilege"], utcnow(), identity_id))
-    audit(user["tenant_id"], user["email"], "identity.update", target=identity_id, detail=payload)
-    return {"ok": True}
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if not conn.execute("SELECT id FROM identities WHERE tenant_id=? AND id=?", (user["tenant_id"], identity_id)).fetchone():
+            raise HTTPException(status_code=404, detail="identity not found")
+        if "status" in payload and payload["status"] not in ("active", "disabled", "dormant"):
+            raise HTTPException(422, "invalid status")
+        if "privilege" in payload and payload["privilege"] not in ("standard", "service", "privileged", "admin", "unknown"):
+            raise HTTPException(422, "invalid privilege")
+        if "status" in payload:
+            conn.execute("UPDATE identities SET status=?, updated_at=? WHERE id=?",
+                       (payload["status"], utcnow(), identity_id))
+        if payload.get("privilege") in ("standard", "service", "privileged", "admin", "unknown"):
+            conn.execute("UPDATE identities SET privilege=?, updated_at=? WHERE id=?",
+                       (payload["privilege"], utcnow(), identity_id))
+        audit(user["tenant_id"], user["email"], "identity.update", target=identity_id, detail={k: payload[k] for k in ("status", "privilege") if k in payload}, transaction=conn)
+        return {"ok": True}
 
 
 @router.get("/graph")

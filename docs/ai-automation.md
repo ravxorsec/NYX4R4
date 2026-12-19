@@ -4,7 +4,7 @@ Detect records recommendations. Protect can create a case and propose containmen
 
 | Component | Provenance and version | Risk and control |
 |---|---|---|
-| Deterministic policy, guardrail and eight built-in MCP tools | NYX4R4 1.1.0 source | Review false positives, scope import separately with mcp:write |
+| Deterministic policy, guardrail and eight built-in MCP tools | NYX4R4 1.1.1 source | Review false positives, scope import separately with mcp:write |
 | Optional Ollama-compatible model | Operator-selected runtime, model tag and digest | Record provider, immutable digest, license, data classification and owner before enabling. Reject unverified weights |
 | Local event context and user imports | Tenant source and collection time | Poisoning and privacy risk. Minimize fields and restrict access |
 

@@ -1,12 +1,13 @@
-# Verification matrix · 1.1.0
+# Verification matrix · 1.1.1
 
 This is the current claims register. Earlier reviews describe earlier builds. Use a single Linux node for evaluation. Validate workload, retention and access boundaries before trusting live data.
 
-The inventory contains 38 detections, 13 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The release suite collects 271 tests.
+The inventory contains 38 detections, 13 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The release suite collects 281 tests.
 
 | Implemented | Tested evidence | Not built or unverified |
 |---|---|---|
 | [Fusion Center](fusion.md), log profiles, response metrics, team routing, cold storage | [Synthetic sources, lifecycle and negative tests](../tests/test_fusion.py), browser planner | Hardware certification, automatic repair, real archive performance and measured field error rates |
+| [Administration integrity](administration.md) | [Rollback and policy tests](../tests/test_admin_integrity.py) | Prior audit records remain unchanged |
 | Single SQLite node, HTTPS, MFA, RBAC and tenant filtering | [Suite](../tests), synthetic Chromium login and 29 views, four viewport sizes | Cluster, independent adversarial audit, exhaustive isolation proof |
 | Per-tenant API budgets, suspended tenant checks, scoped API keys, tenant report names, audited administrator access | [Regression cases](../tests/test_enterprise.py) | Dedicated CPU, storage and per-source quotas, custom report themes |
 | Normalization, correlation, hunting, evidence, approval-bound playbooks | Positive and negative fixtures, concurrent claim drill | Sustained production EPS, arbitrary endpoint containment |

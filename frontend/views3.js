@@ -236,13 +236,13 @@
     root.innerHTML = N.pageHead('Settings & operations', 'Tenant configuration, API keys for ingestion, agent fleet, system health, and update status.') + `
       <div class="split"><div class="stack">
         <div class="card"><h3>Tenant</h3>
-          <label>Organization name</label><input id="set-name" value="${esc(st.tenant.name)}" maxlength="80">
+          <label>Organization name</label><input id="set-name" ${serverControl} value="${esc(st.tenant.name)}" maxlength="80">
           <div class="spread small"><span class="muted">Tenant ID</span><span class="mono">${esc(st.tenant.id)}</span></div>
           <div class="spread small"><span class="muted">Profile</span><span>${esc(st.runtime.profile)}</span></div>
           <div class="spread small"><span class="muted">TLS</span><span>${st.runtime.tls ? 'enabled' : 'not configured (loopback only)'}</span></div>
           <label style="margin-top:12px">Retention (days)</label><input id="set-ret" type="number" min="1" max="3650" value="${esc(t.retention_days || 90)}">
           <label>Backup schedule label</label><input id="set-bksched" value="${esc(t.backup_schedule || '')}" placeholder="Daily at 02:30 (system backup timer)">
-          <label>Cold backup folder to monitor (optional)</label><input id="set-cold" value="${esc(t.cold_backup_dir || '')}" placeholder="/mnt/usb-backup/nyx4r4">
+          <label>Cold backup folder to monitor (optional)</label><input id="set-cold" ${serverControl} value="${esc(t.cold_backup_dir || '')}" placeholder="/mnt/usb-backup/nyx4r4">
           <label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="set-ueba" ${t.ueba_enabled !== false ? 'checked' : ''} style="width:auto"> Behavior analytics (UEBA-lite)</label>
           <label class="row" style="margin-top:6px;gap:8px"><input type="checkbox" id="set-aipro" ${t.ai_proactive_hunting !== false ? 'checked' : ''} style="width:auto"> AI proactive hunting (review suggestions only)</label>
           <button class="btn primary" id="set-save" style="margin-top:10px">Save settings</button>
@@ -311,14 +311,24 @@
       </div></div>`;
     document.getElementById('set-save').addEventListener('click', async () => {
       try {
-        await api('/settings', { method: 'PATCH', body: { retention_days: parseInt(document.getElementById('set-ret').value, 10),
+        const retention = document.getElementById('set-ret');
+        if (!retention.reportValidity() || !Number.isInteger(retention.valueAsNumber)) {
+          N.toast('Enter a whole retention period from 1 to 3650 days.', 'bad');
+          return;
+        }
+        const changes = {
+          retention_days: retention.valueAsNumber,
           ueba_enabled: document.getElementById('set-ueba').checked,
-          ai_proactive_hunting: document.getElementById('set-aipro').checked } });
-        const tenantPatch = { name: document.getElementById('set-name').value.trim(), settings: {
           backup_schedule: document.getElementById('set-bksched').value.trim(),
-          cold_backup_dir: document.getElementById('set-cold').value.trim(),
-          ai_proactive_hunting: document.getElementById('set-aipro').checked } };
-        await api('/tenants/' + encodeURIComponent(st.tenant.id), { method: 'PATCH', body: tenantPatch });
+          ai_proactive_hunting: document.getElementById('set-aipro').checked
+        };
+        if (N.state.user.role === 'super_admin') {
+          changes.cold_backup_dir = document.getElementById('set-cold').value.trim();
+          await api('/tenants/' + encodeURIComponent(st.tenant.id), {method:'PATCH',
+            body:{name:document.getElementById('set-name').value.trim(), settings:changes}});
+        } else {
+          await api('/settings', {method:'PATCH', body:changes});
+        }
         N.toast('Settings saved', 'ok'); N.loadTelemetry();
       } catch (e) { N.toast(e.message, 'bad'); }
     });
@@ -424,7 +434,7 @@
   N.views.fusion = {title:'Fusion Center', async render(root) {
     const d = await api('/fusion');
     const members = (d.members || []).map(u=>`<option value="${esc(u.id)}">${esc(u.team || 'Unassigned')} · ${esc(u.email)} · ${esc(u.role)}</option>`).join('');
-    const media = v => esc(v.media)+' · '+(v.free/1e9).toFixed(1)+' GB free';
+    const media = v => esc(v.media)+' · '+(v.free===null?'capacity unavailable':(v.free/1e9).toFixed(1)+' GB free');
     root.innerHTML = N.pageHead('Fusion Center','Review response times, route overdue work and check incoming log formats.', '<a class="btn" href="#/alerts">Alert queue</a>')+`
       <div class="card"><div class="spread"><h3>Response window</h3><a href="#/users">Users &amp; roles</a></div>
       <label>Severity<select id="fu-sev"><option value="">All</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select></label>

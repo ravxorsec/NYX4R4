@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAVXOR NYXARA installer v1.1.0 (single node, Linux).
+# RAVXOR NYXARA installer v1.1.1 (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
@@ -509,7 +509,7 @@ fi
 
 # ---------------------------------------------------------------- finish
 echo
-say "RAVXOR NYXARA 1.1.0 is installed and running."
+say "RAVXOR NYXARA 1.1.1 is installed and running."
 echo "  Console:  ${SCHEME}://localhost:${PORT}"
 echo "  Admin:    admin@nyx4r4.local"
 if [ -f "$DATA_DIR/initial-admin.txt" ]; then

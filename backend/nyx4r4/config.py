@@ -60,7 +60,7 @@ class Settings:
     maintenance_interval: int = field(default_factory=lambda: _env_int("NYX4R4_MAINTENANCE_INTERVAL", 300))
     backup_dir_override: str = field(default_factory=lambda: _env("NYX4R4_BACKUP_DIR"))
     backup_keep: int = field(default_factory=lambda: _env_int("NYX4R4_BACKUP_KEEP", 14))
-    build: str = "1.1.0"
+    build: str = "1.1.1"
 
     def __post_init__(self) -> None:
         self.data_dir = Path(self.data_dir).expanduser().resolve()
@@ -117,10 +117,13 @@ def validate_tenant_setting(key: str, value: object) -> object:
             raise ValueError("notifications object is too large")
         return value
     if key == "retention_days":
-        if isinstance(value, bool):
+        if type(value) not in (int, str):
             raise ValueError("retention_days must be a number between 1 and 3650")
         try:
-            return max(1, min(3650, int(value)))
+            days = int(value)
+            if not 1 <= days <= 3650:
+                raise ValueError
+            return days
         except (TypeError, ValueError):
             raise ValueError("retention_days must be a number between 1 and 3650")
     if key == "cold_backup_dir":
