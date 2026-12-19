@@ -198,6 +198,10 @@ Maintained by [Eftekhar Alam Pranto](https://github.com/ravxorsec).
 
 ## Deployment boundaries
 
+[Open the Fusion Center guide](docs/fusion.md) to route overdue alerts, measure response times and check source formats. [Estimate EPS and storage](https://ravxorsec.github.io/NYX4R4/#planner) before a pilot.
+
+![Fusion Center with synthetic activity](docs/assets/fusion.png)
+
 For enterprise and industrial evaluations, start with a restricted log replica. Measure peak ingest, recovery and access separation before expanding scope. See the [claims matrix](docs/VERIFICATION.md), [scale rehearsal](docs/enterprise.md) and [canary guide](docs/deception.md).
 
 ```mermaid

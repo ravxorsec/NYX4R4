@@ -2,6 +2,8 @@
 
 ## 1.1.0
 
+- Added Fusion Center, response timings, reviewed team escalation, source hints, archive policy and a local EPS planner.
+
 - Added passive industrial labels, canary observations, API quotas, MCP deviation alerts and tenant staging. See [verification](docs/VERIFICATION.md).
 - Back up SQLite before schema v9. Restart pending approvals from the reviewed playbook. Direct containment shortcuts are unavailable. Red remains disabled. Recheck proxy trust and issue separate MCP import grants.
 - For rollback restore matching data and binaries. Cluster deployment remains a design.

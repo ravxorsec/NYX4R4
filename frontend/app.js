@@ -224,7 +224,7 @@
   // ---------------- navigation ----------------
   const NAV = [
     { group: 'Command', items: [
-      ['overview', '◈', 'Command center'], ['events', '≡', 'Events'], ['alerts', '◬', 'Alerts'], ['cases', '▣', 'Cases']] },
+      ['overview', '◈', 'Command center'], ['fusion', '◎', 'Fusion Center'], ['events', '≡', 'Events'], ['alerts', '◬', 'Alerts'], ['cases', '▣', 'Cases']] },
     { group: 'Understand', items: [
       ['assets', '⌂', 'Assets'], ['identities', '◎', 'Identities'], ['behavior', '◔', 'Behavior'],
       ['intel', '◇', 'Threat intel'], ['osint', '◍', 'OSINT & exposure'], ['hunt', '⌕', 'Hunting']] },

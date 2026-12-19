@@ -108,6 +108,8 @@ Minimal: 4 CPU, 8 GB RAM, 50 GB disk, Linux with systemd, Python 3.11+. Standard
 
 ## 9. Dashboard tour
 
+Open **Fusion Center** to review escalation thresholds, response times, labeled replay scores and storage. Follow the [operator walkthrough](fusion.md) to configure teams, validate a device log, work through a VPN and plan hot and cold retention.
+
 **Purpose:** Find your way around the console.
 **Audience:** Everyone.
 - **Command center:** open alerts, events, coverage, agents; event chart; open alerts by severity; mode switch; recent activity.
