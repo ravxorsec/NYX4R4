@@ -417,3 +417,77 @@
       <div class="callout" style="margin-top:12px">Legal and ethical use: offensive capability is provided only for systems you own or have explicit written authorisation to test. See docs/red-team-safety.md and SECURITY.md.</div>`;
   } };
 })();
+
+(function (N) {
+  'use strict';
+  const {api, esc} = N;
+  N.views.fusion = {title:'Fusion Center', async render(root) {
+    const d = await api('/fusion');
+    const members = (d.members || []).map(u=>`<option value="${esc(u.id)}">${esc(u.team || 'Unassigned')} · ${esc(u.email)} · ${esc(u.role)}</option>`).join('');
+    const media = v => esc(v.media)+' · '+(v.free/1e9).toFixed(1)+' GB free';
+    root.innerHTML = N.pageHead('Fusion Center','Review response times, route overdue work and check incoming log formats.', '<a class="btn" href="#/alerts">Alert queue</a>')+`
+      <div class="card"><div class="spread"><h3>Response window</h3><a href="#/users">Users &amp; roles</a></div>
+      <label>Severity<select id="fu-sev"><option value="">All</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select></label>
+      <label><input type="checkbox" style="width:auto" id="fu-free"> Only unassigned</label>
+      <div id="fu-kpi" aria-live="polite"></div>
+      <h3>Escalation queue</h3><p class="small muted">Open for 15 minutes at critical, 60 at high or 240 otherwise. Highest risk first, up to 25.</p>
+      ${members?`<label>Investigator<select id="fu-person">${members}</select></label><label>Team name<input id="fu-team" maxlength="48"></label><button class="btn" id="fu-save">Set team</button>`:''}
+      <div id="fu-queue"></div></div>
+      <div class="card"><h3>Log coverage · latest 1,000 events</h3>
+      ${d.profiles.map(r=>`<p class="spread"><span>${esc(r.family)} · ${esc(r.format)}</span><strong>${r.total}</strong></p>`).join('')||'Waiting for events.'}
+      <p id="fu-guide" class="callout small" hidden></p>
+      ${d.advice?'<label>Tenant intelligence · exact indicator<input id="fu-ioc" maxlength="512"></label><button class="btn" id="fu-search">Check indicator</button><p id="fu-result" role="status"></p>':''}</div>
+      <div class="card"><h3>Detection evaluation</h3><p>Enter counts from a labeled replay. Unlabeled alerts cannot establish error rates.</p>
+      ${['True positives','False positives','True negatives','False negatives'].map((t,i)=>`<label>${t}<input id="fu-n${i}" type="number" min="0" max="1000000000"></label>`).join('')}
+      <p id="fu-rates" aria-live="polite"></p></div>
+      ${d.storage?`<div class="card"><h3>Storage policy</h3><p>Hot · ${media(d.storage.hot)} · <a href="#/settings">Edit event retention</a></p>
+      <p>Cold · ${d.storage.policy?esc(d.storage.policy.volume)+' · '+d.storage.policy.days+' days':'Disabled'}</p>
+      ${Object.keys(d.storage.volumes).length?`<label>Approved archive mount<select id="fu-volume">${Object.entries(d.storage.volumes).map(([k,v])=>`<option value="${esc(k)}" ${k===d.storage.policy?.volume?'selected':''}>${esc(k)} · ${media(v)}</option>`).join('')}</select></label>
+      <label>Days after archival<input id="fu-days" type="number" min="1" max="3650" value="${d.storage.policy?.days||365}"></label><button class="btn" id="fu-store">Review retention</button>`:'No approved archive mount. Ask the host operator to provision an encrypted volume.'}</div>`:''}`;
+    const el = id => root.querySelector('#fu-'+id);
+    const bind = (id,fn,ev='click') => el(id)?.addEventListener(ev,async()=>{try{await fn()}catch(e){N.toast(e.message,'error')}});
+    let seq=0;
+    function show(a) {
+      const m=a.metrics;
+      el('kpi').innerHTML = `<p>Latest ${m.sample} matching alerts · ${m.dismissed} labeled false positive</p>`+
+        [['MTTD','mttd'],['MTTA','mtta'],['Time to assignment','assign_seconds'],['MTTR','mttr']].map(([label,k])=>`<p class="spread"><span>${label}</span><b class="mono">${m[k]===null?'No sample':m[k]+' s'}</b></p>`).join('');
+      el('queue').innerHTML=a.queue.map((r,i)=>`<p>${esc(r.severity)} · ${esc(r.title)} · ${esc(r.assignee||'Unassigned')} ${members?`<button class="btn tiny" id="fu-assign${i}">Escalate</button>`:''}</p>`).join('')||'<p>No overdue alerts for these filters.</p>';
+      a.queue.forEach((r,i)=>bind('assign'+i,async()=>{
+        const u=d.members.find(x=>x.id===el('person').value);
+        if(!confirm('Assign '+r.title+' to '+u.email+'?'))return;
+        await api('/alerts/'+encodeURIComponent(r.id),{method:'PATCH',body:{expected_owner:r.assignee,assignee:u.email,note:'Fusion escalation · '+(u.team||'direct')}});
+        await refresh();
+      }));
+    }
+    async function refresh(){
+      const n=++seq, a=await api('/fusion?severity='+encodeURIComponent(el('sev').value)+'&unassigned='+el('free').checked);
+      if(n===seq&&el('kpi'))show(a);
+    }
+    show(d);
+    for(const id of ['sev','free'])bind(id,refresh,'change');
+    bind('save',async()=>{await api('/fusion/team',{method:'POST',body:{team:el('team').value,member:el('person').value}});await N.reload()});
+    bind('store',async()=>{
+      const days=Number(el('days').value),volume=el('volume').value;
+      if(confirm('Archive expired hot events on '+volume+' and automatically delete archives older than '+days+' days there? Prior volumes require separate management.')){
+        await api('/fusion/storage',{method:'POST',body:{volume,days,confirm:true}});await N.reload();
+      }
+    });
+    bind('search',async()=>{
+      const r=await api('/fusion/intel',{method:'POST',body:{value:el('ioc').value}});
+      el('result').textContent=r.matches.map(i=>i.ioc_type+' · '+i.source+' · '+i.confidence).join(' / ')||'No active match in this tenant.';
+    });
+    for(let i=0;i<4;i++)bind('n'+i,()=>{
+      const a=[0,1,2,3].map(j=>el('n'+j).valueAsNumber);
+      const [tp,fp,tn,fn]=a, pct=(n,b)=>b?(100*n/b).toFixed(2)+'%':'undefined';
+      el('rates').textContent=a.every(n=>Number.isInteger(n)&&n>=0&&n<=1e9)?
+        'Detection '+pct(tp,tp+fn)+' · FPR '+pct(fp,fp+tn)+' · FNR '+pct(fn,fn+tp):'Enter four non-negative counts.';
+    },'input');
+    if(d.advice && d.profiles.some(p=>p.format==='text')){
+      const guide=el('guide');
+      try{
+        const r=await api('/fusion/advice',{method:'POST',body:{}});
+        guide.hidden=false;guide.textContent=(r.model?'Local model · verify before use. ':'Parser checklist · ')+r.advice;
+      }catch{guide.hidden=false;guide.textContent='Advice unavailable. Check sender framing and time.'}
+    }
+  }};
+})(window.N);

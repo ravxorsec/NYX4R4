@@ -19,6 +19,8 @@ from .seed import load_content, seed_demo
 from .soar import next_case_no
 
 router = APIRouter(prefix="/api", tags=["operations"])
+from . import fusion
+router.include_router(fusion.router)
 
 
 def _opt_text(value: Any, limit: int = 200) -> str | None:

@@ -85,6 +85,10 @@ def main() -> int:
         digest = base64.b64encode(hashlib.sha256(style.encode()).digest()).decode()
         if f"'sha256-{digest}'" not in site:
             errors.append(f"refresh the site style-src hash to 'sha256-{digest}'")
+    for script in re.findall(r"<script>(.*?)</script>", site, re.S):
+        digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        if "sha256-" + digest not in site:
+            errors.append("refresh the site script-src hash")
     print(f"Links checked: {checked}")
 
     # Required documents from the manual specification.

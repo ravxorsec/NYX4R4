@@ -98,7 +98,7 @@ def test_role_isolation_matrix(api, role):
     tenant = api.user["tenant_id"]
     other = api.post("/tenants", {"name": "Second", "slug": "second"}).json()["id"]
     get_db().execute("UPDATE users SET role=? WHERE id=?", (role.value, api.user["id"]))
-    for path in ("alerts", "agents", "assets", "events", "incidents", "deception/tokens", "overview"):
+    for path in ("alerts", "agents", "assets", "events", "incidents", "deception/tokens", "overview", "fusion"):
         result = api.raw().get("/api/" + path, headers={"X-Tenant-Id": other})
         assert result.status_code == (200 if role == Role.SUPER_ADMIN else 403), (role, path)
     assert api.get("/settings").status_code == (200 if "admin" in CAPABILITIES[role] else 403)

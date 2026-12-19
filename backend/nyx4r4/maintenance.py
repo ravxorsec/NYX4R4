@@ -33,8 +33,8 @@ def run_maintenance(now: datetime | None = None, check_updates: bool = False) ->
         retention_days = int(t.get("retention_days", settings.retention_days) or settings.retention_days)
         cutoff = _iso(now - timedelta(days=retention_days))
 
-        cur = db.execute("DELETE FROM events WHERE tenant_id=? AND ts < ?", (tenant_id, cutoff))
-        events_deleted = cur.rowcount or 0
+        from .archive import rotate
+        events_deleted = rotate(db, tenant_id, cutoff, now)
         cur = db.execute(
             "DELETE FROM alerts WHERE tenant_id=? AND status IN ('closed','resolved','false_positive')"
             " AND last_seen < ?", (tenant_id, cutoff))

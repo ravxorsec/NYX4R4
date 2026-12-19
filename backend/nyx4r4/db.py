@@ -127,6 +127,10 @@ CREATE INDEX IF NOT EXISTS idx_alerts_tenant ON alerts(tenant_id, last_seen DESC
 CREATE INDEX IF NOT EXISTS idx_alerts_queue ON alerts(tenant_id, risk_score DESC, last_seen DESC, id);
 CREATE INDEX IF NOT EXISTS idx_alerts_dedup ON alerts(tenant_id, dedup_key);
 
+CREATE INDEX IF NOT EXISTS idx_alerts_created ON alerts(tenant_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_events_recent ON events(tenant_id,id DESC);
+CREATE TABLE IF NOT EXISTS fusion_teams (tenant_id TEXT NOT NULL, user_id TEXT NOT NULL, team TEXT NOT NULL, PRIMARY KEY(tenant_id,user_id));
+CREATE TABLE IF NOT EXISTS archive_policy (tenant_id TEXT PRIMARY KEY, volume TEXT NOT NULL, days INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS alert_events (
   alert_id TEXT NOT NULL, event_id TEXT NOT NULL, PRIMARY KEY (alert_id, event_id)
 );
@@ -223,6 +227,8 @@ CREATE TABLE IF NOT EXISTS audit_events (
   actor TEXT, action TEXT NOT NULL, target TEXT, outcome TEXT NOT NULL DEFAULT 'success',
   detail_json TEXT NOT NULL DEFAULT '{}', prev_hash TEXT NOT NULL, hash TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_ioc_value ON indicators(tenant_id,value,expires_at);
+CREATE INDEX IF NOT EXISTS idx_audit_target ON audit_events(tenant_id,target,id);
 CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_events(tenant_id,actor,action,id DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_tenant ON audit_events(tenant_id, id DESC);
 

@@ -181,6 +181,17 @@ def normalize(raw: dict[str, Any], source: str, event_type: str, ts: str) -> dic
     if _lookup_flat(event, "event.category") in (None, ""):
         category = derive_category(event_type, raw)
         _set_path(event, "event.category", category)
+    if event_type in ("syslog", "generic", "custom", "log"):
+        from .log_profiles import profile
+        parsed = profile(raw.get("message"))
+        if parsed:
+            event["log_profile"] = parsed
+            forwarded = source == "syslog" and event_type == "syslog"
+            if forwarded:
+                event["observer"] = {"ip": raw.get("source_ip")}
+            for key, path in (("src", "source.ip"), ("dst", "destination.ip"), ("action", "event.action")):
+                if key in parsed and (_lookup_flat(event, path) in (None, "") or (key == "src" and forwarded)):
+                    _set_path(event, path, parsed[key])
     event["@timestamp"] = ts
     event["raw"] = raw
     return event
@@ -285,7 +296,7 @@ def _enrich_asset(tenant_id: str, event: dict[str, Any], conn) -> str | None:
     # The caller passes the event connection, so both lookups and the insert
     # commit with the event and share one lock.
     host = event.get("host", {}).get("name")
-    ip = event.get("source", {}).get("ip") or event.get("destination", {}).get("ip")
+    ip = event.get("observer", {}).get("ip") or event.get("source", {}).get("ip") or event.get("destination", {}).get("ip")
     if host:
         # Check and insert under one lock so concurrent first-seen events cannot
         # create duplicate asset rows for the same host.
@@ -510,6 +521,7 @@ HUNT_ALIASES = {
     "src_ip": "source.ip", "ip": "source.ip", "destination": "destination.ip",
     "dst_ip": "destination.ip", "dns": "dns.question.name", "action": "event.action",
     "type": "event.type", "sha256": "file.hash.sha256",
+    "family": "log_profile.family", "format": "log_profile.format", "observer": "observer.ip",
 }
 
 
