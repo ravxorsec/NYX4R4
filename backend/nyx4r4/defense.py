@@ -292,6 +292,9 @@ def _block_ip(tenant_id: str, raw_ip: Any, *, kind: str, source: str, actor: str
     if addr.is_loopback or addr.is_unspecified:
         return False
     value = str(addr)
+    from .operations import protected_target
+    if protected_target(tenant_id, value):
+        return False
     db = get_db()
     existing = db.one("SELECT id, tags_json, expires_at FROM indicators WHERE tenant_id=? AND ioc_type='ip' AND value=?",
                       (tenant_id, value))
@@ -385,7 +388,7 @@ def auto_respond_honeypot(tenant_id: str, hit: dict[str, Any], actor: str = "hon
         return {"enabled": True, "action": "none", "reason": "simulated hit"}
     source_ip = _text(hit.get("source_ip"), 64)
     actions: list[dict[str, Any]] = []
-    if config.get("block_ip", True) and source_ip:
+    if config.get("block_ip", True) and source_ip and hit.get("allow_block", True):
         if _block_ip(tenant_id, source_ip, kind="honeypot", source="honeypot",
                      reason="honeypot interaction", actor=actor):
             actions.append({"action": "block_ip", "target": source_ip})
@@ -512,16 +515,8 @@ def evaluate_zero_trust(tenant_id: str, payload: Any, actor: str, *, ingest: boo
             decision = "step_up"
         else:
             decision = "deny"
-    if decision == "deny" and config.get("auto_isolate_critical", True) and asset \
-            and asset.get("criticality") == "critical":
-        tags = unj(asset.get("tags_json"), [])
-        tags = tags if isinstance(tags, list) else []
-        if "isolated" not in tags:
-            tags.append("isolated")
-            db.execute("UPDATE assets SET tags_json=?, updated_at=? WHERE id=?", (j(tags), utcnow(), asset["id"]))
-            record_action(tenant_id, kind="zero_trust", action="isolate_host", source=actor or "zero-trust",
-                          target=asset.get("hostname") or asset.get("id") or "", reason="critical asset denied",
-                          detail={"trust_score": score, "factors": factors}, actor=actor)
+    if decision == "deny" and asset and asset.get("criticality") == "critical":
+        factors.append("Containment requires a separately approved playbook.")
     alert_ids: list[str] = []
     if decision != "allow" and ingest:
         from .pipeline import ingest_event
@@ -1072,6 +1067,10 @@ def add_asset(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
     if not raw_type and existing:
         raw_type = existing.get("asset_type")
     asset_type = normalize_asset_type(raw_type)
+    if "isolated" in tags:
+        raise ValueError("isolation requires an approved playbook")
+    if asset_type == "plc" and "ot" not in tags:
+        tags.insert(0, "ot")
     raw_criticality = payload.get("criticality") or (existing.get("criticality") if existing else None) or "medium"
     criticality = _text(raw_criticality, 20).lower()
     if criticality not in CRITICALITIES + ("unknown",):
@@ -1470,7 +1469,8 @@ def import_breach_records(tenant_id: str, payload: Any, actor: str) -> dict[str,
 
 def _hibp_lookup(api_key: str, account: str) -> dict[str, Any]:
     url = "https://haveibeenpwned.com/api/v3/breachedaccount/" + quote(account, safe="") + "?truncateResponse=false"
-    req = urllib.request.Request(url, headers={"hibp-api-key": api_key, "User-Agent": "RAVXOR-NYXARA/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "RAVXOR-NYXARA/1.1"})
+    req.add_unredirected_header("hibp-api-key", api_key)
     try:
         with urllib.request.urlopen(req, timeout=6) as resp:  # noqa: S310 - fixed public API URL
             data = resp.read(2 * 1024 * 1024).decode("utf-8", "ignore")

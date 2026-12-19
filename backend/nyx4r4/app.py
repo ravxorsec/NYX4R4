@@ -142,7 +142,15 @@ def create_app() -> FastAPI:
             if request.url.path not in ("/healthz", "/nyx4r4-ca.crt"):
                 try:
                     from .defense import is_blocked_ip
-                    if is_blocked_ip(client_host):
+                    # No tenant may deny service to another through its own indicators.
+                    from .db import get_db
+                    single = get_db().one("SELECT id FROM tenants WHERE status='active' LIMIT 1 OFFSET 1") is None
+                    if single:
+                        owner = get_db().one("SELECT id FROM tenants WHERE status='active'")
+                    else:
+                        owner = resolve_session(request)
+                    scope = (owner["id"] if single else owner["tenant_id"]) if owner else None
+                    if scope and is_blocked_ip(client_host, scope):
                         response = JSONResponse({"detail": "client address is blocked by the defense block list"}, status_code=403)
                         return response
                 except Exception:
@@ -166,7 +174,7 @@ def create_app() -> FastAPI:
             status = exc.status_code if isinstance(exc, HTTPException) else 500
             detail = exc.detail if isinstance(exc, HTTPException) else "internal error"
             if status >= 500:
-                logger.exception("unhandled error on %s %s", request.method, request.url.path)
+                logger.exception("unhandled error on %s %s", request.method, getattr(request.scope.get("route"), "path", "unknown"))
             response = JSONResponse({"detail": detail}, status_code=status)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"

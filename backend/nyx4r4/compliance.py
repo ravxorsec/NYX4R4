@@ -90,6 +90,22 @@ FRAMEWORKS: dict[str, list[tuple[str, str, str]]] = {
         ("CLD.12.4.5", "Monitoring of cloud services", "detection_engine"),
         ("CLD.13.1.4", "Alignment of security controls", "rbac_capabilities"),
     ],
+    "ISO/IEC 27018 (privacy review)": [
+        ("Access", "Review access to personal data", "rbac_and_sessions"),
+        ("Traceability", "Preserve administrator activity", "hash_chained_audit"),
+    ],
+    "NIST SP 800-171 r3 (readiness)": [
+        ("03.03", "Audit and accountability", "hash_chained_audit"),
+        ("03.06", "Incident response", "incident_workflow"),
+    ],
+    "NIS2 (readiness)": [
+        ("Art. 21", "Incident handling evidence", "incident_workflow"),
+        ("Art. 23", "Inputs for reporting review", "hash_chained_audit"),
+    ],
+    "DORA (readiness)": [
+        ("Art. 10", "Detection evidence", "ingest_and_detections"),
+        ("Art. 17", "Incident management records", "incident_workflow"),
+    ],
     "Bangladesh Cyber Security Act 2023 (readiness)": [
         ("Sec. 15", "Report cyber security incidents to the authority", "incident_workflow"),
         ("Sec. 16", "Maintain audit logs and retain evidence", "hash_chained_audit"),
@@ -141,7 +157,7 @@ def evidence(tenant_id: str, key: str) -> tuple[str, bool]:
     if key == "incident_workflow":
         n = _count("SELECT COUNT(*) c FROM incidents WHERE tenant_id=?", (tenant_id,))
         open_n = _count("SELECT COUNT(*) c FROM incidents WHERE tenant_id=? AND status='open'", (tenant_id,))
-        return f"{n} cases ({open_n} open)", True
+        return f"{n} cases ({open_n} open)", n > 0
     if key == "hash_chained_audit":
         from .security import verify_audit_chain
         ok, length, _ = verify_audit_chain(tenant_id)
@@ -155,7 +171,7 @@ def evidence(tenant_id: str, key: str) -> tuple[str, bool]:
     if key == "rbac_and_sessions":
         n = _count("SELECT COUNT(*) c FROM sessions WHERE tenant_id=? AND revoked=0", (tenant_id,))
         m = _count("SELECT COUNT(*) c FROM users WHERE tenant_id=? AND mfa_enabled=1", (tenant_id,))
-        return f"{n} active sessions, {m} MFA-enabled accounts", n >= 0
+        return f"{n} active sessions, {m} MFA-enabled accounts", n > 0 and m > 0
     if key == "vulnerability_view":
         return "Vulnerability ingestion is a documented limitation in this build", False
     if key == "attack_coverage":
@@ -174,7 +190,8 @@ def evidence(tenant_id: str, key: str) -> tuple[str, bool]:
     if key == "risk_register":
         return "Risk register maintained in docs/threat-model.md and SECURITY.md", True
     if key == "encrypted_transport":
-        return "TLS termination supported; enable certificates in deployment profile", True
+        from .config import settings
+        return "Direct TLS configured" if settings.tls_cert else "Check external TLS termination", bool(settings.tls_cert)
     if key == "audit_review":
         n = _count("SELECT COUNT(*) c FROM audit_events WHERE tenant_id=?", (tenant_id,))
         return f"{n} auditable actions", n > 0
@@ -231,9 +248,12 @@ def evidence(tenant_id: str, key: str) -> tuple[str, bool]:
 
 def control_summary(tenant_id: str) -> list[dict[str, Any]]:
     rows = []
+    cache = {}
     for framework, controls in FRAMEWORKS.items():
         for control, title, key in controls:
-            detail, ok = evidence(tenant_id, key)
+            if key not in cache:
+                cache[key] = evidence(tenant_id, key)
+            detail, ok = cache[key]
             rows.append({
                 "framework": framework,
                 "control": control,

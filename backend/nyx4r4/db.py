@@ -1,9 +1,6 @@
 """SQLite metadata store and schema migrations.
 
-NYXARA's production profile uses PostgreSQL for metadata and ClickHouse for
-events (see docs/architecture.md). This module implements the same logical
-schema over SQLite so a single administrator can run the full workflow on one
-server with no external services. All queries are tenant-scoped by the caller.
+SQLite is the implemented store. See docs/VERIFICATION.md for scale-out limits.
 """
 from __future__ import annotations
 
@@ -16,11 +13,20 @@ from typing import Any, Iterable, Iterator
 
 from .config import settings
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
 
+CREATE TABLE IF NOT EXISTS api_usage (
+  tenant_id TEXT PRIMARY KEY, minute TEXT NOT NULL, used INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS canaries (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL,
+  token TEXT NOT NULL UNIQUE, hits INTEGER NOT NULL DEFAULT 0, last_hit TEXT,
+  created_at TEXT NOT NULL, created_by TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_canaries_tenant ON canaries(tenant_id, created_at);
 CREATE TABLE IF NOT EXISTS tenants (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE,
   status TEXT NOT NULL DEFAULT 'active', settings_json TEXT NOT NULL DEFAULT '{}',
@@ -52,6 +58,8 @@ CREATE TABLE IF NOT EXISTS assets (
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_assets_tenant ON assets(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_assets_host ON assets(tenant_id,hostname);
+CREATE INDEX IF NOT EXISTS idx_assets_ip ON assets(tenant_id,ip);
 
 CREATE TABLE IF NOT EXISTS identities (
   id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, username TEXT NOT NULL, display_name TEXT,
@@ -92,7 +100,10 @@ CREATE TABLE IF NOT EXISTS events (
   processed INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_events_tenant_ts ON events(tenant_id, ts DESC);
+CREATE INDEX IF NOT EXISTS idx_events_user_auth ON events(tenant_id,json_extract(normalized_json,'$.user.name'),id)
+  WHERE event_type='auth_success' AND json_valid(normalized_json);
 CREATE INDEX IF NOT EXISTS idx_events_tenant_type ON events(tenant_id, event_type);
+CREATE INDEX IF NOT EXISTS idx_events_time ON events(tenant_id,lower(cast(event_type AS TEXT)),ts DESC);
 CREATE INDEX IF NOT EXISTS idx_events_asset ON events(tenant_id, asset_id);
 
 CREATE TABLE IF NOT EXISTS rules (
@@ -212,6 +223,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
   actor TEXT, action TEXT NOT NULL, target TEXT, outcome TEXT NOT NULL DEFAULT 'success',
   detail_json TEXT NOT NULL DEFAULT '{}', prev_hash TEXT NOT NULL, hash TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_events(tenant_id,actor,action,id DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_tenant ON audit_events(tenant_id, id DESC);
 
 CREATE TABLE IF NOT EXISTS notification_channels (
@@ -331,6 +343,22 @@ class Database:
                 self._conn.execute("ALTER TABLE ai_decisions ADD COLUMN assessment TEXT")
             row = self._conn.execute("SELECT MAX(version) AS v FROM schema_migrations").fetchone()
             current = row["v"] or 0
+            if current < 9:
+                legacy = self._conn.execute("SELECT tenant_id, value_json FROM settings WHERE key='honeytokens'")
+                for record in legacy.fetchall():
+                    tokens = unj(record["value_json"], [])
+                    if not isinstance(tokens, list):
+                        continue
+                    for item in tokens:
+                        if not isinstance(item, dict) or not item.get("token") or not item.get("id"):
+                            continue
+                        self._conn.execute(
+                            "INSERT OR IGNORE INTO canaries(id,tenant_id,kind,label,token,hits,created_at,created_by)"
+                            " VALUES (?,?,?,?,?,?,?,?)",
+                            (item["id"], record["tenant_id"], item.get("kind", "canary_url"),
+                             item.get("label", "canary"), item["token"], item.get("hits", 0),
+                             item.get("created_at", ""), item.get("created_by", "migration")))
+                self._conn.execute("DELETE FROM settings WHERE key='honeytokens'")
             if current < SCHEMA_VERSION:
                 self._conn.execute(
                     "INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES (?, datetime('now'))",

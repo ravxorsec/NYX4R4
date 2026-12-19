@@ -51,7 +51,8 @@ class Settings:
     ingest_queue_limit: int = field(default_factory=lambda: _env_int("NYX4R4_INGEST_QUEUE_LIMIT", 10000))
     rate_limit_login: int = field(default_factory=lambda: _env_int("NYX4R4_LOGIN_RATE_LIMIT", 10))
     retention_days: int = field(default_factory=lambda: _env_int("NYX4R4_RETENTION_DAYS", 90))
-    red_enabled: bool = field(default_factory=lambda: _env_bool("NYX4R4_RED_CAPABILITY_PACK", False))
+    red_enabled: bool = False  # No signed capability pack is distributed or loaded.
+    ai_disabled: bool = field(default_factory=lambda: _env_bool("NYX4R4_AI_DISABLED", False))
     ollama_url: str = field(default_factory=lambda: _env("NYX4R4_OLLAMA_URL", "http://127.0.0.1:11434"))
     llm_model: str = field(default_factory=lambda: _env("NYX4R4_LLM_MODEL", ""))
     check_updates: bool = field(default_factory=lambda: _env_bool("NYX4R4_CHECK_UPDATES", True))
@@ -59,7 +60,7 @@ class Settings:
     maintenance_interval: int = field(default_factory=lambda: _env_int("NYX4R4_MAINTENANCE_INTERVAL", 300))
     backup_dir_override: str = field(default_factory=lambda: _env("NYX4R4_BACKUP_DIR"))
     backup_keep: int = field(default_factory=lambda: _env_int("NYX4R4_BACKUP_KEEP", 14))
-    build: str = "1.1.0-dev"
+    build: str = "1.1.0"
 
     def __post_init__(self) -> None:
         self.data_dir = Path(self.data_dir).expanduser().resolve()
@@ -104,6 +105,10 @@ def validate_tenant_setting(key: str, value: object) -> object:
     if key in ("ueba_enabled", "ai_proactive_hunting"):
         if not isinstance(value, bool):
             raise ValueError(f"{key} must be true or false")
+        return value
+    if key == "api_events_per_minute":
+        if type(value) is not int or not 1 <= value <= 1000000:
+            raise ValueError("api_events_per_minute must be an integer from 1 to 1000000")
         return value
     if key == "notifications":
         if not isinstance(value, dict):

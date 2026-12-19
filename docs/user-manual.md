@@ -176,7 +176,7 @@ Open **Events**. Filter by category or text. Choose **Inspect** to see the norma
 3. Select **Triage** or **Investigating**. Record a meaningful closure note when resolving an alert or marking a false positive.
 4. To hand work back, select **Release to queue** on your open alert and enter a short audit note. The alert returns to **Unassigned**. Put investigation context in a linked case for colleagues who lack audit access. Keep credentials out of notes.
 
-Responders can mark a host isolated or add an IP indicator. Confirm the asset first. The isolation flag needs endpoint verification. Adding an indicator does not change firewall rules.
+Use an approval-gated playbook for containment. Verify the target and request a second reviewer.
 
 **Related:** 15, 16, 18.
 
@@ -324,11 +324,7 @@ Blue is the default. All defensive features are on; no offensive features exist.
 
 **Purpose:** Gate authorised offensive testing context.
 **Audience:** Super admin, red-team operator.
-**Prerequisites:** `NYX4R4_RED_CAPABILITY_PACK=1` on the server; role `red_operator` or `super_admin`; an active authorisation (`POST /api/red/authorizations` with scope, operator, reference, exclusions, expiry).
-1. Record the authorisation.
-2. Switch the top bar to **Red**. Confirm the dialog.
-3. No offensive execution exists in this build. Use the mode for governance context and evidence; run tests with approved external tooling.
-**Expected result:** Red mode is refused with a clear reason if any gate is missing; refusals are audited.
+Record written scope and exclusions for governance only. Red mode stays disabled in this build. Use synthetic Purple exercises for coverage.
 **Common mistakes:** Confusing a mode with permission; permission comes from your signed authorisation.
 **Safety:** See `docs/red-team-safety.md`. Unauthorised testing is prohibited.
 **Related:** 27, 35.
@@ -485,7 +481,7 @@ unless `--no-ai`, and Settings → Network manages LAN reachability, IP allowlis
 and the agent server URL. The top bar has **Displays** (open any view or preset wall in a
 separate window in presentation mode) and a bell for alert sound; a telemetry strip shows
 disk, memory, data size, hot/cold backups, AI status, and honeypot hits. **Alerts** have a
-**Take Action** bar (isolate host, block IP, open case, assign to me). New **Network monitor**
+**Take Action** supports case creation and assignment. Request containment through SOAR. **Network monitor**
 and **Honeypot** views analyze submitted flows and serve configurable business decoys at
 `/honeypot/...`. **AI & MCP** has an AI hunt button; **SOAR** can draft a playbook with AI;
 blocked AI output raises an alert. Threat-intel providers (URLhaus, OTX, AbuseIPDB, MISP,

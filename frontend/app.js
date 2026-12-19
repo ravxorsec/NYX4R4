@@ -679,10 +679,7 @@
           ${a.can_investigate && ['new','triaged','investigating'].includes(a.status) && (!a.assignee || a.assignee === state.user.email)
             ? `<button class="btn tiny" id="alert-owner">${a.assignee ? 'Release to queue' : 'Claim alert'}</button>` : ''}
         </div>
-        ${a.can_respond ? `<div class="row">
-          <button class="btn tiny danger" data-take="isolate_host">Mark host isolated</button>
-          <button class="btn tiny" data-take="block_ip">Add IP indicator</button>
-        </div>` : ''}
+        ${a.can_respond ? '<p class="hint">Use Run a playbook to preview containment and request independent approval.</p>' : ''}
         ${a.can_investigate ? `<div class="row" style="margin:14px 0">
           <button class="btn tiny" data-a="triaged">Triage</button>
           <button class="btn tiny" data-a="investigating">Investigating</button>
@@ -714,16 +711,6 @@
           N.toast(a.assignee ? 'Released to queue' : 'Assigned to you', 'ok');
         } catch (e) { N.toast(e.message, 'bad'); }
       });
-      body.querySelectorAll('[data-take]').forEach((b) => b.addEventListener('click', async () => {
-        const action = b.dataset.take;
-        if (action === 'isolate_host' && !confirm('Mark ' + (a.entity.host || a.entity.hostname || 'this asset') +
-          ' isolated? The agent receives an isolation flag. Verify network containment separately.')) return;
-        try {
-          const r = await N.api('/alerts/' + encodeURIComponent(a.id) + '/take-action', { method: 'POST', body: { action } });
-          N.toast(r.detail || 'Action complete', 'ok');
-          N.closeDrawer(); N.reload();
-        } catch (e) { N.toast(e.message, 'bad'); }
-      }));
       body.querySelectorAll('[data-pivot]').forEach((b) => b.addEventListener('click', () => {
         const host = (a.entity || {}).host || (a.entity || {}).ip || '';
         if (b.dataset.pivot === 'hunt') { N.state.huntSeed = host; location.hash = '#/hunt'; }

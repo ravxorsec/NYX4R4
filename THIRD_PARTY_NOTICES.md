@@ -1,0 +1,5 @@
+# Third-party notices
+
+[ADR 0004](docs/adr/0004-defensive-controls.md) credits SigmaHQ, Elastic, Wazuh, Zeek, Suricata, Falco, osquery, Shuffle, Tracecat, OWASP, MCP, OpenSearch, MISP, OASIS STIX, Have I Been Pwned, NATS, ClickHouse and OpenSSL by design idea. No upstream rule corpus or implementation was copied in this change.
+
+See [font files and licenses](frontend/brand/fonts/), [Python requirements](requirements.txt) and the release CycloneDX inventories. Third-party wheels, Python, OpenSSL and Alpine packages retain their respective licenses. Preserve bundled notices and review source distribution obligations before redistribution.

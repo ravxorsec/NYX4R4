@@ -1,0 +1,17 @@
+key: nyx-1038
+name: MCP key behavior changed
+level: medium
+confidence: 0.7
+status: published
+description: A scoped tool key crossed a local volume, novelty, time or denial threshold.
+logsource:
+  category: ai_security
+  product: nyx4r4
+detection:
+  selection:
+    event.type: mcp_behavior_change
+  condition: selection
+attack: [T1078]
+falsepositives:
+  - New integrations, maintenance windows and shift changes.
+response: Compare the key's recent audit entries with its approved workload before revocation.

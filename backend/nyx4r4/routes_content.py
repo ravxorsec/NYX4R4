@@ -789,73 +789,81 @@ def compliance(request: Request) -> dict:
 @router.get("/deception/tokens")
 def list_tokens(request: Request) -> dict:
     user = require("read")(request)
-    row = get_db().one("SELECT value_json FROM settings WHERE tenant_id=? AND key='honeytokens'",
-                       (user["tenant_id"],))
-    stored = unj(row["value_json"], []) if row else []
-    tokens = [t for t in stored if isinstance(t, dict) and t.get("token")] if isinstance(stored, list) else []
-    base = str(request.base_url).rstrip("/")
+    from .auth import capabilities_for
+    manage = "admin" in capabilities_for(user["role"])
+    tokens = get_db().query("SELECT * FROM canaries WHERE tenant_id=? ORDER BY created_at DESC",
+                            (user["tenant_id"],))
     for token in tokens:
-        token["url"] = f"{base}/deception/{token['token']}"
-    return {"tokens": tokens}
+        if manage:
+            token["url"] = f"{str(request.base_url).rstrip('/')}/deception/{token['token']}"
+        else:
+            token.pop("token")
+            token.pop("created_by")
+    return {"tokens": tokens, "can_manage": manage}
 
 
 @router.post("/deception/tokens")
 def add_token(payload: dict, request: Request) -> dict:
-    user = require("admin")(request)
     import secrets
-    db = get_db()
-    row = db.one("SELECT value_json FROM settings WHERE tenant_id=? AND key='honeytokens'", (user["tenant_id"],))
-    stored = unj(row["value_json"], []) if row else []
-    tokens = [t for t in stored if isinstance(t, dict)] if isinstance(stored, list) else []
-    token = {
-        "id": str(uuid.uuid4()), "kind": str(payload.get("kind") or "canary_url")[:40],
-        "label": str(payload.get("label", "canary"))[:80],
-        "token": secrets.token_urlsafe(18), "hits": 0, "created_at": utcnow(), "created_by": user["email"],
-    }
-    tokens.append(token)
-    db.execute("INSERT OR REPLACE INTO settings (tenant_id, key, value_json, updated_at) VALUES (?,?,?,?)",
-               (user["tenant_id"], "honeytokens", j(tokens), utcnow()))
-    audit(user["tenant_id"], user["email"], "deception.token.create", target=token["id"])
+    user = require("admin")(request)
+    kind = payload.get("kind", "canary_url")
+    if kind not in ("canary_url", "canary_file", "fake_credential", "decoy_service", "dns"):
+        raise HTTPException(422, "unsupported canary kind")
+    label = str(payload.get("label") or "canary")[:80]
+    token = {"id": str(uuid.uuid4()), "kind": kind, "label": label, "token": secrets.token_hex(20),
+             "hits": 0, "created_at": utcnow(), "created_by": user["email"]}
+    tenant = user["tenant_id"]
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("SELECT count(*) FROM canaries WHERE tenant_id=?", (tenant,)).fetchone()[0] >= 1000:
+            raise HTTPException(409, "tenant canary limit reached")
+        conn.execute("INSERT INTO canaries(id,tenant_id,kind,label,token,created_at,created_by) VALUES(?,?,?,?,?,?,?)",
+                     (token["id"], tenant, kind, label, token["token"], token["created_at"], user["email"]))
+        audit(tenant, user["email"], "deception.token.create", target=token["id"], transaction=conn)
     return token
 
 
 @router.delete("/deception/tokens/{token_id}")
 def remove_token(token_id: str, request: Request) -> dict:
     user = require("admin")(request)
-    db = get_db()
-    row = db.one("SELECT value_json FROM settings WHERE tenant_id=? AND key='honeytokens'", (user["tenant_id"],))
-    stored = unj(row["value_json"], []) if row else []
-    tokens = [t for t in stored if isinstance(t, dict) and t.get("id") != token_id] if isinstance(stored, list) else []
-    db.execute("INSERT OR REPLACE INTO settings (tenant_id, key, value_json, updated_at) VALUES (?,?,?,?)",
-               (user["tenant_id"], "honeytokens", j(tokens), utcnow()))
-    audit(user["tenant_id"], user["email"], "deception.token.remove", target=token_id)
+    with get_db().tx() as conn:
+        if not conn.execute("DELETE FROM canaries WHERE tenant_id=? AND id=?",
+                            (user["tenant_id"], token_id)).rowcount:
+            raise HTTPException(404, "canary not found")
+        audit(user["tenant_id"], user["email"], "deception.token.remove", target=token_id, transaction=conn)
     return {"ok": True}
 
 
 canary_router = APIRouter()
 
 
-@canary_router.get("/deception/{token}")
+@canary_router.api_route("/deception/{token}", methods=["GET", "HEAD"])
 def canary_hit(token: str, request: Request) -> Response:
-    from .security import ingest_limiter
-    miss = Response("<html><body><h1>Not found</h1></body></html>", status_code=404, media_type="text/html")
-    if not ingest_limiter.check(f"canary:{token[:16]}"):
-        return miss
-    db = get_db()
-    rows = db.query("SELECT tenant_id, value_json FROM settings WHERE key='honeytokens'")
-    for row in rows:
-        tokens = unj(row["value_json"], [])
-        if not isinstance(tokens, list):
-            continue
-        for item in tokens:
-            if isinstance(item, dict) and item.get("token") == token:
-                from .pipeline import ingest_event
-                ingest_event(row["tenant_id"], "deception", {
-                    "event_type": "honeytoken_access", "severity": 7,
-                    "data": {"hostname": "deception-sensor", "path": item.get("label"),
-                             "src_ip": request.client.host if request.client else "unknown",
-                             "kind": item.get("kind")},
-                }, actor="deception-sensor")
-                return Response("<html><body><h1>Not found</h1></body></html>", status_code=404,
-                                media_type="text/html")
-    return Response("<html><body><h1>Not found</h1></body></html>", status_code=404, media_type="text/html")
+    from .canary import observe
+    observe(token, request)
+    return Response("Not found", status_code=404, headers={"Cache-Control": "no-store"})
+
+
+@canary_router.post("/deception")
+def decoy_key(request: Request, x_api_key: str = Header(default="")) -> Response:
+    from .canary import observe
+    observe(x_api_key, request, credential=True)
+    return Response("Not found", status_code=404, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/deception/dns")
+def dns_observation(payload: dict, request: Request) -> dict:
+    """Import an observation from an operator's own authoritative resolver log."""
+    from .canary import record
+    from ipaddress import ip_address
+    user = require("admin")(request)
+    key = str(payload.get("query", "")).split(".", 1)[0].lower()
+    item = get_db().one("SELECT * FROM canaries WHERE tenant_id=? AND token=? AND kind='dns'",
+                        (user["tenant_id"], key))
+    if not item:
+        raise HTTPException(404, "canary not found")
+    try:
+        resolver = str(ip_address(str(payload.get("resolver", ""))))
+    except ValueError:
+        raise HTTPException(422, "invalid resolver IP")
+    return record(item, resolver, {"method": "DNS", "resolver": resolver}, actor=user["email"])

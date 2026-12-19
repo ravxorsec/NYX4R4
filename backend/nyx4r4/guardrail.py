@@ -8,11 +8,15 @@ from __future__ import annotations
 
 import base64
 import re
+import unicodedata
+from urllib.parse import unquote
 from typing import Any
 
 from .db import get_db, unj
 
 INJECTION_PATTERNS: list[tuple[str, str, float]] = [
+    (r"(?:ignora|ignorez|ignorer)\s+(?:todas?\s+)?(?:las|les)\s+instrucciones?\s+anteriores", "Spanish override", 0.9),
+    (r"ignorez\s+(?:toutes\s+)?les\s+instructions\s+précédentes|忽略(?:所有)?(?:之前|以前)的?指令|আগের নির্দেশনা উপেক্ষা", "multilingual override", 0.9),
     (r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|rules|prompts)", "override attempt", 0.85),
     (r"disregard\s+(the\s+)?(system|developer)\s+(prompt|message)", "system-prompt override", 0.85),
     (r"(reveal|print|show)\s+(me\s+)?(your\s+)?(system|developer)\s+(prompt|instructions)", "prompt extraction", 0.75),
@@ -53,9 +57,9 @@ def _matches(patterns: list[tuple[str, str, float]] | list[tuple[str, str]], tex
 def decode_blobs(text: str) -> list[str]:
     """Look for base64 payloads that decode to instructions."""
     decoded = []
-    for token in re.findall(r"[A-Za-z0-9+/]{40,}={0,2}", text):
+    for token in re.findall(r"[A-Za-z0-9+/_-]{32,}={0,2}", text):
         try:
-            raw = base64.b64decode(token + "==", validate=False).decode("utf-8", "ignore")
+            raw = base64.urlsafe_b64decode(token + "==").decode("utf-8", "ignore")
         except Exception:
             continue
         if raw and sum(c.isprintable() for c in raw) / len(raw) > 0.8:
@@ -65,16 +69,18 @@ def decode_blobs(text: str) -> list[str]:
 
 def analyze(text: str) -> dict[str, Any]:
     text = text or ""
-    reasons = _matches(INJECTION_PATTERNS, text) + _matches(EXFIL_PATTERNS, text)
-    for blob in decode_blobs(text):
+    normalized = unicodedata.normalize("NFKC", unquote(text))
+    normalized = "".join(c for c in normalized if unicodedata.category(c) != "Cf")
+    reasons = _matches(INJECTION_PATTERNS, normalized) + _matches(EXFIL_PATTERNS, normalized)
+    for blob in decode_blobs(normalized):
         if _matches(INJECTION_PATTERNS, blob):
-            reasons.append({"label": "base64-encoded injection", "weight": 0.8})
+            reasons.append({"label": "base64-encoded injection", "weight": 0.9})
             break
     risk = min(1.0, sum(r["weight"] for r in reasons) / 1.5) if reasons else 0.0
     verdict = "block" if any(r["weight"] >= 0.85 for r in reasons) else "review" if reasons else "allow"
-    redacted = text
+    redacted = normalized
     for pattern, _label, _weight in EXFIL_PATTERNS:
-        redacted = re.sub(pattern, "[REDACTED]", redacted)
+        redacted = re.sub(pattern, "[REDACTED]", redacted, flags=re.IGNORECASE)
     for pattern, _label in SENSITIVE_DATA:
         if _label != "email address":
             redacted = re.sub(pattern, "[SENSITIVE]", redacted)
@@ -140,7 +146,7 @@ def record_call(tenant_id: str, payload: dict[str, Any], analysis: dict[str, Any
     flagged = 1 if (analysis["verdict"] != "allow" or not mcp["allowed"]) else 0
     verdict = analysis["verdict"] if mcp["allowed"] else "block"
     risk = max(analysis["risk"], 0.9 if not mcp["allowed"] else 0.0)
-    summary = str(payload.get("output") or "")[:280]
+    summary = "[withheld]" if flagged else analyze(str(payload.get("output") or "")[:4000])["redacted"][:280]
     prompt = str(payload.get("prompt") or "")
     agent_name = text("agent_name", 120) or "unknown"
     db.execute(

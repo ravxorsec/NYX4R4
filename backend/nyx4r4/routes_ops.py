@@ -36,7 +36,7 @@ def _tenant_from_key(api_key: str | None) -> tuple[str, str]:
     if not ingest_limiter.check(f"key:{api_key[:12]}"):
         raise HTTPException(status_code=429, detail="ingest rate limit exceeded")
     db = get_db()
-    row = db.one("SELECT * FROM api_keys WHERE key_hash=? AND revoked=0", (token_hash(api_key),))
+    row = db.one("SELECT * FROM api_keys WHERE key_hash=? AND revoked=0 AND tenant_id IN (SELECT id FROM tenants WHERE status='active')", (token_hash(api_key),))
     if row:
         scopes = {str(s) for s in (unj(row["scopes_json"], []) or [])}
         # Empty scopes are treated as legacy ingest keys. MCP-only keys must not ingest.
@@ -44,7 +44,7 @@ def _tenant_from_key(api_key: str | None) -> tuple[str, str]:
             raise HTTPException(status_code=403, detail="this API key has no ingest scope")
         db.execute("UPDATE api_keys SET last_used=? WHERE id=?", (utcnow(), row["id"]))
         return row["tenant_id"], row["name"]
-    agent = db.one("SELECT * FROM agents WHERE token_hash=? AND status<>'revoked'", (token_hash(api_key),))
+    agent = db.one("SELECT * FROM agents WHERE token_hash=? AND status<>'revoked' AND tenant_id IN (SELECT id FROM tenants WHERE status='active')", (token_hash(api_key),))
     if agent:
         db.execute("UPDATE agents SET last_seen=? WHERE id=?", (utcnow(), agent["id"]))
         return agent["tenant_id"], f"agent:{agent['hostname']}"
@@ -63,6 +63,8 @@ def ingest(payload: dict, request: Request, x_api_key: str | None = Header(defau
         raise HTTPException(status_code=422, detail="events must be a non-empty list")
     if len(events) > 500:
         raise HTTPException(status_code=422, detail="at most 500 events per request")
+    if any(not isinstance(event, dict) for event in events):
+        raise HTTPException(422, "each event must be an object")
     signature = (x_nyx4r4_signature or "").strip().lower()
     if signature:
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
@@ -73,9 +75,11 @@ def ingest(payload: dict, request: Request, x_api_key: str | None = Header(defau
         raise HTTPException(status_code=429, detail="ingest queue full; retry with backoff")
     results = []
     try:
+        from .operations import reserve
+        if not reserve(tenant_id, len(events)):
+            audit(tenant_id, label, "ingest.quota", outcome="denied", detail={"count": len(events)})
+            raise HTTPException(429, "tenant API intake limit reached", headers={"Retry-After": "60"})
         for event in events:
-            if not isinstance(event, dict):
-                raise HTTPException(status_code=422, detail="each event must be an object")
             ev = dict(event)
             source = ev.get("source") or payload.get("source") or label
             results.append(ingest_event(tenant_id, str(source)[:120], ev, actor=f"ingest:{label}"))
@@ -544,6 +548,16 @@ def update_asset(asset_id: str, payload: dict, request: Request) -> dict:
     asset = db.one("SELECT * FROM assets WHERE tenant_id=? AND id=?", (user["tenant_id"], asset_id))
     if not asset:
         raise HTTPException(status_code=404, detail="asset not found")
+    if "tags" in payload:
+        from .operations import passive
+        previous = unj(asset["tags_json"], [])
+        proposed = payload["tags"]
+        if not isinstance(proposed, list) or len(proposed) > 20 or any(not isinstance(t, str) or len(t) > 40 for t in proposed):
+            raise HTTPException(422, "invalid tags")
+        if "isolated" in proposed and "isolated" not in previous:
+            raise HTTPException(403, "isolation requires an approved playbook")
+        if passive(previous) and not passive(proposed) and "admin" not in capabilities_for(user["role"]):
+            raise HTTPException(403, "only administrators can remove monitor-only protection")
     if payload.get("criticality") in ("informational", "low", "medium", "high", "critical", "unknown"):
         db.execute("UPDATE assets SET criticality=?, updated_at=? WHERE id=?",
                    (payload["criticality"], utcnow(), asset_id))
@@ -689,7 +703,7 @@ def enroll_agent(payload: dict, request: Request) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}", hostname):
         raise HTTPException(status_code=422, detail="hostname contains unsupported characters")
     db = get_db()
-    row = db.one("SELECT * FROM enrollment_tokens WHERE token_hash=? AND used_at IS NULL",
+    row = db.one("SELECT * FROM enrollment_tokens WHERE token_hash=? AND used_at IS NULL AND tenant_id IN (SELECT id FROM tenants WHERE status='active')",
                  (token_hash(token),))
     if not row:
         raise HTTPException(status_code=401, detail="invalid or used enrollment token")
@@ -763,7 +777,7 @@ def enroll_agent(payload: dict, request: Request) -> dict:
 def _enforce_static_binding(agent_token: str, request: Request) -> None:
     """Static-mode agents are bound to one IP. Dynamic agents may change address."""
     db = get_db()
-    agent = db.one("SELECT * FROM agents WHERE token_hash=? AND status<>'revoked'", (token_hash(agent_token),))
+    agent = db.one("SELECT * FROM agents WHERE token_hash=? AND status<>'revoked' AND tenant_id IN (SELECT id FROM tenants WHERE status='active')", (token_hash(agent_token),))
     if not agent:
         return
     policy = unj(agent["policy_json"], {})
@@ -789,7 +803,7 @@ def heartbeat(payload: dict, request: Request, x_api_key: str | None = Header(de
         raise HTTPException(status_code=401, detail="agent token required")
     _enforce_static_binding(x_api_key, request)
     db = get_db()
-    agent = db.one("SELECT * FROM agents WHERE token_hash=? AND status<>'revoked'", (token_hash(x_api_key),))
+    agent = db.one("SELECT * FROM agents WHERE token_hash=? AND status<>'revoked' AND tenant_id IN (SELECT id FROM tenants WHERE status='active')", (token_hash(x_api_key),))
     if not agent:
         raise HTTPException(status_code=401, detail="unknown agent")
     if payload.get("agent_id") and payload["agent_id"] != agent["id"]:
@@ -803,7 +817,8 @@ def heartbeat(payload: dict, request: Request, x_api_key: str | None = Header(de
     asset = db.one("SELECT tags_json FROM assets WHERE tenant_id=? AND hostname=?",
                    (agent["tenant_id"], agent["hostname"]))
     tags = unj(asset["tags_json"], []) if asset else []
-    policy = {**policy, "state": ["isolated"] if isinstance(tags, list) and "isolated" in tags else []}
+    from .operations import passive, protected_target
+    policy = {**policy, "state": ["isolated"] if isinstance(tags, list) and "isolated" in tags and not passive(tags) and not protected_target(agent["tenant_id"], agent["hostname"]) else []}
     return {"ok": True, "agent_id": agent["id"], "server_time": utcnow(), "policy": policy}
 
 

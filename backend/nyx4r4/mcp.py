@@ -25,6 +25,7 @@ from .ai_runtime import run_task
 from .config import settings
 from .db import get_db, unj
 from .guardrail import record_call
+from . import mcp_policy
 from .parsers import describe_tools
 from .pipeline import stats
 from .security import audit, ingest_limiter, token_hash, utcnow
@@ -172,7 +173,7 @@ def authenticate(authorization: str | None, x_api_key: str | None) -> dict[str, 
         raise MCPError(-32002, "rate limit exceeded; retry later")
     db = get_db()
     row = db.one("SELECT * FROM api_keys WHERE key_hash=? AND revoked=0", (token_hash(token),))
-    if not row:
+    if not row or not db.one("SELECT 1 FROM tenants WHERE id=? AND status='active'", (row["tenant_id"],)):
         raise MCPError(-32001, "invalid or revoked API key")
     scopes = _scopes(row)
     if not ({"mcp:read", "mcp:write", "mcp:*", "*"} & scopes):
@@ -353,8 +354,13 @@ def _negotiate(requested: Any) -> str:
 def _call_tool(auth: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
     name = str(params.get("name") or "")
     tool = TOOL_INDEX.get(name)
+    trusted = mcp_policy.enabled(TOOLS)
+    allowed = bool(trusted and tool and _may(auth, tool["scope"]))
+    mcp_policy.observe(auth, name if tool else "unknown", not allowed)
+    if not trusted:
+        raise MCPError(-32003, "tool manifest verification failed")
     if not tool:
-        raise MCPError(-32602, f"unknown tool '{name}'")
+        raise MCPError(-32602, "unknown tool")
     if not _may(auth, tool["scope"]):
         raise MCPError(-32003, f"scope '{tool['scope']}' is required for tool '{name}'")
     args = params.get("arguments") or {}
@@ -374,9 +380,9 @@ def _call_tool(auth: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
         auth["tenant_id"],
         {"agent_name": auth["actor"], "model": None, "tool": name, "mcp_server": SERVER_NAME,
          "decision": "allow", "prompt": json.dumps(args, sort_keys=True)[:4000],
-         "output": json.dumps(payload, sort_keys=True)[:2000]},
+         "output": "tool error" if is_error else "completed"},
         {"verdict": "allow" if not is_error else "review", "risk": 0.0 if not is_error else 0.3,
-         "reasons": [] if not is_error else [str(payload.get("error"))[:200]]},
+         "reasons": [] if not is_error else ["tool error"]},
         {"allowed": True, "reason": "scoped API key"},
         "internal",
     )

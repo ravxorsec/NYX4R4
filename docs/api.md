@@ -221,7 +221,7 @@ Returns `imported, skipped, errors`. Limit 5000 rows. Invalid rows are skipped w
 - `PATCH /api/ai/automation` — admin; `{enabled?, mode? ("detect"|"protect"), min_severity?, min_risk? (1-100), max_per_run? (1-100), local_only?, use_model?, block_ips?, block_domains?, block_emails?, block_hashes?, isolate_hosts?, disable_users?, open_case?, allow_private_ips?}`. Unknown keys or bad types return 422.
 - `POST /api/ai/automation/run` — `respond`; `{alert_id?, force?}`; evaluates open alerts and returns counts and decisions.
 - `GET /api/ai/automation/decisions?limit=` — read; decision history with indicators and actions.
-- New alerts invoke the engine at once when `enabled` is true. Protect mode blocks validated indicators, isolates hosts, disables identities, and opens a case. A non-loopback AI endpoint with `local_only` on records `skipped_local_only` and changes nothing. See [docs/ai-automation.md](ai-automation.md).
+- Protect can propose containment for review and open a case.
 
 ### Behavior analytics
 

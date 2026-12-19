@@ -84,7 +84,7 @@ def serve_command(args: argparse.Namespace) -> int:
     uvicorn.run(
         "nyx4r4.app:app", host=args.host, port=args.port, reload=args.reload,
         ssl_certfile=settings.tls_cert or None, ssl_keyfile=settings.tls_key or None,
-        proxy_headers=True, forwarded_allow_ips="127.0.0.1",
+        proxy_headers=os.getenv("NYX4R4_TRUST_LOOPBACK_PROXY") == "1", forwarded_allow_ips="127.0.0.1",
         log_level="info", access_log=False,
     )
     return 0

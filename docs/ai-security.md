@@ -75,9 +75,7 @@ Hard rules kept:
 
 - No model is required for detection, risk, alerts, SOAR, or the audit path. If the model is
   slow or down, the platform is unchanged and the deterministic AI automation still works.
-- Model text cannot run a playbook, change an alert, or call a tool. Bounded containment runs
-  only through the local AI automation policy engine (`ai_automation.py`) after an admin
-  grants protect mode. See [Local AI automation](ai-automation.md).
+- Model text cannot run a playbook. See [review and shutdown](ai-automation.md).
 - Prompts and context are treated as data, not instructions. The system prompt says so and
   the guardrail still checks output. Prompt injection through alert text is limited but not
   impossible; treat model output as untrusted text.

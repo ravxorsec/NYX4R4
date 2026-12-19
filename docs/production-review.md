@@ -1,3 +1,5 @@
+> Historical review. See [current claims](VERIFICATION.md).
+
 # NYXARA 1.1 development review
 
 **Disposition — evaluation only.** This tree supersedes the local working copy described in the [earlier verification report](VERIFICATION.md). It does not change the contents or terms of historical release archives.

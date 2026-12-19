@@ -112,6 +112,10 @@ FIELD_MAP = {
 }
 
 ALIASES = {
+    "Computer": "host.name", "Image": "process.name", "CommandLine": "process.command_line",
+    "ParentImage": "process.parent.name", "ProcessId": "process.pid", "User": "user.name",
+    "DestinationIp": "destination.ip", "DestinationPort": "destination.port",
+    "target_path": "file.path", "auid": "user.name", "comm": "process.name",
     "host": "host.name", "hostname": "host.name", "computer": "host.name",
     "user": "user.name", "username": "user.name", "account": "user.name",
     "process": "process.name", "image": "process.name", "exe": "process.name",
@@ -227,6 +231,9 @@ def ingest_event(tenant_id: str, source: str, payload: dict[str, Any], *, actor:
 
     with db.tx() as conn:
         asset_id = _enrich_asset(tenant_id, normalized, conn)
+        if event_type == "ot_observation" and source in ("artifact:zeek_conn", "artifact:suricata_eve"):
+            from .operations import mark_passive
+            mark_passive(conn, tenant_id, asset_id, normalized, utcnow())
         identity_id = _enrich_identity(tenant_id, normalized, conn)
         cur = conn.execute(
             "INSERT INTO events (tenant_id, event_id, ts, ingest_at, source, event_type, category, severity,"
@@ -519,7 +526,12 @@ def hunt(tenant_id: str, query: str, limit: int = 100) -> list[dict[str, Any]]:
     clauses = []
     params: list[Any] = [tenant_id]
     text = (query or "").strip()
-    for token in _split_terms(text):
+    if len(text) > 4096:
+        raise ValueError("hunt query exceeds 4096 characters")
+    terms = _split_terms(text)
+    if len(terms) > 64:
+        raise ValueError("hunt query exceeds 64 terms")
+    for token in terms:
         if token.startswith("-"):
             negate = True
             token = token[1:]
@@ -540,7 +552,9 @@ def hunt(tenant_id: str, query: str, limit: int = 100) -> list[dict[str, Any]]:
             field = field.strip()
             value = value.strip().strip('"').strip("'")
             field = HUNT_ALIASES.get(field.lower(), field)
-            if field.startswith("raw."):
+            if field == "event.type":
+                expr = "event_type"
+            elif field.startswith("raw."):
                 field = field[4:]
                 if not HUNT_FIELD_RE.match(field):
                     raise ValueError(f"invalid field name: {field!r}")

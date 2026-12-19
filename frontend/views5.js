@@ -357,7 +357,7 @@
 
   N.views.aia = { title: 'AI automation', async render(root) {
     root.innerHTML = N.pageHead('AI automation',
-      'Local AI automation: detect alerts, block malicious indicators, isolate hosts, disable identities, and open cases.') +
+      'Review proposed responses to alerts and open cases for investigation. Containment requires an approved playbook.') +
       '<div class="card"><span class="muted">Loading AI automation…</span></div>';
     let data;
     try { data = await api('/ai/automation'); }
@@ -374,7 +374,7 @@
     }).join('');
     const endpointOk = data.local_endpoint ? 'local loopback' : 'remote endpoint';
     root.innerHTML = N.pageHead('AI automation',
-      'Local AI automation: detect alerts, block malicious indicators, isolate hosts, disable identities, and open cases.') + `
+      'Review proposed responses to alerts and open cases for investigation. Containment requires an approved playbook.') + `
       <div class="grid cols-4">
         <div class="card kpi"><div class="label">Decisions</div><div class="value">${st.total || 0}</div><div class="sub">all time</div></div>
         <div class="card kpi"><div class="label">Contained</div><div class="value">${st.contained || 0}</div><div class="sub">blocked or isolated</div></div>
@@ -385,14 +385,14 @@
         <p class="small muted" style="margin-top:6px">Endpoint: <span class="mono">${esc(data.endpoint || '')}</span> (${esc(endpointOk)}) · Model: ${esc(data.model || 'none')}. ${esc(data.mode_note || '')}</p>
         <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
           ${check('aia-enabled', 'Enabled', cfg.enabled)}
-          <label class="small">Mode ${sel('aia-mode', cfg.mode, [['detect', 'detect (observe only)'], ['protect', 'protect (block and stop)']])}</label>
+          <label class="small">Mode ${sel('aia-mode', cfg.mode, [['detect', 'detect (observe only)'], ['protect', 'protect (propose and open cases)']])}</label>
           <label class="small">Min severity ${sel('aia-sev', cfg.min_severity, [['informational', 'informational'], ['low', 'low'], ['medium', 'medium'], ['high', 'high'], ['critical', 'critical']])}</label>
           <label class="small">Min risk <input id="aia-risk" class="input" type="number" min="1" max="100" style="max-width:90px" value="${esc(String(cfg.min_risk || 70))}"></label>
           <label class="small">Max per run <input id="aia-max" class="input" type="number" min="1" max="100" style="max-width:90px" value="${esc(String(cfg.max_per_run || 20))}"></label>
         </div>
         <div class="grid cols-2" style="margin-top:8px">
           <div>
-            <div class="small muted"><strong>Privileges in protect mode</strong></div>
+            <div class="small muted"><strong>Proposals in protect mode</strong></div>
             ${check('aia-ips', 'Block source IPs', cfg.block_ips)}
             ${check('aia-domains', 'Block domains', cfg.block_domains)}
             ${check('aia-emails', 'Block email senders', cfg.block_emails)}
@@ -412,7 +412,7 @@
           <button class="btn primary" id="aia-save">Save policy</button>
           <button class="btn ghost" id="aia-run">Run on open alerts now</button>
         </div>
-        <div class="callout small" style="margin-top:10px">Protect mode runs the same block, isolate, disable, and case helpers used by defense and SOAR. Model text is advisory and never picks targets. All targets are validated first and recorded in the audit chain.</div>
+        <div class="callout small" style="margin-top:10px">Protect mode proposes containment and can open cases. Review evidence before requesting independent approval in SOAR.</div>
       </div>
       <div class="card" style="margin-top:14px"><h3>Recent AI automation decisions</h3>
         ${decisionRows ? `<div style="overflow:auto"><table><thead><tr><th>When</th><th>Decision</th><th>Mode</th><th>Risk</th><th>Summary</th><th>Actions</th></tr></thead><tbody>${decisionRows}</tbody></table></div>` : empty('No decisions yet', 'Ingest an alert or run the automation on open alerts.')}

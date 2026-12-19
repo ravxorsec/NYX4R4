@@ -13,7 +13,7 @@ from fastapi import HTTPException, Request
 from .config import settings
 from .db import get_db
 from .models import CAPABILITIES, Role
-from .security import hash_password, iso_in, new_token, token_hash, utcnow, verify_password
+from .security import audit, hash_password, iso_in, new_token, token_hash, utcnow, verify_password
 
 # A real Argon2id hash used to keep login timing similar for unknown accounts.
 _DUMMY_HASH = hash_password("nyx4r4-dummy-password-not-real")
@@ -67,7 +67,7 @@ def resolve_session(request: Request) -> dict[str, Any] | None:
         "SELECT s.id AS session_id, s.tenant_id, s.csrf_token, s.expires_at, s.revoked,"
         " s.user_id AS id, u.email, u.username, u.role, u.status AS user_status, u.mfa_enabled,"
         " u.must_change_password, u.tenant_id AS user_tenant FROM sessions s"
-        " JOIN users u ON u.id = s.user_id WHERE s.token_hash=? AND s.revoked=0",
+        " JOIN users u ON u.id = s.user_id WHERE s.token_hash=? AND s.revoked=0 AND s.tenant_id=u.tenant_id AND s.tenant_id IN (SELECT id FROM tenants WHERE status='active')",
         (token_hash(token),),
     )
     if not row:
@@ -75,10 +75,10 @@ def resolve_session(request: Request) -> dict[str, Any] | None:
     try:
         expires = _parse(row["expires_at"])
     except (TypeError, ValueError):
-        db.execute("UPDATE sessions SET revoked=1 WHERE id=?", (row["id"],))
+        db.execute("UPDATE sessions SET revoked=1 WHERE id=?", (row["session_id"],))
         return None
     if expires < datetime.now(timezone.utc):
-        db.execute("UPDATE sessions SET revoked=1 WHERE id=?", (row["id"],))
+        db.execute("UPDATE sessions SET revoked=1 WHERE id=?", (row["session_id"],))
         return None
     if row["user_status"] != "active":
         return None
@@ -110,6 +110,8 @@ def active_tenant(request: Request, user: dict[str, Any]) -> str:
         exists = get_db().one("SELECT id FROM tenants WHERE id=? AND status='active'", (requested,))
         if not exists:
             raise HTTPException(status_code=404, detail="tenant not found")
+        audit(user["tenant_id"], user["email"], "tenant.switch", target=requested,
+              detail={"method": request.method, "route": getattr(request.scope.get("route"), "path", "")})
         return requested
     return user["tenant_id"]
 
@@ -150,7 +152,7 @@ def authenticate(email: str, password: str) -> dict[str, Any] | None:
     account keeps its own lockout counter.
     """
     db = get_db()
-    rows = db.query("SELECT * FROM users WHERE lower(email)=lower(?) ORDER BY created_at", (email,))
+    rows = db.query("SELECT * FROM users WHERE lower(email)=lower(?) AND tenant_id IN (SELECT id FROM tenants WHERE status='active') ORDER BY created_at", (email,))
     now = datetime.now(timezone.utc)
     checked = 0
     matched: dict[str, Any] | None = None

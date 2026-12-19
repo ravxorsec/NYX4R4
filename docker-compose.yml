@@ -4,7 +4,7 @@
 services:
   nyx4r4:
     build: .
-    image: ravxor/nyx4r4:1.0.0
+    image: ravxor/nyx4r4:1.1.0
     container_name: nyx4r4
     restart: unless-stopped
     ports:
@@ -16,6 +16,8 @@ services:
       NYX4R4_ALLOW_PUBLIC_BIND: "1"  # required because the container binds 0.0.0.0 internally
     volumes:
       - nyx4r4-data:/data
+    cap_drop: [ALL]
+    pids_limit: 256
     read_only: true
     tmpfs:
       - /tmp
