@@ -4,6 +4,8 @@ FROM docker.io/library/python:3.12-alpine@sha256:8c37df459620ab644e3142a181e0174
 RUN apk upgrade --no-cache && apk add --no-cache openssl
 COPY requirements.txt /tmp/nyxara-requirements.txt
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r /tmp/nyxara-requirements.txt && python -m pip check
+# Runtime installations are unsupported. Rebuild from verified dependencies.
+RUN python -m pip uninstall -y pip
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 NYX4R4_DATA=/data NYX4R4_HOST=0.0.0.0 \
     NYX4R4_PORT=9999 NYX4R4_SCHEDULER=1 NYX4R4_ALLOW_PUBLIC_BIND=1 \
     NYX4R4_CHECK_UPDATES=0 NYX4R4_AI_DISABLED=1 PYTHONPATH=/app/backend
