@@ -2,7 +2,7 @@
 
 ## 1.2.0
 
-- Create the dedicated BusyBox service group on Alpine. Use an existing local Ollama service and avoid executing a downloaded installer as root. For a new AI deployment, install the runtime separately from a trusted package source.
+- Create the dedicated BusyBox service group on Alpine and install util-linux on minimal Fedora. Use an existing local Ollama service and avoid executing a downloaded installer as root. For a new AI deployment, install the runtime separately from a trusted package source.
 - Review custom rules before upgrade. Numeric comparisons reject non-finite values, exists requires a YAML boolean and count requires a positive integer.
 
 - Replay synthetic positives and negatives for 38 rules, inspect recent source arrivals and translate a limited Sigma subset offline.

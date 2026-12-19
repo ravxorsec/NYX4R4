@@ -12,7 +12,7 @@
 
 - Linux on x86_64 or arm64: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf or yum), Arch/Manjaro (pacman), openSUSE/SLES (zypper), Alpine (apk). Other distributions work if you install the packages yourself and pass `--skip-deps`.
 - Init system: systemd, OpenRC, runit, or SysV. The installer picks the right service script.
-- Python 3.11 or newer, the venv module, `openssl` for TLS. The installer installs these OS packages when they are missing.
+- Python 3.11 or newer, the venv module, `openssl` for TLS. The service setup also requires runuser or su. The installer installs these OS packages when they are missing.
 - Port 9999 by default (change with `--port`).
 - No paid account and no outbound internet access is needed after installation.
 
@@ -49,7 +49,7 @@ What the installer does and explains before it starts:
 | Family | Package manager | Init (typical) | OS packages installed |
 |---|---|---|---|
 | Debian, Ubuntu, Mint | apt | systemd | python3, python3-venv, python3-pip, openssl, curl, ca-certificates, iproute2 |
-| Fedora, RHEL, Rocky, Alma | dnf or yum | systemd | python3, python3-pip, openssl, curl, ca-certificates, iproute |
+| Fedora, RHEL, Rocky, Alma | dnf or yum | systemd | python3, python3-pip, openssl, curl, ca-certificates, iproute, util-linux |
 | Arch, Manjaro, EndeavourOS | pacman | systemd (OpenRC on Artix) | python, python-pip, openssl, curl, ca-certificates, iproute2 |
 | openSUSE, SLES | zypper | systemd | python3, python3-pip, openssl, curl, ca-certificates, iproute2 |
 | Alpine | apk | OpenRC | python3, py3-pip, openssl, curl, ca-certificates, iproute2 |

@@ -138,6 +138,9 @@ fi
 
 if [ "$CHECK_ONLY" = 1 ]; then
   say "Check complete. No changes were made."
+  if ! command -v runuser >/dev/null 2>&1 && ! command -v su >/dev/null 2>&1; then
+    warn "Missing runuser or su. On minimal Fedora, install util-linux."
+  fi
   [ "$HAS_PY" = 1 ] || warn "python3 missing: run without --check to install it (${PKG})."
   exit 0
 fi
@@ -177,11 +180,11 @@ install_deps() {
       ;;
     dnf)
       say "Installing OS packages with dnf…"
-      dnf install -y -q python3 python3-pip openssl curl ca-certificates iproute >/dev/null
+      dnf install -y -q python3 python3-pip openssl curl ca-certificates iproute util-linux >/dev/null
       ;;
     yum)
       say "Installing OS packages with yum…"
-      yum install -y -q python3 python3-pip openssl curl ca-certificates iproute >/dev/null
+      yum install -y -q python3 python3-pip openssl curl ca-certificates iproute util-linux >/dev/null
       ;;
     pacman)
       say "Installing OS packages with pacman…"
@@ -201,7 +204,12 @@ install_deps() {
   esac
 }
 
+has_user_switch() {
+  command -v runuser >/dev/null 2>&1 || command -v su >/dev/null 2>&1
+}
+
 NEED_DEPS=0
+has_user_switch || NEED_DEPS=1
 [ "$HAS_PY" = 1 ] || NEED_DEPS=1
 if [ "$HAS_PY" = 1 ]; then
   python3 -m venv --help >/dev/null 2>&1 || NEED_DEPS=1
@@ -210,7 +218,7 @@ fi
 [ "$NO_TLS" = 1 ] || command -v openssl >/dev/null 2>&1 || NEED_DEPS=1
 if [ "$NEED_DEPS" = 1 ]; then
   if [ -n "$OFFLINE_DIR" ]; then
-    fail "Install Python, ensurepip, venv and OpenSSL from the offline OS mirror before retrying."
+    fail "Install Python, ensurepip, venv, OpenSSL and runuser or su from the offline OS mirror before retrying."
   fi
   if [ "$SKIP_DEPS" = 1 ]; then
     warn "--skip-deps set: not installing missing packages."
@@ -221,6 +229,7 @@ if [ "$NEED_DEPS" = 1 ]; then
   PYVER="$([ "$HAS_PY" = 1 ] && python3 -c 'import sys;print("%d.%d"%sys.version_info[:2])' || echo none)"
 fi
 
+has_user_switch || fail "Install runuser or su before setup. On minimal Fedora, install util-linux."
 [ "$HAS_PY" = 1 ] || fail "python3 is required (3.11 or newer)."
 python3 - <<'PY' || fail "Python 3.11 or newer is required. Install a newer python3 and retry."
 import sys
