@@ -59,7 +59,7 @@ A high-impact step is waiting. The requester cannot approve. Ask another user wi
 
 ## Red mode refused
 
-Reasons: capability pack is off (`NYX4R4_RED_CAPABILITY_PACK=1`), role is not `red_operator`/`super_admin`, or no active authorisation. Each denial is in the audit log with the reason.
+Red mode is disabled in this release.
 
 ## Reports show "No records"
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAVXOR NYXARA installer v1.1.0-dev (single node, Linux).
+# RAVXOR NYXARA installer v1.1.0 (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
@@ -70,11 +70,11 @@ if [ "$LOOPBACK" = 0 ] && [ "$NO_TLS" = 1 ]; then fail "--lan requires TLS"; fi
 
 # ---------------------------------------------------------------- detect system
 say "Inspecting system…"
-OS_ID="unknown"; OS_LIKE=""; OS_NAME="Linux"
+OS_NAME="Linux"
 if [ -r /etc/os-release ]; then
   # shellcheck disable=SC1091
   . /etc/os-release
-  OS_ID="${ID:-unknown}"; OS_LIKE="${ID_LIKE:-}"; OS_NAME="${PRETTY_NAME:-Linux}"
+  OS_NAME="${PRETTY_NAME:-Linux}"
 fi
 ARCH="$(uname -m)"
 CPU="$(nproc 2>/dev/null || grep -c '^processor' /proc/cpuinfo 2>/dev/null || echo 0)"
@@ -100,7 +100,7 @@ fi
 HAS_PY=0; command -v python3 >/dev/null 2>&1 && HAS_PY=1
 PYVER="$([ "$HAS_PY" = 1 ] && python3 -c 'import sys;print("%d.%d"%sys.version_info[:2])' || echo none)"
 PORT_FREE=1
-if command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]${PORT}$"; then PORT_FREE=0; fi
+if command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | awk '{print $4}' | grep -E "[:.]${PORT}$" >/dev/null; then PORT_FREE=0; fi
 
 LAN_IP="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i=1; i<=NF; i++) if ($i == "src") {print $(i+1); exit}}' || true)"
 if [ -z "$LAN_IP" ]; then LAN_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"; fi
@@ -209,6 +209,9 @@ if [ "$HAS_PY" = 1 ]; then
 fi
 [ "$NO_TLS" = 1 ] || command -v openssl >/dev/null 2>&1 || NEED_DEPS=1
 if [ "$NEED_DEPS" = 1 ]; then
+  if [ -n "$OFFLINE_DIR" ]; then
+    fail "Install Python, ensurepip, venv and OpenSSL from the offline OS mirror before retrying."
+  fi
   if [ "$SKIP_DEPS" = 1 ]; then
     warn "--skip-deps set: not installing missing packages."
   else
@@ -256,7 +259,7 @@ say "Installing application files to ${APP_DIR}…"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"
 for item in backend frontend agent detections playbooks deploy tools requirements.txt LICENSE NOTICE README.md; do
-  if [ -e "$SRC_DIR/$item" ]; then cp -r "$SRC_DIR/$item" "$APP_DIR/"; fi
+  if [ -e "$SRC_DIR/$item" ]; then cp -R "$SRC_DIR/$item" "$APP_DIR/"; fi
 done
 chmod 0755 "$APP_DIR/agent/nyx4r4_mcp_stdio.py" 2>/dev/null || true
 
@@ -327,6 +330,7 @@ fi
   echo "NYX4R4_SESSION_HOURS=12"
   echo "NYX4R4_SCHEDULER=1"
   if [ -n "$OFFLINE_DIR" ]; then echo "NYX4R4_CHECK_UPDATES=0"; fi
+  if [ "$NO_AI" = 1 ] || [ -n "$OFFLINE_DIR" ]; then echo "NYX4R4_AI_DISABLED=1"; fi
   echo "NYX4R4_MAINTENANCE_INTERVAL=300"
   echo "NYX4R4_BACKUP_KEEP=14"
   echo "# Server-side local AI runtime (Ollama). Core functions work without a model."
@@ -383,7 +387,7 @@ else
       (nohup ollama serve >/dev/null 2>&1 &) || true
       sleep 2
     fi
-    if ollama list 2>/dev/null | grep -q "^${AI_MODEL}[[:space:]]"; then
+    if ollama list 2>/dev/null | awk -v model="$AI_MODEL" '$1==model {found=1} END {exit !found}' ; then
       say "Model ${AI_MODEL} is already present."
     else
       say "Pulling model ${AI_MODEL} (one-time download, may take several minutes)…"
@@ -499,13 +503,13 @@ fi
 # ---------------------------------------------------------------- optional MCP token
 MCP_OUTPUT=""
 if [ "$WITH_MCP" = 1 ]; then
-  say "Creating an MCP agent token (read+write)…"
-  MCP_OUTPUT="$(run_as_service "${VENV_DIR}/bin/python -m nyx4r4 mcp-token --name installer-agent --write" 2>&1 || true)"
+  say "Creating a read-only MCP agent token…"
+  MCP_OUTPUT="$(run_as_service "${VENV_DIR}/bin/python -m nyx4r4 mcp-token --name installer-agent" 2>&1 || true)"
 fi
 
 # ---------------------------------------------------------------- finish
 echo
-say "RAVXOR NYXARA 1.1.0-dev is installed and running."
+say "RAVXOR NYXARA 1.1.0 is installed and running."
 echo "  Console:  ${SCHEME}://localhost:${PORT}"
 echo "  Admin:    admin@nyx4r4.local"
 if [ -f "$DATA_DIR/initial-admin.txt" ]; then

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+- Added passive industrial labels, canary observations, API quotas, MCP deviation alerts and tenant staging. See [verification](docs/VERIFICATION.md).
+- Back up SQLite before schema v9. Restart pending approvals from the reviewed playbook. Direct containment shortcuts are unavailable. Red remains disabled. Recheck proxy trust and issue separate MCP import grants.
+- For rollback restore matching data and binaries. Cluster deployment remains a design.
 
 - Alert ownership, status and take-action writes now commit with their audit records. Fixed the Triage button and added a release control.
 - API change for integrations using PATCH to assign alerts. Use the claim endpoint for self-assignment. Direct reassignment now requires an administrator and a tenant-local investigator. Closure notes must contain text and fit within 1,000 characters.

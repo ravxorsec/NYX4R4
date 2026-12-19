@@ -4,7 +4,7 @@ Collect logs, investigate alerts, and coordinate response on one Linux server. N
 
 [Project site](https://ravxorsec.github.io/NYX4R4/) · [Quick start](#quick-start-on-linux) · [Documentation](#documentation) · [Download source](https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip) · [Report a vulnerability](SECURITY.md)
 
-[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-1.1.0--dev-cyan.svg)](CHANGELOG.md) [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-1.1.0-cyan.svg)](CHANGELOG.md) [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 
 > **Single-node evaluation build**
 > Use a private Linux host. Read the [deployment limits](docs/production-review.md) before installation. The repository keeps its original URL and service identifiers for compatibility.
@@ -58,7 +58,7 @@ Read the [agent setup](agent/collector/README.md) and the [architecture decision
 | **Behavior analytics** | UEBA-lite checks: new source IP, off-hours login, dormant account, multi-host fan-out, first-seen process, event-rate spike. Deterministic and explainable |
 | **Tool artifact import (automatic)** | Parses captured output from 21 tools: nmap, Wireshark/tshark, tcpdump, Zeek (Bro), Suricata, Snort, OSSEC/Wazuh, Security Onion, Splunk, ELK Stack, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, and Metasploit. Auto-detects the format; the drop folder `<data>/import` is imported by the scheduler. Never runs those tools |
 | **Local AI runtime (optional)** | Free, local by default (Ollama-compatible). The installer installs Ollama and pulls a small model by default; skip with `--no-ai` or use `--offline`. Explain an alert, ask questions, summarize a case, draft a rule, run an AI hunt, draft a playbook. Deterministic fallback when no model is configured. Model text cannot run actions |
-| **Local AI automation** | Detect mode records recommendations. With admin approval, protect mode updates NYXARA block lists, tags hosts as isolated, disables identity records and opens cases. A model can review the alert. Policy rules select the actions. External enforcement requires separate integrations. |
+| **Local AI automation** | Detect records recommendations. Protect can open cases and propose containment for independent review. |
 | **Zero trust & layered defense** | Zero-trust decisions (default deny for unmanaged assets, posture, MFA, isolation, block list), OSI layer 1–7 coverage view, IDS/IPS signature checks with detect/block modes, email threat checks with sender/domain blocking, automatic defense action log |
 | **Asset inventory** | Add and monitor servers, workstations, network devices, IoT, mobile (Android/iPhone), cameras, printers, PLC/OT, payment and ERP assets. Each type has a guide. Shows monitored and unmonitored assets |
 | **Payment, ERP, OSINT & social** | Payment gateway integrations (bKash, Nagad, Rocket, SSLCOMMERZ, Stripe, PayPal, Adyen, custom), ERP integrations (ERPNext, Odoo, SAP, Oracle, Tally, custom), employee exposure check, social account visibility check, dark web/breach check with import and optional HIBP key, API key handling for providers |
@@ -133,7 +133,7 @@ backend/nyx4r4/        API, pipeline, detection, risk, SOAR, AI, MCP server, par
 frontend/              Console SPA (index.html, styles.css, app.js, views2.js–views5.js, brand assets)
 agent/nyx4r4_agent.py  Endpoint agent (standard library only)
 agent/nyx4r4_mcp_stdio.py  MCP stdio bridge for desktop AI clients (standard library only)
-detections/            37 bundled Sigma-style rules
+detections/            38 bundled Sigma-style rules
 playbooks/             6 starter SOAR playbooks
 tests/                 Automated regression tests (pytest)
 docs/                  Architecture, manual, runbooks, API, MCP, tool analysis, ADRs, verification report
@@ -152,12 +152,12 @@ tools/                 Utilities (doctor self-check, content validator, SHA256-v
 - Isolation: every query is scoped by tenant; super-admin context switching is explicit and audited.
 - Actions: typed catalog only; no shell; high-impact steps need a second, different approver; protected assets produce warnings in the blast-radius preview.
 - Transport: the installer binds to loopback by default. Use `--lan` for remote agents and enable the IP allowlist on untrusted LANs. TLS is supported via certificates; HSTS is sent only over TLS.
-- Zero-trust checks and automatic actions: unmanaged assets are denied by default; honeypot hits block the source IP and open a case at once; IDS/IPS and email checks can block in block mode; local AI automation can update block lists, asset tags, identity status and cases inside NYXARA when an admin grants protect mode (local-only guard on by default); every action is recorded in the defense action log and the audit chain.
+- Review proposed containment with a second authorized analyst. Check automatic honeypot and IDS policy separately before connecting sensors.
 - Known limits: SQLite single-node only; no mTLS/agent certificate rotation yet; outbound notifications are an in-app queue; vendor cloud/SIEM connectors and UEBA baselines are not built; network monitoring analyzes submitted flow records (no raw packet capture); Windows installer is PowerShell (no signed .exe); DLP uses file names/types (no content inspection); social media and dark web API lookups need provider keys and access approval; browser/OSINT page reads are read-only and public only. Full list: [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Documentation
 
-- [Setup guide (step by step)](docs/SETUP-GUIDE.md) · [Installation reference](docs/installation.md) · [Administration](docs/administration.md) · [User manual (38 chapters)](docs/user-manual.md)
+- [Setup guide (step by step)](docs/SETUP-GUIDE.md) · [Installation reference](docs/installation.md) · [Administration](docs/administration.md) · [User manual (39 chapters)](docs/user-manual.md)
 - [Detection guide](docs/detection-guide.md) · [SOAR guide](docs/soar-guide.md) · [AI security](docs/ai-security.md) · [MCP server](docs/mcp.md) · [Tool integrations](docs/tool-integrations.md) · [Red-team safety](docs/red-team-safety.md)
 - [Defense, zero trust, OSI, IDS/IPS, email](docs/defense.md) · [Local AI automation](docs/ai-automation.md) · [OSINT, social, dark web](docs/osint.md) · [CA certificate install for browsers](docs/ca-install.md) · [Banking compliance mapping](docs/banking-compliance.md)
 - [API reference](docs/api.md) · [Troubleshooting](docs/troubleshooting.md) · [Runbooks](docs/runbooks/)
@@ -195,3 +195,20 @@ NYXARA includes offensive-testing *planning* features (purple and red modes). Us
 Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and third-party licenses.
 
 Maintained by [Eftekhar Alam Pranto](https://github.com/ravxorsec).
+
+## Deployment boundaries
+
+For enterprise and industrial evaluations, start with a restricted log replica. Measure peak ingest, recovery and access separation before expanding scope. See the [claims matrix](docs/VERIFICATION.md), [scale rehearsal](docs/enterprise.md) and [canary guide](docs/deception.md).
+
+```mermaid
+flowchart LR
+  A[Agents and API] --> B[Tenant validation]
+  S[Passive sensors and syslog] --> B
+  C[Canaries] --> B
+  B --> D[Normalize and evaluate]
+  D --> E[(Single-node SQLite)]
+  E --> F[Hunt and investigate]
+  F --> G[Playbook review]
+  G --> H[Audited response]
+  E --> I[Offline tenant export]
+```

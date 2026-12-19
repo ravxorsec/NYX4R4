@@ -10,7 +10,7 @@ Offensive testing is lawful only on systems you own or have **explicit written a
 |---|---|---|---|
 | Blue (default) | Defensive operations | Admin | None |
 | Purple | Safe adversary emulation planning and coverage measurement | Admin | Written scope statement in the planner |
-| Red | Authorised offensive testing context | Admin | Signed capability pack (`NYX4R4_RED_CAPABILITY_PACK=1`), role `super_admin` or `red_operator`, active written authorisation |
+| Red | Disabled | None | No execution pack or loader shipped |
 
 Every mode change is written to the audit log. Denied attempts are audited with the reason.
 
@@ -24,7 +24,7 @@ If you need to run emulation, run your own approved tooling inside your written 
 
 ## 4. Red mode prerequisites (enforced in code)
 
-1. `NYX4R4_RED_CAPABILITY_PACK=1` on the server (a signed pack delivery is roadmap).
+1. No environment variable enables Red. The following conditions describe future design requirements.
 2. User role is `super_admin` or `red_operator`.
 3. An active row in `red_authorizations` with `expires_at` in the future. Create it with `POST /api/red/authorizations`: `scope`, `operator`, `reference`, `exclusions`, `expires_at`.
 

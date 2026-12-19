@@ -19,7 +19,9 @@
   <meta property="og:description" content="Apache-2.0 security operations platform you run on your own Linux server: detection, triage, hunting, SOAR playbooks, threat intel, endpoint agent, and AI/MCP support.">
   <meta property="og:url" content="https://ravxorsec.github.io/NYX4R4/">
   <meta property="og:locale" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://ravxorsec.github.io/NYX4R4/assets/overview.png">
+  <meta name="twitter:image" content="https://ravxorsec.github.io/NYX4R4/assets/overview.png">
   <meta name="twitter:title" content="RAVXOR NYXARA — Self-Hosted SIEM &amp; SOAR">
   <meta name="twitter:description" content="Self-hosted SIEM, SOAR, threat hunting, and MCP security for one Linux server. Self-hosted, offline-first, Apache-2.0 license.">
   <script type="application/ld+json">
@@ -50,7 +52,7 @@
         "applicationCategory": "SecurityApplication",
         "applicationSubCategory": "SIEM and SOAR",
         "operatingSystem": "Linux",
-        "softwareVersion": "1.1.0-dev",
+        "softwareVersion": "1.1.0",
         "url": "https://ravxorsec.github.io/NYX4R4/",
         "codeRepository": "https://github.com/ravxorsec/NYX4R4",
         "downloadUrl": "https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip",
@@ -252,13 +254,13 @@
     </aside>
   </section>
   <div class="inventory" aria-label="Included tools">
-    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/detections"><b>37</b> detection rules</a>
+    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/detections"><b>38</b> detection rules</a>
     <a href="https://github.com/ravxorsec/NYX4R4/tree/main/playbooks"><b>13</b> response playbooks</a>
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/syslog.md"><b>UDP / TCP</b> syslog ingestion</a>
   </div>
   <h2 id="features">From event to response</h2>
   <div class="grid">
-    <div class="card"><h3>Detect</h3><p>Explore 37 bundled rules. Test a threshold or sequence against sample events and review the ATT&amp;CK mapping before publishing.</p></div>
+    <div class="card"><h3>Detect</h3><p>Explore 38 bundled rules. Test a threshold or sequence against sample events and review the ATT&amp;CK mapping before publishing.</p></div>
     <div class="card"><h3>Triage and hunt</h3><p>Alert queue, transparent risk breakdown, cases with tasks and evidence, entity graph, and a safe structured hunt query language.</p></div>
     <div class="card"><h3>Respond</h3><p>Preview a playbook, review its targets and request a second approval for high-impact steps. Each run records the outcome.</p></div>
     <div class="card"><h3>Collect and import</h3><p>Parse captured output from 21 tools: nmap, Zeek, Suricata, Snort, Splunk, ELK, MISP, Velociraptor, and more. NYXARA parses artifacts; it never runs security tools.</p></div>
@@ -322,8 +324,9 @@ sudo ./install.sh --loopback</pre>
   <h2>Test coverage and limitations</h2>
   <p>NYXARA runs on a single node. It has not undergone an independent security audit. Read the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/production-review.md">verification report</a> for what is tested and what is not built yet. Offensive testing features are off by default and must be used only with written authorisation.</p>
 
+  <section class="card"><h2>Plan a deployment</h2><p>Start with a single node and copied sensor logs. Measure peak traffic and recovery time before expanding access.</p><a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">Site acceptance guide</a> · <a href="https://github.com/ravxorsec/NYX4R4/releases/latest">Download release</a></section>
   <footer>
-    Maintained by Eftekhar Alam Pranto · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Apache-2.0 License</a>
+    Maintained by Ravxor Sec · Eftekhar Alam Pranto · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Apache-2.0 License</a>
   </footer>
 </main>
 </body>

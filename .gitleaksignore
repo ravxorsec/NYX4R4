@@ -1,0 +1,4 @@
+# Synthetic guardrail input and two HMAC request fixtures reviewed in the historical commit.
+d20f2ca6ae45d9e456ea27794e0d000e40e8242d:tests/test_platform.py:aws-access-token:277
+d20f2ca6ae45d9e456ea27794e0d000e40e8242d:tests/test_security_audit.py:generic-api-key:690
+d20f2ca6ae45d9e456ea27794e0d000e40e8242d:tests/test_security_audit.py:generic-api-key:692

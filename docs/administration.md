@@ -23,7 +23,7 @@
 | `NYX4R4_INGEST_QUEUE_LIMIT` | `10000` | Concurrent ingest slots before 429 |
 | `NYX4R4_LOGIN_RATE_LIMIT` | `10` | Login attempts per 5 minutes per IP |
 | `NYX4R4_DEMO_MODE` | `0` | Allow `/api/demo/seed` and `seed-demo` |
-| `NYX4R4_RED_CAPABILITY_PACK` | `0` | Enable the red-mode gate (still needs role + authorisation) |
+| NYX4R4_AI_DISABLED | 0 | Set to 1 and restart to disable AI assistance |
 | `NYX4R4_SCHEDULER` | on in `serve` | Set `0` to disable the maintenance thread |
 | `NYX4R4_MAINTENANCE_INTERVAL` | `300` | Seconds between maintenance runs |
 | `NYX4R4_CHECK_UPDATES` | `1` online, `0` with offline installer | Scheduled GitHub release checks |
