@@ -608,12 +608,14 @@ def _shape_event(row: dict[str, Any]) -> dict[str, Any]:
 
 def stats(tenant_id: str) -> dict[str, Any]:
     db = get_db()
+    fleet = db.one("SELECT COUNT(*) AS total, COUNT(CASE WHEN health='online' THEN 1 END) AS live "
+                   "FROM agent_health WHERE tenant_id=?", (tenant_id,))
     counts = {
         "events": db.one("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,))["c"],
         "alerts": db.one("SELECT COUNT(*) c FROM alerts WHERE tenant_id=?", (tenant_id,))["c"],
         "open_alerts": db.one("SELECT COUNT(*) c FROM alerts WHERE tenant_id=? AND status IN ('new','triaged','investigating')", (tenant_id,))["c"],
         "incidents": db.one("SELECT COUNT(*) c FROM incidents WHERE tenant_id=?", (tenant_id,))["c"],
-        "agents": db.one("SELECT COUNT(*) c FROM agents WHERE tenant_id=?", (tenant_id,))["c"],
+        "agents": fleet["total"], "agents_online": fleet["live"],
         "assets": db.one("SELECT COUNT(*) c FROM assets WHERE tenant_id=?", (tenant_id,))["c"],
         "identities": db.one("SELECT COUNT(*) c FROM identities WHERE tenant_id=?", (tenant_id,))["c"],
         "ai_calls": db.one("SELECT COUNT(*) c FROM ai_calls WHERE tenant_id=?", (tenant_id,))["c"],

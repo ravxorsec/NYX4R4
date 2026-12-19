@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added paginated alert ownership filters and audited claims. Corrected stream status and fleet health, and restricted telemetry paths to administrators.
+
 - NYXARA development branch with Apache-2.0 core, Go inventory collector, capacity probes, expanded triage playbooks and a reduced-motion interface. See [release gates](docs/production-review.md).
 
 - Optional [UDP and TCP syslog](docs/syslog.md) routes mapped senders through the existing ingest pipeline and counts drops. It is disabled by default.

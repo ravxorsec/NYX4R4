@@ -18,7 +18,17 @@ Collect logs, investigate alerts, and coordinate response on one Linux server. N
 
 ## Console preview
 
-![NYXARA sign-in and console styling](docs/assets/console.png)
+![Command center with event volume, severity and rule charts](docs/assets/overview.png)
+
+The training lab above contains synthetic events. Follow an alert from collection through investigation.
+
+![Event flow from tenant mapping through case review](docs/assets/flow.svg)
+
+| [Claim and triage alerts](docs/api.md#shift-handoff-and-triage) | [Review network signals](docs/tool-integrations.md) |
+|---|---|
+| [![Risk-ranked queue with owner filters](docs/assets/alerts.png)](docs/assets/alerts.png) | [![Flow analysis and network events](docs/assets/network.png)](docs/assets/network.png) |
+
+For shift work, filter by **Unassigned**, claim an open alert, and use **Assigned to me** to track ownership. A competing claim returns a conflict. Review the evidence before taking action.
 
 Read the [agent setup](agent/collector/README.md) and the [architecture decision](docs/adr/0003-production-boundaries.md). Existing service paths and `NYX4R4_*` settings remain compatible.
 

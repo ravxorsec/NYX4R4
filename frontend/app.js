@@ -132,7 +132,15 @@
   };
 
   // ---------------- live stream (server-sent events) ----------------
+  function paintStreamBadge() {
+    const badge = $('#stream-status');
+    if (!badge) return;
+    badge.className = state.live ? 'chip cyan live-chip' : 'chip amber';
+    badge.textContent = state.live ? '● Live' : '○ Disconnected';
+  }
   function setLive(on, text) {
+    state.live = on;
+    paintStreamBadge();
     const rs = $('#rail-status');
     if (!rs) return;
     rs.innerHTML = on
@@ -140,11 +148,12 @@
       : `<span class="dot warn"></span> ${esc(text || 'Live stream offline — reconnecting')}`;
   }
   N.connectStream = function () {
-    if (!window.EventSource) return;
+    if (!window.EventSource) return setLive(false, 'Live updates unavailable');
+    setLive(false, 'Connecting to live stream');
     if (state.stream) { try { state.stream.close(); } catch (e) { /* ignore */ } }
     try {
       const es = new EventSource('/api/stream'); state.stream = es;
-      es.addEventListener('open', () => setLive(true, 'Live · waiting for events'));
+      es.addEventListener('open', () => { if (state.stream === es) setLive(true, 'Live · waiting for events'); });
       es.addEventListener('error', () => {
         if (state.stream !== es) return;
         setLive(false);
@@ -154,6 +163,7 @@
       });
       es.addEventListener('session-ended', () => { if (state.stream === es) endSession(); });
       es.addEventListener('alert', (ev) => {
+        if (state.stream !== es) return;
         let a = {}; try { a = JSON.parse(ev.data); } catch (e) { return; }
         N.toast('New alert: ' + (a.title || 'detection') + ' [' + (a.severity || '') + ']', 'warn');
         const critical = ['critical', 'high'].includes(String(a.severity || '').toLowerCase());
@@ -163,15 +173,20 @@
           void document.body.offsetWidth; document.body.classList.add('alarm-flash');
         }
         refreshCounts();
-        if (['alerts', 'overview', 'behavior', 'network', 'honeypot', 'defense', 'osint'].includes(state.view)) N.reload();
+        if (state.view === 'alerts') {
+          const refresh = $('#al-refresh');
+          if (refresh) refresh.textContent = 'New alerts · Refresh';
+        }
+        if (['overview', 'behavior', 'network', 'honeypot', 'defense', 'osint'].includes(state.view)) N.reload();
       });
       es.addEventListener('stats', (ev) => {
+        if (state.stream !== es) return;
         let d = {}; try { d = JSON.parse(ev.data); } catch (e) { return; }
         setLive(true, `Live · ${d.open_alerts} open alerts · ${d.events} events`);
       });
     } catch (e) { setLive(false); }
   };
-  N.disconnectStream = function () { if (state.stream) { try { state.stream.close(); } catch (e) { /* ignore */ } state.stream = null; } };
+  N.disconnectStream = function () { setLive(false, 'Disconnected'); if (state.stream) { try { state.stream.close(); } catch (e) { /* ignore */ } state.stream = null; } };
 
   // sparkline / donut on canvas
   N.spark = function (canvas, values) {
@@ -305,22 +320,25 @@
   }
   N.loadTelemetry = async function () {
     const el = document.getElementById('telemetry-strip'); if (!el || !state.user) return;
+    const user = state.user;
     try {
       const t = await N.api('/telemetry'); const r = t.resources; const b = t.backups;
       const diskCls = r.disk_percent > 85 ? 'bad' : r.disk_percent > 70 ? 'warn' : 'ok';
+      if (user !== state.user) return;
       const hot = b.hot; const cold = b.cold;
+      const model = !t.ai.reachable ? 'offline' : !t.ai.model ? 'unconfigured'
+        : t.ai.model_installed ? t.ai.model : 'model missing';
       el.innerHTML = [
         `<span class="t-item ${diskCls}"><span class="dot"></span>Disk <b>${esc(r.disk_percent)}%</b> · ${fmtBytes(r.disk_free)} free</span>`,
         `<span class="t-item">MEM <b>${r.memory_percent != null ? esc(r.memory_percent) + '%' : '—'}</b> · CPU <b>${esc(r.cpu_count || '—')}</b>${r.load_average ? ' · load ' + esc(Number(r.load_average[0]).toFixed(2)) : ''}</span>`,
         `<span class="t-item">Data <b>${fmtBytes(r.data_dir_bytes)}</b> · DB <b>${fmtBytes(r.database_bytes)}</b></span>`,
-        `<span class="t-item ${hot.status === 'active' ? 'ok' : 'warn'}">HOT backup <b>${esc(hot.count)}</b> · ${esc(hot.location)}</span>`,
-        `<span class="t-item ${cold.status === 'configured' ? 'ok' : 'warn'}">COLD <b>${esc(cold.status)}</b>${cold.location ? ' · ' + esc(cold.location) : ''}</span>`,
-        `<span class="t-item">Schedule <b>${esc(b.schedule)}</b> · keep ${esc(b.retention_keep)}</span>`,
-        `<span class="t-item ${t.ai.reachable ? 'ok' : 'warn'}">AI <b>${t.ai.reachable ? esc(t.ai.model || 'ready') : 'offline'}</b></span>`,
+        `<span class="t-item ${hot.count ? 'ok' : 'warn'}">Local backups <b>${esc(hot.count)}</b></span>`,
+        `<span class="t-item ${cold.count ? 'ok' : 'warn'}">Cold backups <b>${cold.exists ? esc(cold.count) : esc(cold.status.replaceAll('_', ' '))}</b></span>`,
+        `<span class="t-item ${t.ai.reachable && t.ai.model_installed ? 'ok' : 'warn'}">AI <b>${esc(model)}</b></span>`,
         `<span class="t-item ${t.honeypot_hits ? 'bad' : ''}">Honeypot hits <b>${esc(t.honeypot_hits)}</b></span>`,
         `<a class="t-item" href="#/settings" title="Storage, backups and network settings">⚙ Storage &amp; backups</a>`,
       ].join('');
-    } catch (e) { el.innerHTML = '<span class="t-item warn">Telemetry unavailable</span>'; }
+    } catch (e) { if (user === state.user) el.innerHTML = '<span class="t-item warn">Telemetry unavailable</span>'; }
   };
   setInterval(() => { if (state.user && !document.hidden) N.loadTelemetry(); }, 30000);
 
@@ -597,12 +615,12 @@
     const maxSeries = Math.max(24, series.length);
     const cov = ov.coverage;
     root.innerHTML = N.pageHead('Command center', 'The live security picture: intake, risk, coverage, and what needs a human now.',
-      `<span class="chip cyan live-chip">● live</span><button class="btn ghost" id="ov-export">Export alerts CSV</button>`) + `
+      `<span id="stream-status" role="status"></span><button class="btn ghost" id="ov-export">Export alerts CSV</button>`) + `
       <div class="grid cols-4">
         ${kpi('Open alerts', s.open_alerts, `${s.alerts} total`, 'amber')}
-        ${kpi('Events retained', s.events, `${ov.stats.metrics.ingested} ingested this run`, '')}
+        ${kpi('Events retained', s.events, `${s.assets} assets · ${s.identities} identities`, '')}
         ${kpi('Detection coverage', cov.coverage_percent + '%', `${cov.covered}/${cov.total} mapped techniques`, 'violet')}
-        ${kpi('Agents online', s.agents, `${s.assets} assets · ${s.identities} identities`, '')}
+        ${kpi('Agents online', s.agents_online, `${s.agents} total registrations`, '')}
       </div>
       <div class="split" style="margin-top:14px">
         <div class="stack">
@@ -631,6 +649,7 @@
       </div>`;
     N.spark($('#spark'), series.length ? series : [0, 0]);
     N.donut($('#donut'), sevParts);
+    paintStreamBadge();
     const ovExport = $('#ov-export');
     if (ovExport) ovExport.addEventListener('click', () => N.download('/export/alerts.csv', 'nyx4r4-alerts.csv'));
     root.querySelectorAll('[data-open-alert]').forEach((el) => el.addEventListener('click', () => openAlert(el.dataset.openAlert)));
@@ -770,28 +789,56 @@
 
   // ---------------- alerts ----------------
   N.views.alerts = { title: 'Alert queue', async render(root) {
-    async function load() {
-      const st = $('#al-status').value, sev = $('#al-sev').value;
-      const data = await N.api('/alerts?limit=200' + (st ? '&status=' + st : '') + (sev ? '&severity=' + sev : ''));
+    let requestId = 0, offset = 0;
+    const size = 50;
+    async function load(start = 0) {
+      const id = ++requestId;
       const body = $('#al-body');
+      const query = new URLSearchParams({limit: size, offset: start, owner: $('#al-owner').value,
+        status: $('#al-status').value, severity: $('#al-sev').value});
+      let data;
+      try { data = await N.api('/alerts?' + query); }
+      catch (err) {
+        if (id === requestId && body.isConnected) N.toast(err.message, 'bad');
+        return;
+      }
+      if (id !== requestId || !body.isConnected) return;
+      if (!data.alerts.length && start) return load(0);
+      offset = start;
+      $('#al-prev').disabled = !start;
+      $('#al-next').disabled = !data.has_more;
+      $('#al-range').textContent = data.alerts.length ? (start + 1) + '–' + (start + data.alerts.length) : '0 alerts';
+      $('#al-refresh').textContent = 'Refresh';
       body.innerHTML = data.alerts.length ? data.alerts.map((a) => `<tr>
         <td class="mono">${a.risk_score.toFixed(1)}</td>
-        <td><span class="link" data-open="${esc(a.id)}">${esc(a.title)}</span><div class="hint-inline">${esc(a.rule_key)} · ${esc(Object.values(a.entity || {}).join(' · ') || 'no entity')}</div></td>
+        <td><button type="button" class="link" data-open="${esc(a.id)}">${esc(a.title)}</button><div class="hint-inline">${esc(a.rule_key)} · ${esc(Object.values(a.entity || {}).join(' · ') || 'no entity')}</div></td>
         <td>${N.badge(a.severity)}</td><td><span class="chip">${esc(a.status.replace('_', ' '))}</span></td>
+        <td>${a.assignee ? esc(a.assignee) : data.can_claim && ['new','triaged','investigating'].includes(a.status)
+          ? `<button class="btn tiny" data-claim="${esc(a.id)}">Claim</button>` : 'Unassigned'}</td>
         <td class="mono small">${a.count}</td><td class="small muted">${fmtAgo(a.last_seen)}</td></tr>`).join('')
-        : `<tr><td colspan="6">${N.empty('No alerts in this view', 'Change the filters or wait for detection matches.')}</td></tr>`;
+        : `<tr><td colspan="7">${N.empty('No alerts in this view', 'Change the filters or wait for detection matches.')}</td></tr>`;
+      body.querySelectorAll('[data-claim]').forEach(btn => btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try { await N.api('/alerts/' + encodeURIComponent(btn.dataset.claim) + '/claim', {method:'POST'}); }
+        catch (err) { N.toast(err.message, 'bad'); }
+        if (body.isConnected && id === requestId) await load(offset);
+      }));
       body.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', () => openAlert(el.dataset.open)));
     }
-    root.innerHTML = N.pageHead('Alert queue', 'Alerts are fused from detection matches and ranked by explainable risk. Open one to see its score breakdown.',
+    root.innerHTML = N.pageHead('Alert queue', 'Claim an open alert to take ownership. Select its title to review evidence and risk.',
       `<button class="btn ghost" id="al-export">Export CSV</button><a class="btn ghost" href="#/behavior">Behavior view</a>`) + `
       <div class="card"><div class="toolbar">
         <select id="al-status" aria-label="Status"><option value="">All statuses</option><option value="new">New</option><option value="triaged">Triaged</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="false_positive">False positive</option><option value="closed">Closed</option></select>
         <select id="al-sev" aria-label="Severity"><option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option><option>informational</option></select>
-        <button class="btn" id="al-go">Apply</button><button class="btn ghost" id="al-refresh">Refresh</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Risk</th><th>Alert</th><th>Severity</th><th>Status</th><th>Count</th><th>Last seen</th></tr></thead>
-        <tbody id="al-body"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table></div></div>`;
-    $('#al-go').addEventListener('click', load); $('#al-refresh').addEventListener('click', load);
-    $('#al-status').addEventListener('change', load); $('#al-sev').addEventListener('change', load);
+        <select id="al-owner" aria-label="Owner"><option value="all">All owners</option><option value="unassigned">Unassigned</option><option value="mine">Assigned to me</option></select>
+        <button class="btn ghost" id="al-refresh">Refresh</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Risk</th><th>Alert</th><th>Severity</th><th>Status</th><th>Owner</th><th>Count</th><th>Last seen</th></tr></thead>
+        <tbody id="al-body"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody></table></div>
+        <div class="toolbar"><button class="btn" id="al-prev" disabled>Previous</button><span role="status" id="al-range"></span><button class="btn" id="al-next" disabled>Next</button></div></div>`;
+    $('#al-prev').onclick = () => load(Math.max(0, offset - size));
+    $('#al-next').onclick = () => load(offset + size);
+    $('#al-refresh').onclick = () => load();
+    for (const name of ['status', 'sev', 'owner']) $('#al-' + name).onchange = () => load();
     $('#al-export').addEventListener('click', () => N.download('/export/alerts.csv', 'nyx4r4-alerts.csv'));
     await load();
   } };

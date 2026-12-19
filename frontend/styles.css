@@ -198,6 +198,9 @@ th { text-align: left; font-family: var(--mono); font-size: 9.5px; letter-spacin
 td { padding: 9px 10px; border-bottom: 1px solid rgba(27,42,58,.6); vertical-align: middle; }
 tbody tr:hover { background: rgba(76,215,240,.035); }
 td .link { cursor: pointer; color: var(--text); }
+td button.link { background: transparent; border: 0; padding: 3px 0; font: inherit; text-align: left; color: var(--cyan); }
+#al-body td { overflow-wrap: anywhere; }
+.table-wrap + .toolbar { margin: 14px 0 0; }
 td .link:hover { color: var(--cyan); }
 .table-wrap { overflow-x: auto; }
 .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
