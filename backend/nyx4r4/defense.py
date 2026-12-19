@@ -1469,7 +1469,8 @@ def import_breach_records(tenant_id: str, payload: Any, actor: str) -> dict[str,
 
 def _hibp_lookup(api_key: str, account: str) -> dict[str, Any]:
     url = "https://haveibeenpwned.com/api/v3/breachedaccount/" + quote(account, safe="") + "?truncateResponse=false"
-    req = urllib.request.Request(url, headers={"hibp-api-key": api_key, "User-Agent": "RAVXOR-NYXARA/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "RAVXOR-NYXARA/1.1"})
+    req.add_unredirected_header("hibp-api-key", api_key)
     try:
         with urllib.request.urlopen(req, timeout=6) as resp:  # noqa: S310 - fixed public API URL
             data = resp.read(2 * 1024 * 1024).decode("utf-8", "ignore")

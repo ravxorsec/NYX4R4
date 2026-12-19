@@ -199,3 +199,20 @@ def test_hunt_guard_and_rule_prefilter(api):
     for kind in ("process_start", "honeytoken_access", "unknown", "MCP_BEHAVIOR_CHANGE", "auth_failure"):
         event = normalize({"hostname": "fixture", "process": "mimikatz.exe"}, "lab", kind, "2026-12-19T00:00:00Z")
         assert filtered.evaluate(event) == full.evaluate(event)
+
+
+def test_breach_key_stays_on_provider_request(monkeypatch):
+    import urllib.request
+    from io import BytesIO
+    from nyx4r4 import defense
+
+    def check(request, timeout):
+        assert request.host == "haveibeenpwned.com"
+        assert request.get_header("Hibp-api-key") == "fixture"
+        redirected = urllib.request.HTTPRedirectHandler().redirect_request(
+            request, None, 302, "Found", {}, "https://example.invalid/")
+        assert not redirected.has_header("Hibp-api-key")
+        return BytesIO(b"[]")
+
+    monkeypatch.setattr(urllib.request, "urlopen", check)
+    assert defense._hibp_lookup("fixture", "lab@example.invalid")["status"] == "ok"
