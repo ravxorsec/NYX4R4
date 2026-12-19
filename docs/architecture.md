@@ -67,7 +67,7 @@ External content (events, prompts, tool output) is data, never instruction. The 
 
 - Middleware sets CSP (no inline scripts), `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store`, and HSTS only when TLS is configured.
 - CSRF: state-changing `/api/*` requests with a session must send `X-CSRF-Token` equal to the session's CSRF value. Ingest and agent enrolment use keys and are exempt.
-- Session cookie: httpOnly, SameSite=Strict, Secure when TLS is set, 12-hour default with sliding extension near expiry.
+- Session cookie: httpOnly, SameSite=Strict, Secure when TLS is set, 12-hour fixed lifetime by default. Activity updates the current session timestamp without extending the token.
 - Passwords: Argon2id (t=3, m=65536, p=2). Five failures lock an account for 15 minutes. Weak passwords are refused with specific reasons.
 - Login rate limit: 10 attempts per 5 minutes per IP.
 - Tenant isolation: every route uses the resolved tenant from the session (or an explicit, audited super-admin header switch).

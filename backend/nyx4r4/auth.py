@@ -5,7 +5,7 @@ import secrets
 import sqlite3
 import threading
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Any, Callable
 
 from fastapi import HTTPException, Request
@@ -27,7 +27,12 @@ PASSWORD_CHANGE_ALLOWED = {
 
 
 def _parse(ts: str) -> datetime:
-    return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    if not isinstance(ts, str):
+        raise ValueError("expected a timestamp")
+    value = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    if value.tzinfo is None:
+        raise ValueError("missing timezone")
+    return value
 
 
 def create_session(user: dict[str, Any], *, ip: str | None, user_agent: str | None) -> tuple[str, str]:
@@ -77,7 +82,7 @@ def resolve_session(request: Request) -> dict[str, Any] | None:
     except (TypeError, ValueError):
         db.execute("UPDATE sessions SET revoked=1 WHERE id=?", (row["session_id"],))
         return None
-    if expires < datetime.now(timezone.utc):
+    if expires <= datetime.now(timezone.utc):
         db.execute("UPDATE sessions SET revoked=1 WHERE id=?", (row["session_id"],))
         return None
     if row["user_status"] != "active":
@@ -89,9 +94,10 @@ def resolve_session(request: Request) -> dict[str, Any] | None:
             allowed.update({"/api/auth/mfa/enroll", "/api/auth/mfa/confirm"})
         if request.url.path not in allowed:
             raise HTTPException(status_code=403, detail="Password change and MFA enrolment required")
-    if expires - datetime.now(timezone.utc) < timedelta(hours=1):
-        db.execute("UPDATE sessions SET expires_at=? WHERE id=?", (iso_in(settings.session_hours * 3600), row["id"]))
-    db.execute("UPDATE sessions SET last_seen=? WHERE id=?", (utcnow(), row["id"]))
+    # Keep cookie and server expiry aligned. Activity never extends a bearer token.
+    now = utcnow()
+    db.execute("UPDATE sessions SET last_seen=? WHERE id=? AND revoked=0 AND last_seen IS NOT ?",
+               (now, row["session_id"], now))
     return {**row, "id": row["id"], "session_id": row["session_id"], "tenant_id": row["user_tenant"]}
 
 
@@ -140,7 +146,7 @@ def check_csrf(request: Request, session: dict[str, Any]) -> None:
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return
     provided = request.headers.get(CSRF_HEADER, "")
-    if not provided or not secrets.compare_digest(provided, session["csrf_token"]):
+    if not provided or not provided.isascii() or not secrets.compare_digest(provided, session["csrf_token"]):
         raise HTTPException(status_code=403, detail="invalid CSRF token")
 
 
@@ -159,8 +165,13 @@ def authenticate(email: str, password: str) -> dict[str, Any] | None:
     for row in rows:
         if row["status"] != "active":
             continue
-        if row["locked_until"] and _parse(row["locked_until"]) > now:
-            continue
+        if row["locked_until"]:
+            try:
+                if _parse(row["locked_until"]) > now:
+                    continue
+            except (TypeError, ValueError):
+                # Keep an account locked if its release time cannot be verified.
+                continue
         checked += 1
         if verify_password(password, row["password_hash"]):
             matched = row
@@ -203,7 +214,7 @@ def peek_challenge(challenge: str) -> dict[str, Any] | None:
         expires = _parse(row["expires_at"])
     except (TypeError, ValueError):
         return None
-    if expires < datetime.now(timezone.utc):
+    if expires <= datetime.now(timezone.utc):
         return None
     user = db.one("SELECT * FROM users WHERE id=?", (row["user_id"],))
     return user if user and user["status"] == "active" else None

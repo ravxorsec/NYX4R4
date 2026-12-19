@@ -4,7 +4,7 @@ Collect logs, investigate alerts, and coordinate response on one Linux server. N
 
 [Project site](https://ravxorsec.github.io/NYX4R4/) · [Quick start](#quick-start-on-linux) · [Documentation](#documentation) · [Download source](https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip) · [Report a vulnerability](SECURITY.md)
 
-[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-1.1.1-cyan.svg)](CHANGELOG.md) [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-1.1.2-cyan.svg)](CHANGELOG.md) [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 
 > **Single-node evaluation build**
 > Use a private Linux host. Read the [deployment limits](docs/production-review.md) before installation. The repository keeps its original URL and service identifiers for compatibility.

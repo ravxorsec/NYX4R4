@@ -4,7 +4,7 @@
 services:
   nyx4r4:
     build: .
-    image: ravxor/nyx4r4:1.1.1
+    image: ravxor/nyx4r4:1.1.2
     container_name: nyx4r4
     restart: unless-stopped
     ports:

@@ -1,4 +1,4 @@
-# Runtime dependencies for RAVXOR NYXARA 1.1.1, pinned to tested versions.
+# Runtime dependencies for RAVXOR NYXARA 1.1.2, pinned to tested versions.
 # Install with: python3 -m pip install -r requirements.txt
 # The endpoint agent and the MCP stdio bridge need only the Python standard library.
 fastapi==0.168.1

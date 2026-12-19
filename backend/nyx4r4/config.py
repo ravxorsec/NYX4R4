@@ -60,7 +60,7 @@ class Settings:
     maintenance_interval: int = field(default_factory=lambda: _env_int("NYX4R4_MAINTENANCE_INTERVAL", 300))
     backup_dir_override: str = field(default_factory=lambda: _env("NYX4R4_BACKUP_DIR"))
     backup_keep: int = field(default_factory=lambda: _env_int("NYX4R4_BACKUP_KEEP", 14))
-    build: str = "1.1.1"
+    build: str = "1.1.2"
 
     def __post_init__(self) -> None:
         self.data_dir = Path(self.data_dir).expanduser().resolve()

@@ -5,14 +5,13 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
 from .auth import (SESSION_COOKIE, create_session, issue_session, new_challenge, peek_challenge,
-                   require, revoke_session, resolve_session)
+                   active_tenant, require, revoke_session, resolve_session)
 from .config import settings
 from .db import get_db, j, unj
 from .models import LoginRequest, MFALoginRequest, SetupRequest
 from .security import (audit, hash_password, hash_recovery_codes, login_limiter, new_recovery_codes,
                        new_token, new_totp_secret, password_problems, token_hash, totp_uri, totp_verify,
                        use_recovery_code, utcnow, verify_password)
-from .seed import ensure_bootstrap
 
 router = APIRouter(prefix="/api", tags=["auth"])
 
@@ -33,19 +32,22 @@ def _public_user(row: dict) -> dict:
 
 
 @router.get("/setup/state")
-def setup_state() -> dict:
+def setup_state(request: Request) -> dict:
     db = get_db()
-    tenant = db.one("SELECT * FROM tenants ORDER BY created_at LIMIT 1")
-    if not tenant:
-        ensure_bootstrap()
-        tenant = db.one("SELECT * FROM tenants ORDER BY created_at LIMIT 1")
+    user = resolve_session(request)
+    tenant = None
+    if user:
+        tenant_id = active_tenant(request, user)
+        tenant = db.one("SELECT name,settings_json FROM tenants WHERE id=?", (tenant_id,))
     tenant_settings = unj(tenant["settings_json"], {}) if tenant else {}
     return {
         "product": "RAVXOR NYXARA",
         "setup_complete": bool(tenant_settings.get("setup_complete")),
         "organization": tenant["name"] if tenant else "",
         "initial_password_file": "initial-admin.txt",
-        "has_admin": bool(db.one("SELECT id FROM users LIMIT 1")),
+        "has_admin": bool(db.one("SELECT 1 FROM users WHERE tenant_id=? AND role IN ('super_admin','security_admin') "
+                                 "AND status='active' LIMIT 1", (tenant_id,))) if user else
+                     bool(db.one("SELECT 1 FROM users WHERE role='super_admin' AND status='active' LIMIT 1")),
     }
 
 
