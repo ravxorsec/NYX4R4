@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Keep setup status and names scoped to the selected tenant. Anonymous setup checks omit organization details. Record activity against the current session and reject invalid expiry timestamps. Session lifetime is fixed at issuance. No schema change from 1.1.1.
+
 ## 1.1.1
 
 - Commit administration changes with audit entries and limit recorded fields. Restrict backup path configuration, reject invalid retention periods and correct security administrator saves.
