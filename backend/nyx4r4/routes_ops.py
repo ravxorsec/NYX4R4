@@ -222,17 +222,21 @@ def list_alerts(request: Request, status: str | None = None, severity: str | Non
 def claim_alert(alert_id: str, request: Request) -> dict:
     """Only one investigator can take an unassigned open alert."""
     user = require("investigate")(request)
-    db = get_db()
+    return claim_for_investigator(alert_id, user)
+
+
+def claim_for_investigator(alert_id: str, user: dict) -> dict:
     tenant = user["tenant_id"]
-    changed = db.execute(
-        "UPDATE alerts SET assignee=?, updated_at=? WHERE tenant_id=? AND id=? "
-        "AND COALESCE(assignee, '')='' AND status IN ('new','triaged','investigating')",
-        (user["email"], utcnow(), tenant, alert_id))
-    if not changed.rowcount:
-        if not db.one("SELECT id FROM alerts WHERE tenant_id=? AND id=?", (tenant, alert_id)):
-            raise HTTPException(status_code=404, detail="alert not found")
-        raise HTTPException(status_code=409, detail="Alert already assigned or closed. Refresh the queue.")
-    audit(tenant, user["email"], "alert.claim", target=alert_id)
+    with get_db().tx() as conn:
+        changed = conn.execute(
+            "UPDATE alerts SET assignee=?, updated_at=? WHERE tenant_id=? AND id=? "
+            "AND COALESCE(assignee, '')='' AND status IN ('new','triaged','investigating')",
+            (user["email"], utcnow(), tenant, alert_id))
+        if not changed.rowcount:
+            if not conn.execute("SELECT id FROM alerts WHERE tenant_id=? AND id=?", (tenant, alert_id)).fetchone():
+                raise HTTPException(status_code=404, detail="alert not found")
+            raise HTTPException(status_code=409, detail="Alert already assigned or closed. Refresh the queue.")
+        audit(tenant, user["email"], "alert.claim", target=alert_id, transaction=conn)
     return {"assignee": user["email"]}
 
 
@@ -243,6 +247,8 @@ def get_alert(alert_id: str, request: Request) -> dict:
     row = db.one("SELECT * FROM alerts WHERE tenant_id=? AND id=?", (user["tenant_id"], alert_id))
     if not row:
         raise HTTPException(status_code=404, detail="alert not found")
+    row["can_investigate"] = "investigate" in capabilities_for(user["role"])
+    row["can_respond"] = "respond" in capabilities_for(user["role"])
     row["risk_breakdown"] = unj(row["risk_breakdown_json"], {})
     row["entity"] = unj(row["entity_json"], {})
     row["attack"] = unj(row["attack_json"], [])
@@ -261,27 +267,49 @@ def get_alert(alert_id: str, request: Request) -> dict:
 @router.patch("/alerts/{alert_id}")
 def update_alert(alert_id: str, payload: dict, request: Request) -> dict:
     user = require("investigate")(request)
-    db = get_db()
-    row = db.one("SELECT * FROM alerts WHERE tenant_id=? AND id=?", (user["tenant_id"], alert_id))
-    if not row:
-        raise HTTPException(status_code=404, detail="alert not found")
+    tenant = user["tenant_id"]
     status = payload.get("status")
-    assignee = payload.get("assignee")
-    if status:
-        if status not in ("new", "triaged", "investigating", "resolved", "false_positive", "closed"):
-            raise HTTPException(status_code=422, detail="invalid status")
-        if status in ("resolved", "closed", "false_positive") and not payload.get("note"):
-            raise HTTPException(status_code=422, detail="a closure note is required")
-        db.execute("UPDATE alerts SET status=?, updated_at=? WHERE id=?", (status, utcnow(), alert_id))
-    if assignee is not None:
-        db.execute("UPDATE alerts SET assignee=?, updated_at=? WHERE id=?",
-                   (str(assignee)[:80], utcnow(), alert_id))
-    if payload.get("note"):
-        audit(user["tenant_id"], user["email"], "alert.note", target=alert_id,
-              detail={"note": str(payload["note"])[:1000], "status": status})
-    else:
-        audit(user["tenant_id"], user["email"], "alert.update", target=alert_id,
-              detail={"status": status, "assignee": assignee})
+    owner = payload.get("assignee")
+    note = payload.get("note")
+    if note is not None and (not isinstance(note, str) or len(note) > 1000):
+        raise HTTPException(status_code=422, detail="note must be text up to 1000 characters")
+    note = (note or "").strip()
+    if status not in (None, "new", "triaged", "investigating", "resolved", "false_positive", "closed"):
+        raise HTTPException(status_code=422, detail="invalid status")
+    if status in ("resolved", "closed", "false_positive") and not note:
+        raise HTTPException(status_code=422, detail="a closure note is required")
+    if owner is not None and (not isinstance(owner, str) or len(owner) > 254):
+        raise HTTPException(status_code=422, detail="invalid assignee")
+    if not status and owner is None and not note:
+        raise HTTPException(status_code=422, detail="no changes requested")
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT assignee, status FROM alerts WHERE tenant_id=? AND id=?",
+                           (tenant, alert_id)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="alert not found")
+        detail = {"status": status}
+        if owner is not None:
+            owner = owner.strip()
+            if "expected_owner" in payload and payload["expected_owner"] != row["assignee"]:
+                raise HTTPException(status_code=409, detail="Ownership changed. Refresh the queue.")
+            if "admin" not in capabilities_for(user["role"]) and (owner or row["assignee"] != user["email"]):
+                raise HTTPException(status_code=403, detail="Only administrators can reassign another investigator.")
+            if row["status"] not in ("new", "triaged", "investigating"):
+                raise HTTPException(status_code=409, detail="Reopen this alert before changing ownership.")
+            if owner:
+                target = conn.execute("SELECT role FROM users WHERE tenant_id=? AND email=? AND status='active'",
+                                      (tenant, owner)).fetchone()
+                if not target or "investigate" not in capabilities_for(target["role"]):
+                    raise HTTPException(status_code=422, detail="Select an active investigator in this tenant.")
+            detail.update(previous_assignee=row["assignee"], assignee=owner)
+        if status or owner is not None:
+            conn.execute("UPDATE alerts SET status=COALESCE(?,status), assignee=COALESCE(?,assignee), "
+                         "updated_at=? WHERE tenant_id=? AND id=?", (status, owner, utcnow(), tenant, alert_id))
+        if note:
+            detail["note"] = note
+        audit(tenant, user["email"], "alert.note" if note else "alert.update", target=alert_id,
+              detail=detail, transaction=conn)
     return {"ok": True}
 
 

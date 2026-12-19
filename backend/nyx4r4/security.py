@@ -6,9 +6,11 @@ import hashlib
 import hmac
 import json
 import secrets
+import sqlite3
 import struct
 import threading
 import time
+from contextlib import nullcontext
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -135,12 +137,12 @@ def _audit_payload(ts: str, tenant_id: str, actor: str | None, action: str, targ
 
 
 def audit(tenant_id: str, actor: str | None, action: str, target: str | None = None,
-          outcome: str = "success", detail: dict[str, Any] | None = None) -> str:
-    """Append one hash-chained audit record. Returns the new hash."""
-    db = get_db()
+          outcome: str = "success", detail: dict[str, Any] | None = None,
+          *, transaction: sqlite3.Connection | None = None) -> str:
+    """Append an audit record, optionally in the caller's write transaction."""
     ts = utcnow()
     detail = detail or {}
-    with db.tx() as conn:
+    with (nullcontext(transaction) if transaction is not None else get_db().tx()) as conn:
         row = conn.execute(
             "SELECT hash FROM audit_events WHERE tenant_id=? ORDER BY id DESC LIMIT 1", (tenant_id,)
         ).fetchone()

@@ -170,11 +170,14 @@ Open **Events**. Filter by category or text. Choose **Inspect** to see the norma
 
 **Purpose:** Prioritise alerts with evidence.
 **Audience:** Analysts.
-Open **Alerts**. Each row shows risk, title, rule, entity, severity, status, count. Choose the title to open the detail drawer: plain-language explanation, entity, ATT&CK mapping, risk factors, linked events, rule YAML.
-Score factors: base severity × confidence × asset criticality × identity privilege × exposure × threat-intel match × corroboration × repeat count × recency. Severity is the higher of the rule level and the score band.
-**Expected result:** You can explain why an alert is ranked where it is.
-**Common mistakes:** Treating the score as probability; it is a prioritisation aid.
-**Safety:** A high score is a reason to look, not proof of compromise.
+
+1. Open **Alerts** and filter by **Unassigned**. Select **Claim** on an open alert, then **Assigned to me**. If someone else claimed it first, refresh the queue.
+2. Open the title. Compare the entity, rule and linked events with the risk breakdown. Asset criticality, identity privilege, confidence and other signals affect priority. A score is not a probability.
+3. Select **Triage** or **Investigating**. Record a meaningful closure note when resolving an alert or marking a false positive.
+4. To hand work back, select **Release to queue** on your open alert and enter a short audit note. The alert returns to **Unassigned**. Put investigation context in a linked case for colleagues who lack audit access. Keep credentials out of notes.
+
+Responders can mark a host isolated or add an IP indicator. Confirm the asset first. The isolation flag needs endpoint verification. Adding an indicator does not change firewall rules.
+
 **Related:** 15, 16, 18.
 
 ## 15. Working an incident

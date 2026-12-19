@@ -675,20 +675,22 @@
           <div class="eyebrow" style="margin-top:10px">Rule</div><span class="mono small">${esc(a.rule_key)}</span></div>
         </div>
         <h3>Risk breakdown</h3><div class="breakdown">${factors}</div>
-        <div class="take-action-bar"><strong>⚡ Take Action</strong>
-          <button class="btn tiny danger" data-take="isolate_host">Isolate host</button>
-          <button class="btn tiny danger" data-take="block_ip">Block IP</button>
-          <button class="btn tiny primary" data-take="open_case">Open case</button>
-          <button class="btn tiny" data-take="assign_to_me">Assign to me</button>
+        <div class="take-action-bar"><strong>Owner</strong> ${esc(a.assignee || 'Unassigned')}
+          ${a.can_investigate && ['new','triaged','investigating'].includes(a.status) && (!a.assignee || a.assignee === state.user.email)
+            ? `<button class="btn tiny" id="alert-owner">${a.assignee ? 'Release to queue' : 'Claim alert'}</button>` : ''}
         </div>
-        <div class="row" style="margin:14px 0">
-          <button class="btn tiny" data-a="triage">Triage</button>
+        ${a.can_respond ? `<div class="row">
+          <button class="btn tiny danger" data-take="isolate_host">Mark host isolated</button>
+          <button class="btn tiny" data-take="block_ip">Add IP indicator</button>
+        </div>` : ''}
+        ${a.can_investigate ? `<div class="row" style="margin:14px 0">
+          <button class="btn tiny" data-a="triaged">Triage</button>
           <button class="btn tiny" data-a="investigating">Investigating</button>
           <button class="btn tiny" data-a="resolved">Resolve</button>
           <button class="btn tiny" data-a="false_positive">False positive</button>
           <button class="btn tiny primary" data-a="case">Open case</button>
           <button class="btn tiny accent" data-a="ai">✧ Explain with AI</button>
-        </div>
+        </div>` : ''}
         <div class="row" style="margin:-4px 0 12px">
           <button class="btn tiny ghost" data-pivot="hunt">Hunt this entity</button>
           <button class="btn tiny ghost" data-pivot="assets">Open asset</button>
@@ -699,8 +701,23 @@
         ${a.rule ? `<h3 style="margin-top:16px">Rule definition</h3>${N.pre(a.rule.yaml)}` : ''}`;
       N.drawer(a.title, html);
       const body = $('#drawer-body');
+      const refreshQueue = () => { if (state.view === 'alerts') $('#al-refresh')?.click(); };
+      $('#alert-owner')?.addEventListener('click', async () => {
+        const path = '/alerts/' + encodeURIComponent(a.id);
+        try {
+          if (a.assignee) {
+            const note = prompt('Handoff note for the audit log');
+            if (!note?.trim()) return;
+            await N.api(path, {method:'PATCH', body:{assignee:'', note, expected_owner:a.assignee}});
+          } else await N.api(path + '/claim', {method:'POST'});
+          N.closeDrawer(); refreshQueue();
+          N.toast(a.assignee ? 'Released to queue' : 'Assigned to you', 'ok');
+        } catch (e) { N.toast(e.message, 'bad'); }
+      });
       body.querySelectorAll('[data-take]').forEach((b) => b.addEventListener('click', async () => {
         const action = b.dataset.take;
+        if (action === 'isolate_host' && !confirm('Mark ' + (a.entity.host || a.entity.hostname || 'this asset') +
+          ' isolated? The agent receives an isolation flag. Verify network containment separately.')) return;
         try {
           const r = await N.api('/alerts/' + encodeURIComponent(a.id) + '/take-action', { method: 'POST', body: { action } });
           N.toast(r.detail || 'Action complete', 'ok');
@@ -747,7 +764,7 @@
         let note = null;
         if (['resolved', 'false_positive'].includes(act)) note = prompt('Add a short closure note:');
         if (['resolved', 'false_positive'].includes(act) && !note) return;
-        try { await N.api('/alerts/' + a.id, { method: 'PATCH', body: { status: act, note } }); N.toast('Alert updated', 'ok'); openAlert(a.id); refreshCounts(); }
+        try { await N.api('/alerts/' + a.id, { method: 'PATCH', body: { status: act, note } }); N.toast('Alert updated', 'ok'); openAlert(a.id); refreshCounts(); refreshQueue(); }
         catch (e) { N.toast(e.message, 'bad'); }
       }));
     } catch (e) { N.toast(e.message, 'bad'); }
@@ -799,7 +816,12 @@
       let data;
       try { data = await N.api('/alerts?' + query); }
       catch (err) {
-        if (id === requestId && body.isConnected) N.toast(err.message, 'bad');
+        if (id === requestId && body.isConnected) {
+          body.innerHTML = '<tr><td colspan="7" role="alert">Queue unavailable. Select Refresh to retry.</td></tr>';
+          $('#al-prev').disabled = $('#al-next').disabled = true;
+          $('#al-range').textContent = '';
+          N.toast(err.message, 'bad');
+        }
         return;
       }
       if (id !== requestId || !body.isConnected) return;
