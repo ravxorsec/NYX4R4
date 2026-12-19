@@ -28,7 +28,16 @@ The training lab above contains synthetic events. Follow an alert from collectio
 |---|---|
 | [![Risk-ranked queue with owner filters](docs/assets/alerts.png)](docs/assets/alerts.png) | [![Flow analysis and network events](docs/assets/network.png)](docs/assets/network.png) |
 
-For shift work, filter by **Unassigned**, claim an open alert, and use **Assigned to me** to track ownership. A competing claim returns a conflict. Review the evidence before taking action.
+For shift work, filter by **Unassigned**, claim an open alert, and use **Assigned to me** to track ownership. A competing claim returns a conflict. Open the alert to review the score and linked events. Use **Release to queue** to return unfinished work with an audit note.
+
+<details>
+<summary>Inspect a triaged alert and its risk breakdown</summary>
+
+![Synthetic alert with severity, contributing factors and shift handoff control](docs/assets/triage.png)
+
+[Read the analyst workflow](docs/user-manual.md#14-understanding-alerts-and-risk-scores)
+
+</details>
 
 Read the [agent setup](agent/collector/README.md) and the [architecture decision](docs/adr/0003-production-boundaries.md). Existing service paths and `NYX4R4_*` settings remain compatible.
 

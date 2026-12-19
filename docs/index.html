@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-e/K0bVh9d/8gjAGWjdeDBJpStfT0Mxp47hHJZ3T3X7A='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-7Dq6Ts5cqE5Xbo223ZrVs2MXOERHpm+VOZlPwc7EkUw='; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAVXOR NYXARA — Self-Hosted SIEM, SOAR &amp; Security Operations Platform</title>
@@ -213,6 +213,11 @@
     .tour figcaption { color:#b5c9e0; margin:12px 0 18px; line-height:1.6; }
     .pair { display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); }
     .pair .tour { margin:0; }
+    .handoff { display:grid; grid-template-columns:2fr 3fr; gap:24px; align-items:center; padding:clamp(14px,3vw,28px); background:linear-gradient(120deg,#12223a,#0a1121); border:1px solid #334466; border-radius:18px; }
+    .handoff h3 { margin:10px 0; font-size:clamp(22px,3vw,32px); line-height:1.2; }
+    .handoff figcaption { margin:0; }
+    .handoff strong { color:#8feaff; }
+    @media(max-width:740px) { .handoff { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -221,7 +226,7 @@
   <header class="mast">
     <img src="assets/wordmark.svg" alt="RAVXOR" width="166" height="27">
     <nav aria-label="Page navigation">
-      <a href="#features">Features</a><a href="#install">Install</a><a href="#docs">Guides</a><a href="#faq">FAQ</a>
+      <a href="#features">Features</a><a href="#tour">Console tour</a><a href="#install">Install</a><a href="#docs">Guides</a><a href="#faq">FAQ</a>
       <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">Security</a>
     </nav>
   </header>
@@ -268,6 +273,15 @@
   <figure class="tour"><a href="assets/alerts.png"><img loading="lazy" width="1440" height="920" src="assets/alerts.png" alt="Risk-ranked alerts with owner and severity filters"></a><figcaption>Filter by Unassigned and claim an alert. The queue records ownership so a second analyst can pick another alert.</figcaption></figure>
   <figure class="tour"><a href="assets/network.png"><img loading="lazy" width="1440" height="920" src="assets/network.png" alt="Network flow analysis and recent DNS events"></a><figcaption>Compare recent DNS events with imported flow records before escalating an incident.</figcaption></figure>
   </div>
+  <figure class="tour handoff">
+    <figcaption>
+      <span class="tag">Analyst workflow</span>
+      <h3>What makes this alert critical?</h3>
+      <p>Open the alert to see how the rule, asset and identity contributed to its score. Check the linked event before deciding what to do.</p>
+      <p>Changing shifts? Select <strong>Release to queue</strong> and record a handoff note in the audit log. The next investigator can claim the alert.</p>
+    </figcaption>
+    <a href="assets/triage.png"><img loading="lazy" width="1440" height="920" src="assets/triage.png" alt="A triaged alert showing its risk factors, owner and release control"></a>
+  </figure>
   <figure class="tour"><a href="assets/flow.svg"><img loading="lazy" src="assets/flow.svg" width="1080" height="270" alt="Sources enter a shared tenant pipeline. Rules score alerts for investigation on a single SQLite node."></a></figure>
   <h2 id="install">Evaluate on Linux</h2>
   <p>Start on a private test host with 4 CPU cores, 8 GB of RAM and 50 GB of disk space. This single-node build uses SQLite. Review the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/production-review.md">deployment limits</a> and the installer before granting root access.</p>

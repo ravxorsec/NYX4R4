@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Alert ownership, status and take-action writes now commit with their audit records. Fixed the Triage button and added a release control.
+- API change for integrations using PATCH to assign alerts. Use the claim endpoint for self-assignment. Direct reassignment now requires an administrator and a tenant-local investigator. Closure notes must contain text and fit within 1,000 characters.
+
 - Added paginated alert ownership filters and audited claims. Corrected stream status and fleet health, and restricted telemetry paths to administrators.
 
 - NYXARA development branch with Apache-2.0 core, Go inventory collector, capacity probes, expanded triage playbooks and a reduced-motion interface. See [release gates](docs/production-review.md).

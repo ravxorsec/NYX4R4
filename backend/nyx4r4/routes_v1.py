@@ -911,61 +911,64 @@ def alert_take_action(alert_id: str, payload: dict, request: Request) -> dict:
     if action not in ("isolate_host", "block_ip", "open_case", "assign_to_me"):
         raise HTTPException(status_code=422, detail="action must be isolate_host, block_ip, open_case, or assign_to_me")
     db = get_db()
-    alert = db.one("SELECT * FROM alerts WHERE tenant_id=? AND id=?", (tenant_id, alert_id))
-    if not alert:
-        raise HTTPException(status_code=404, detail="alert not found")
-    entity = unj(alert["entity_json"], {})
-    host = str(entity.get("host") or entity.get("hostname") or "")[:120]
-    ip = str(entity.get("ip") or entity.get("src_ip") or "")[:64]
-    result: dict[str, Any] = {"ok": True, "action": action, "alert_id": alert_id}
-    if action == "isolate_host":
-        if not host:
-            raise HTTPException(status_code=422, detail="alert has no host entity to isolate")
-        asset = db.one("SELECT * FROM assets WHERE tenant_id=? AND hostname=?", (tenant_id, host))
-        if asset:
+    if action == "assign_to_me":
+        from .routes_ops import claim_for_investigator
+        claim_for_investigator(alert_id, user)
+        return {"ok": True, "action": action, "alert_id": alert_id, "detail": "Alert assigned to you."}
+    with db.tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        alert = db.one("SELECT * FROM alerts WHERE tenant_id=? AND id=?", (tenant_id, alert_id))
+        if not alert:
+            raise HTTPException(status_code=404, detail="alert not found")
+        entity = unj(alert["entity_json"], {})
+        host = str(entity.get("host") or entity.get("hostname") or "")[:120]
+        ip = str(entity.get("ip") or entity.get("src_ip") or "")[:64]
+        result: dict[str, Any] = {"ok": True, "action": action, "alert_id": alert_id}
+        if action == "isolate_host":
+            if not host:
+                raise HTTPException(status_code=422, detail="alert has no host entity to isolate")
+            asset = db.one("SELECT * FROM assets WHERE tenant_id=? AND hostname=?", (tenant_id, host))
+            if not asset:
+                raise HTTPException(status_code=404, detail="No matching asset to mark isolated.")
             tags = unj(asset["tags_json"], [])
             tags = tags if isinstance(tags, list) else []
             if "isolated" not in tags:
                 tags.append("isolated")
-            db.execute("UPDATE assets SET tags_json=?, updated_at=? WHERE tenant_id=? AND id=?",
+            conn.execute("UPDATE assets SET tags_json=?, updated_at=? WHERE tenant_id=? AND id=?",
                        (j(tags), utcnow(), tenant_id, asset["id"]))
-        db.execute("UPDATE alerts SET status='investigating', updated_at=? WHERE tenant_id=? AND id=?",
-                   (utcnow(), tenant_id, alert_id))
-        result["detail"] = f"Host {host} marked isolated. The agent stops network collection until released."
-    elif action == "block_ip":
-        if not ip:
-            raise HTTPException(status_code=422, detail="alert has no IP entity to block")
-        try:
-            ipaddress.ip_address(ip)
-        except ValueError:
-            raise HTTPException(status_code=422, detail="alert IP entity is not a valid IP address")
-        if not db.one("SELECT id FROM indicators WHERE tenant_id=? AND ioc_type='ip' AND value=?",
-                      (tenant_id, ip)):
-            db.execute("INSERT INTO indicators (id, tenant_id, ioc_type, value, confidence, source, tags_json,"
-                       " expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                       (str(uuid.uuid4()), tenant_id, "ip", ip, 0.9, f"response:{user['email']}",
-                        j(["blocked"]), None, utcnow()))
-        db.execute("UPDATE alerts SET status='investigating', updated_at=? WHERE tenant_id=? AND id=?",
-                   (utcnow(), tenant_id, alert_id))
-        result["detail"] = f"IP {ip} added to the block-indicator list and matched on ingest."
-    elif action == "open_case":
-        inc_id = str(uuid.uuid4())
-        case_no = next_case_no(db, tenant_id)
-        db.execute(
-            "INSERT INTO incidents (id, tenant_id, case_no, title, severity, status, assignee, summary,"
-            " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (inc_id, tenant_id, case_no, alert["title"][:200], alert["severity"], "open", user["email"],
-             f"Opened from alert {alert_id} via Take Action.", utcnow(), utcnow()))
-        db.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)",
-                   (inc_id, alert_id))
-        result.update({"incident_id": inc_id, "case_no": case_no})
-        result["detail"] = f"Case {case_no} opened from the alert."
-    else:
-        db.execute("UPDATE alerts SET assignee=?, updated_at=? WHERE tenant_id=? AND id=?",
-                   (user["email"], utcnow(), tenant_id, alert_id))
-        result["detail"] = "Alert assigned to you."
-    audit(tenant_id, user["email"], "alert.take_action", target=alert_id,
-          detail={"action": action, "detail": result.get("detail", "")})
+            conn.execute("UPDATE alerts SET status='investigating', updated_at=? WHERE tenant_id=? AND id=?",
+                       (utcnow(), tenant_id, alert_id))
+            result["detail"] = f"Host {host} marked isolated. Verify containment on the endpoint."
+        elif action == "block_ip":
+            if not ip:
+                raise HTTPException(status_code=422, detail="alert has no IP entity to block")
+            try:
+                ipaddress.ip_address(ip)
+            except ValueError:
+                raise HTTPException(status_code=422, detail="alert IP entity is not a valid IP address")
+            if not db.one("SELECT id FROM indicators WHERE tenant_id=? AND ioc_type='ip' AND value=?",
+                          (tenant_id, ip)):
+                conn.execute("INSERT INTO indicators (id, tenant_id, ioc_type, value, confidence, source, tags_json,"
+                           " expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                           (str(uuid.uuid4()), tenant_id, "ip", ip, 0.9, f"response:{user['email']}",
+                            j(["blocked"]), None, utcnow()))
+            conn.execute("UPDATE alerts SET status='investigating', updated_at=? WHERE tenant_id=? AND id=?",
+                       (utcnow(), tenant_id, alert_id))
+            result["detail"] = f"IP {ip} is in the indicator list. No firewall change was made."
+        elif action == "open_case":
+            inc_id = str(uuid.uuid4())
+            case_no = next_case_no(db, tenant_id)
+            conn.execute(
+                "INSERT INTO incidents (id, tenant_id, case_no, title, severity, status, assignee, summary,"
+                " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (inc_id, tenant_id, case_no, alert["title"][:200], alert["severity"], "open", user["email"],
+                 f"Opened from alert {alert_id} via Take Action.", utcnow(), utcnow()))
+            conn.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)",
+                       (inc_id, alert_id))
+            result.update({"incident_id": inc_id, "case_no": case_no})
+            result["detail"] = f"Case {case_no} opened from the alert."
+        audit(tenant_id, user["email"], "alert.take_action", target=alert_id,
+              detail={"action": action, "detail": result.get("detail", "")}, transaction=conn)
     return result
 
 
