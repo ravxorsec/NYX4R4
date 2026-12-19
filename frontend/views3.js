@@ -91,17 +91,17 @@
   // ---------------- deception ----------------
   V.deception = { title: 'Deception', async render(root) {
     const [data, modes] = await Promise.all([api('/deception/tokens'), api('/modes')]);
-    root.innerHTML = N.pageHead('Deception', 'Honeytokens, canary files, and canary URLs. Any touch raises a high-confidence alert through the detection pipeline.', `<button class="btn primary" id="tkn-add">New token</button>`) + `
-      <div class="card"><div class="table-wrap"><table><thead><tr><th>Label</th><th>Kind</th><th>Canary URL</th><th>Hits</th><th>Created</th><th></th></tr></thead><tbody>
+    root.innerHTML = N.pageHead('Deception', 'Honeytokens, canary files, and canary URLs. Any touch raises a high-confidence alert through the detection pipeline.', data.can_manage ? `<button class="btn primary" id="tkn-add">New token</button>` : "") + `
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Label</th><th>Kind</th><th>Access marker</th><th>Hits</th><th>Created</th><th></th></tr></thead><tbody>
         ${data.tokens.length ? data.tokens.map((t) => `<tr><td>${esc(t.label)}</td><td class="mono small">${esc(t.kind)}</td>
-          <td class="mono small"><span class="link" data-copy="${esc(t.url)}">${esc(t.url)}</span></td><td class="mono">${t.hits}</td>
-          <td class="small muted">${fmtTime(t.created_at)}</td><td><button class="btn tiny danger" data-del-token="${esc(t.id)}">Remove</button></td></tr>`).join('')
+          <td class="mono small">${t.url ? `<button class="link" data-copy="${esc(t.kind === 'dns' || t.kind === 'fake_credential' ? t.token : t.url)}">Copy ${t.kind === 'dns' ? 'DNS label' : t.kind === 'fake_credential' ? 'decoy key' : 'URL'}</button>` : 'Restricted'}</td><td class="mono">${t.hits}</td>
+          <td class="small muted">${fmtTime(t.created_at)}</td><td>${data.can_manage ? `<button class="btn tiny danger" data-del-token="${esc(t.id)}">Remove</button>` : ''}</td></tr>`).join('')
         : `<tr><td colspan="6">${empty('No deception assets', 'Create a canary URL and place it in a file, document, or vault that only an intruder would touch.')}</td></tr>`}
       </tbody></table></div></div>
-      <div class="callout" style="margin-top:12px">A canary URL looks like a normal application path. When anyone opens it, NYXARA records a <span class="mono">honeytoken_access</span> event and raises the honeytoken rule.</div>`;
-    document.getElementById('tkn-add').addEventListener('click', () => {
+      <div class="callout" style="margin-top:12px">Use synthetic data only. Link previews can count as hits. DNS observations require an authorized log import. When anyone opens it, NYXARA records a <span class="mono">honeytoken_access</span> event and raises the honeytoken rule.</div>`;
+    document.getElementById('tkn-add')?.addEventListener('click', () => {
       N.modal('New deception token', `<label>Label</label><input id="tk-label" placeholder="finance-share-vault">
-        <label>Kind</label><select id="tk-kind"><option value="canary_url">Canary URL</option><option value="canary_file">Canary file marker</option><option value="fake_credential">Fake credential</option><option value="decoy_service">Decoy service</option></select>`, [
+        <label>Kind</label><select id="tk-kind"><option value="canary_url">Canary URL</option><option value="canary_file">Document link</option><option value="fake_credential">Fake API key</option><option value="decoy_service">Decoy link</option><option value="dns">DNS log marker</option></select>`, [
         { label: 'Cancel', kind: 'ghost' },
         { label: 'Create', kind: 'primary', onClick: async () => {
           try { await api('/deception/tokens', { method: 'POST', body: { label: document.getElementById('tk-label').value, kind: document.getElementById('tk-kind').value } }); N.toast('Token created', 'ok'); N.reload(); }

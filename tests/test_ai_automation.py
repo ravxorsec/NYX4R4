@@ -53,7 +53,7 @@ def test_ai_automation_default_detect_mode(api):
                for a in overview["recent_actions"])
 
 
-def test_ai_automation_protect_mode_contains_alert(api):
+def test_ai_automation_protect_mode_requires_approval(api):
     r = api.patch("/ai/automation", {"enabled": True, "mode": "protect", "min_severity": "high",
                                     "min_risk": 1, "local_only": True})
     assert r.status_code == 200, r.text
@@ -63,25 +63,25 @@ def test_ai_automation_protect_mode_contains_alert(api):
     alert = _alert_for(api)
     decision = next(d for d in api.get("/ai/automation/decisions").json()["decisions"]
                     if d["alert_id"] == alert["id"])
-    assert decision["decision"] == "contained"
+    assert decision["decision"] == "review_required"
     actions = {(a["action"], a["target"]) for a in decision["actions"]}
-    assert ("block_ip", "93.184.216.34") in actions
-    assert ("block_domain", "evil.example") in actions
-    assert ("isolate_host", "web-1") in actions
-    assert ("disable_user", "www-data") in actions
+    assert ("propose_block_ip", "93.184.216.34") in actions
+    assert ("propose_block_domain", "evil.example") in actions
+    assert ("propose_isolate_host", "web-1") in actions
+    assert ("propose_disable_user", "www-data") in actions
     assert any(a["action"] == "open_case" for a in decision["actions"])
 
     from nyx4r4 import defense
     from nyx4r4.db import get_db
     db = get_db()
     tid = _tenant_id()
-    assert defense.is_blocked_ip("93.184.216.34") is True
-    assert db.one("SELECT id FROM indicators WHERE tenant_id=? AND ioc_type='domain' AND value='evil.example'"
+    assert defense.is_blocked_ip("93.184.216.34") is False
+    assert not db.one("SELECT id FROM indicators WHERE tenant_id=? AND ioc_type='domain' AND value='evil.example'"
                   " AND tags_json LIKE '%blocked%'", (tid,))
     asset = db.one("SELECT tags_json FROM assets WHERE tenant_id=? AND hostname='web-1'", (tid,))
-    assert "isolated" in asset["tags_json"]
+    assert "isolated" not in asset["tags_json"]
     ident = db.one("SELECT status FROM identities WHERE tenant_id=? AND username='www-data'", (tid,))
-    assert ident["status"] == "disabled"
+    assert ident["status"] != "disabled"
     incidents = api.get("/incidents").json()["incidents"]
     assert len(incidents) == 1 and incidents[0]["title"].startswith("AI containment:")
     linked = db.one("SELECT alert_id FROM incident_alerts WHERE incident_id=?", (incidents[0]["id"],))
@@ -93,7 +93,7 @@ def test_ai_automation_protect_mode_contains_alert(api):
     assert len(api.get("/incidents").json()["incidents"]) == 1
     block_rows = [a for a in api.get("/defense/actions").json()["actions"]
                   if a["kind"] == "ai_automation" and a["action"] == "block_ip"]
-    assert len(block_rows) == 1
+    assert len(block_rows) == 0
 
 
 def test_ai_automation_local_only_and_threshold(api, monkeypatch):
@@ -159,7 +159,7 @@ def test_ai_automation_optional_model_text_is_advisory(api, monkeypatch):
     assert "VERDICT: malicious" in (decision["model_assessment"] or "")
     # Targets still come from validated indicators, not from model text.
     targets = {(a["action"], a["target"]) for a in decision["actions"]}
-    assert ("block_domain", "evil.example") in targets
+    assert ("propose_block_domain", "evil.example") in targets
     assert all(a["target"] in {"93.184.216.34", "evil.example", "web-1", "www-data", None,
                                "AI containment: Shell downloads and executes remote content"}
                or a["action"] == "open_case" for a in decision["actions"])
@@ -178,7 +178,7 @@ def test_local_guard_precedes_model_and_allows_retry(api, monkeypatch):
     assert api.post("/ai/automation/run", {}).json()["decisions"][0]["status"] == "skipped"
     assert not calls
     monkeypatch.setattr(settings, "ollama_url", "http://127.0.0.1:11434")
-    assert api.post("/ai/automation/run", {}).json()["contained"] == 1
+    assert api.post("/ai/automation/run", {}).json()["decisions"][0]["decision"] == "review_required"
     assert calls
 
 
@@ -193,8 +193,8 @@ def test_independent_actions_and_invalid_runs(api):
     assert all(a["action"] != "would_block_domain" for a in decision["actions"])
     api.patch("/ai/automation", {"mode": "protect"})
     actions = api.post("/ai/automation/run", {}).json()["decisions"][0]["actions"]
-    assert {"action": "block_email", "target": "sender@mail.example"} in actions
-    assert all(a["action"] != "block_domain" for a in actions)
+    assert {"action": "propose_block_email", "target": "sender@mail.example"} in actions
+    assert all(a["action"] != "propose_block_domain" for a in actions)
     get_db().execute("UPDATE alerts SET status='false_positive' WHERE id=?", (decision["alert_id"],))
     body = api.post("/ai/automation/run", {"force": True, "alert_id": decision["alert_id"]}).json()
     assert body["skipped"] == 1 and not body["evaluated"]

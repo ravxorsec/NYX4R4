@@ -1,18 +1,8 @@
-"""Local AI automation: detect, contain, and record alert decisions.
+"""Local alert assessment and case creation.
 
-The automation runs on the server with fixed rules and bounded privileges:
-
-* Detect mode records a decision and recommended actions. It changes nothing else.
-* Protect mode is an explicit admin grant. It can block source IPs, domains,
-  email senders and file hashes, isolate hosts, disable identities, and open a
-  case for an alert that crosses the configured severity/risk threshold.
-* Autonomous protection is only allowed when the configured AI endpoint is on
-  loopback (local AI) unless the administrator turns local_only off.
-* The optional local model writes a short assessment. It never chooses new
-  targets or actions. The policy engine extracts and validates every indicator
-  before calling the same defense helpers used by the IDS, email, and honeypot
-  paths. Every action and decision is in ``defense_actions``, ``ai_decisions``,
-  and the audit chain.
+Detect mode records recommended actions. Protect mode can also open cases.
+All containment recommendations require a separate approved playbook.
+The model is advisory and cannot select or execute targets.
 """
 from __future__ import annotations
 
@@ -95,6 +85,8 @@ def get_config(tenant_id: str) -> dict[str, Any]:
                 config[key] = max(low, min(high, int(value)))
             except (TypeError, ValueError):
                 config[key] = default
+    if settings.ai_disabled:
+        config["enabled"] = False
     return config
 
 
@@ -365,35 +357,6 @@ def _iso_now() -> str:
 
 
 # ------------------------------------------------------------------ containment actions
-def _isolate_host(tenant_id: str, host: str, alert: dict[str, Any], actor: str) -> bool:
-    db = get_db()
-    asset = db.one("SELECT * FROM assets WHERE tenant_id=? AND hostname=?", (tenant_id, host))
-    if not asset:
-        return False
-    tags = unj(asset.get("tags_json"), [])
-    tags = tags if isinstance(tags, list) else []
-    if "isolated" in tags:
-        return False
-    tags.append("isolated")
-    db.execute("UPDATE assets SET tags_json=?, updated_at=? WHERE id=?", (j(tags), _iso_now(), asset["id"]))
-    defense.record_action(tenant_id, kind="ai_automation", action="isolate_host", source="ai-automation",
-                          target=host, auto=True, reason=f"alert {alert.get('rule_key')}: {alert.get('title')}"[:300],
-                          detail={"alert_id": alert["id"]}, actor=actor)
-    return True
-
-
-def _disable_user(tenant_id: str, username: str, alert: dict[str, Any], actor: str) -> bool:
-    db = get_db()
-    ident = db.one("SELECT * FROM identities WHERE tenant_id=? AND username=?", (tenant_id, username))
-    if not ident or ident.get("status") == "disabled":
-        return False
-    db.execute("UPDATE identities SET status='disabled', updated_at=? WHERE id=?", (_iso_now(), ident["id"]))
-    defense.record_action(tenant_id, kind="ai_automation", action="disable_user", source="ai-automation",
-                          target=username, auto=True, reason=f"alert {alert.get('rule_key')}: {alert.get('title')}"[:300],
-                          detail={"alert_id": alert["id"]}, actor=actor)
-    return True
-
-
 def _open_case(tenant_id: str, alert: dict[str, Any], actions: list[dict[str, Any]],
                actor: str) -> dict[str, Any]:
     db = get_db()
@@ -535,41 +498,11 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
         current = _load_alert(tenant_id, alert_id)
         if config != get_config(tenant_id) or current != alert:
             return {"alert_id": alert_id, "skipped": True, "reason": "policy or alert changed"}
-        reason = f"AI automation: {alert.get('rule_key')} risk {risk_score:.0f}"
-        for target in indicators["ips"]:
-            if config.get("block_ips") and defense._block_ip(
-                    tenant_id, target, kind="ai_automation", source=f"alert:{alert_id}",
-                    actor=actor, reason=reason):
-                actions.append({"action": "block_ip", "target": target})
-        for target in indicators["domains"]:
-            if config.get("block_domains") and defense._block_indicator(
-                    tenant_id, "domain", target, kind="ai_automation",
-                    source=f"alert:{alert_id}", reason=reason):
-                actions.append({"action": "block_domain", "target": target})
-        for target in indicators["emails"]:
-            if config.get("block_emails"):
-                if defense._block_indicator(tenant_id, "email", target, kind="ai_automation",
-                                            source=f"alert:{alert_id}", reason=reason):
-                    actions.append({"action": "block_email", "target": target})
-        for target in indicators["hashes"]:
-            if config.get("block_hashes"):
-                ioc_type = "sha256" if SHA256_RE.fullmatch(target) else "md5"
-                if defense._block_indicator(tenant_id, ioc_type, target, kind="ai_automation",
-                                            source=f"alert:{alert_id}", reason=reason):
-                    actions.append({"action": f"block_{ioc_type}", "target": target})
-        for target in indicators["hosts"]:
-            if config.get("isolate_hosts") and _isolate_host(tenant_id, target, alert, actor):
-                actions.append({"action": "isolate_host", "target": target})
-        for target in indicators["users"]:
-            if config.get("disable_users") and _disable_user(tenant_id, target, alert, actor):
-                actions.append({"action": "disable_user", "target": target})
+        actions = [{"action": "propose_" + entry["action"], "target": entry["target"]} for entry in planned]
         if config.get("open_case"):
             case = _open_case(tenant_id, alert, actions, actor)
             actions.append(case)
-        contain_actions = [a for a in actions if a.get("action") in
-                           ("block_ip", "block_domain", "block_email", "block_sha256", "block_md5",
-                            "isolate_host", "disable_user")]
-        decision = "contained" if contain_actions else "observed"
+        decision = "review_required" if planned else "observed"
         if actions:
             parts = [f"{a['action']} {a.get('target', a.get('case_no', ''))}".strip() for a in actions]
             summary = (f"AI automation {decision} alert {alert.get('rule_key')} "
@@ -578,7 +511,7 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
             summary = (f"AI automation evaluated alert {alert.get('rule_key')} "
                        f"({_text(alert.get('title'), 120)}, risk {risk_score:.0f}); no new action was needed.")
         defense.record_action(tenant_id, kind="ai_automation",
-                              action="auto_respond" if actions else "observed", source="ai-automation",
+                              action="review_required" if actions else "observed", source="ai-automation",
                               target=_text(alert.get("title"), 200), auto=True,
                               reason=summary[:300],
                               detail={"alert_id": alert_id, "actions": actions,
@@ -588,7 +521,7 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
         targets = ", ".join(f"{a['action']} {a['target']}" for a in planned[:12])
         summary = (f"AI automation detected alert {alert.get('rule_key')} "
                    f"({_text(alert.get('title'), 120)}, risk {risk_score:.0f}, severity {severity}). "
-                   f"Protect mode would run: {targets or 'no validated indicators found'}.")[:1800]
+                   f"Proposed for human review: {targets or 'no validated indicators found'}.")[:1800]
         defense.record_action(tenant_id, kind="ai_automation", action="detected", source="ai-automation",
                               target=_text(alert.get("title"), 200), auto=True, reason=summary[:300],
                               detail={"alert_id": alert_id, "recommended": planned, "mode": "detect"},

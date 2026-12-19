@@ -69,7 +69,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
 
     if kind in ("posture", "incident", "executive", "soc_shift"):
         sections.append(("Open incidents", _table(incidents, ["case_no", "title", "severity", "status", "assignee"])))
-        agents = db.query("SELECT hostname, version, status, last_seen FROM agents WHERE tenant_id=?", (tenant_id,))
+        agents = db.query("SELECT hostname, version, health AS status, last_seen FROM agent_health WHERE tenant_id=?", (tenant_id,))
         sections.append(("Agent fleet", _table(agents, ["hostname", "version", "status", "last_seen"])))
         if kind in ("executive", "soc_shift"):
             by_sev = db.query(

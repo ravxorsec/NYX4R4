@@ -223,6 +223,9 @@ def parse_tcpdump(content: str, target: str | None = None) -> tuple[list[dict], 
 
 
 # ------------------------------------------------------------------ Zeek conn.log
+OT_PROTOCOLS = {"modbus", "dnp3", "enip", "s7comm", "bacnet", "opcua", "iec104"}
+
+
 def parse_zeek_conn(content: str, target: str | None = None) -> tuple[list[dict], list[str]]:
     events: list[dict] = []
     notes: list[str] = []
@@ -243,9 +246,15 @@ def parse_zeek_conn(content: str, target: str | None = None) -> tuple[list[dict]
         ts = None
         try:
             ts = _iso(datetime.fromtimestamp(float(row.get("ts", "0")), timezone.utc))
-        except ValueError:
+        except (ValueError, OverflowError, OSError):
             ts = None
-        events.append(_event("network_connection", "artifact:zeek_conn", {
+        services = set(row.get("service", "").lower().split(","))
+        if "function" in row and "exception" in row and "unit" in row:
+            services.add("modbus")
+        ot = sorted(services & OT_PROTOCOLS)
+        events.append(_event("ot_observation" if ot else "network_connection", "artifact:zeek_conn", {
+            **({"ot_protocol": ot[0], "function": row.get("function", "")[:120],
+                "unit": row.get("unit", "")[:32]} if ot else {}),
             "hostname": target or row.get("id.orig_h", "unknown"),
             "src_ip": row.get("id.orig_h"), "src_port": _int(row.get("id.orig_p")),
             "dst_ip": row.get("id.resp_h"), "dst_port": _int(row.get("id.resp_p")),
@@ -285,6 +294,15 @@ def parse_suricata_eve(content: str, target: str | None = None) -> tuple[list[di
         if not isinstance(rec, dict):
             skipped += 1
             continue
+        protocol = str(rec.get("app_proto") or rec.get("event_type") or "").lower()
+        if protocol in OT_PROTOCOLS and rec.get("event_type") != "alert":
+            events.append(_event("ot_observation", "artifact:suricata_eve", {
+                "hostname": target or rec.get("src_ip"), "src_ip": rec.get("src_ip"),
+                "dst_ip": rec.get("dest_ip"), "dst_port": rec.get("dest_port"),
+                "ot_protocol": protocol, "protocol": rec.get("proto", "")}, severity=1, ts=rec.get("timestamp")))
+            if len(events) >= MAX_EVENTS:
+                break
+            continue
         if rec.get("event_type") != "alert":
             continue
         alert = rec.get("alert")
@@ -309,7 +327,7 @@ def parse_suricata_eve(content: str, target: str | None = None) -> tuple[list[di
     if skipped:
         notes.append(f"{skipped} line(s) were not valid JSON")
     if not events:
-        notes.append("no Suricata alert records found (only event_type=alert lines are imported)")
+        notes.append("no Suricata alert or industrial protocol records found")
     return events, notes
 
 

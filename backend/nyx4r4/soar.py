@@ -8,6 +8,7 @@ recorded in the audit chain.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import uuid
@@ -34,7 +35,7 @@ ACTIONS: dict[str, dict[str, Any]] = {
         "params": {"username": "str"},
     },
     "block_indicator": {
-        "impact": "medium", "description": "Add an IP, domain, or hash to the tenant block list and match it on ingest.",
+        "impact": "high", "description": "Add an IP, domain, or hash to the tenant block list and match it on ingest.",
         "params": {"type": "str", "value": "str"},
     },
     "isolate_host": {
@@ -195,6 +196,11 @@ def blast_radius(tenant_id: str, action: str, params: dict[str, Any]) -> dict[st
 def _apply_action(tenant_id: str, action: str, params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     """Typed, side-effect action implementations. All are idempotent."""
     db = get_db()
+    from .operations import protected_target
+    if action in ("isolate_host", "quarantine_file", "collect_artifact", "block_indicator"):
+        target = params.get("value") if action == "block_indicator" else params.get("host")
+        if protected_target(tenant_id, str(target or "")):
+            raise PlaybookError("OT/ICS asset is monitor-only")
     if action == "enrich_indicator":
         value = str(params.get("value", ""))
         row = db.one("SELECT * FROM indicators WHERE tenant_id=? AND value=?", (tenant_id, value))
@@ -339,6 +345,7 @@ def run_playbook(tenant_id: str, playbook_key: str, *, actor: str, dry_run: bool
             results.append(entry)
             continue
         if needs_approval and not ctx.get("approved"):
+            entry["playbook_sha256"] = hashlib.sha256(row["yaml"].encode()).hexdigest()
             entry["status"] = "awaiting_approval"
             entry["requires_approval"] = True
             results.append(entry)
@@ -412,8 +419,10 @@ def approve_run(tenant_id: str, run_id: str, *, approver: str, approver_id: str,
             ctx.update({"alert": {"id": alert["id"], "title": alert["title"], "severity": alert["severity"]},
                         "entity": entity, "host": entity.get("host", ""), "user": entity.get("user", "")})
     if not approved:
-        db.execute("UPDATE runs SET status='rejected', ended_at=?, approved_by=?, steps_json=? WHERE id=?",
-                   (utcnow(), approver_id, j(steps), run_id))
+        if not db.execute("UPDATE runs SET status='rejected', ended_at=?, approved_by=? WHERE id=? "
+                          "AND status='awaiting_approval' AND steps_json=?",
+                          (utcnow(), approver_id, run_id, run["steps_json"])).rowcount:
+            raise PlaybookError("approval already handled")
         audit(tenant_id, approver, "soar.reject", target=run_id, detail={"run": run_id})
         return {"run_id": run_id, "status": "rejected", "steps": steps}
 
@@ -435,6 +444,17 @@ def approve_run(tenant_id: str, run_id: str, *, approver: str, approver_id: str,
         if (current_steps[idx].get("id") != steps[idx].get("id")
                 or current_steps[idx].get("action") != steps[idx].get("action")):
             raise PlaybookError("playbook changed since this run started; start a new run")
+    if not pb or pb["status"] != "active" or pending.get("playbook_sha256") != hashlib.sha256(pb["yaml"].encode()).hexdigest():
+        raise PlaybookError("playbook changed since this run started; start a new run")
+    with db.tx() as conn:
+        changed = conn.execute("UPDATE runs SET status='executing' WHERE tenant_id=? AND id=? "
+                               "AND status='awaiting_approval' AND steps_json=? "
+                               "AND EXISTS(SELECT 1 FROM playbooks WHERE id=? AND yaml=? AND status='active')",
+                               (tenant_id, run_id, run["steps_json"], pb["id"], pb["yaml"]))
+        if not changed.rowcount:
+            raise PlaybookError("approval already handled or playbook changed")
+        audit(tenant_id, approver, "soar.authorize", target=run_id, transaction=conn,
+              detail={"step": pending_index, "playbook_sha256": pending["playbook_sha256"]})
     try:
         output = _apply_action(tenant_id, pending["action"], pending.get("params", {}), ctx)
         pending["status"] = "completed"
@@ -461,6 +481,7 @@ def approve_run(tenant_id: str, run_id: str, *, approver: str, approver_id: str,
         entry = {"index": offset, "id": step["id"], "action": step["action"],
                  "impact": meta["impact"], "params": params, "status": "pending"}
         if meta["impact"] in HIGH_IMPACT or bool(step.get("approval")):
+            entry["playbook_sha256"] = pending["playbook_sha256"]
             entry["status"] = "awaiting_approval"
             steps.append(entry)
             db.execute("UPDATE runs SET status='awaiting_approval', approved_by=?, steps_json=? WHERE id=?",

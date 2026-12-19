@@ -54,13 +54,13 @@ def _prior_view(tenant_id: str, username: str, row_id: int) -> dict[str, Any]:
     db = get_db()
     ips = db.query(
         "SELECT DISTINCT json_extract(normalized_json,'$.source.ip') AS ip FROM events"
-        " WHERE tenant_id=? AND event_type='auth_success' AND id<>?"
+        " WHERE tenant_id=? AND event_type='auth_success' AND json_valid(normalized_json) AND id<>?"
         " AND json_extract(normalized_json,'$.user.name')=? LIMIT 100",
         (tenant_id, row_id, username),
     )
     ip_set = {row["ip"] for row in ips if row["ip"]}
     count = db.one(
-        "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND event_type='auth_success' AND id<>?"
+        "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND event_type='auth_success' AND json_valid(normalized_json) AND id<>?"
         " AND json_extract(normalized_json,'$.user.name')=?", (tenant_id, row_id, username))["c"]
     return {"ips": ip_set, "auth_success_count": count}
 

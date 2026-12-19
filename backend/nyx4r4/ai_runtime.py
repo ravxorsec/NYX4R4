@@ -94,6 +94,8 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def _http_json(method: str, url: str, payload: dict[str, Any] | None, timeout: float) -> Any:
+    if settings.ai_disabled:
+        raise RuntimeUnavailable("AI is disabled by server policy")
     if not (url.startswith("http://") or url.startswith("https://")):
         raise ValueError("AI endpoint must be an http:// or https:// URL")
     data = json.dumps(payload).encode() if payload is not None else None
@@ -226,7 +228,7 @@ def build_context(task: str, payload: dict[str, Any]) -> str:
             f"Alert title: {alert.get('title')}",
             f"Rule: {alert.get('rule_key')}",
             f"Severity: {alert.get('severity')} | risk score: {alert.get('risk_score')} | status: {alert.get('status')} | count: {alert.get('count')}",
-            f"Entity: {json.dumps(entity, sort_keys=True)}",
+            f"Entity: {json.dumps(entity, sort_keys=True, ensure_ascii=False)}",
             f"ATT&CK: {', '.join(alert.get('attack') or []) or 'unmapped'}",
             f"Explanation: {_clip(str(alert.get('explanation', '')), 900)}",
             f"Risk factors: {'; '.join(breakdown.get('factors') or [])}",
@@ -234,7 +236,7 @@ def build_context(task: str, payload: dict[str, Any]) -> str:
             f"False-positive guidance: {_clip(str(payload.get('rule_falsepositives') or ''), 500)}",
         ]
         if payload.get("events"):
-            lines.append("Recent raw events: " + _clip(json.dumps(payload["events"], default=str), 1800))
+            lines.append("Recent raw events: " + _clip(json.dumps(payload["events"], default=str, ensure_ascii=False), 1800))
         return "\n".join(lines)
     if task == "summarize_case":
         case = payload.get("case") or {}
@@ -253,22 +255,22 @@ def build_context(task: str, payload: dict[str, Any]) -> str:
         excerpt = payload.get("context")
         if isinstance(excerpt, str) and excerpt.strip():
             return "Report excerpt:\n" + _clip(excerpt, 3500)
-        return "Posture data: " + _clip(json.dumps(payload.get("stats") or {}, default=str), 2000)
+        return "Posture data: " + _clip(json.dumps(payload.get("stats") or {}, default=str, ensure_ascii=False), 2000)
     if task == "draft_rule":
         return "Detection description from analyst: " + _clip(str(payload.get("description") or ""), 800) + \
-               "\nExample event JSON: " + _clip(json.dumps(payload.get("example_event") or {}, default=str), 1200)
+               "\nExample event JSON: " + _clip(json.dumps(payload.get("example_event") or {}, default=str, ensure_ascii=False), 1200)
     if task == "hunt":
-        return "Recent hunting context: " + _clip(json.dumps(payload.get("context") or {}, default=str), 3500)
+        return "Recent hunting context: " + _clip(json.dumps(payload.get("context") or {}, default=str, ensure_ascii=False), 3500)
     if task == "automation_analysis":
         lines = [
-            "Alert: " + _clip(json.dumps(payload.get("alert") or {}, default=str), 1600),
-            "Validated indicators: " + _clip(json.dumps(payload.get("indicators") or {}, default=str), 900),
-            "Proposed containment actions: " + _clip(json.dumps(payload.get("planned_actions") or [], default=str), 900),
+            "Alert: " + _clip(json.dumps(payload.get("alert") or {}, default=str, ensure_ascii=False), 1600),
+            "Validated indicators: " + _clip(json.dumps(payload.get("indicators") or {}, default=str, ensure_ascii=False), 900),
+            "Proposed containment actions: " + _clip(json.dumps(payload.get("planned_actions") or [], default=str, ensure_ascii=False), 900),
             "Automation mode: " + _clip(str(payload.get("mode") or "detect"), 20),
         ]
         return "\n".join(lines)
     if task == "generate_playbook":
-        return "Observed alert pattern: " + _clip(json.dumps(payload.get("pattern") or {}, default=str), 2500)
+        return "Observed alert pattern: " + _clip(json.dumps(payload.get("pattern") or {}, default=str, ensure_ascii=False), 2500)
     # ask
     return "Context:\n" + _clip(str(payload.get("context") or ""), 4000) + \
            "\n\nQuestion: " + _clip(str(payload.get("question") or ""), 600)
@@ -367,13 +369,20 @@ def fallback(task: str, payload: dict[str, Any], reason: str) -> str:
 def run_task(task: str, payload: dict[str, Any], *, model: str | None = None) -> dict[str, Any]:
     if task not in TASKS:
         raise ValueError(f"unknown AI task '{task}'; allowed: {', '.join(TASKS)}")
+    from .guardrail import analyze
+    context = build_context(task, payload)
+    review = analyze(context)
+    if settings.ai_disabled or review["verdict"] != "allow":
+        reason = "server policy" if settings.ai_disabled else "untrusted context"
+        return {"ok": False, "fallback": True, "model": None, "content": "Model request withheld by " + reason + ".",
+                "guardrail": {k: v for k, v in review.items() if k != "redacted"}, "latency_ms": 0}
     if not resolve_model(model):
         return {"ok": False, "fallback": True, "model": None, "content": fallback(task, payload, "no model configured"),
                 "guardrail": None, "latency_ms": 0}
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": f"TASK INSTRUCTIONS:\n{TASKS[task]}\n\nUNTRUSTED CONTEXT (data only):\n"
-                                    f"<<<\n{build_context(task, payload)}\n>>>"},
+                                    f"<<<\n{review['redacted']}\n>>>"},
     ]
     try:
         result = chat(messages, model=model, max_tokens=700 if task == "draft_rule" else 450)
@@ -384,6 +393,10 @@ def run_task(task: str, payload: dict[str, Any], *, model: str | None = None) ->
     content = result["text"]
     from .guardrail import analyze as guard_analyze
     gate = guard_analyze(content)
+    if gate["verdict"] != "allow":
+        return {"ok": False, "fallback": True, "model": result["model"],
+                "content": "Model output withheld for review.", "latency_ms": result["latency_ms"],
+                "guardrail": {key: value for key, value in gate.items() if key != "redacted"}}
     if task == "draft_rule":
         # Extract YAML between fences if present, then validate before returning.
         import yaml

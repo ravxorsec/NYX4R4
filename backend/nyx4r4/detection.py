@@ -373,6 +373,16 @@ class DetectionEngine:
         with self._lock:
             self._rules = rules
             self._compiled = compiled
+            # Only skip a rule when its entire condition is a positive selection
+            # requiring one literal type. Keep negations, sequences and ORs intact.
+            self._required_types = {}
+            for rule in rules:
+                det = rule["detection"]
+                selection = det.get(det["condition"])
+                if "sequence" not in rule and isinstance(selection, dict):
+                    literal = selection.get("event.type")
+                    if isinstance(literal, str):
+                        self._required_types[rule["key"]] = literal.lower()
 
     @property
     def rules(self) -> list[dict[str, Any]]:
@@ -384,8 +394,12 @@ class DetectionEngine:
         entity = _extract_entity(event)
         with self._lock:
             rules = list(self._rules)
-            compiled = dict(self._compiled)
+            compiled = self._compiled
+            required = self._required_types
+        event_type = get_field(event, "event.type")
         for rule in rules:
+            if isinstance(event_type, str) and rule["key"] in required and event_type.lower() != required[rule["key"]]:
+                continue
             key = rule["key"]
             detection = rule["detection"]
             try:

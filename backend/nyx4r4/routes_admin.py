@@ -282,6 +282,7 @@ def list_tenants(request: Request) -> dict:
                               (user["tenant_id"],))
         return {"tenants": [tenant] if tenant else []}
     rows = get_db().query("SELECT id, name, slug, status, created_at FROM tenants ORDER BY created_at")
+    audit(user["tenant_id"], user["email"], "tenant.directory", detail={"count": len(rows)})
     return {"tenants": rows}
 
 
@@ -301,6 +302,8 @@ def create_tenant(payload: dict, request: Request) -> dict:
                (tenant_id, name, slug, "active", j({"setup_complete": False}), utcnow(), user["email"]))
     db.execute("INSERT INTO mode_state (tenant_id, mode, changed_at, changed_by) VALUES (?,?,?,?)",
                (tenant_id, "blue", utcnow(), user["email"]))
+    from .seed import load_content
+    load_content(tenant_id)
     audit(user["tenant_id"], user["email"], "tenant.create", target=tenant_id, detail={"slug": slug})
     return {"id": tenant_id, "slug": slug}
 

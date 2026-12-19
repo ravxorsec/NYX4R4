@@ -252,7 +252,12 @@ def test_system_and_capacity_counts_are_tenant_scoped(api, admin):
     cap = client.get("/api/capacity", headers={"X-Tenant-Id": other}).json()
     assert cap["events"] == 0, cap
     sysinfo = client.get("/api/system", headers={"X-Tenant-Id": other}).json()
-    assert sysinfo["plugins"] == 0, sysinfo
+    from nyx4r4.db import get_db
+    expected = get_db().one("SELECT count(*) c FROM rules WHERE tenant_id=?", (other,))["c"]
+    assert sysinfo["plugins"] == expected and expected >= 38, sysinfo
+    get_db().execute("DELETE FROM rules WHERE tenant_id=?", (other,))
+    assert client.get("/api/system", headers={"X-Tenant-Id": other}).json()["plugins"] == 0
+    assert api.get("/system").json()["plugins"] >= 38
 
 
 def test_case_and_agent_fields_with_odd_types_do_not_cause_500(api, admin):
@@ -453,7 +458,18 @@ def test_heartbeat_reports_isolation_state(api, admin):
     assert r.status_code == 200, r.text
     agent = r.json()
     asset = [a for a in api.get("/assets").json()["assets"] if a["hostname"] == "iso-host-1"][0]
-    assert api.patch("/assets/" + asset["id"], {"tags": ["isolated"]}).status_code == 200
+    assert api.patch("/assets/" + asset["id"], {"tags": ["isolated"]}).status_code == 403
+    from conftest import ingest, make_key, make_user, login_user
+    ingest(api, make_key(api), [{"event_type": "process_start",
+                              "data": {"hostname": "iso-host-1", "process": "mimikatz.exe"}}])
+    alert = next(a for a in api.get("/alerts").json()["alerts"] if a["rule_key"] == "nyx-1003")
+    run = api.post("/playbooks/pb-malware-containment/run", {"alert_id": alert["id"], "dry_run": False}).json()
+    assert run["status"] == "awaiting_approval"
+    approver = make_user(api, email="review-iso@example.test", role="responder")
+    session = login_user(client, approver["email"], approver["temp"])
+    approval = client.post("/api/runs/" + run["run_id"] + "/approve", json={"approved": True},
+                           headers={"X-CSRF-Token": session["csrf"]})
+    assert approval.status_code == 200, approval.text
     r = client.post("/api/agents/heartbeat", json={"agent_id": agent["agent_id"]},
                     headers={"X-API-Key": agent["token"]})
     assert r.status_code == 200, r.text
