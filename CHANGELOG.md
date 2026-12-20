@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore target details and warnings when a playbook pauses for another approval.
+
 - Enforce explicit review steps and align dry-run approval previews. SOAR messages and endpoint requests now return request-only receipts. Check integrations that read notified, queued or chain_of_custody.
 - Separate HTTP methods in the internal route schema for canary and decoy handlers.
 
