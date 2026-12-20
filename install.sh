@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAVXOR NYXARA installer v1.5.0 (single node, Linux).
+# RAVXOR NYXARA installer v1.5.1 (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
@@ -116,7 +116,7 @@ if [ "$QUIET" = 0 ]; then
  N  NN    Y     X X   A   A  R  R   A   A
  N   N    Y    X   X  A   A  R   R  A   A
 NYXARA by Eftekhar Alam Pranto
-v1.5.0
+v1.5.1
 LOGO
   printf '%s' "$RESET"
 fi
@@ -671,7 +671,7 @@ if [ "$INIT" = none ]; then
 else
   say "Service health check passed"
 fi
-echo "=== NYXARA by Eftekhar Alam Pranto | NYX4R4 1.5.0 ==="
+echo "=== NYXARA by Eftekhar Alam Pranto | NYX4R4 1.5.1 ==="
 echo "Profile: $DEPLOYMENT | Modules: $MODULES"
 if [ "$LOOPBACK" = 0 ]; then echo "Network: https://$LAN_IP:$PORT (verify firewall and certificate)"; fi
 echo "Console: $SCHEME://localhost:$PORT   Bind: $BIND_HOST"

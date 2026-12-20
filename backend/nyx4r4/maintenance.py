@@ -79,6 +79,8 @@ def run_maintenance(now: datetime | None = None, check_updates: bool = False) ->
     try:
         from .autoimport import import_drop_folder
         drop = import_drop_folder()
+        if drop.get("error"):
+            summary["artifacts_error"] = drop["error"]
         summary["artifacts_imported"] = drop.get("imported", 0)
         summary["artifacts_failed"] = drop.get("failed", 0)
     except Exception as exc:  # never break retention on one bad drop

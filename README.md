@@ -2,18 +2,24 @@
 
 NYXARA is a self-hosted SIEM and SOAR console for security teams evaluating their own logs on one Linux server. Start with a source you know, replay a detection, then follow a matching event through risk scoring, case assignment and a response preview.
 
-[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) · [1.5.0 downloads](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.0) · [Console tour](https://ravxorsec.github.io/NYX4R4/#tour) · [Feature evidence](docs/CLAIM_VERIFICATION.md) · [Apache-2.0](LICENSE)
+[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) · [1.5.1 downloads](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.1) · [Console tour](https://ravxorsec.github.io/NYX4R4/#tour) · [Feature evidence](docs/CLAIM_VERIFICATION.md) · [Apache-2.0](LICENSE)
 
 ![Synthetic alert opened in the console with its contributing risk factors](docs/assets/triage.png)
 
 *Training workspace with synthetic events. Check the linked records before acting on a high score.*
+
+## What to check during a shift
+
+The **SOC shift handover** groups arrivals by source and event type. Use it to find timestamps more than an hour from arrival, hosts without recent events, overdue cases and response runs still waiting for approval. It lists expiring indicators and missing framework evidence without including employee identifiers in exposure totals.
+
+[Requirements and evidence](docs/MASTER_CHECKLIST.md) · [Verification report](docs/FINAL_VERIFICATION_REPORT.md) · [Operator hub](docs/README.md)
 
 ## Quick start on Linux
 
 Use a private evaluation host. The minimum profile targets 4 CPU cores, 8 GB of RAM and 50 GB of disk. Check disk use against your own retention period with the [storage calculator](https://ravxorsec.github.io/NYX4R4/#planner).
 
 ```bash
-git clone --branch v1.5.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+git clone --branch v1.5.1 --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
 ./install.sh --check --training --loopback --no-ai
 sudo ./install.sh --training --loopback --no-ai
@@ -21,7 +27,7 @@ sudo ./install.sh --training --loopback --no-ai
 
 1. Review the installer before running it as root. The last command binds the console to loopback and disables AI assistance.
 2. On the server, open **https://127.0.0.1:9999**. Compare the certificate fingerprint with the installer summary. Sign in as `admin@nyx4r4.local` using the one-time password in the file named there. Change it and enroll a TOTP authenticator.
-3. Open **Detection studio** to review the bundled replay results. Then [send test events](docs/SETUP-GUIDE.md) or [configure a syslog sender](docs/syslog.md). Check the event source and timestamp before investigating an alert.
+3. Open **Detection studio** to review the bundled replay results. Then [review the training workflow](docs/README.md) or [configure a syslog sender](docs/syslog.md). Check the event source and timestamp before investigating an alert.
 
 For a network deployment, restrict inbound access first. The Linux installer defaults to TLS on all IPv4 interfaces in Deployment. Training starts on loopback. [Choose modules and verify agent signatures](docs/installation.md#deployment-choices) before deploying.
 
@@ -33,7 +39,7 @@ For a restricted network, use the [offline installation instructions](docs/insta
 
 - **Endpoint and API.** Use scoped ingest keys or enroll the Python agent with a single-use token. The agent reports heartbeats, process, authentication, file and network observations where the host permits. It buffers events locally for retries. Generated shell and PowerShell installers support static or changing addresses.
 - **Network devices.** Map UDP or TCP syslog senders to tenants on a trusted network. Inspect raw events, normalized fields, asset and identity context, and drop counters. For industrial devices, forward copied sensor records and keep assets in monitor-only scope.
-- **Artifact import.** Choose from [21 parser profiles](docs/tool-integrations.md) for captured output, including Zeek, Suricata, host IDS alerts, MISP, YARA and sandbox reports. Check the detected format or select one explicitly. A scheduled importer also reads the drop folder. The importer never launches the source tools.
+- **Artifact import.** Choose from [21 parser profiles](docs/tool-integrations.md) for captured output, including Zeek, Suricata, host IDS alerts, MISP, YARA and sandbox reports. Check the detected format or select one explicitly. Single-tenant installations can use the scheduled drop folder. On shared servers, submit artifacts through the scoped API. The importer never launches the source tools.
 - **Business systems.** Forward payment or ERP events to the integration webhook. Inventory records and provider settings alone do not collect transactions.
 
 ### Detect and investigate
@@ -60,7 +66,7 @@ The console tracks declared AI assets, registered servers and recorded tool call
 
 An optional Ollama-compatible model can assist with alert explanations, case summaries, hunts and rule or playbook drafts. Core detection runs without a model. Detect mode records recommendations. Protect can open a case and propose containment for review. Model text cannot execute a playbook.
 
-The behavior checks use sensor summaries such as process ancestry, API order, binary entropy, sandbox verdicts, payment requests and login timing. The [18 synthetic observations](backend/nyx4r4/behavior.py) test those conditions. They cannot establish AI authorship or estimate detection rates on new malware.
+The behavior checks use sensor summaries such as process ancestry, API order, binary entropy, sandbox verdicts, payment requests and login timing. The [26 synthetic observations](backend/nyx4r4/behavior.py) test those conditions. They cannot establish AI authorship or estimate detection rates on new malware.
 
 ## Architecture and operations
 
@@ -76,7 +82,7 @@ One FastAPI service runs the console and API against SQLite. The original reposi
 
 This is a **single-node evaluation release**. SQLite, in-memory correlation windows and bounded buffers limit scale and recovery. Test bursts, disk pressure and restart behavior with a representative workload. No high-availability or sustained EPS guarantee is published.
 
-A local block does not reconfigure a firewall. Marking an identity disabled does not change a directory account. The SOAR steps for notification, file quarantine and artifact collection record requests only. Verify delivery or endpoint changes separately. The 1.4.0 release can return misleading success flags for those steps. [Audit notes](docs/FINAL_AUDIT_NOTES.md) explain the correction included in 1.5.0. Use TLS with agent bearer credentials. Rotating client certificates are unavailable. Review [transport options](docs/pqc.md) before enabling a hybrid TLS profile.
+A local block does not reconfigure a firewall. Marking an identity disabled does not change a directory account. The SOAR steps for notification, file quarantine and artifact collection record requests only. Verify delivery or endpoint changes separately. The 1.4.0 release can return misleading success flags for those steps. [Audit notes](docs/FINAL_AUDIT_NOTES.md) explain the correction included in 1.5.1. Use TLS with agent bearer credentials. Rotating client certificates are unavailable. Review [transport options](docs/pqc.md) before enabling a hybrid TLS profile.
 
 Compliance mappings help organize evidence. They provide no certification. Read the [security review](docs/SECURITY_REVIEW.md) and [deployment assessment](docs/production-review.md) before connecting sensitive data.
 

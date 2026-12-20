@@ -1,4 +1,4 @@
-# Verification matrix · 1.5.0
+# Verification matrix · 1.5.1
 
 See [release checks](FINAL_RECHECK_REPORT.md) for the current test scope. Earlier measurements below retain their original scope.
 

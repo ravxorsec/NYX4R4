@@ -39,7 +39,7 @@ What the installer does and explains before it starts:
 8. Installs and starts the `nyx4r4` service with systemd, OpenRC, runit, or SysV; waits for `/healthz`; and prints the URL and one-time password file path.
 9. Interactive setup recommends a local model from CPU, RAM and free disk. Select low, medium or high with --ai-tier. NYX4R4_LLM_MODEL overrides the model. Missing resources or a failed pull leave deterministic analysis available. Use --no-ai or --offline to skip provisioning.
 10. Schedules a daily backup at 02:30 (systemd timer, or `/etc/cron.d/nyx4r4-backup` when cron exists). Old archives are pruned to `NYX4R4_BACKUP_KEEP` (default 14).
-11. Creates the artifact drop folder `${DATA_DIR}/import`. Any supported export copied there is auto-detected and imported by the scheduler.
+11. Creates the artifact drop folder `${DATA_DIR}/import`. On a single-tenant instance, a supported regular file copied there is auto-detected and imported by the scheduler.
 12. With `--mcp`, saves a read-only MCP key under `/root`.
 
 ### Distribution matrix

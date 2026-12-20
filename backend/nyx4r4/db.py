@@ -230,6 +230,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
   detail_json TEXT NOT NULL DEFAULT '{}', prev_hash TEXT NOT NULL, hash TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_ioc_value ON indicators(tenant_id,value,expires_at);
+CREATE INDEX IF NOT EXISTS idx_ioc_folded ON indicators(tenant_id,ioc_type,lower(rtrim(value,'.')),expires_at);
 CREATE INDEX IF NOT EXISTS idx_audit_target ON audit_events(tenant_id,target,id);
 CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_events(tenant_id,actor,action,id DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_tenant ON audit_events(tenant_id, id DESC);

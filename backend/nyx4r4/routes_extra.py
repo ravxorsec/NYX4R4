@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 
+from .reports import _csv_safe
 from . import ai_automation, ai_runtime, autoimport, backups
 from .auth import capabilities_for, require, resolve_session
 from .config import settings
@@ -25,13 +26,6 @@ router = APIRouter(prefix="/api", tags=["operations"])
 
 BACKUP_NAME = re.compile(r"^nyx4r4-backup-\d{8}T\d{6}Z\.zip$")
 IOC_TYPES = {"ip", "domain", "url", "sha256", "md5", "email", "filename"}
-
-
-def _csv_safe(value: Any) -> Any:
-    """Stop spreadsheet formula injection (cells that start with = + - @)."""
-    if isinstance(value, str) and value and value[0] in "=+-@\t\r":
-        return "'" + value
-    return value
 
 
 def _csv_row(writer: Any, values: list[Any]) -> None:

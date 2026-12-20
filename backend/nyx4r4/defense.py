@@ -1411,7 +1411,8 @@ def _matching_indicators(tenant_id: str, values: list[str]) -> list[dict[str, An
             continue
         rows = db.query(
             "SELECT id, ioc_type, value, source, tags_json, confidence FROM indicators"
-            " WHERE tenant_id=? AND lower(value)=? AND (tags_json LIKE '%breach%' OR tags_json LIKE '%darkweb%'"
+            " WHERE tenant_id=? AND lower(value)=? AND (expires_at IS NULL OR julianday(expires_at)>julianday('now'))"
+            " AND (tags_json LIKE '%breach%' OR tags_json LIKE '%darkweb%'"
             " OR tags_json LIKE '%osint%' OR tags_json LIKE '%leak%' OR source LIKE '%hibp%'"
             " OR source LIKE '%dehashed%' OR source LIKE '%leakcheck%' OR source LIKE '%intelx%')",
             (tenant_id, clean))

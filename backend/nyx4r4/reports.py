@@ -46,6 +46,68 @@ def _table(rows: list[dict[str, Any]], columns: list[str]) -> str:
     return "\n".join(out) + "\n"
 
 
+def shift_rows(tenant_id: str) -> dict[str, list[dict[str, Any]]]:
+    """Summarize retained evidence without including paths, prompts or subjects."""
+    db = get_db()
+    from .compliance import summary_by_framework
+    from .watch import read
+
+    summaries = summary_by_framework(tenant_id)["frameworks"]
+    enabled = read(tenant_id, "monitoring", {}).get("frameworks")
+    controls = [dict(row, gaps=row["controls"] - row["supported"]) for row in summaries
+                if enabled is None or row["framework"] in enabled]
+    return {
+        "Source activity by arrival (24h)": db.query(
+            "SELECT source,event_type,count(*) events,count(DISTINCT asset_id) assets,"
+            "sum(julianday(ts) IS NULL) invalid_time,"
+            "sum(CASE WHEN abs(julianday(ts)-julianday(ingest_at))>1.0/24 THEN 1 ELSE 0 END) skew_over_1h,"
+            "max(ingest_at) last_arrival FROM events WHERE tenant_id=? AND "
+            "ingest_at>=strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 day') "
+            "GROUP BY source,event_type ORDER BY events DESC,source,event_type LIMIT 100", (tenant_id,)),
+        "Open alerts by detector": db.query(
+            "SELECT rule_key,count(*) alerts,sum(count) observations,max(risk_score) peak_risk,"
+            "sum(coalesce(assignee,'')='') unassigned FROM alerts WHERE tenant_id=? "
+            "AND status IN ('new','triaged','investigating') GROUP BY rule_key "
+            "ORDER BY peak_risk DESC,rule_key LIMIT 100", (tenant_id,)),
+        "Case deadlines": db.query(
+            "SELECT case_no,sla_due,CASE WHEN julianday(sla_due)<julianday('now') THEN 'overdue' "
+            "WHEN julianday(sla_due) IS NULL THEN 'unset' ELSE 'scheduled' END deadline,"
+            "(SELECT count(*) FROM tasks WHERE incident_id=i.id AND tenant_id=i.tenant_id "
+            "AND status NOT IN ('done','closed','completed')) outstanding_tasks FROM incidents i "
+            "WHERE tenant_id=? AND status NOT IN ('resolved','closed') "
+            "ORDER BY julianday(sla_due) IS NULL,julianday(sla_due),case_no LIMIT 100", (tenant_id,)),
+        "Response backlog": db.query(
+            "SELECT playbook_key,status,dry_run,count(*) runs,min(started_at) oldest FROM runs "
+            "WHERE tenant_id=? AND status IN ('awaiting_approval','failed') "
+            "GROUP BY playbook_key,status,dry_run ORDER BY oldest LIMIT 100", (tenant_id,)),
+        "AI decision totals": db.query(
+            "SELECT verdict,count(*) calls,sum(flagged) flagged,max(risk) peak_risk FROM ai_calls "
+            "WHERE tenant_id=? GROUP BY verdict ORDER BY calls DESC LIMIT 100", (tenant_id,)),
+        "MCP tool outcomes": db.query(
+            "SELECT target tool,outcome,count(*) calls,max(ts) last_call FROM audit_events "
+            "WHERE tenant_id=? AND action='mcp.tool.call' GROUP BY target,outcome ORDER BY calls DESC LIMIT 100",
+            (tenant_id,)),
+        "Agent health by version": db.query(
+            "SELECT version,health,count(*) agents,min(last_seen) oldest_contact FROM agent_health "
+            "WHERE tenant_id=? GROUP BY version,health ORDER BY health,version LIMIT 100", (tenant_id,)),
+        "Assets without recent telemetry": db.query(
+            "SELECT site,asset_type,criticality,count(*) assets FROM assets a WHERE tenant_id=? "
+            "AND NOT EXISTS (SELECT 1 FROM events e WHERE e.tenant_id=a.tenant_id AND e.asset_id=a.id "
+            "AND e.ingest_at>=strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 day')) "
+            "GROUP BY site,asset_type,criticality ORDER BY assets DESC LIMIT 100", (tenant_id,)),
+        "Indicator expiry": db.query(
+            "SELECT ioc_type,count(*) total,sum(expires_at IS NULL) no_expiry,"
+            "sum(CASE WHEN julianday(expires_at)<=julianday('now') THEN 1 ELSE 0 END) expired,"
+            "sum(CASE WHEN julianday(expires_at)>julianday('now') AND "
+            "julianday(expires_at)<=julianday('now','+7 days') THEN 1 ELSE 0 END) due_in_week "
+            "FROM indicators WHERE tenant_id=? GROUP BY ioc_type ORDER BY ioc_type", (tenant_id,)),
+        "Exposure reviews by kind": db.query(
+            "SELECT kind,count(*) reviews,max(risk_score) peak_risk,max(created_at) last_review "
+            "FROM exposure_reports WHERE tenant_id=? GROUP BY kind ORDER BY peak_risk DESC LIMIT 100", (tenant_id,)),
+        "Selected framework evidence": controls,
+    }
+
+
 def build(tenant_id: str, kind: str) -> dict[str, Any]:
     db = get_db()
     tenant = db.one("SELECT * FROM tenants WHERE id=?", (tenant_id,)) or {"name": "unknown"}
@@ -57,7 +119,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
         " FROM alerts WHERE tenant_id=? ORDER BY last_seen DESC LIMIT 50", (tenant_id,))
     incidents = db.query(
         "SELECT case_no, title, severity, status, assignee, created_at, sla_due FROM incidents"
-        " WHERE tenant_id=? ORDER BY created_at DESC LIMIT 50", (tenant_id,))
+        " WHERE tenant_id=? AND status NOT IN ('closed','resolved') ORDER BY created_at DESC LIMIT 50", (tenant_id,))
     counts = db.required("SELECT COUNT(*) c FROM events WHERE tenant_id=?", (tenant_id,)) or {"c": 0}
 
     if kind in ("posture", "incident", "compliance", "audit", "executive", "soc_shift", "host_onboarding", "network"):
@@ -86,6 +148,15 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
         sections.append(("Risk posture", (
             f"Mean risk of open alerts: **{risks['avg_risk']:.1f}/100** across {risks['c']} open alerts.\n")))
 
+    extra: dict[str, list[dict[str, Any]]] = {}
+    if kind == "soc_shift":
+        extra = shift_rows(tenant_id)
+        sections.append(("Reading the handover", "Activity uses the last 24 hours of arrivals. Other totals use retained data. "
+                         "Grouped tables show up to 100 rows. Missing telemetry may reflect retention or collection gaps. "
+                         "Framework gaps refer to evidence only."))
+        for label, records in extra.items():
+            sections.append((label, _table(records, list(records[0]) if records else [])))
+
     if kind == "host_onboarding":
         rows = db.query(
             "SELECT title, fmt, created_by, created_at FROM reports WHERE tenant_id=? AND kind='host_onboarding'"
@@ -104,12 +175,13 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
             " ORDER BY id DESC LIMIT 100", (tenant_id,))
         simple = [{"ts": f["ts"], "source": f["source"], "event_type": f["event_type"],
                    "severity": f["severity"]} for f in flows]
+        extra["flows"] = simple
         sections.append(("Recent network telemetry", _table(simple, ["ts", "source", "event_type", "severity"])))
         hits = db.query(
             "SELECT ts, raw_json FROM events WHERE tenant_id=? AND event_type='honeypot_hit'"
             " ORDER BY id DESC LIMIT 50", (tenant_id,))
-        sections.append(("Honeypot interactions", _table(
-            [{"ts": h["ts"], "path": unj(h["raw_json"], {}).get("path", "")} for h in hits], ["ts", "path"])))
+        extra["decoy_hits"] = [{"ts": h["ts"], "path": unj(h["raw_json"], {}).get("path", "")} for h in hits]
+        sections.append(("Honeypot interactions", _table(extra["decoy_hits"], ["ts", "path"])))
 
     if kind == "purple_coverage":
         from .purple import coverage
@@ -120,6 +192,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
             f"Covered: **{cov['summary']['covered']}**, partial: **{cov['summary']['partial']}**, "
             f"gap: **{cov['summary']['gap']}** of {cov['summary']['total']} mapped techniques. "
             "Coverage means a published rule maps to the technique; it is not proof of detection.\n")))
+        extra["techniques"] = rows
         sections.append(("Technique detail", _table(rows, ["technique", "name", "status", "rules"])))
 
     if kind == "ai_security":
@@ -129,6 +202,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
             "SELECT agent_name, model, tool, mcp_server, verdict, risk, created_at FROM ai_calls"
             " WHERE tenant_id=? ORDER BY created_at DESC LIMIT 50", (tenant_id,))
         shadow = db.required("SELECT COUNT(*) c FROM ai_assets WHERE tenant_id=? AND status='shadow'", (tenant_id,))
+        extra.update(ai_assets=assets, ai_calls=calls)
         sections.append(("AI-BOM", _table(assets, ["kind", "name", "provider", "model", "owner", "status"])))
         sections.append(("Agent calls", _table(calls, ["agent_name", "model", "tool", "verdict", "risk", "created_at"])))
         sections.append(("Shadow AI", f"Shadow AI assets recorded: **{shadow['c']}**.\n"))
@@ -136,6 +210,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
     if kind == "compliance":
         from .compliance import control_summary
         summary = control_summary(tenant_id)
+        extra["controls"] = summary
         sections.append(("Control evidence", (
             "Mappings below are informational evidence aids, not certifications.\n\n"
             + _table(summary, ["framework", "control", "evidence", "status"]))))
@@ -159,7 +234,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
               "retention, and configuration. No certification is implied."]
     markdown = "\n".join(lines)
     return {"kind": kind, "title": DEFAULT_TITLES.get(kind, kind), "markdown": markdown,
-            "sections": [s[0] for s in sections], "rows": {"alerts": alerts, "incidents": incidents}}
+            "sections": [s[0] for s in sections], "rows": {"alerts": alerts, "incidents": incidents, **extra}}
 
 
 def md_to_html(md: str, title: str) -> str:
@@ -205,7 +280,7 @@ hr{{border:0;border-top:1px solid #1e2a38;margin:24px 0}}code{{color:#b18cff}}</
 
 
 def _csv_safe(value: Any) -> Any:
-    if isinstance(value, str) and value and value[0] in "=+-@\t\r":
+    if isinstance(value, str) and value and (value[0] in "\t\r\n" or value.lstrip().startswith(("=", "+", "-", "@"))):
         return "'" + value
     return value
 

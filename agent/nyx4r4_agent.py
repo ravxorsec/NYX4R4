@@ -40,7 +40,7 @@ import urllib.request
 import urllib.parse
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 STATE_DIR = Path(os.environ.get("NYX4R4_AGENT_STATE", "~/.nyx4r4-agent")).expanduser()
 STATE_FILE = STATE_DIR / "state.json"
 BUFFER_FILE = STATE_DIR / "buffer.jsonl"
@@ -459,14 +459,17 @@ class Agent:
                         continue
                     data = f.read(65536)
                 key = "dlp:" + name
-                fingerprint = (info.st_mtime_ns, info.st_size)
+                fingerprint = (info.st_mtime_ns, info.st_size, hashlib.sha256(data).hexdigest())
                 if self.seen.get(key) == list(fingerprint):
                     continue
                 self.seen[key] = list(fingerprint)
                 patterns = {"private_key": rb"-----BEGIN [A-Z ]*PRIVATE KEY-----",
                             "credential": rb"(?i)\b(password|api_key|secret)\s*[:=]\s*\S+",
-                            "email": rb"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}"}
-                findings = [label for label, regex in patterns.items() if re.search(regex, data)]
+                            "email": rb"[\w.+-]{1,64}@[\w.-]{1,253}\.[A-Za-z]{2,63}"}
+                sample = data
+                if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+                    sample = data.decode("utf-16", errors="replace").encode("utf-8")
+                findings = [label for label, regex in patterns.items() if re.search(regex, sample)]
                 results.append(self._event("dlp_observation", {"path": name, "size": info.st_size,
                                            "sample_bytes": len(data), "findings": findings}))
             except (OSError, RuntimeError):

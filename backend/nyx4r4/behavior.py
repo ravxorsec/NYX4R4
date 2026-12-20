@@ -22,6 +22,13 @@ def _text(value: Any) -> str:
     return value[:120].lower() if isinstance(value, str) else ""
 
 
+def _image(value: Any) -> str:
+    # Take the basename before applying a length bound. Never match a prefix.
+    if not isinstance(value, str) or len(value) > 32768:
+        return ""
+    return value.strip().strip('"').replace(chr(92), "/").rsplit("/", 1)[-1].lower().removesuffix(".exe")
+
+
 def signals(kind: str, data: dict) -> list[str]:
     reasons = []
     if kind in (
@@ -30,18 +37,14 @@ def signals(kind: str, data: dict) -> list[str]:
         "binary_observation",
         "sandbox_report",
     ):
-        parent = (
-            _text(data.get("parent_process"))
-            .replace(chr(92), "/")
-            .split("/")[-1]
-            .removesuffix(".exe")
-        )
-        child = (
-            _text(data.get("process"))
-            .replace(chr(92), "/")
-            .split("/")[-1]
-            .removesuffix(".exe")
-        )
+        proc = data.get("process")
+        nested = proc if isinstance(proc, dict) else {}
+        ancestor = nested.get("parent")
+        parent = _image(data.get("parent_process") or data.get("ParentImage")
+                        or data.get("process.parent.name") or data.get("parent")
+                        or (ancestor.get("name") if isinstance(ancestor, dict) else None))
+        child = _image(nested.get("name") or data.get("process.name") or data.get("Image")
+                       or data.get("image") or proc)
         if parent in ("winword", "excel", "outlook") and child in (
             "powershell",
             "pwsh",
@@ -107,6 +110,7 @@ def signals(kind: str, data: dict) -> list[str]:
             "binary_observation",
             "script_observation",
             "email_observation",
+            "email_threat",
             "sandbox_report",
             "process_start",
         )
@@ -160,14 +164,23 @@ CASES: list[tuple[str, dict, bool]] = [
     ("session_observation", {"intervals_ms": [100] * 9, "failed_accounts": 1}, False),
     ("session_observation", {"headless": True, "challenge_retries": 6}, True),
     ("session_observation", {"headless": True}, False),
+    ('process_start',dict(Image="pwsh.exe",ParentImage="excel.exe"),True),
+    ('process_start',{"process":{"parent":{"name":"OUTLOOK.EXE"},"name":"CMD.EXE"}},True),
+    ('process_start',dict(parent_process="excel.exe",process="a/"*70+"pwsh.exe"),True),
+    ('process_start',dict(parent_process="excel.exe",process="a"*115+"/pwsh-helper"),False),
+    ('process_start',dict(parent_process="excel.exe",process="pwsh-helper.exe"),False),
+    ('email_threat',dict(novel_behavior=True),True),
+    ('email_threat',dict(novel_behavior=False),False),
+    ('process_start',dict(Image="print.exe",ParentImage="excel.exe"),False),
 ]
 
 
 def evaluate() -> dict:
     counts = Counter(
-        ("t" if bool(signals(kind, data)) == label else "f")
-        + ("p" if signals(kind, data) else "n")
+        ("t" if hit == label else "f")
+        + ("p" if hit else "n")
         for kind, data, label in CASES
+        for hit in [bool(signals(kind, data))]
     )
     tp = counts["tp"]
     return {k: counts[k] for k in ("tp", "fp", "tn", "fn")} | {

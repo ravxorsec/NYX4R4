@@ -25,7 +25,7 @@ The original baseline was 89e3423. See [branch corrections](FINAL_AUDIT_NOTES.md
 | 38 bundled rules, replay, thresholds, sequences and rule tests | R, W, detection-guide | Verified working | test_quality.py exercises bundled YAML. detection.py implements a Sigma subset. Synthetic scores apply to fixture inputs |
 | Risk factors, grouping, suppressions and source health | R, W, fusion | Verified working | risk.py, pipeline.py, test_polish.py, test_quality.py. Confidence is a rule input, not measured field precision |
 | Six account and host behavior checks | R, W, manual §39 | Verified working | ueba.py, test_features.py. Requires relevant history and identifiers |
-| Process, script, entropy, API order, sandbox, mail and session observations | R, W, FEATURE_VERIFICATION | Verified working | behavior.py and test_polish.py use nine positive and nine negative observations |
+| Process, script, entropy, API order, sandbox, mail and session observations | R, W, FEATURE_VERIFICATION | Verified working | behavior.py and test_polish.py use thirteen positive and thirteen negative observations |
 | Malware sandbox execution, deepfake classification and AI authorship | W, FEATURE_VERIFICATION | Not present | Signals depend on supplied fields. The console evaluates inert examples |
 | Structured hunts, saved searches and asset or identity pivots | R, W, manual §§15–17 | Verified working | routes_ops.py, pipeline.py, test_security_audit.py. Queries use local data |
 | Ownership, case tasks, timeline, evidence references and hashes | R, W, runbooks/incident-response | Verified working | test_console_workflows.py, test_polish.py, test_admin_integrity.py |

@@ -1,10 +1,10 @@
 key: nyx-1013
-name: Successful login after repeated failures
+name: Successful login after a failed attempt
 level: high
 confidence: 0.8
 status: published
 description: >-
-  A sequence: several failed logins for one account, then a success inside five
+  A sequence: one failed login for one account, then a success inside five
   minutes. This is the classic sign of a guessed or sprayed credential.
 logsource:
   category: authentication

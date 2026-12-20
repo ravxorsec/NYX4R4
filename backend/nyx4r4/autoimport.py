@@ -5,7 +5,11 @@ drop folder. Every import is parse-only: NYXARA never runs the source tool.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import stat
+import uuid
 from datetime import datetime, timezone
 from typing import Any
 
@@ -242,6 +246,7 @@ def import_artifact_content(tenant_id: str, tool: str | None, content: str, targ
         queue_release()
     alert_ids = sorted({aid for r in results for aid in r.get("alerts", []) if aid})
     return {
+        "content_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
         "tool": resolved,
         "detected_tool": detected,
         "confidence": confidence,
@@ -260,28 +265,38 @@ def import_drop_folder(tenant_id: str | None = None) -> dict[str, Any]:
     done = drop / "done"
     failed = drop / "failed"
     summary: dict[str, Any] = {"imported": 0, "failed": 0, "files": []}
+    if any(p.is_symlink() for p in (drop, done, failed)):
+        return {**summary, "error": "Use local import and archive directories without symlinks"}
     candidates = sorted(p for p in drop.iterdir()
-                        if p.is_file() and not p.name.startswith(".") and p.suffix.lower() not in (".tmp", ".part"))
+                        if not p.is_symlink() and p.is_file() and not p.name.startswith(".") and p.suffix.lower() not in (".tmp", ".part"))
     if not candidates:
         return summary
     db = get_db()
     if tenant_id is None:
-        row = db.one("SELECT id FROM tenants WHERE status='active' ORDER BY created_at LIMIT 1")
-        if not row:
-            summary["error"] = "no active tenant"
-            return summary
-        tenant_id = row["id"]
+        tenants = db.query("SELECT id,status FROM tenants LIMIT 2")
+        if len(tenants) != 1:
+            return {**summary, "error": "Shared drop disabled. Import through a tenant-scoped API key."}
+        tenant_id = tenants[0]["id"]
+    if not db.one("SELECT id FROM tenants WHERE id=? AND status='active'", (tenant_id,)):
+        return {**summary, "error": "no active tenant"}
     for path in candidates:
         name = path.name
         try:
-            if path.stat().st_size > MAX_TEXT:
+            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+            with os.fdopen(os.open(path, flags), "rb") as stream:
+                info = os.fstat(stream.fileno())
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                    raise ValueError("import requires a regular unlinked file")
+                raw = stream.read(MAX_TEXT + 1)
+            if len(raw) > MAX_TEXT:
                 raise ValueError("file exceeds the 2 MB import limit")
-            content = path.read_text(encoding="utf-8", errors="replace")
+            content = raw.decode("utf-8-sig", errors="replace")
             result = import_artifact_content(tenant_id, "auto", content, None,
                                              actor="drop", source_prefix="artifact")
-            done.mkdir(exist_ok=True)
+            result["file_sha256"] = hashlib.sha256(raw).hexdigest()
+            done.mkdir(mode=0o700, exist_ok=True)
             stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-            dest = done / f"{stamp}-{name}"
+            dest = done / f"{stamp}-{uuid.uuid4().hex}-{name}"
             path.replace(dest)
             dest.with_suffix(dest.suffix + ".result.json").write_text(
                 json.dumps({"file": name, **result}, indent=2))
@@ -292,13 +307,14 @@ def import_drop_folder(tenant_id: str | None = None) -> dict[str, Any]:
             summary["files"].append({"file": name, "tool": result["tool"], "ingested": result["ingested"],
                                      "alert_ids": result["alert_ids"]})
         except Exception as exc:  # keep going with other files
-            failed.mkdir(exist_ok=True)
+            failed.mkdir(mode=0o700, exist_ok=True)
             try:
                 dest = failed / name
-                if dest.exists():
-                    dest.unlink()
+                if dest.exists() or dest.is_symlink():
+                    dest = failed / f"{uuid.uuid4().hex}-{name}"
                 path.replace(dest)
-                dest.with_suffix(dest.suffix + ".error.txt").write_text(str(exc) + "\n")
+                with dest.with_suffix(dest.suffix + ".error.txt").open("x", encoding="utf-8") as error_file:
+                    error_file.write(str(exc) + "\n")
             except OSError:
                 pass
             audit(tenant_id, "drop", "artifact.drop.failed", target=name,
