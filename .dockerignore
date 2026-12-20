@@ -4,6 +4,10 @@
 **/__pycache__
 **/*.pyc
 data
+**/data
+**/backups
+**/.nyx4r4-agent*
+**/*.sqlite*
 dist
 .env
 **/.env

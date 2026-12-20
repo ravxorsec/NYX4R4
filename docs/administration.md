@@ -22,6 +22,7 @@
 | `NYX4R4_RETENTION_DAYS` | `90` | Default retention shown in onboarding |
 | `NYX4R4_INGEST_QUEUE_LIMIT` | `10000` | Concurrent ingest slots before 429 |
 | `NYX4R4_LOGIN_RATE_LIMIT` | `10` | Login attempts per 5 minutes per IP |
+| `NYX4R4_DEPLOYMENT` | `in-house` | Only `training` permits synthetic seeding. Use a separate data directory. |
 | `NYX4R4_DEMO_MODE` | `0` | Training only. Allow `/api/demo/seed` and `seed-demo` |
 | NYX4R4_AI_DISABLED | 0 | Set to 1 and restart to disable AI assistance |
 | `NYX4R4_SCHEDULER` | on in `serve` | Set `0` to disable the maintenance thread |
