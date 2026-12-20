@@ -360,7 +360,7 @@
 
   N.views.aia = { title: 'AI automation', async render(root) {
     root.innerHTML = N.pageHead('AI automation',
-      'Review proposed responses to alerts and open cases for investigation. Containment requires an approved playbook.') +
+      'Review proposed responses to alerts and open cases for investigation. Connected deployments require at least 80% rule confidence for automatic cases. Containment proposals require review.') +
       '<div class="card"><span class="muted">Loading AI automation…</span></div>';
     let data;
     try { data = await api('/ai/automation'); }
@@ -379,10 +379,10 @@
     }).join('');
     const endpointOk = data.local_endpoint ? 'local loopback' : 'remote endpoint';
     root.innerHTML = N.pageHead('AI automation',
-      'Review proposed responses to alerts and open cases for investigation. Containment requires an approved playbook.') + `
+      'Review proposed responses to alerts and open cases for investigation. Connected deployments require at least 80% rule confidence for automatic cases. Containment proposals require review.') + `
       <div class="grid cols-4">
         <div class="card kpi"><div class="label">Decisions</div><div class="value">${st.total || 0}</div><div class="sub">all time</div></div>
-        <div class="card kpi"><div class="label">Contained</div><div class="value">${st.contained || 0}</div><div class="sub">blocked or isolated</div></div>
+        <div class="card kpi"><div class="label">Review required</div><div class="value">${st.review_required || 0}</div><div class="sub">proposed actions</div></div>
         <div class="card kpi"><div class="label">Detected</div><div class="value">${st.detected || 0}</div><div class="sub">detect mode</div></div>
         <div class="card kpi"><div class="label">Skipped</div><div class="value">${st.skipped || 0}</div><div class="sub">local-only guard</div></div>
       </div>
@@ -397,7 +397,7 @@
         </div>
         <div class="grid cols-2" style="margin-top:8px">
           <div>
-            <div class="small muted"><strong>Proposals in protect mode</strong></div>
+            <div class="small muted"><strong>Proposed actions only</strong></div>
             ${check('aia-ips', 'Block source IPs', cfg.block_ips)}
             ${check('aia-domains', 'Block domains', cfg.block_domains)}
             ${check('aia-emails', 'Block email senders', cfg.block_emails)}
@@ -405,8 +405,8 @@
           </div>
           <div>
             <div class="small muted"><strong>Containment and safety</strong></div>
-            ${check('aia-hosts', 'Tag hosts as isolated in NYXARA', cfg.isolate_hosts)}
-            ${check('aia-users', 'Disable identities in NYXARA', cfg.disable_users)}
+            ${check('aia-hosts', 'Propose isolation tags', cfg.isolate_hosts)}
+            ${check('aia-users', 'Propose identity restrictions', cfg.disable_users)}
             ${check('aia-case', 'Open case', cfg.open_case)}
             ${check('aia-local', 'Require local AI endpoint (loopback)', cfg.local_only)}
             ${check('aia-model', 'Ask the configured model for a short review', cfg.use_model)}
@@ -446,7 +446,7 @@
     $('#aia-run').addEventListener('click', async () => {
       try {
         const r = await api('/ai/automation/run', { method: 'POST', body: {} });
-        N.toast(r.enabled === false ? (r.reason || 'Disabled') : `Evaluated ${r.evaluated}, contained ${r.contained}, detected ${r.detected}`, r.enabled === false ? 'warn' : 'ok');
+        N.toast(r.enabled === false ? (r.reason || 'Disabled') : `Evaluated ${r.evaluated}, detected ${r.detected}`, r.enabled === false ? 'warn' : 'ok');
         N.reload();
       } catch (e) { N.toast(e.message, 'bad'); }
     });

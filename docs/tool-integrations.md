@@ -5,9 +5,7 @@ from 21 tools and turns it into events. The normal pipeline then applies
 normalisation, asset and identity enrichment, detection rules, risk scoring,
 threat-intel matching, and the alert queue.
 
-Why parse-only: running a scanner, sandbox, or exploitation framework from a web
-console is an active capability. That needs the red-mode gates and written
-authorisation. Captured output is evidence. Parsing evidence is defensive.
+Import saved reports from authorised systems. The importer never launches the tools.
 
 Open **Artifact import** in the console and paste text or load a file (up to
 2 MB). The default **auto** mode detects the tool format from the content; you
@@ -282,8 +280,8 @@ Default detection is covered by tests for every supported tool format
   Meterpreter, stages, exploit/auxiliary/payload module names, handlers.
 - Extract: `exploit_attempt` events with the matched activity label, message,
   and IPs.
-- Value: `nyx-1022` raises a high alert. Match the time and target to a red
-  authorisation record; if none exists, treat the target as compromised.
+- Value: `nyx-1022` raises a high alert. Check the target and time against
+  authorised tests before escalating.
 - Limits: detection only. NYXARA has no Metasploit connector and cannot run
   modules. Import only logs from systems you own or are authorised to test.
 
@@ -374,8 +372,7 @@ Eicar-Test-Signature FOUND
   Onion, MISP, Any.run, Cuckoo, Velociraptor, OpenVAS, or Velociraptor APIs.
   You export, then import.
 - No tool is executed. No shell action exists.
-- Detection rules and parsers are defensive. Offensive capability stays behind
-  the red-mode gates and is not implemented.
+- Parsers process evidence only.
 - Imported events follow retention, enrichment, and tenant isolation like all
   other events.
 - The tests cover one example per parser format (`tests/test_tool_parsers.py`).
@@ -387,5 +384,5 @@ Eicar-Test-Signature FOUND
 - [detection-guide.md](detection-guide.md) — rule syntax and rule list
 - [mcp.md](mcp.md) — let AI agents import artifacts through MCP
 - [api.md](api.md) — request and response shapes
-- [red-team-safety.md](red-team-safety.md) — authorisation rules for offensive testing
+- [Detection validation](detection-validation.md)
 - [ai-security.md](ai-security.md) — optional local AI runtime

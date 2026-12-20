@@ -9,6 +9,8 @@ For upgrades and restores, see the [runbooks](runbooks/).
 
 ---
 
+Read [Deployment choices](installation.md#deployment-choices) before starting.
+
 ## 1. What you need
 
 | Item | Minimum | Notes |
@@ -17,7 +19,7 @@ For upgrades and restores, see the [runbooks](runbooks/).
 | CPU / RAM / Disk | 4 cores / 8 GB / 50 GB | Minimal profile. Standard: 8 / 16 GB / 200 GB |
 | Python | 3.11 or newer | Installed by the installer when missing |
 | Init system | systemd, OpenRC, runit, or SysV | The installer picks the right service file |
-| Port | 9999 (default) | Change with `--port`. The default bind is `127.0.0.1` |
+| Port | 9999 (default) | Change with `--port`. Training uses loopback. Deployment uses all IPv4 interfaces |
 | Network | Optional internet during install | Use `--offline <dir>` with a wheels folder for air-gapped hosts |
 
 No paid service is needed. Online installations check GitHub weekly. To disable scheduled checks set
@@ -58,7 +60,7 @@ Useful options:
 | `--no-tls` | No self-signed certificate. Use only on loopback or behind a TLS proxy |
 | `--skip-deps` | Do not install OS packages |
 | `--offline <dir>` | Install Python packages from `<dir>/wheels` with no network |
-| `--mcp` | Also create a read+write MCP token for AI agents |
+| `--mcp` | Save a read-only MCP credential under `/root` |
 | `--check` | Report only; make no changes |
 
 After install, check the service:
@@ -215,7 +217,7 @@ Then in **AI & MCP → AI runtime**, set the model name (for example
 
 ## 10. Make it available to your team (TLS and reverse proxy)
 
-The console listens on `127.0.0.1` only. For remote access, put a TLS reverse
+Choose `--loopback` for this proxy configuration. For remote access, put a TLS reverse
 proxy in front of it and keep port 9999 closed on the network interface.
 
 ```bash
@@ -235,7 +237,7 @@ HTTP on a public interface. See `docs/runbooks/hardening.md`.
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 export PYTHONPATH=backend NYX4R4_DATA="$PWD/data"
-.venv/bin/python -m nyx4r4 init          # prints the one-time administrator password
+.venv/bin/python -m nyx4r4 init          # check the initial-admin.txt file
 .venv/bin/python -m nyx4r4 serve         # http://127.0.0.1:9999
 ```
 
@@ -283,7 +285,7 @@ anything other than local evaluation.
 | 403 `password change required` | Finish the first-login password change and setup wizard |
 | 429 on login or ingest | Rate limit reached. Wait and retry with backoff |
 | 422 on artifact import | The content did not match a supported tool format; pick the parser explicitly |
-| Cannot reach console remotely | The default is loopback. Use a TLS reverse proxy or configure LAN access with TLS |
+| Cannot reach console remotely | Check binding, TLS, allowlist and host firewall. Training uses loopback by default. |
 | Agent enroll fails with certificate error | Use a trusted certificate/proxy, or loopback with `--no-tls` |
 
 More help: [troubleshooting.md](troubleshooting.md).
@@ -300,5 +302,5 @@ More help: [troubleshooting.md](troubleshooting.md).
 6. Run `GET /api/audit/verify` (or **Audit → Verify**) on a schedule.
 7. Copy encrypted backups off the host and test a restore.
 8. Review the threat model in [threat-model.md](threat-model.md).
-9. Never enable red mode without a signed capability pack and written authorisation.
+9. Use synthetic examples for [local validation](detection-validation.md).
 10. Apply updates from this repository's releases only; check release notes first.

@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | Minimal | 4 cores | 8 GB | 50 GB | Single node, SQLite, default retention 90 days |
 | Standard | 8 cores | 16 GB | 200 GB | Same process; higher retention and ingest rate |
-| Performance | 16+ cores | 32+ GB | 500 GB | Reserved for the 0.2 data plane and local models |
+| Performance | 16+ cores | 32+ GB | 500 GB | Size for local models after measurement |
 
 - Linux on x86_64 or arm64: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf or yum), Arch/Manjaro (pacman), openSUSE/SLES (zypper), Alpine (apk). Other distributions work if you install the packages yourself and pass `--skip-deps`.
 - Init system: systemd, OpenRC, runit, or SysV. The installer picks the right service script.
@@ -25,9 +25,7 @@ sudo ./install.sh
 ```
 
 Options: `--port 8443`, `--profile minimal|standard|performance`, `--offline <bundle-dir>`,
-`--no-tls`, `--skip-deps` (do not install OS packages), `--mcp` (create a read+write MCP
-token for AI agents), `--no-ai` (skip Ollama install), `--loopback` (listen on 127.0.0.1
-only, the default), `--lan` (all interfaces with TLS), `--check` (report only, changes nothing).
+`--no-tls` (loopback), `--skip-deps`, `--mcp`, `--no-ai`, `--loopback`, `--lan`, `--check`.
 
 What the installer does and explains before it starts:
 
@@ -39,10 +37,10 @@ What the installer does and explains before it starts:
 6. Creates `secret.key` (0600) and, unless `--no-tls`, a self-signed certificate for localhost and the detected LAN IP.
 7. Writes `/etc/nyx4r4.env` (0640), initialises the database, and loads 38 rules and 13 playbooks.
 8. Installs and starts the `nyx4r4` service with systemd, OpenRC, runit, or SysV; waits for `/healthz`; and prints the URL and one-time password file path.
-9. Unless `--no-ai` or `--offline` is set, uses an existing local Ollama service to pull `qwen2.5:3b-instruct` (best effort; a failure does not stop the install). Set `NYX4R4_LLM_MODEL` to change the model.
+9. Unless `--no-ai` or `--offline` is set, tries the OS package manager if needed and uses local Ollama to pull `qwen2.5:3b-instruct` (best effort; a failure does not stop the install). Set `NYX4R4_LLM_MODEL` to change the model.
 10. Schedules a daily backup at 02:30 (systemd timer, or `/etc/cron.d/nyx4r4-backup` when cron exists). Old archives are pruned to `NYX4R4_BACKUP_KEEP` (default 14).
 11. Creates the artifact drop folder `${DATA_DIR}/import`. Any supported export copied there is auto-detected and imported by the scheduler.
-12. With `--mcp`, creates a read+write MCP agent token and prints it once.
+12. With `--mcp`, saves a read-only MCP key under `/root`.
 
 ### Distribution matrix
 
@@ -112,7 +110,7 @@ Notes:
 - The container names and volumes are in `docker-compose.yml`. The port is published on `127.0.0.1:9999` only.
 - The Dockerfile binds inside the container (`0.0.0.0`), so `NYX4R4_ALLOW_PUBLIC_BIND=1` is set there (fixed in 1.0.0; earlier images refused to start). Do not expose the port to a public network without a TLS proxy.
 - Backups inside the container: `docker compose exec nyx4r4 sh -c 'PYTHONPATH=/app/backend python -m nyx4r4 backup'`. The archive lands in the `/data` volume.
-- Read the printed one-time password with `docker compose logs nyx4r4` or from the volume at `/data/initial-admin.txt`.
+- Read the first-login password inside the container at `/data/initial-admin.txt`.
 - Docker requires socket permission for your user or `sudo`. This environment did not grant Docker access during the test run, so the Compose path is provided but not verified in the verification report.
 
 **Windows:** use WSL2 with an Ubuntu distribution and follow the Linux flow. Or run Docker Desktop and `docker compose up`. Telemetry coverage on Windows is reduced: the Python agent is Linux-first. Windows-specific collectors (registry, ETW, Windows event log) are on the roadmap. Do not expect Windows API visibility from this build.
@@ -180,3 +178,25 @@ the data folder are not changed. Restart the service after an update.
 
 Online installs check GitHub for a newer release at most once every seven days. Set `NYX4R4_CHECK_UPDATES=0` in the service environment and restart to disable automatic checks. Check the
 result in **Defense & zero trust → Updates** or with `python3 -m nyx4r4 update-check`.
+
+## Deployment choices
+
+Choose Training/Learning for a local evaluation. Run `sudo ./install.sh --training --modules core` for a loopback lab. Seed synthetic events only in an isolated lab. Use `--lan` to override binding.
+
+Deployment defaults to in-house with TLS on all IPv4 interfaces. Restrict the host firewall and console allowlist to trusted clients before exposing the service. Choose `--loopback` for a local reverse proxy. Use `--deployment managed-soc`, `hybrid`, `in-house`, `cloud` or `air-gapped`. The connected profiles share a listener. They do not provision VPNs or cloud infrastructure. Air-gapped requires `--offline DIR` with compatible wheels. Enforce disconnected operation with network policy.
+
+Choose `--modules all`, `core` or a comma-separated subset of `ai,business,honeypot`. These are runtime gates for model assistance, business webhooks and the decoy service. Code remains installed. To change the selection later, edit `NYX4R4_MODULES` in `/etc/nyx4r4.env`, review `NYX4R4_AI_DISABLED`, provision any missing model and restart the service. AI setup is best effort. Use `--no-ai` to skip it. On a fresh interactive install protect the terminal when the password appears. Quiet or redirected sessions should use the password file.
+
+### Verify an agent installer
+
+Open Agents with agent management permission. Confirm the destination and choose the host platform. Use Custom to narrow collection, set tags or change addressing. The generated script carries a single-use credential. Transfer it privately. Windows uses PowerShell. Native signed Windows executables are unavailable.
+
+On the trusted server, fingerprint the public key using `openssl pkey -in /var/lib/nyx4r4/.installer-keys/installer.pem -pubout | sha256sum`. Compare against the downloaded public key hash through an independent channel. On a verification host with OpenSSL, substitute the actual filenames below. Stop on any mismatch.
+
+```sh
+sha256sum FILE.pub.pem
+openssl base64 -d -A -in FILE.sig.b64 -out FILE.sig
+openssl dgst -sha256 -verify FILE.pub.pem -signature FILE.sig FILE
+```
+
+After verification run the script on the intended host, check its first heartbeat in Agents and delete the credential-bearing download.

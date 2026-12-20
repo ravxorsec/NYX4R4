@@ -1,4 +1,4 @@
-"""Purple-team coverage and safe adversary-emulation planning.
+"""Detection coverage and local validation planning.
 
 Honest boundary: NYXARA plans and scores emulation; it does not execute
 offensive techniques itself in this build. Planning output is a reviewed

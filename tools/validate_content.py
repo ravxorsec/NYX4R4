@@ -95,7 +95,7 @@ def main() -> int:
     required = ["README.md", "LICENSE", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md", "ROADMAP.md",
                 "docs/architecture.md", "docs/threat-model.md", "docs/installation.md",
                 "docs/administration.md", "docs/user-manual.md", "docs/detection-guide.md",
-                "docs/soar-guide.md",                 "docs/ai-security.md", "docs/red-team-safety.md", "docs/api.md",
+                "docs/soar-guide.md",                 "docs/ai-security.md", "docs/detection-validation.md", "docs/api.md",
                 "docs/SETUP-GUIDE.md", "docs/mcp.md", "docs/tool-integrations.md",
                 "docs/troubleshooting.md", "docs/VERIFICATION.md",
                 "docs/runbooks/backup-restore.md", "docs/runbooks/upgrade.md",

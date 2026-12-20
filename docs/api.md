@@ -101,23 +101,18 @@ Hunt syntax: `field=value`, `field:value`, `field~substring`, `severity>=5`, `-f
 | GET/POST `/deception/tokens` · DELETE `/deception/tokens/{id}` | read / admin |
 | GET `/deception/{token}` | public canary URL; any hit raises an event and alert |
 
-## Modes, purple, red
+## Detection validation and enrollment
 
-| Method | Path | Capability |
-|---|---|---|
-| GET `/modes` | read |
-| POST `/modes` | admin | `{mode, reason?}`; red gates apply |
-| GET `/purple/coverage` · GET `/purple/catalog` | read |
-| POST `/purple/plan` | investigate | `{technique_ids, scope}`; requires purple mode |
-| GET `/red/authorizations` | read |
-| POST `/red/authorizations` | admin | `{scope, operator, reference, exclusions?, expires_at}` |
+- GET `/coverage` returns rule mappings for the current tenant (read).
+- POST `/coverage/plan` takes `technique_ids` and written `scope` (investigate). The result is a checklist.
+- POST `/agents/install` requires agent management permission. Use a signed-in session and CSRF header. Supply `platform` (linux, macos or windows), optionally `server_url`, `hostname`, `collection` and `tags`. Protect the response as a credential. [Verify before running](installation.md#deployment-choices).
 
 ## Reports, compliance, admin
 
 | Method | Path | Capability |
 |---|---|---|
 | GET `/reports` · GET `/reports/{id}` | read |
-| POST `/reports` | investigate | `{kind, format}`; kinds: posture, incident, purple_coverage, ai_security, compliance, audit; formats: markdown, html, json, csv |
+| POST `/reports` | investigate | `{kind, format}`; kinds: posture, incident, coverage (legacy report identifier, select in console), ai_security, compliance, audit; formats: markdown, html, json, csv |
 | GET `/compliance` | read |
 | GET/POST `/users` · PATCH `/users/{id}` · POST `/users/{id}/reset` | admin (create needs `manage_users`) |
 | GET `/audit?limit=&action=` · GET `/audit/verify` | audit |
@@ -203,10 +198,9 @@ Needs `investigate`. JSON is an array of objects with `ioc_type` (or `type`), `v
 ip, domain, url, md5, sha256, email, filename. `to_ids: true` attributes get confidence 0.85.
 Returns `imported, skipped, errors`. Limit 5000 rows. Invalid rows are skipped with a reason.
 
-### Maintenance and red authorisation
+### Maintenance
 
-- `POST /api/maintenance/run` — super admin; runs retention purge, expires red authorisations, clears expired sessions. Returns the summary counts.
-- `PATCH /api/red/authorizations/{id}` — admin; body `{"status": "revoked"}` or `"expired"`.
+- `POST /api/maintenance/run` — super admin; runs retention purge, expires historical authorisations, clears expired sessions. Returns the summary counts.
 
 ### AI runtime (optional, local by default)
 

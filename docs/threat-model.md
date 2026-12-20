@@ -17,7 +17,6 @@ Method: STRIDE for the platform plus agentic-AI threat modelling for AI features
 - Anonymous internet user (if exposed).
 - Authenticated read-only, analyst, responder, auditor.
 - Security admin, super admin.
-- Red-team operator (with authorisation).
 - Compromised endpoint running the agent.
 - Malicious or compromised AI agent / MCP server.
 - Insider abusing legitimate access.
@@ -36,11 +35,11 @@ Method: STRIDE for the platform plus agentic-AI threat modelling for AI features
 | T7 | Repudiation | User denies an action | Every sensitive action writes actor, action, target, outcome, detail to audit | Clock trust depends on host time |
 | T8 | Information disclosure | Tenant A reads tenant B data | Tenant scoping in every query and test; explicit super-admin header switch | SQLite lacks row-level security; a code bug could leak; tests cover main paths |
 | T9 | Information disclosure | Secrets in logs or UI | No secrets logged; API keys and agent tokens shown once; CSP; redaction helper | Prompt data in AI calls stores a redacted summary and a hash, not raw prompt |
-| T10 | Information disclosure | Exposure of console to the internet | Loopback default; public bind requires an explicit env flag; TLS supported; HSTS under TLS | Self-signed cert used in the default install; operators must supply trusted certificates |
+| T10 | Information disclosure | Exposure of console to the internet | Training loopback, deployment firewall policy; public bind requires an explicit env flag; TLS supported; HSTS under TLS | Self-signed cert used in the default install; operators must supply trusted certificates |
 | T11 | Denial of service | Flood ingest to fill disk/CPU | Rate limits, queue cap with 429 and drop metric, body size limits at proxy, retention purge | Single node: a large flood can still exhaust disk before retention runs |
 | T12 | Elevation of privilege | Analyst performs admin or response actions | Role capabilities checked per route; tests cover analyst and responder limits | Capability model is coarse; no ABAC per site/asset yet |
 | T13 | Elevation of privilege | Requester approves their own high-impact action | Approver identity compared with requester; refusal tested | A second colluding admin is possible by design; audit shows both |
-| T14 | Elevation of privilege | Red mode switched on without authority | Capability pack flag (default off), red-operator role, written authorisation with expiry, audit of denials | Flag is an environment variable; host access controls it |
+| T14 | Elevation of privilege | Unauthorised agent issuance | Session permissions, CSRF, single-use token and audit |
 | T15 | AI: prompt injection | External content tells an agent to ignore rules or leak secrets | Deterministic injection patterns, base64 blob check, verdict with reasons, redaction; Audit on flagged calls | Pattern matching misses novel phrasing; no runtime proxy enforcement in 0.1.0 |
 | T16 | AI: tool poisoning | New or changed MCP tool hidden behind a known server name | MCP registry with allowlist and per-tool permissions; call check blocks unknown or denied tools; rule for manifest changes | Registry is manual; signature verification of manifests is not implemented |
 | T17 | AI: excessive agency | Agent calls export/delete tools | Denied-tool policy blocks the call; detection rule for sensitive tool names | Tools allowed by policy still execute outside NYXARA's visibility unless routed through the gateway (roadmap) |

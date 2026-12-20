@@ -25,99 +25,122 @@
   <meta name="twitter:title" content="RAVXOR NYXARA — Self-Hosted SIEM &amp; SOAR">
   <meta name="twitter:description" content="Self-hosted SIEM, SOAR, threat hunting, and MCP security for one Linux server. Self-hosted, offline-first, Apache-2.0 license.">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://ravxorsec.github.io/NYX4R4/#website",
-        "url": "https://ravxorsec.github.io/NYX4R4/",
-        "name": "RAVXOR NYXARA",
-        "description": "Self-hosted SIEM and SOAR platform for security operations.",
-        "inLanguage": "en",
-        "author": {"@id": "https://ravxorsec.github.io/NYX4R4/#author"}
-      },
-      {
-        "@type": "Person",
-        "@id": "https://ravxorsec.github.io/NYX4R4/#author",
-        "name": "Eftekhar Alam Pranto",
-        "url": "https://github.com/ravxorsec",
-        "sameAs": ["https://github.com/ravxorsec"]
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://ravxorsec.github.io/NYX4R4/#software",
-        "name": "RAVXOR NYXARA",
-        "alternateName": ["NYXARA", "RAVXOR NYXARA Security Operations Platform"],
-        "applicationCategory": "SecurityApplication",
-        "applicationSubCategory": "SIEM and SOAR",
-        "operatingSystem": "Linux",
-        "softwareVersion": "1.3.1",
-        "url": "https://ravxorsec.github.io/NYX4R4/",
-        "codeRepository": "https://github.com/ravxorsec/NYX4R4",
-        "downloadUrl": "https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip",
-        "license": "https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE",
-        "isAccessibleForFree": true,
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-        "author": {"@id": "https://ravxorsec.github.io/NYX4R4/#author"},
-        "keywords": "Apache-2.0 SIEM, self-hosted SIEM, SOAR, security operations platform, SOC, threat hunting, detection engineering, MITRE ATT&CK, MCP, AI security",
-        "featureList": [
-          "Log ingestion and ECS-style normalisation",
-          "Sigma-style detection rules with tests",
-          "Explainable risk scoring and alert triage",
-          "Threat hunting language and saved hunts",
-          "Case management with evidence hashes",
-          "Approval-gated SOAR playbooks",
-          "Threat intelligence indicator import",
-          "UEBA-lite behavior analytics",
-          "Endpoint agent",
-          "MCP server for AI assistants",
-          "Local AI explanations with Ollama",
-          "Local AI automation for containment proposals and case review",
-          "Hash-chained audit log"
-        ],
-        "releaseNotes": "https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md",
-        "publishingPrinciples": "https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md"
-      },
-      {
-        "@type": "FAQPage",
-        "@id": "https://ravxorsec.github.io/NYX4R4/#faq",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "What is RAVXOR NYXARA?",
-            "acceptedAnswer": {"@type": "Answer", "text": "RAVXOR NYXARA is a self-hosted security operations platform. It combines log ingestion, SIEM-style detection rules, alert triage, threat hunting, case management, SOAR playbooks, threat intelligence, an endpoint agent, and an MCP server for AI assistants in one Python application."}
-          },
-          {
-            "@type": "Question",
-            "name": "Is NYXARA a free alternative to paid SIEM and SOAR tools?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Yes. NYXARA is free to use under its Apache-2.0 license and needs no paid license or cloud service. The Apache license permits modification and redistribution under its terms. It is built for one Linux server: a homelab, a small SOC, a university lab, or an isolated network. It is not a drop-in replacement for a large enterprise SIEM cluster."}
-          },
-          {
-            "@type": "Question",
-            "name": "Does NYXARA work offline?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Yes. The runtime, detection content, and offline bundle work without internet access. The default installer does download Ollama and a small model; use <code>--offline</code> or <code>--no-ai</code> to skip that. Core functions make no outbound call, and external threat-intel providers are off by default in air-gap mode."}
-          },
-          {
-            "@type": "Question",
-            "name": "How is RAVXOR NYXARA secured?",
-            "acceptedAnswer": {"@type": "Answer", "text": "It uses Argon2id password hashing, TOTP MFA with recovery codes, role-based access control, tenant isolation, CSRF tokens, a strict Content-Security-Policy, rate-limited login, hash-chained audit logs, and second-person approval for high-impact playbook steps. Offensive features are off by default."}
-          },
-          {
-            "@type": "Question",
-            "name": "Does NYXARA run security tools like nmap or Metasploit?",
-            "acceptedAnswer": {"@type": "Answer", "text": "No. It parses captured output from 21 tools and imports it as events. It never runs those tools or a shell command."}
-          },
-          {
-            "@type": "Question",
-            "name": "Which platforms are supported?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Linux. The installer supports Debian, Ubuntu, Fedora, RHEL, Rocky, Alma, Arch, openSUSE, SLES, and Alpine with systemd, OpenRC, runit, or SysV init. A Dockerfile and docker-compose file are included."}
-          }
-        ]
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://ravxorsec.github.io/NYX4R4/#website",
+      "url": "https://ravxorsec.github.io/NYX4R4/",
+      "name": "RAVXOR NYXARA",
+      "description": "Self-hosted SIEM and SOAR platform for security operations.",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://ravxorsec.github.io/NYX4R4/#author"
       }
-    ]
-  }
-  </script>
+    },
+    {
+      "@type": "Person",
+      "@id": "https://ravxorsec.github.io/NYX4R4/#author",
+      "name": "Eftekhar Alam Pranto",
+      "url": "https://github.com/ravxorsec",
+      "sameAs": [
+        "https://github.com/ravxorsec"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://ravxorsec.github.io/NYX4R4/#software",
+      "name": "RAVXOR NYXARA",
+      "alternateName": [
+        "NYXARA",
+        "RAVXOR NYXARA Security Operations Platform"
+      ],
+      "applicationCategory": "SecurityApplication",
+      "applicationSubCategory": "SIEM and SOAR",
+      "operatingSystem": "Linux",
+      "softwareVersion": "1.4.0",
+      "url": "https://ravxorsec.github.io/NYX4R4/",
+      "codeRepository": "https://github.com/ravxorsec/NYX4R4",
+      "downloadUrl": "https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip",
+      "license": "https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://ravxorsec.github.io/NYX4R4/#author"
+      },
+      "keywords": "Apache-2.0 SIEM, self-hosted SIEM, SOAR, security operations platform, SOC, threat hunting, detection engineering, MITRE ATT&CK, MCP, AI security",
+      "featureList": [
+        "Log ingestion and ECS-style normalisation",
+        "Sigma-style detection rules with tests",
+        "Explainable risk scoring and alert triage",
+        "Threat hunting language and saved hunts",
+        "Case management with evidence hashes",
+        "Approval-gated SOAR playbooks",
+        "Threat intelligence indicator import",
+        "UEBA-lite behavior analytics",
+        "Endpoint agent",
+        "MCP server for AI assistants",
+        "Local AI explanations with Ollama",
+        "Local AI automation for containment proposals and case review",
+        "Hash-chained audit log"
+      ],
+      "releaseNotes": "https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md",
+      "publishingPrinciples": "https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://ravxorsec.github.io/NYX4R4/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What can I run offline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With matching wheels and OS prerequisites, ingest events, replay detections and manage cases on a disconnected node. Bring models separately and enforce egress restrictions on the network."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How should I compare NYXARA with Wazuh?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Try the same logs in Wazuh decoder tests and NYXARA replay. Compare scripted response with the approval workflow, built-in decoy events and optional local hunt drafts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which agents can I install?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Generate signed shell or PowerShell scripts from Agents. Verify the key independently. Collection is Linux-first. There is no signed Windows executable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use this for a large SOC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Measure traffic and restore time on your hardware first. The event store is single-node SQLite. Cluster failover and independent security certification are unavailable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I report a security issue?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use private vulnerability reporting on GitHub. Keep credentials and customer logs out of public issues."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -278,9 +301,9 @@
   </header>
   <section class="hero" aria-labelledby="product">
     <div class="intro">
-    <div class="tag">Self-hosted · Apache-2.0 · v1.3.1 evaluation</div>
+    <div class="tag">Self-hosted · Apache-2.0 · v1.4.0 evaluation</div>
     <h1 id="product"><small>RAVXOR</small>NYXARA</h1>
-    <p class="lead"><strong>Trace an alert from log to response.</strong> Collect endpoint and network events on one Linux server. Replay a detection, examine the evidence and preview your next action.</p>
+    <p class="lead"><strong>Which log triggered this alert?</strong> Follow the event through its rule, risk score and case on one Linux server. Preview the response before asking a colleague to approve it.</p>
     <div class="actions">
       <a class="btn primary" href="#install">Get started</a>
       <a class="btn secondary" href="#planner">Estimate EPS &amp; storage</a>
@@ -302,15 +325,15 @@
     <a href="https://github.com/ravxorsec/NYX4R4/tree/main/playbooks"><b>13</b> response playbooks</a>
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/syslog.md"><b>UDP / TCP</b> syslog ingestion</a>
   </div>
-  <h2 id="features">From event to response</h2>
+  <h2 id="features">Investigate a burst of failed logins</h2>
   <p>Example investigation · Repeated login failures trigger an alert. Compare the affected accounts and source IPs, then preview the response and request approval.</p>
   <div class="grid">
-    <div class="card"><h3>Detect</h3><p>Explore 38 bundled rules. Test a threshold or sequence against sample events and review the ATT&amp;CK mapping before publishing.</p></div>
-    <div class="card"><h3>Triage and hunt</h3><p>Alert queue, transparent risk breakdown, cases with tasks and evidence, entity graph, and a safe structured hunt query language.</p></div>
-    <div class="card"><h3>Respond</h3><p>Preview a playbook, review its targets and request a second approval for high-impact steps. Each run records the outcome.</p></div>
-    <div class="card"><h3>Collect and import</h3><p>Parse captured output from 21 tools: nmap, Zeek, Suricata, Snort, Splunk, ELK, MISP, Velociraptor, and more. NYXARA parses artifacts; it never runs security tools.</p></div>
-    <div class="card"><h3>AI and MCP security</h3><p>Optional local AI (Ollama-compatible), prompt-injection guardrail, DLP, AI-BOM, and an MCP server with scoped keys and an audit trail.</p></div>
-    <div class="card"><h3>Audit and operations</h3><p>Hash-chained audit log, Argon2id, TOTP MFA, RBAC, tenant isolation, backups with SHA-256 manifest, CSV export, and an offline-first design.</p></div>
+    <div class="card"><h3>Collect</h3><p>Connect an agent, map a syslog relay to a tenant or import saved output from 21 tools. Check which fields survived parsing.</p></div>
+    <div class="card"><h3>Test a rule</h3><p>Replay a known match and a near miss. Compare 38 bundled rules with the ATT&amp;CK techniques that matter to your team.</p></div>
+    <div class="card"><h3>Investigate</h3><p>Inspect the risk factors. Hunt for the same source across accounts, compare behavior and attach evidence to a case.</p></div>
+    <div class="card"><h3>Review a response</h3><p>Preview one of 13 playbooks. Automatic case creation can flag a proposed block. Applying a local tag leaves endpoint networking unchanged.</p></div>
+    <div class="card"><h3>Review AI activity</h3><p>Inspect recorded tool calls and guardrail matches. Scope MCP keys separately. A local model can explain alerts or draft a hunt.</p></div>
+    <div class="card"><h3>Preserve evidence</h3><p>Export reports, check the audit chain and test a backup restore. Compliance mappings organize evidence for your own assessment.</p></div>
   </div>
 
   <h2 id="tour">Inside a training shift</h2>
@@ -330,16 +353,28 @@
     <a href="assets/triage.png"><img loading="lazy" width="1440" height="920" src="assets/triage.png" alt="A triaged alert showing its risk factors, owner and release control"></a>
   </figure>
   <figure class="tour"><a href="assets/flow.svg"><img loading="lazy" src="assets/flow.svg" width="1080" height="270" alt="Sources enter a shared tenant pipeline. Rules score alerts for investigation on a single SQLite node."></a></figure>
-  <figure class="tour"><a href="assets/replay.png"><img loading="lazy" width="1440" height="920" src="assets/replay.png" alt="Detection Studio with synthetic per-rule precision, recall and match counts"></a><figcaption>Detection Studio · 1.3.1 synthetic replay. Check the source sample before interpreting a quiet queue. These scores describe small test scenarios only.</figcaption></figure>
+  <figure class="tour"><a href="assets/replay.png"><img loading="lazy" width="1440" height="920" src="assets/replay.png" alt="Detection Studio with synthetic per-rule precision, recall and match counts"></a><figcaption>Detection Studio · 1.4.0 synthetic replay. Check the source sample before interpreting a quiet queue. These scores describe small test scenarios only.</figcaption></figure>
+  <section id="signals">
+    <h2>AI threat review</h2>
+    <p>Inspect sensor evidence before acting. Try these synthetic examples locally. The explanations are fixed examples and send no requests.</p>
+    <label>Observation <select id="scenario"><option>Payment change</option><option>Lookalike domain + payment change</option><option>Headless browser alone</option></select></label>
+    <p id="reason" role="status"></p>
+    <figure class="tour"><a href="assets/ai-review.png"><img loading="lazy" src="assets/ai-review.png" alt="AI runtime disabled with the synthetic behavior evaluation visible"></a>
+    <figcaption>Lab console · Nine positive and nine negative fixtures check rule behavior. They cannot establish field accuracy or identify AI authorship.</figcaption></figure>
+    <h2>Deployment boundaries</h2>
+    <p>Single Linux node with SQLite. Hybrid TLS requires a compatible terminator. Post-quantum release signing remains planned.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/pqc.md">Transport options</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FEATURE_VERIFICATION.md">Feature checks</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/SECURITY_REVIEW.md">Security review</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md">Changes</a>
+  </section>
+  <figure class="tour"><a href="assets/coverage.png"><img loading="lazy" src="assets/coverage.png" width="1440" height="920" alt="ATT&amp;CK coverage checklist in a synthetic tenant"></a><figcaption>A mapping helps you choose the next test. Verify that your sources actually report the fields the rule needs.</figcaption></figure>
   <h2 id="install">Evaluate on Linux</h2>
   <p>Start on a private test host with 4 CPU cores, 8 GB of RAM and 50 GB of disk space. This single-node build uses SQLite. Review the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/VERIFICATION.md">deployment limits</a> and the installer before granting root access.</p>
-  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.3.1 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.4.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
-./install.sh --check --loopback --no-ai
-sudo ./install.sh --loopback --no-ai</pre>
-  <p>Open <code>https://127.0.0.1:9999</code> on the server, change the one-time password and enrol MFA. These commands skip the optional model download. Verify the local certificate fingerprint before entering credentials. For remote access, review the hardening guide first.</p>
+./install.sh --check --training --loopback --no-ai
+sudo ./install.sh --training --loopback --no-ai</pre>
+  <p>Verify the certificate fingerprint before signing in at <code>https://127.0.0.1:9999</code>. Change the temporary password and enroll MFA. This training example skips AI. Deployment listens on all IPv4 interfaces by default. Restrict inbound access first or choose <code>--loopback</code>.</p>
 
-  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.3.1">v1.3.1 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
+  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.4.0">v1.4.0 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
   <h2 id="docs">Guides and references</h2>
   <div class="grid guides">
     <div class="card"><h3>Set up</h3>
@@ -361,15 +396,13 @@ sudo ./install.sh --loopback --no-ai</pre>
   </div>
 
   <h2 id="faq">Frequently asked questions</h2>
-  <details open><summary>What is RAVXOR NYXARA?</summary><p>RAVXOR NYXARA is a self-hosted security operations platform. It combines log ingestion, SIEM-style detection rules, alert triage, threat hunting, case management, SOAR playbooks, threat intelligence, an endpoint agent, and an MCP server for AI assistants in one Python application.</p></details>
-  <details><summary>Is NYXARA a free alternative to paid SIEM and SOAR tools?</summary><p>Yes. NYXARA is free to use under its Apache-2.0 license and needs no paid license or cloud service. The Apache license permits modification and redistribution under its terms. It is built for one Linux server: a homelab, a small SOC, a university lab, or an isolated network. It is not a drop-in replacement for a large enterprise SIEM cluster. See the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/production-review.md">verification report</a> for limits.</p></details>
-  <details><summary>Does NYXARA work offline?</summary><p>Yes. The runtime, detection content, and offline bundle work without internet access. The default installer does download Ollama and a small model; use <code>--offline</code> or <code>--no-ai</code> to skip that. Core functions make no outbound call, and external threat-intel providers are off by default in air-gap mode.</p></details>
-  <details><summary>How is RAVXOR NYXARA secured?</summary><p>It uses Argon2id password hashing, TOTP MFA with recovery codes, role-based access control, tenant isolation, CSRF tokens, a strict Content-Security-Policy, rate-limited login, hash-chained audit logs, and second-person approval for high-impact playbook steps. Offensive features are off by default. See the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">security policy</a>.</p></details>
-  <details><summary>Does NYXARA run security tools like nmap or Metasploit?</summary><p>No. It parses captured output from 21 tools and imports it as events. It never runs those tools or a shell command.</p></details>
-  <details><summary>Which platforms are supported?</summary><p>Linux. The installer supports Debian, Ubuntu, Fedora, RHEL, Rocky, Alma, Arch, openSUSE, SLES, and Alpine with systemd, OpenRC, runit, or SysV init. A Dockerfile and docker-compose file are included.</p></details>
-  <details><summary>How do I report a security issue?</summary><p>Follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">private reporting instructions</a>. Do not open a public issue for a vulnerability. See <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">SECURITY.md</a>.</p></details>
-
-  <h2>Test coverage and limitations</h2>
+  <details><summary>What can I run offline?</summary><p>With matching wheels and OS prerequisites, ingest events, replay detections and manage cases on a disconnected node. Bring models separately and enforce egress restrictions on the network.</p></details>
+  <details><summary>How should I compare NYXARA with Wazuh?</summary><p>Try the same logs in Wazuh decoder tests and NYXARA replay. Compare scripted response with the approval workflow, built-in decoy events and optional local hunt drafts.</p></details>
+  <details><summary>Which agents can I install?</summary><p>Generate signed shell or PowerShell scripts from Agents. Verify the key independently. Collection is Linux-first. There is no signed Windows executable.</p></details>
+  <details><summary>Can I use this for a large SOC?</summary><p>Measure traffic and restore time on your hardware first. The event store is single-node SQLite. Cluster failover and independent security certification are unavailable.</p></details>
+  <details><summary>How do I report a security issue?</summary><p>Use private vulnerability reporting on GitHub. Keep credentials and customer logs out of public issues.</p></details>
+  <h2>Compare workflows and limits</h2>
+  <p>Compare Wazuh, Microsoft Sentinel and Defender XDR, Google SecOps, Splunk ES and Elastic Security by task in the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/competitive-analysis.md">workflow guide</a>. Check the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/CLAIM_VERIFICATION.md">claim register</a> and <a href="https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md">change history</a>.</p>
   <p>NYXARA runs on a single node. It has not undergone an independent security audit. Read the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/production-review.md">verification report</a> for what is tested and what is not built yet. Offensive testing features are off by default and must be used only with written authorisation.</p>
 
   <section id="planner" aria-labelledby="plan-title">
@@ -441,18 +474,6 @@ function plan(){
 }
 el('planner').addEventListener('input',plan);el('compat').addEventListener('change',plan);plan();
 })();</script>
-  <section class="card"><h2>Plan a deployment</h2><p>Start with a single node and copied sensor logs. Measure peak traffic and recovery time before expanding access.</p><a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">Site acceptance guide</a> · <a href="https://github.com/ravxorsec/NYX4R4/releases/latest">Download release</a></section>
-  <section id="signals">
-    <h2>AI threat review</h2>
-    <p>Inspect sensor evidence before acting. Try these synthetic examples locally. The explanations are fixed examples and send no requests.</p>
-    <label>Observation <select id="scenario"><option>Payment change</option><option>Lookalike domain + payment change</option><option>Headless browser alone</option></select></label>
-    <p id="reason" role="status"></p>
-    <figure class="tour"><a href="assets/ai-review.png"><img loading="lazy" src="assets/ai-review.png" alt="AI runtime disabled with the synthetic behavior evaluation visible"></a>
-    <figcaption>Lab console · Nine positive and nine negative fixtures check rule behavior. They cannot establish field accuracy or identify AI authorship.</figcaption></figure>
-    <h2>Deployment boundaries</h2>
-    <p>Single Linux node with SQLite. Hybrid TLS requires a compatible terminator. Post-quantum release signing remains planned.</p>
-    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/pqc.md">Transport options</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FEATURE_VERIFICATION.md">Feature checks</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/SECURITY_REVIEW.md">Security review</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md">Changes</a>
-  </section>
   <footer>
     NYXARA by Eftekhar Alam Pranto · Maintainers <a href="https://github.com/ravxorsec">@ravxorsec</a> · <a href="https://github.com/Pranto-Sec">@Pranto-Sec</a> · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Apache-2.0 License</a>
   </footer>

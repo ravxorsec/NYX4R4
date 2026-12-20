@@ -1,5 +1,17 @@
 # RAVXOR NYXARA — User manual
 
+## First session
+
+Start with [Training](installation.md#deployment-choices). Change the temporary password, enrol MFA, store recovery codes privately and name the organisation. Check the source timestamp on one event before reviewing its matches. Use a separate tenant for synthetic data.
+
+### How do I…
+
+- **Add an agent?** Generate and [verify a signed script](installation.md#deployment-choices). Confirm a heartbeat.
+- **Tune a noisy rule?** Inspect the matching fields. Test a narrower condition against a known match and a benign example. Set an expiry on temporary suppressions.
+- **Run an AI hunt?** Ask for a query draft, review its filters and run the search yourself. Use structured filters if the model is offline.
+- **Export a report?** Select a report and format in Reports. Check the tenant and contents before sharing.
+- **Change appearance?** Choose a theme in the console preferences. Listener and service environment changes require a restart.
+
 This manual is for administrators and analysts. Each chapter gives the purpose, who it is for, what you need, the steps, the expected result, common mistakes, safety notes, and related chapters. The same guidance is available in the console under **Manual**.
 
 Conventions: **Bold** is a console label. `Code` is a value or command. Times are UTC unless stated.
@@ -10,8 +22,8 @@ Conventions: **Bold** is a console label. `Code` is a value or command. Times ar
 
 **Purpose:** Understand what the platform does and what it does not do.
 **Audience:** Everyone.
-NYXARA collects security events, normalises them, detects patterns, scores risk with an explanation, and helps you investigate and respond with typed, audited actions. It includes AI/MCP oversight, purple-team coverage, and a gated red mode. It does not claim to be unhackable or complete; `docs/VERIFICATION.md` lists current limits.
-**Expected result:** You know that Blue mode is the default, that no telemetry leaves your server, and that every high-impact action needs approval.
+NYXARA collects events, scores matches and links the evidence to cases and response requests.
+**Expected result:** You can trace an alert to its source and review the proposed action.
 **Related:** 2, 3, 27, 28.
 
 ## 2. Key concepts
@@ -26,7 +38,7 @@ NYXARA collects security events, normalises them, detects patterns, scores risk 
 - **Run:** one execution of a playbook (dry-run or real).
 - **AI-BOM:** the inventory of models, agents, and tools.
 - **MCP:** Model Context Protocol; a standard way for AI agents to call tools. NYXARA keeps an allowlist of servers.
-- **Mode:** Blue (defensive, default), Purple (coverage and safe emulation planning), Red (authorised testing, disabled).
+- **Coverage:** a map of techniques referenced by published rules.
 **Common mistakes:** Calling a rule an alert, or assuming a dry run changes something.
 **Related:** 14, 18, 19.
 
@@ -45,7 +57,7 @@ Minimal: 4 CPU, 8 GB RAM, 50 GB disk, Linux with systemd, Python 3.11+. Standard
 **Audience:** Administrators with sudo.
 **Prerequisites:** The repository and port 9999 free.
 1. `git clone https://github.com/ravxorsec/NYX4R4.git && cd NYX4R4`
-2. `sudo ./install.sh` (options: `--port`, `--profile`, `--no-tls`, `--offline`, `--no-ai`, `--loopback`, `--lan`, `--check`). By default it listens on `127.0.0.1` and uses an existing local Ollama service if available.
+2. Run `sudo ./install.sh --training` for a loopback lab. [Deployment](installation.md#deployment-choices) defaults to LAN access with TLS.
 3. Read the change summary. The installer creates the `nyx4r4` user, `/opt/nyx4r4`, `/var/lib/nyx4r4`, a virtual environment, a certificate, `/etc/nyx4r4.env`, the database, and a systemd service.
 4. Wait for the health check.
 **Expected result:** The console URL and the one-time password appear. `systemctl status nyx4r4` is active.
@@ -116,7 +128,7 @@ Open **Fusion Center** to review escalation thresholds, response times, labeled 
 - **Events / Alerts / Cases:** daily operations.
 - **Assets / Identities / Threat intel / Hunting:** understanding and pivoting.
 - **Detections / SOAR / AI & MCP / DLP / Agents:** content and integrations.
-- **Purple team / Deception / Compliance / Reports:** posture and evidence.
+- **Coverage / Deception / Compliance / Reports:** posture and evidence.
 - **Users & roles / Audit log / Settings / Manual:** administration.
 Top bar: mode switch, global search (press `/`), user, sign out.
 **Expected result:** Every screen states its purpose in one sentence.
@@ -301,41 +313,24 @@ Cloud posture is limited to rules over cloud audit events you send (for example 
 **Common mistakes:** Presenting this view as a certificate; it is an evidence aid only.
 **Related:** 29, `docs/architecture.md`.
 
-## 26. Blue mode
+## 26. Check the data source
 
-**Purpose:** Run everyday defensive operations.
-**Audience:** Everyone.
-Blue is the default. All defensive features are on; no offensive features exist. Switch back to Blue from the top bar at any time. Mode changes are audited.
-**Expected result:** The mode chip shows Blue; coverage planning is disabled until you switch to Purple.
-**Related:** 27, 28.
+Analysts should confirm the latest event time, source and parsed fields before relying on silence. A missing feed needs attention before tuning a rule.
 
-## 27. Purple mode
+## 27. Map a technique
 
-**Purpose:** Measure coverage and plan safe emulation.
-**Audience:** Detection engineers, purple-team members.
-1. Switch the top bar to **Purple**.
-2. **Purple team** shows coverage (covered, partial, gap) from published rules mapped to ATT&CK techniques.
-3. Select techniques, write the authorised scope statement, choose **Generate plan**.
-4. Run the checklist with your own approved tooling inside the scope; record outcomes in a case.
-**Expected result:** A reviewed plan with safe actions, expected telemetry, mapped detections, and cleanup steps. Nothing executes from NYXARA.
-**Common mistakes:** Treating "covered" as proof; planning without a scope (refused).
-**Safety:** Non-destructive only; synthetic data only; stop on production impact.
-**Related:** 18, 28, `docs/red-team-safety.md`.
+Open Coverage. Check the mapped rules against the fields you receive. Select techniques and enter the authorised scope to generate a checklist.
 
-## 28. Red mode and authorisation
+## 28. Replay an example
 
-**Purpose:** Gate authorised offensive testing context.
-**Audience:** Super admin, red-team operator.
-Record written scope and exclusions for governance only. Red mode stays disabled in this build. Use synthetic Purple exercises for coverage.
-**Common mistakes:** Confusing a mode with permission; permission comes from your signed authorisation.
-**Safety:** See `docs/red-team-safety.md`. Unauthorised testing is prohibited.
-**Related:** 27, 35.
+Detection engineers can [validate locally](detection-validation.md). Compare an expected match and a near miss. Record unexpected results before publishing.
+
 
 ## 29. Generating reports
 
 **Purpose:** Produce defensible reports for stakeholders.
 **Audience:** Analysts, managers, auditors.
-**Reports** → choose report (posture, incident, purple coverage, AI security, compliance, audit trail), format (Markdown, HTML, JSON, CSV) → **Generate**. Open a past report from History.
+**Reports** → choose report (posture, incident, detection coverage, AI security, compliance, audit trail), format (Markdown, HTML, JSON, CSV) → **Generate**. Open a past report from History.
 **Expected result:** A report file in `data/reports/` and a view in the console. Empty sections say so.
 **Common mistakes:** Expecting PDF; print HTML to PDF from the browser instead.
 **Safety:** Reports contain tenant data; handle as confidential.
@@ -382,7 +377,7 @@ Updates are optional and SHA256 checked. Run `sudo ./install.sh --update` or `py
 
 **Purpose:** Fix common problems quickly.
 **Audience:** Administrators and analysts.
-Read `docs/troubleshooting.md` for symptoms: console down, sign-in, CSRF, ingest 401/429, no alerts, agent offline, buffer growth, disk, approval stuck, red refused, broken audit chain, Docker permission.
+Read `docs/troubleshooting.md` for symptoms: console down, sign-in, CSRF, ingest 401/429, no alerts, agent offline, buffer growth, disk, approval stuck, broken audit chain, Docker permission.
 **Expected result:** You identify cause and fix.
 **Related:** 32, 38.
 
@@ -400,14 +395,18 @@ Read `docs/troubleshooting.md` for symptoms: console down, sign-in, CSRF, ingest
 **Can I use it without the agent?** Yes. Send events to the API.
 **Does it score alerts with AI?** No. Scoring is deterministic and explainable.
 **Can I run it on Windows?** Server: WSL2 or Docker. Agent: Linux-first.
-**Can I mode-switch to Red?** Only with the capability pack, role, and an active authorisation; and it does not execute offensive actions.
 **Why is my rule not firing?** Check published status, field names, threshold, and suppressions (Chapter 34).
 **Where are reports stored?** `data/reports/`.
 **How do I get the one-time password again?** You cannot; it is deleted after first change. Use another admin or the restore-access runbook.
 
 ## 37. Glossary
 
-Alert · API key · Agent token · AI-BOM · ATT&CK · Backpressure · Blast radius · Chain of custody · Confidence · Detection rule · Dedup key · Dry run · Entity · ECS · Evidence · Hash chain · Indicator · MCP · Mode · Normalised event · Playbook · Purple · Raw event · RBAC · Red · Risk score · Run · Severity · Suppression · Tenant · Threshold rule · Sequence rule · TOTP · UEBA · Behavior analytics · Artifact import · Local AI runtime · SSE (server-sent events) · Manifest · Retention scheduler.
+- **Tenant** groups one organisation’s records and permissions.
+- **TOTP** is a short-lived code from an authenticator.
+- **Suppression** limits repeat alerts within a defined scope.
+- **Dry run** previews a playbook before applying changes.
+- **EPS** measures incoming events per second.
+- **MCP** connects clients to scoped tools.
 
 ## 38. Getting help and reporting vulnerabilities
 
@@ -478,11 +477,10 @@ API key scopes are now enforced: an MCP-only key cannot call ingest routes.
 or macOS, paste a single-use enrollment token, and the server builds a per-host installer
 with its auto-detected URL. Tokens bind to one host; static mode pins the host IP and
 dynamic mode accepts an IP change. Enrollment runs an automatic host posture check and
-saves a `host_onboarding` report. The installer binds to loopback by default. Local AI requires a separately installed runtime. Settings → Network manages LAN reachability, IP allowlist CIDRs,
+saves a `host_onboarding` report. Settings → Network manages the IP allowlist
 and the agent server URL. The top bar has **Displays** (open any view or preset wall in a
 separate window in presentation mode) and a bell for alert sound; a telemetry strip shows
-disk, memory, data size, hot/cold backups, AI status, and honeypot hits. **Alerts** have a
-**Take Action** supports case creation and assignment. Request containment through SOAR. **Network monitor**
+disk, memory, data size, hot/cold backups, AI status, and honeypot hits. In Alerts, **Take Action** supports case creation and assignment. Request containment through SOAR. **Network monitor**
 and **Honeypot** views analyze submitted flows and serve configurable business decoys at
 `/honeypot/...`. **AI & MCP** has an AI hunt button; **SOAR** can draft a playbook with AI;
 blocked AI output raises an alert. Threat-intel providers (URLhaus, OTX, AbuseIPDB, MISP,

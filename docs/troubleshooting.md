@@ -57,13 +57,9 @@ SQLite writes per event. Check `data/nyx4r4.db` size, `/api/capacity`, and event
 
 A high-impact step is waiting. The requester cannot approve. Ask another user with `responder`, `security_admin`, or `super_admin` role to open SOAR → run → Approve. Reject closes the run without executing the pending step.
 
-## Red mode refused
-
-Red mode is disabled in this release.
-
 ## Reports show "No records"
 
-The tenant has no data for that section, or retention removed it. For the purple report, publish rules mapped to ATT&CK first.
+The tenant has no data for that section, or retention removed it. For the coverage report, publish rules mapped to ATT&CK first.
 
 ## Audit verify says BROKEN
 

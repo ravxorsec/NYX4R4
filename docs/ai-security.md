@@ -105,7 +105,7 @@ budgets, embeddings/cached retrieval, and a rule-draft editor in the Detection s
 
 ## 9. Mapping (informational)
 
-Technique mapping uses MITRE ATLAS-style identifiers in the purple catalog and ATT&CK for tool abuse. Mappings to NIST AI RMF and OWASP AI guidance are informational aids, not certifications.
+Technique mapping uses MITRE ATLAS-style identifiers in the coverage catalog and ATT&CK for tool abuse. Mappings to NIST AI RMF and OWASP AI guidance are informational aids, not certifications.
 
 ## 10. Testing the module
 

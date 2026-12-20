@@ -112,7 +112,7 @@ def _safe_server_url(raw: Any, request: Request | None = None) -> str:
         url = network_settings.load_config().get("server_url") or ""
     if not url and request is not None:
         candidate = str(request.base_url).rstrip("/")
-        url = candidate if "testserver" not in candidate else "http://127.0.0.1:9999"
+        url = candidate if candidate != "http://testserver" else "http://127.0.0.1:9999"
     url = url.rstrip("/")
     if not URL_RE.fullmatch(url) or len(url) > 300:
         raise ValueError("server_url must be a simple http:// or https:// URL without spaces")

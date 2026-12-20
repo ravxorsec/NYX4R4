@@ -1,4 +1,4 @@
-/* NYXARA console views — agents, purple, deception, compliance, reports, users, audit, settings, help */
+/* NYXARA console views — agents, coverage, deception, compliance, reports, users, audit, settings, help */
 (function () {
   'use strict';
   const N = window.N; const V = N.views;
@@ -41,7 +41,7 @@
     }).catch((e) => N.toast(e.message, 'bad'));
   };
 
-  // ---------------- purple ----------------
+  // ---------------- coverage ----------------
   V.coverage = { title: 'Detection coverage', async render(root) {
     const cov = await api('/coverage');
     const s = cov.summary;
@@ -175,7 +175,7 @@
           <td><button class="btn tiny" data-reset="${esc(u.id)}">Reset password</button>
             ${u.status === 'active' ? `<button class="btn tiny danger" data-disable="${esc(u.id)}">Disable</button>` : `<button class="btn tiny" data-enable="${esc(u.id)}">Enable</button>`}</td></tr>`).join('')}
       </tbody></table></div></div>
-      <div class="callout" style="margin-top:12px">Capabilities: read · investigate · respond · approve · admin · manage_users · manage_tenants · manage_agents · red · audit. A second user must approve high-impact actions.</div>`;
+      <div class="callout" style="margin-top:12px">Capabilities: read · investigate · respond · approve · admin · manage_users · manage_tenants · manage_agents · audit. A second user must approve high-impact actions.</div>`;
     document.getElementById('usr-add').addEventListener('click', () => {
       N.modal('Add user', `<label>Email</label><input id="nu-email" type="email"><label>Username</label><input id="nu-name">
         <label>Role</label><select id="nu-role">${roles.map((r) => `<option value="${r}" ${r === 'analyst' ? 'selected' : ''}>${esc(r === 'red_operator' ? 'coverage reviewer' : r.replace('_', ' '))}</option>`).join('')}</select>`, [

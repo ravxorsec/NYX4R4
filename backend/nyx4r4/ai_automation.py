@@ -457,7 +457,9 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
     if not alert:
         raise ValueError("alert not found")
     db = get_db()
-    if alert.get("rule_key") in config.get("suggest_only_rules", []):
+    deployed = settings.deployment in ("in-house", "hybrid", "cloud", "managed-soc")
+    if (alert.get("rule_key") in config.get("suggest_only_rules", [])
+            or (deployed and not 0.8 <= (alert.get("confidence") or 0) <= 1)):
         config = {**config, "mode": "detect"}
     existing = db.one("SELECT * FROM ai_decisions WHERE tenant_id=? AND alert_id=? ORDER BY ts DESC, rowid DESC LIMIT 1",
                       (tenant_id, alert_id))
@@ -639,6 +641,7 @@ def overview(tenant_id: str) -> dict[str, Any]:
     stats = db.one(
         "SELECT COUNT(*) AS total,"
         " SUM(CASE WHEN decision='contained' THEN 1 ELSE 0 END) AS contained,"
+        " SUM(CASE WHEN decision='review_required' THEN 1 ELSE 0 END) AS review_required,"
         " SUM(CASE WHEN decision='detected' THEN 1 ELSE 0 END) AS detected,"
         " SUM(CASE WHEN decision='observed' THEN 1 ELSE 0 END) AS observed,"
         " SUM(CASE WHEN decision='skipped_local_only' THEN 1 ELSE 0 END) AS skipped"
@@ -649,12 +652,13 @@ def overview(tenant_id: str) -> dict[str, Any]:
     return {
         "config": config,
         "privileges": list(ACTION_PRIVILEGES),
-        "mode_note": ("Protect mode lets the local AI automation block validated indicators, isolate hosts, "
-                      "disable identities, and open cases. Detect mode records decisions only."),
+        "mode_note": ("Protect can open a case and propose containment. "
+                      "Detect records recommendations only."),
         "endpoint": ai_runtime.endpoint(),
         "local_endpoint": _is_local_endpoint(),
         "model": model or None,
-        "stats": {"total": int(stats.get("total") or 0), "contained": int(stats.get("contained") or 0),
+        "stats": {"review_required": int(stats.get("review_required") or 0),
+                  "total": int(stats.get("total") or 0), "contained": int(stats.get("contained") or 0),
                   "detected": int(stats.get("detected") or 0), "observed": int(stats.get("observed") or 0),
                   "skipped": int(stats.get("skipped") or 0)},
         "decisions": list_decisions(tenant_id, 30),

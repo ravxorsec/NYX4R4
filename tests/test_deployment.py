@@ -64,3 +64,17 @@ def test_suggest_only_override(api, monkeypatch):
     ingest(api, make_key(api), [_high_alert_event()])
     assert api.get("/ai/automation/decisions").json()["decisions"][0]["mode"] == "detect"
     assert not api.get("/incidents").json()["incidents"]
+
+
+def test_connected_case_threshold(api, monkeypatch):
+    from nyx4r4 import ai_automation
+    monkeypatch.setattr(settings, "deployment", "cloud")
+    original = ai_automation._load_alert
+
+    def weaker_signal(*args, **kwargs):
+        return dict(original(*args, **kwargs), confidence=0.79)
+
+    monkeypatch.setattr(ai_automation, "_load_alert", weaker_signal)
+    ingest(api, make_key(api), [_high_alert_event()])
+    assert api.get("/ai/automation/decisions").json()["decisions"][0]["mode"] == "detect"
+    assert not api.get("/incidents").json()["incidents"]
