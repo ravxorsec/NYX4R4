@@ -140,7 +140,7 @@ cd backend && ../.venv/bin/python -m nyx4r4 verify     # checks every rule in de
 In the console: Detections → Open → edit YAML → Test with an event → Save draft → Publish with positive and negative tests.
 
 
-## Bundled rules 1019–1026 (v0.2.0 and v1.0.0)
+## Artifact rules 1019–1026
 
 - `nyx-1019` Remote-access service exposed on a host — fires on `event.type: asset_service` with `raw.port` in 23, 445, 3389, 5985, 5986, or 5900 (from nmap imports).
 - `nyx-1020` IDS reported a high-severity signature — fires on `event.type: ids_alert` with `raw.ids.severity: 1` (Suricata severity 1).

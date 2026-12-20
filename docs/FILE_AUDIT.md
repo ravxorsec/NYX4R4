@@ -1,6 +1,6 @@
 # File audit
 
-265 tracked paths including this index. Rows record file purpose and the available check. A source or configuration check does not establish that a provider, device or operating system works in production. See [claim evidence](CLAIM_VERIFICATION.md) for operational limits. Historical reports describe the versions named in them.
+266 tracked paths including this index. Rows record file purpose and the available check. A source or configuration check does not establish that a provider, device or operating system works in production. See [claim evidence](CLAIM_VERIFICATION.md) for operational limits. Historical reports describe the versions named in them.
 
 
 ## Root
@@ -357,3 +357,9 @@
 | `docs/FINAL_VERIFICATION_REPORT.md` | Verification and limitations | Release checks |
 | `docs/adr/0010-evidence-boundaries.md` | Detection, import and report decisions | Source review |
 | `tests/test_master.py` | Release regression cases | pytest |
+
+## Patch 1.5.2
+
+| Path | Purpose | Check |
+|---|---|---|
+| `docs/FINAL_CLEANUP_REPORT.md` | History review and report export checks | Local suite and GitHub workflows |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.2
+
+- Download the original report from the console or History. The server checks tenant access and logs a digest for each download.
+- Preserve escaped pipes and multiple rows in HTML. Include fleet, queue, risk, onboarding and audit sections in JSON and CSV where applicable.
+- Report unavailable files as 404. Keep the reports directory with the database when migrating an installation.
+- Group setup, investigation, operation and historical verification links in the operator hub.
+
 ## 1.5.1
 
 - Correct missing-entity correlations, process ancestry detection, UTC windows and historical IP checks. Align nyx-1013 wording with its single failure followed by success.

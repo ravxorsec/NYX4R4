@@ -137,3 +137,54 @@ def test_encoded_guard_and_expired_exposure(api):
     assert _matching_indicators(tenant, [data["value"]])
     get_db().execute("UPDATE indicators SET expires_at='2001-01-01T00:00:00Z' WHERE tenant_id=?", (tenant,))
     assert not _matching_indicators(tenant, [data["value"]])
+
+
+def test_all_report_formats_and_downloads(api):
+    from hashlib import sha256
+    from pathlib import Path
+
+    for kind in reports.ALLOWED_KINDS:
+        for fmt in reports.ALLOWED_FORMATS:
+            created = api.post("/reports", {"kind": kind, "format": fmt})
+            assert created.status_code == 200, (kind, fmt)
+            report = created.json()
+            download = api.get(f"/reports/{report['id']}/download")
+            assert download.status_code == 200
+            assert download.content == Path(report["path"]).read_bytes()
+            assert download.headers["x-content-sha256"] == sha256(download.content).hexdigest()
+            assert "attachment;" in download.headers["content-disposition"]
+            assert "no-store" in download.headers["cache-control"]
+            assert download.headers["x-content-type-options"] == "nosniff"
+    db = get_db()
+    assert db.required("SELECT count(*) n FROM audit_events WHERE action='report.download' AND tenant_id=?",
+                       (api.user["tenant_id"],))["n"] == 40
+
+
+def test_report_file_boundary(api, tmp_path):
+    from pathlib import Path
+
+    report = api.post("/reports", {"kind": "posture"}).json()
+    route = f"/reports/{report['id']}"
+    other = api.post("/tenants", {"name": "Lab B", "slug": "labb"}).json()["id"]
+    assert api.raw().get("/api" + route + "/download", headers={"X-Tenant-Id": other}).status_code == 404
+    path = Path(report["path"])
+    path.unlink()
+    assert api.get(route).status_code == 404
+    outside = tmp_path / "separate.txt"
+    outside.write_text("synthetic")
+    path.symlink_to(outside)
+    assert api.get(route + "/download").status_code == 404
+    assert api.get(route).status_code == 404
+
+
+def test_export_structure(api):
+    table = reports._table([{"label": "পরীক্ষা | lab", "count": 2}, {"label": "<sample>", "count": 1}],
+                           ["label", "count"])
+    page = reports.md_to_html(table, "Test")
+    assert page.count("<table>") == 1 and page.count("<td>") == 4
+    assert page.count("<tr>") == page.count("</tr>") == 3
+    assert "পরীক্ষা | lab" in page and "&lt;sample&gt;" in page
+    tenant = api.user["tenant_id"]
+    assert {"agents", "risk", "alert_totals", "top_risks"} <= reports.build(tenant, "executive")["rows"].keys()
+    assert {"audit_events", "chain"} <= reports.build(tenant, "audit")["rows"].keys()
+    assert {"hosts", "posture_reports"} <= reports.build(tenant, "host_onboarding")["rows"].keys()

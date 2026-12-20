@@ -1,6 +1,6 @@
 # Syslog ingestion
 
-The working branch supports RFC 3164 and RFC 5424 over UDP and TCP. The v1.0.0 archive predates the listener. For that version, forward JSON to [the ingest API](api.md).
+The optional listener accepts RFC 3164 and RFC 5424 messages over UDP and TCP. Use [authenticated JSON ingestion](api.md) when sender identity cannot be established by a trusted network.
 
 ## Before enabling
 

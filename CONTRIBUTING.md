@@ -11,18 +11,19 @@ Both maintainers welcome contributions through pull requests. See [repository pe
 - Be respectful. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - Never include credentials, customer data, or personal data in issues, commits, or test fixtures.
 - Do not claim a security property that a test does not demonstrate.
-- Offensive features must ship disabled and stay behind written authorisation checks.
+- Keep validation local and passive. Submit inert events or parser fixtures. Exclude exploit execution and attempts to identify people behind a proxy.
 
 ## Development setup
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt pytest httpx
-cd backend && NYX4R4_DATA=../data ../.venv/bin/python -m nyx4r4 init
-cd backend && NYX4R4_DATA=../data ../.venv/bin/python -m nyx4r4 serve --port 9999
+export PYTHONPATH=backend NYX4R4_DATA="$PWD/data"
+.venv/bin/python -m nyx4r4 init
+.venv/bin/python -m nyx4r4 serve --host 127.0.0.1 --port 9999
 ```
 
-Run the tests from the repository root:
+Open a second terminal at the repository root. Install PowerShell 7 (pwsh) to exercise the generated Windows enrollment script alongside Bash.
 
 ```bash
 .venv/bin/python -m pytest tests -q

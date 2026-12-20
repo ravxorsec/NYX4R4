@@ -129,26 +129,28 @@
   // ---------------- reports ----------------
   V.reports = { title: 'Reports', async render(root) {
     const data = await api('/reports');
+    const download = id => `<a class="btn tiny" href="/api/reports/${encodeURIComponent(id)}/download" download>Download</a>`;
+    const preview = text => pre(text.slice(0, 16000)) + (text.length > 16000
+      ? '<p class="hint-inline">Preview shortened. Download the full report for all rows.</p>' : '');
     const kinds = [['posture', 'Security posture summary'], ['executive', 'Executive brief'], ['soc_shift', 'SOC shift handover'], ['host_onboarding', 'Host onboarding posture'], ['network', 'Network and honeypot summary'], ['incident', 'Incident report'], ['purple_coverage', 'Detection coverage'], ['ai_security', 'AI & MCP security'], ['compliance', 'Compliance evidence'], ['audit', 'Audit trail extract']];
-    root.innerHTML = N.pageHead('Report center', 'Generate defensible reports from live tenant data in Markdown, HTML, JSON, or CSV.') + `
+    root.innerHTML = N.pageHead('Report center', 'Save a snapshot of this tenant’s evidence. Download a report to keep the complete file.') + `
       <div class="split"><div class="card"><h3>Generate</h3>
-        <label>Report</label><select id="rp-kind">${kinds.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select>
-        <label>Format</label><select id="rp-fmt"><option value="markdown">Markdown</option><option value="html">HTML</option><option value="json">JSON</option><option value="csv">CSV</option></select>
+        <label for="rp-kind">Report</label><select id="rp-kind">${kinds.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select>
+        <label for="rp-fmt">Format</label><select id="rp-fmt"><option value="markdown">Markdown</option><option value="html">HTML</option><option value="json">JSON</option><option value="csv">CSV</option></select>
         <button class="btn primary" id="rp-go" style="margin-top:10px">Generate report</button>
-        <p class="hint-inline" style="margin-top:8px">Reports contain only what the data supports. Empty sections say so.</p></div>
+        <p class="hint-inline" style="margin-top:8px">Reports may include account names, addresses and security findings. Store downloads in an approved location.</p></div>
         <div class="card"><h3>History</h3>
           ${data.reports.length ? `<div class="table-wrap"><table><thead><tr><th>Report</th><th>Format</th><th>By</th><th>When</th><th></th></tr></thead><tbody>
             ${data.reports.map((r) => `<tr><td class="small">${esc(r.title)}</td><td class="mono small">${esc(r.fmt)}</td><td class="small">${esc(r.created_by || '')}</td>
-              <td class="small muted">${fmtAgo(r.created_at)}</td><td><button class="btn tiny" data-report="${esc(r.id)}">Open</button></td></tr>`).join('')}</tbody></table></div>`
+              <td class="small muted">${fmtAgo(r.created_at)}</td><td><button class="btn tiny" data-report="${esc(r.id)}">Open</button> ${download(r.id)}</td></tr>`).join('')}</tbody></table></div>`
             : '<p class="small muted">No reports generated yet.</p>'}</div></div>
       <div id="rp-out" style="margin-top:14px"></div>`;
     document.getElementById('rp-go').addEventListener('click', async () => {
       try {
         const r = await api('/reports', { method: 'POST', body: { kind: document.getElementById('rp-kind').value, format: document.getElementById('rp-fmt').value } });
         document.getElementById('rp-out').innerHTML = `<div class="card"><div class="spread"><h3>${esc(r.title)}</h3>
-          <div class="row"><span class="chip mono">${esc(r.format)}</span><a class="btn tiny" href="/api/reports/${esc(r.id)}" target="_blank" rel="noopener">Raw</a></div></div>
-          ${r.format === 'markdown' || r.format === 'html' ? pre(r.content) : pre(r.content.slice(0, 4000))}
-          <p class="hint-inline">Saved to <span class="mono">${esc(r.path)}</span></p></div>`;
+          <div class="row"><span class="chip mono">${esc(r.format)}</span><a class="btn tiny" href="/api/reports/${esc(r.id)}" target="_blank" rel="noopener">Raw JSON</a> ${download(r.id)}</div></div>
+          ${preview(r.content)}</div>`;
         N.toast('Report generated', 'ok');
       } catch (e) { N.toast(e.message, 'bad'); }
     });
@@ -156,7 +158,7 @@
       try {
         const r = await api('/reports/' + e.currentTarget.dataset.report);
         N.drawer(r.title, `<div class="row"><span class="chip mono">${esc(r.fmt)}</span><span class="hint-inline">${fmtTime(r.created_at)} · ${esc(r.created_by || '')}</span></div>
-          <div style="margin-top:10px">${r.fmt === 'json' || r.fmt === 'csv' ? pre(r.content.slice(0, 6000)) : pre(r.content)}</div>`);
+          <div style="margin-top:10px">${preview(r.content)}</div>`);
       } catch (err) { N.toast(err.message, 'bad'); }
     });
   } };

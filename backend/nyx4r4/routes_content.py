@@ -782,6 +782,23 @@ def get_report(report_id: str, request: Request) -> dict:
     return report
 
 
+@router.get("/reports/{report_id}/download")
+def download_report(report_id: str, request: Request) -> Response:
+    user = require("read")(request)
+    report = reports_mod.read_report(user["tenant_id"], report_id)
+    if not report:
+        raise HTTPException(status_code=404, detail="report unavailable")
+    data = report["content"].encode("utf-8")
+    digest = sha256(data).hexdigest()
+    audit(user["tenant_id"], user["email"], "report.download", target=report_id,
+          detail={"sha256": digest, "bytes": len(data), "format": report["fmt"]})
+    return Response(data, media_type="application/octet-stream", headers={
+        "Content-Disposition": f'attachment; filename="nyxara-{digest[:16]}.{report["fmt"]}"',
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+        "X-Content-SHA256": digest,
+    })
+
+
 @router.get("/compliance")
 def compliance(request: Request) -> dict:
     user = require("read")(request)

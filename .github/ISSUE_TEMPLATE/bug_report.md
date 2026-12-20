@@ -7,7 +7,9 @@ labels: bug
 
 This issue is public. Follow the [security policy](https://github.com/ravxorsec/NYX4R4/security/policy) for suspected vulnerabilities. Remove credentials, tokens, personal data and internal addresses from all examples.
 
-**Version** (from `GET /api/health`):
+**NYXARA version** (share only the version field from `GET /api/health`)
+
+**Deployment profile** (Training or the selected Deployment profile)
 **OS and install method** (installer, venv, Docker/WSL2):
 **What you did** (steps):
 **What you expected**:

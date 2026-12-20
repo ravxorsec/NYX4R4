@@ -2,7 +2,7 @@
 
 NYXARA is a self-hosted SIEM and SOAR console for security teams evaluating their own logs on one Linux server. Start with a source you know, replay a detection, then follow a matching event through risk scoring, case assignment and a response preview.
 
-[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) · [1.5.1 downloads](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.1) · [Console tour](https://ravxorsec.github.io/NYX4R4/#tour) · [Feature evidence](docs/CLAIM_VERIFICATION.md) · [Apache-2.0](LICENSE)
+[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) · [1.5.2 downloads](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.2) · [Console tour](https://ravxorsec.github.io/NYX4R4/#tour) · [Feature evidence](docs/CLAIM_VERIFICATION.md) · [Apache-2.0](LICENSE)
 
 ![Synthetic alert opened in the console with its contributing risk factors](docs/assets/triage.png)
 
@@ -10,7 +10,7 @@ NYXARA is a self-hosted SIEM and SOAR console for security teams evaluating thei
 
 ## What to check during a shift
 
-The **SOC shift handover** groups arrivals by source and event type. Use it to find timestamps more than an hour from arrival, hosts without recent events, overdue cases and response runs still waiting for approval. It lists expiring indicators and missing framework evidence without including employee identifiers in exposure totals.
+Download the complete report from **Reports** or **History**. The **SOC shift handover** groups arrivals by source and event type. Use it to find timestamps more than an hour from arrival, hosts without recent events, overdue cases and response runs still waiting for approval. It lists expiring indicators and missing framework evidence without including employee identifiers in exposure totals.
 
 [Requirements and evidence](docs/MASTER_CHECKLIST.md) · [Verification report](docs/FINAL_VERIFICATION_REPORT.md) · [Operator hub](docs/README.md)
 
@@ -19,7 +19,7 @@ The **SOC shift handover** groups arrivals by source and event type. Use it to f
 Use a private evaluation host. The minimum profile targets 4 CPU cores, 8 GB of RAM and 50 GB of disk. Check disk use against your own retention period with the [storage calculator](https://ravxorsec.github.io/NYX4R4/#planner).
 
 ```bash
-git clone --branch v1.5.1 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+git clone --branch v1.5.2 --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
 ./install.sh --check --training --loopback --no-ai
 sudo ./install.sh --training --loopback --no-ai
@@ -82,7 +82,7 @@ One FastAPI service runs the console and API against SQLite. The original reposi
 
 This is a **single-node evaluation release**. SQLite, in-memory correlation windows and bounded buffers limit scale and recovery. Test bursts, disk pressure and restart behavior with a representative workload. No high-availability or sustained EPS guarantee is published.
 
-A local block does not reconfigure a firewall. Marking an identity disabled does not change a directory account. The SOAR steps for notification, file quarantine and artifact collection record requests only. Verify delivery or endpoint changes separately. The 1.4.0 release can return misleading success flags for those steps. [Audit notes](docs/FINAL_AUDIT_NOTES.md) explain the correction included in 1.5.1. Use TLS with agent bearer credentials. Rotating client certificates are unavailable. Review [transport options](docs/pqc.md) before enabling a hybrid TLS profile.
+A local block does not reconfigure a firewall. Marking an identity disabled does not change a directory account. The SOAR steps for notification, file quarantine and artifact collection record requests only. Verify delivery or endpoint changes separately. The 1.4.0 release can return misleading success flags for those steps. [Audit notes](docs/FINAL_AUDIT_NOTES.md) explain the correction included in 1.5.2. Use TLS with agent bearer credentials. Rotating client certificates are unavailable. Review [transport options](docs/pqc.md) before enabling a hybrid TLS profile.
 
 Compliance mappings help organize evidence. They provide no certification. Read the [security review](docs/SECURITY_REVIEW.md) and [deployment assessment](docs/production-review.md) before connecting sensitive data.
 
@@ -98,16 +98,13 @@ Administrators can select files offered by each standard agent and review host e
 
 ## Documentation
 
-Start at the [operator hub](docs/README.md).
+The [operator hub](docs/README.md) indexes the guides, runbooks and release evidence.
 
-| Task | References |
+| I want to | Start here |
 |---|---|
-| Start and administer | [Installation](docs/installation.md) · [Setup](docs/SETUP-GUIDE.md) · [Manual](docs/user-manual.md) · [Administration](docs/administration.md) · [Browser trust](docs/ca-install.md) |
-| Connect sources | [API](docs/api.md) · [Syslog](docs/syslog.md) · [Artifact formats](docs/tool-integrations.md) · [Defense and integrations](docs/defense.md) |
-| Investigate | [Detection guide](docs/detection-guide.md) · [Fusion Center](docs/fusion.md) · [Playbooks](docs/soar-guide.md) · [Deception](docs/deception.md) · [Exposure checks](docs/osint.md) |
-| Govern AI | [AI security](docs/ai-security.md) · [Automation](docs/ai-automation.md) · [MCP](docs/mcp.md) |
-| Operate safely | [Hardening](docs/runbooks/hardening.md) · [Backups](docs/runbooks/backup-restore.md) · [Updates](docs/runbooks/upgrade.md) · [Troubleshooting](docs/troubleshooting.md) |
-| Evaluate scope | [Architecture](docs/architecture.md) · [Verification](docs/VERIFICATION.md) · [Comparison](docs/competitive-analysis.md) · [Exercise safety](docs/detection-validation.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) |
+| Install or upgrade | [Installation](docs/installation.md) · [Upgrade and rollback](docs/runbooks/upgrade.md) |
+| Investigate an alert | [Manual](docs/user-manual.md) · [Detection rules](docs/detection-guide.md) · [Response limits](docs/soar-guide.md) |
+| Assess a deployment | [Verification checklist](docs/MASTER_CHECKLIST.md) · [Cleanup and checks](docs/FINAL_CLEANUP_REPORT.md) · [Security policy](SECURITY.md) |
 
 ## Maintainers
 
