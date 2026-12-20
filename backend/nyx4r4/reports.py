@@ -20,7 +20,7 @@ from .security import audit, utcnow
 DEFAULT_TITLES = {
     "posture": "Security posture summary",
     "incident": "Incident report",
-    "purple_coverage": "Purple-team coverage report",
+    "purple_coverage": "Detection coverage report",
     "ai_security": "AI and MCP security report",
     "compliance": "Compliance evidence summary",
     "audit": "Audit trail extract",

@@ -41,6 +41,10 @@ class Settings:
     secret_key: str = field(default_factory=lambda: _env("NYX4R4_SECRET_KEY"))
     session_hours: int = field(default_factory=lambda: _env_int("NYX4R4_SESSION_HOURS", 12))
     require_mfa: bool = field(default_factory=lambda: _env("NYX4R4_REQUIRE_MFA", "1") != "0")
+    deployment: str = field(default_factory=lambda: _env("NYX4R4_DEPLOYMENT", "training"))
+    offline: bool = field(default_factory=lambda: _env_bool("NYX4R4_OFFLINE", False))
+    modules: tuple[str, ...] = field(default_factory=lambda: tuple(
+        _env("NYX4R4_MODULES", "ai,business,honeypot").split(",")))
     demo_mode: bool = field(default_factory=lambda: _env_bool("NYX4R4_DEMO_MODE", False))
     allow_public_bind: bool = field(default_factory=lambda: _env_bool("NYX4R4_ALLOW_PUBLIC_BIND", False))
     syslog_enabled: bool = field(default_factory=lambda: _env_bool("NYX4R4_SYSLOG_ENABLED", False))
@@ -61,7 +65,7 @@ class Settings:
     maintenance_interval: int = field(default_factory=lambda: _env_int("NYX4R4_MAINTENANCE_INTERVAL", 300))
     backup_dir_override: str = field(default_factory=lambda: _env("NYX4R4_BACKUP_DIR"))
     backup_keep: int = field(default_factory=lambda: _env_int("NYX4R4_BACKUP_KEEP", 14))
-    build: str = "1.3.1"
+    build: str = "1.4.0"
 
     def __post_init__(self) -> None:
         self.data_dir = Path(self.data_dir).expanduser().resolve()

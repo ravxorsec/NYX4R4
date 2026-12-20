@@ -26,6 +26,7 @@ ACTION_PRIVILEGES = ("block_ip", "block_domain", "block_email", "block_hash",
 DEFAULT_CONFIG: dict[str, Any] = {
     "enabled": True,
     "mode": "detect",
+    "suggest_only_rules": [],
     "min_severity": "high",
     "min_risk": 70,
     "max_per_run": 20,
@@ -72,9 +73,13 @@ def get_config(tenant_id: str) -> dict[str, Any]:
     stored = stored if isinstance(stored, dict) else {}
     config: dict[str, Any] = {}
     for key, default in DEFAULT_CONFIG.items():
+        if key == "mode" and settings.deployment in ("in-house", "hybrid", "cloud", "managed-soc"):
+            default = "protect"
         value = stored.get(key, default)
         if isinstance(default, bool):
             config[key] = value if isinstance(value, bool) else default
+        elif key == "suggest_only_rules":
+            config[key] = value if isinstance(value, list) else []
         elif key == "mode":
             config[key] = value if value in ("detect", "protect") else default
         elif key == "min_severity":
@@ -100,6 +105,11 @@ def save_config(tenant_id: str, patch: Any, actor: str) -> dict[str, Any]:
         if key in BOOL_KEYS:
             if not isinstance(value, bool):
                 raise ValueError(f"{key} must be true or false")
+        elif key == "suggest_only_rules":
+            if (not isinstance(value, list) or len(value) > 1000 or
+                    any(not isinstance(item, str) or not 1 <= len(item) <= 160 for item in value)):
+                raise ValueError("Expected a list of rule keys")
+            value = sorted(set(value))
         elif key == "mode":
             if value not in ("detect", "protect"):
                 raise ValueError("mode must be detect or protect")
@@ -447,6 +457,8 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
     if not alert:
         raise ValueError("alert not found")
     db = get_db()
+    if alert.get("rule_key") in config.get("suggest_only_rules", []):
+        config = {**config, "mode": "detect"}
     existing = db.one("SELECT * FROM ai_decisions WHERE tenant_id=? AND alert_id=? ORDER BY ts DESC, rowid DESC LIMIT 1",
                       (tenant_id, alert_id))
     if alert["status"] not in ("new", "triaged", "investigating"):

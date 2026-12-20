@@ -74,18 +74,14 @@ def test_install_bundle_and_single_use_enrollment(api):
 
 
 def test_windows_installer_and_public_script(api, admin):
-    token_resp = api.post("/agents/enroll-token", {"mode": "dynamic", "ttl_seconds": 600}).json()
-    token = token_resp["token"]
-    r = admin["client"].post("/api/agent/install-script",
-                             json={"platform": "windows", "token": token, "hostname": "WIN-WS1"})
+    r = api.post("/agents/install", {"platform": "windows", "hostname": "WIN-WS1"})
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["filename"] == "Install-NYX4R4-Agent.ps1"
-    assert "NYX4R4-Agent" in body["script"] and "WIN-WS1" in body["script"]
-    bad = admin["client"].post("/api/agent/install-script", json={"platform": "beos", "token": token})
-    assert bad.status_code == 422
-    bad = admin["client"].post("/api/agent/install-script", json={"platform": "linux", "token": "bad token"})
-    assert bad.status_code == 422
+    assert "WIN-WS1" in body["script"]
+    assert api.post("/agent/install-script", {}).status_code in (404, 405)
+    assert api.post("/agents/install", {"platform": "beos"}).status_code == 422
+    assert api.post("/agents/install", {"server_url": "http://remote.example"}).status_code == 422
 
 
 def test_static_token_rejects_host_change(api):

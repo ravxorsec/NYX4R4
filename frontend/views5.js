@@ -366,6 +366,8 @@
     try { data = await api('/ai/automation'); }
     catch (e) { root.innerHTML = empty('AI automation failed', e.message); return; }
     const cfg = data.config || {};
+    const rules = (await api('/rules')).rules;
+    const exceptions = new Set(cfg.suggest_only_rules || []);
     const st = data.stats || {};
     const sel = (id, val, options) => `<select id="${id}" class="input" style="max-width:150px">${options.map(([v, l]) => `<option value="${esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     const check = (id, label, val) => `<label class="row small" style="gap:6px;margin:4px 0"><input type="checkbox" id="${id}" ${val ? 'checked' : ''} style="width:auto"> ${esc(label)}</label>`;
@@ -388,7 +390,7 @@
         <p class="small muted" style="margin-top:6px">Endpoint: <span class="mono">${esc(data.endpoint || '')}</span> (${esc(endpointOk)}) · Model: ${esc(data.model || 'none')}. ${esc(data.mode_note || '')}</p>
         <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
           ${check('aia-enabled', 'Enabled', cfg.enabled)}
-          <label class="small">Mode ${sel('aia-mode', cfg.mode, [['detect', 'detect (observe only)'], ['protect', 'protect (propose and open cases)']])}</label>
+          <label class="small">Mode ${sel('aia-mode', cfg.mode, [['detect', 'Suggest only'], ['protect', 'Open cases for review']])}</label>
           <label class="small">Min severity ${sel('aia-sev', cfg.min_severity, [['informational', 'informational'], ['low', 'low'], ['medium', 'medium'], ['high', 'high'], ['critical', 'critical']])}</label>
           <label class="small">Min risk <input id="aia-risk" class="input" type="number" min="1" max="100" style="max-width:90px" value="${esc(String(cfg.min_risk || 70))}"></label>
           <label class="small">Max per run <input id="aia-max" class="input" type="number" min="1" max="100" style="max-width:90px" value="${esc(String(cfg.max_per_run || 20))}"></label>
@@ -412,6 +414,10 @@
           </div>
         </div>
         <div class="row" style="gap:8px;margin-top:10px">
+          <details><summary>Suggest only for selected rules</summary>
+            <p class="hint">Checked rules never open a case through this policy. Independent sensor policies are managed in Defense.</p>
+            ${rules.map(r=>`<label class="row small"><input type="checkbox" data-suggest="${esc(r.key)}" ${exceptions.has(r.key)?'checked':''}> ${esc(r.key)} · ${esc(r.name)}</label>`).join('')}
+          </details>
           <button class="btn primary" id="aia-save">Save policy</button>
           <button class="btn ghost" id="aia-run">Run on open alerts now</button>
         </div>
@@ -424,6 +430,8 @@
     $('#aia-save').addEventListener('click', async () => {
       try {
         await api('/ai/automation', { method: 'PATCH', body: {
+          suggest_only_rules: [...exceptions].filter(k=>!rules.some(r=>r.key===k)).concat(
+            Array.from(root.querySelectorAll('[data-suggest]:checked'), el=>el.dataset.suggest)),
           enabled: $('#aia-enabled').checked, mode: $('#aia-mode').value, min_severity: $('#aia-sev').value,
           min_risk: Number($('#aia-risk').value || 70), max_per_run: Number($('#aia-max').value || 20),
           block_ips: $('#aia-ips').checked, block_domains: $('#aia-domains').checked,

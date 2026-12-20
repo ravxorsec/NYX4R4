@@ -57,7 +57,6 @@
         <button class="btn ghost full" type="button" id="mfa-cancel">Back</button>
       </form>
       <p class="hint hidden" id="auth-hint"></p>
-      <button class="btn ghost full" type="button" id="agent-install-btn">⬡ Install Agent</button>
       <details class="auth-help">
         <summary>How does Multi-Factor Authentication (MFA) work?</summary>
         <p class="small muted">MFA adds a 6-digit code from an authenticator app after your password. After sign-in, open the MFA prompt, add the shown secret to any TOTP app (Aegis, Google Authenticator, 1Password), enter the current code, and save the recovery codes offline. Each recovery code works once if you lose the app.</p>
@@ -94,11 +93,6 @@
         <button class="icon-btn" id="palette" aria-label="Go to workspace" title="Go to workspace (Ctrl K)">⌘</button>
         <button class="icon-btn" id="preferences" aria-label="Workspace preferences" title="Workspace preferences">◐</button>
         <button class="icon-btn" id="sound-btn" title="Alert sound on/off" aria-label="Toggle alert sound">🔔</button>
-        <div class="mode-switch" id="mode-switch" role="group" aria-label="Operations mode">
-          <button data-mode="blue" class="active">Blue</button>
-          <button data-mode="purple">Purple</button>
-          <button data-mode="red">Red</button>
-        </div>
         <div class="searchbox">
           <input id="global-search" placeholder="Search / jump to view…" aria-label="Global search">
           <kbd>/</kbd>

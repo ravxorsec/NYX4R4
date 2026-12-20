@@ -90,7 +90,7 @@ def test_updater_cli_has_no_runtime_dependencies():
 
 
 @pytest.mark.parametrize("args,expected", [
-    ([], "127.0.0.1:9999"), (["--lan"], "0.0.0.0:9999"), (["--no-tls"], "127.0.0.1:9999"),
+    ([], "0.0.0.0:9999"), (["--training"], "127.0.0.1:9999"), (["--lan"], "0.0.0.0:9999"), (["--no-tls"], "127.0.0.1:9999"),
     (["--lan", "--no-tls"], None), (["--port", "65536"], None),
 ])
 def test_install_preflight(args, expected):

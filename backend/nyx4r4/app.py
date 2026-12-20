@@ -92,7 +92,7 @@ class BodyLimitMiddleware:
 EXEMPT_CSRF = {
     "/api/auth/login", "/api/auth/mfa", "/api/auth/recovery",
     "/api/ingest", "/api/agents/enroll", "/api/agents/heartbeat", "/api/ai/calls",
-    "/api/agent/install-script", "/api/integrations/", "/mcp",
+    "/api/integrations/", "/mcp",
 }
 
 
@@ -135,6 +135,12 @@ def create_app() -> BodyLimitMiddleware:
         started = time.time()
         response = None
         try:
+            path = request.url.path
+            if "honeypot" not in settings.modules and (
+                    path == "/honeypot" or path.startswith(("/honeypot/", "/api/honeypot/simulate"))):
+                return JSONResponse({"detail": "Honeypot is disabled on this server"}, status_code=404)
+            if "business" not in settings.modules and path.startswith("/api/integrations/"):
+                return JSONResponse({"detail": "Business event intake is disabled"}, status_code=403)
             client_host = request.client.host if request.client else ""
             if request.url.path != "/healthz" and not client_allowed(client_host):
                 response = JSONResponse({"detail": "client address is blocked by network settings (LAN access or allowlist)"}, status_code=403)

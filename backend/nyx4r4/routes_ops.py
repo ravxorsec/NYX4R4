@@ -749,6 +749,9 @@ def enroll_agent(payload: dict, request: Request) -> dict:
                               (utcnow(), row["id"]))
     if (consumed.rowcount or 0) != 1:
         raise HTTPException(status_code=401, detail="invalid or used enrollment token")
+    options = unj(row.get("options_json"), {})
+    tags = options.get("tags", [])
+    collection = options.get("collection", "standard")
     agent_token = new_token(32)
     agent_id = str(uuid.uuid4())
     site = _opt_text(payload.get("site"), 80) or row["site"]
@@ -759,20 +762,24 @@ def enroll_agent(payload: dict, request: Request) -> dict:
         "INSERT INTO agents (id, tenant_id, hostname, site, version, status, token_hash, last_seen,"
         " policy_json, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
         (agent_id, row["tenant_id"], host, site, version, "online", token_hash(agent_token), utcnow(),
-         j({"profile": "balanced", "collect": ["process", "auth", "file", "network"],
+         j({"profile": collection, "collect": ["process", "auth", "file", "network"] if collection == "standard" else [],
             "tamper_heartbeat": True, "allow_quarantine": False, "client_mode": mode,
             "bound_ip": bind_ip if mode == "static" else None}), utcnow(), utcnow()),
     )
     # One asset row per host and tenant: re-enrolling a host updates its record.
-    existing_asset = db.one("SELECT id FROM assets WHERE tenant_id=? AND hostname=?", (row["tenant_id"], host))
+    existing_asset = db.one("SELECT id, tags_json FROM assets WHERE tenant_id=? AND hostname=?", (row["tenant_id"], host))
     if existing_asset:
+        if tags:
+            merged = sorted(set(unj(existing_asset["tags_json"], [])) | set(tags))
+            db.execute("UPDATE assets SET tags_json=? WHERE id=? AND tenant_id=?",
+                       (j(merged), existing_asset["id"], row["tenant_id"]))
         db.execute("UPDATE assets SET ip=COALESCE(?, ip), os=COALESCE(?, os), site=COALESCE(?, site), updated_at=?"
                    " WHERE id=?", (ip, os_name, site, utcnow(), existing_asset["id"]))
     else:
         db.execute(
             "INSERT INTO assets (id, tenant_id, hostname, ip, os, site, criticality, tags_json,"
             " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (str(uuid.uuid4()), row["tenant_id"], host, ip, os_name, site, "medium", "[]", utcnow(), utcnow()),
+            (str(uuid.uuid4()), row["tenant_id"], host, ip, os_name, site, "medium", j(tags), utcnow(), utcnow()),
         )
     audit(row["tenant_id"], f"agent:{hostname}", "agent.enroll", target=agent_id,
           detail={"site": site, "client_mode": mode})
@@ -781,7 +788,7 @@ def enroll_agent(payload: dict, request: Request) -> dict:
         posture = triage_host(row["tenant_id"], host, agent_id, actor=f"agent:{host}")
     except Exception as exc:  # onboarding must never fail an enrolment
         posture = {"posture": "unknown", "error": str(exc)[:200]}
-    return {"agent_id": agent_id, "token": agent_token, "client_mode": mode,
+    return {"agent_id": agent_id, "token": agent_token, "client_mode": mode, "collection": collection,
             "onboarding": {"posture": posture.get("posture"), "severity": posture.get("severity"),
                            "critical": posture.get("critical"), "open_issues": posture.get("open_issues"),
                            "report_id": posture.get("report_id")},

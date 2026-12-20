@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# RAVXOR NYXARA installer v1.3.1 (single node, Linux).
+# RAVXOR NYXARA installer v1.4.0 (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
 #        [--offline <bundle-dir>] [--no-tls] [--skip-deps] [--mcp] [--check]
 #        [--quiet|--verbose] [--no-ai] [--loopback|--lan] [--update]
-# Default: listens on 127.0.0.1 and uses an existing local Ollama service if available.
-# Use --lan for remote agents over TLS and --no-ai to skip the local AI runtime.
+# --training | --deployment managed-soc|hybrid|in-house|air-gapped|cloud [--modules all|core|ai,business,honeypot]
+# Deployment defaults to LAN with TLS. Use --loopback for this host only and --no-ai to skip model setup.
 set -euo pipefail
 
 PORT="${NYX4R4_PORT:-9999}"
@@ -17,7 +17,9 @@ CHECK_ONLY=0
 SKIP_DEPS=0
 WITH_MCP=0
 NO_AI=0
-LOOPBACK=1
+LOOPBACK=""
+DEPLOYMENT=""
+MODULES=""
 UPDATE_ONLY=0
 AI_MODEL="${NYX4R4_LLM_MODEL:-qwen2.5:3b-instruct}"
 DATA_DIR="${NYX4R4_DATA:-/var/lib/nyx4r4}"
@@ -61,6 +63,9 @@ stage() {
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --training) DEPLOYMENT=training; shift ;;
+    --deployment) [ "$#" -ge 2 ] || fail "Specify a deployment type"; DEPLOYMENT="$2"; shift 2 ;;
+    --modules) [ "$#" -ge 2 ] || fail "Specify modules"; MODULES="$2"; shift 2 ;;
     --quiet) QUIET=1; VERBOSE=0; shift ;;
     --verbose) VERBOSE=1; QUIET=0; shift ;;
     --port) [ "$#" -ge 2 ] || fail "--port needs a value"; PORT="$2"; shift 2 ;;
@@ -96,7 +101,7 @@ fi
 case "$DATA_DIR/" in
   "$APP_DIR/"*|"$VENV_DIR/"*) fail "store data outside the application and virtual environment" ;;
 esac
-if [ "$LOOPBACK" = 0 ] && [ "$NO_TLS" = 1 ]; then fail "--lan requires TLS"; fi
+
 
 # ---------------------------------------------------------------- detect system
 if [ "$QUIET" = 0 ]; then
@@ -108,10 +113,53 @@ if [ "$QUIET" = 0 ]; then
  N  NN    Y     X X   A   A  R  R   A   A
  N   N    Y    X   X  A   A  R   R  A   A
 NYXARA by Eftekhar Alam Pranto
-v1.3.1
+v1.4.0
 LOGO
   printf '%s' "$RESET"
 fi
+if [ -z "$DEPLOYMENT" ] && [ -n "$OFFLINE_DIR" ]; then DEPLOYMENT=air-gapped; fi
+if [ -z "$DEPLOYMENT" ] && [ -t 0 ] && [ -t 1 ] && [ "$QUIET" = 0 ]; then
+  read -r -p "1 Training/Learning | 2 Deployment [2] " choice
+  case "$choice" in
+    1) DEPLOYMENT=training ;;
+    2|"")
+      read -r -p "1 Managed SOC | 2 Hybrid | 3 In-house | 4 Air-gapped | 5 Cloud [3] " site
+      case "$site" in
+        1) DEPLOYMENT=managed-soc ;; 2) DEPLOYMENT=hybrid ;; 3|"") DEPLOYMENT=in-house ;;
+        4) DEPLOYMENT=air-gapped ;; 5) DEPLOYMENT=cloud ;; *) fail "Unknown deployment" ;;
+      esac
+      if [ -z "$LOOPBACK" ]; then
+        read -r -p "Listen on all IPv4 interfaces with TLS? Restrict access at the firewall. [Y/n] " reach
+        case "$reach" in n|N|no|No) LOOPBACK=1 ;; y|Y|yes|"") LOOPBACK=0 ;; *) fail "Unknown network choice" ;; esac
+      fi ;;
+    *) fail "Unknown installation mode" ;;
+  esac
+  if [ -z "$MODULES" ]; then
+    read -r -p "Modules: all, core, or comma-separated ai,business,honeypot [all] " MODULES
+  fi
+fi
+DEPLOYMENT=${DEPLOYMENT:-in-house}
+case "$DEPLOYMENT" in
+  training) LOOPBACK=${LOOPBACK:-1} ;;
+  air-gapped)
+    [ -n "$OFFLINE_DIR" ] || OFFLINE_DIR="$SRC_DIR"
+    NO_AI=1 ;;
+  in-house|hybrid|cloud|managed-soc) ;;
+  *) fail "Choose managed-soc, hybrid, in-house, air-gapped or cloud" ;;
+esac
+if [ "$NO_TLS" = 1 ]; then
+  [ "$LOOPBACK" != 0 ] || fail "--lan requires TLS"
+  LOOPBACK=1
+fi
+LOOPBACK=${LOOPBACK:-0}
+MODULES=${MODULES:-all}
+case "$MODULES" in
+  all) MODULES=ai,business,honeypot ;;
+  core) ;;
+  *) [[ "$MODULES" =~ ^(ai|business|honeypot)(,(ai|business|honeypot))*$ ]] || fail "Invalid module list" ;;
+esac
+case ",$MODULES," in *,ai,*) ;; *) NO_AI=1 ;; esac
+if [ -n "$OFFLINE_DIR" ]; then NO_AI=1; fi
 if [ "$CHECK_ONLY" = 0 ] && [ "$(id -u)" = 0 ]; then
   LOG="$(mktemp /var/log/nyx4r4-install.XXXXXX)"
   chmod 0600 "$LOG"
@@ -157,6 +205,7 @@ if [ "$LOOPBACK" = 1 ]; then BIND_HOST="127.0.0.1"; else BIND_HOST="0.0.0.0"; fi
 
 if [ "$QUIET" = 0 ]; then
 cat <<EOF
+  Mode:      $DEPLOYMENT | Modules: $MODULES
   OS:        ${OS_NAME} (${ARCH})
   Package:   ${PKG}        Init: ${INIT}
   CPU:       ${CPU} cores
@@ -380,6 +429,7 @@ else
 fi
 
 if [ "$NO_TLS" = 1 ]; then
+  [ "$LOOPBACK" = 1 ] || fail "LAN requires TLS. Install OpenSSL and rerun the installer."
   LOOPBACK=1
   BIND_HOST=127.0.0.1
 fi
@@ -387,6 +437,10 @@ fi
 # ---------------------------------------------------------------- environment file
 stage 6 "Writing service configuration"
 {
+  echo "NYX4R4_DEPLOYMENT=$DEPLOYMENT"
+  echo "NYX4R4_MODULES=$MODULES"
+  if [ "$DEPLOYMENT" = training ]; then echo "NYX4R4_DEMO_MODE=1"; fi
+  if [ -n "$OFFLINE_DIR" ]; then echo "NYX4R4_OFFLINE=1"; fi
   echo "NYX4R4_DATA=${DATA_DIR}"
   echo "NYX4R4_HOST=${BIND_HOST}"
   if [ "$LOOPBACK" = 0 ]; then echo "NYX4R4_ALLOW_PUBLIC_BIND=1"; fi
@@ -428,6 +482,8 @@ INIT_LOG="$(mktemp)"
 chmod 0600 "$INIT_LOG"
 trap 'rm -f "$INIT_LOG"' EXIT
 say "Initialising database and baseline content…"
+FIRST_LOGIN=0
+if [ ! -e "$DATA_DIR/initial-admin.txt" ] && [ ! -e "$DATA_DIR/nyx4r4.db" ]; then FIRST_LOGIN=1; fi
 run_as_service "${VENV_DIR}/bin/python -m nyx4r4 init" > "$INIT_LOG" 2>&1 \
   || fail "Database initialisation failed. Check service account permissions and disk capacity."
 rm -f "$INIT_LOG"
@@ -439,6 +495,20 @@ if [ "$NO_AI" = 1 ]; then
 elif [ -n "$OFFLINE_DIR" ]; then
   warn "Offline install: Ollama install skipped. Install it from your offline mirror later or run deploy/setup-ai.sh."
 else
+  if ! command -v ollama >/dev/null 2>&1 && [ "$SKIP_DEPS" = 0 ]; then
+    say "Checking the configured distribution repositories for Ollama"
+    case "$PKG" in
+      apt) if apt-cache show ollama >/dev/null 2>&1; then DEBIAN_FRONTEND=noninteractive apt-get install -y ollama || warn "Ollama package unavailable"; fi ;;
+      dnf|yum) "$PKG" install -y ollama || warn "Ollama package unavailable" ;;
+      apk) apk add --no-cache ollama || warn "Ollama package unavailable" ;;
+      pacman) pacman -S --needed --noconfirm ollama || warn "Ollama package unavailable" ;;
+      zypper) zypper --non-interactive install ollama || warn "Ollama package unavailable" ;;
+    esac
+    if command -v ollama >/dev/null 2>&1 && [ "$INIT" = systemd ]; then
+      systemctl enable --now ollama || warn "Start the local Ollama service separately"
+      sleep 2
+    fi
+  fi
   if ! command -v ollama >/dev/null 2>&1; then
     warn "To enable AI, install Ollama from a trusted package source, start it and run deploy/setup-ai.sh."
   elif ! curl -fsS -m 3 --noproxy '*' http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
@@ -574,10 +644,17 @@ if [ "$INIT" = none ]; then
 else
   say "Service health check passed"
 fi
-echo "=== NYXARA 1.3.1 | installation summary ==="
+echo "=== NYXARA by Eftekhar Alam Pranto | NYX4R4 1.4.0 ==="
+echo "Profile: $DEPLOYMENT | Modules: $MODULES"
+if [ "$LOOPBACK" = 0 ]; then echo "Network: https://$LAN_IP:$PORT (verify firewall and certificate)"; fi
 echo "Console: $SCHEME://localhost:$PORT   Bind: $BIND_HOST"
 if [ "$NO_TLS" = 0 ]; then openssl x509 -in "$TLS_CERT" -noout -sha256 -fingerprint; fi
 if [ -f "$DATA_DIR/initial-admin.txt" ]; then
+  if [ "$FIRST_LOGIN" = 1 ] && [ "$QUIET" = 0 ] && [ -t 1 ] && [ -t 0 ] && [ ! -L "$DATA_DIR/initial-admin.txt" ]; then
+    printf '%s+--- ONE-TIME ADMIN PASSWORD ---+\n' "$COLOR"
+    sed -n '/^Password: /p' "$DATA_DIR/initial-admin.txt"
+    printf '+-------------------------------+%s\n' "$RESET"
+  fi
   echo "First login: admin@nyx4r4.local | password file: $DATA_DIR/initial-admin.txt"
 fi
 if [ -n "$MCP_OUTPUT" ]; then echo "Private MCP credentials: $MCP_OUTPUT"; fi

@@ -3,7 +3,7 @@
   'use strict';
   const N = window.N = { views: {} };
   const $ = (sel, root) => (root || document).querySelector(sel);
-  const state = N.state = { user: null, csrf: null, mode: 'blue', view: 'overview', params: {}, timer: null, setup: null };
+  const state = N.state = { user: null, csrf: null, view: 'overview', params: {}, timer: null, setup: null };
 
   const esc = N.esc = (v) => String(v === undefined || v === null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -233,7 +233,7 @@
       ['honeypot', '✕', 'Honeypot'], ['defense', '⛨', 'Defense & zero trust'], ['soar', '⟳', 'SOAR'],
       ['aia', '✦', 'AI automation'], ['ai', '✧', 'AI & MCP'], ['dlp', '▤', 'DLP'], ['agents', '⬡', 'Agents']] },
     { group: 'Posture', items: [
-      ['purple', '◉', 'Purple team'], ['deception', '◈', 'Deception canaries'], ['compliance', '▦', 'Compliance'], ['reports', '▧', 'Reports']] },
+      ['coverage', '◉', 'Detection coverage'], ['deception', '◈', 'Deception canaries'], ['compliance', '▦', 'Compliance'], ['reports', '▧', 'Reports']] },
     { group: 'Administer', items: [
       ['users', '☺', 'Users & roles'], ['audit', '⛓', 'Audit log'], ['settings', '⚡', 'Settings'], ['help', '?', 'Manual']] },
   ];
@@ -271,8 +271,8 @@
   N.reload = () => setView(state.view, state.params);
 
   async function refreshCounts() {
-    try { const ov = await N.api('/overview'); state.counts = ov.stats; state.mode = ov.mode.mode;
-      renderNav(); paintMode(); const rs = $('#rail-status');
+    try { const ov = await N.api('/overview'); state.counts = ov.stats;
+      renderNav();  const rs = $('#rail-status');
       if (rs && ov.stats.metrics && ov.stats.metrics.dropped > 0) {
         rs.innerHTML = `<span class="dot warn"></span> ${ov.stats.metrics.dropped} events dropped`;
       }
@@ -374,31 +374,31 @@
 
   // ---------------- install agent (works before sign-in) ----------------
   N.openAgentInstall = function () {
-    const server = location.origin;
+
     N.modal('Install RAVXOR NYXARA Agent', `
       <p class="small muted">Choose the endpoint operating system. The installer downloads the agent from this server, enrols this host with a single-use token, and starts the agent service. The token cannot be used on a second device.</p>
       <label>Operating system</label><select id="ai-os"><option value="linux">Linux</option><option value="windows">Windows</option><option value="macos">macOS</option></select>
-      <label>Server address (auto-detected)</label><input id="ai-url" value="${esc(server)}" placeholder="http://192.168.1.10:9999">
-      <label>Enrollment token (from Agents → Deploy agent)</label><input id="ai-token" placeholder="paste the one-time token" autocomplete="off">
+      <details><summary>Custom settings</summary><label>Server URL (leave blank for configured server)</label><input id="ai-url" placeholder="https://soc.example:9999">
+      <label>Collection</label><select id="ai-collection"><option value="standard">Standard sensors</option><option value="inventory">Inventory and heartbeat only</option><option value="minimal">Heartbeat only</option></select><label>Tags (comma separated)</label><input id="ai-tags" placeholder="branch, laptops">
       <label>Hostname (optional — auto-detected by the agent)</label><input id="ai-host" placeholder="leave empty to use this computer's hostname">
       <label>Client mode</label><select id="ai-mode"><option value="dynamic">Dynamic — keep sending logs if the IP changes</option><option value="static">Static — bind this host to its current IP</option></select>
-      <p class="hint">No token yet? Sign in as an administrator, open <strong>Agents</strong>, and click <strong>Deploy agent</strong>.</p>
+      </details><p class="hint">Keep the generated file private. It contains a single-use credential. Verify the signature before running it.</p>
       <div id="ai-script-out"></div>`, [
       { label: 'Close', kind: 'ghost' },
       { label: 'Build installer', kind: 'primary', onClick: async () => {
         try {
-          const r = await N.api('/agent/install-script', { method: 'POST', body: {
-            platform: document.getElementById('ai-os').value, token: document.getElementById('ai-token').value.trim(),
+          const r = await N.api('/agents/install', { method: 'POST', body: {
+            platform: document.getElementById('ai-os').value, collection: document.getElementById('ai-collection').value, tags: document.getElementById('ai-tags').value.split(',').map(x=>x.trim()).filter(Boolean),
             server_url: document.getElementById('ai-url').value.trim(), hostname: document.getElementById('ai-host').value.trim(),
             mode: document.getElementById('ai-mode').value } });
           const out = document.getElementById('ai-script-out');
           if (out) {
-            out.innerHTML = `<div class="callout" style="margin-top:12px"><strong>${esc(r.filename)}</strong><br><span class="small">Run: <span class="mono">${esc(r.command)}</span></span></div><pre class="pre" style="max-height:240px;overflow:auto">${esc(r.script)}</pre>`;
+            out.innerHTML = `<div class="callout"><strong>${esc(r.filename)}</strong><br>Target: ${esc(r.server_url)} · Expires: ${esc(r.expires_at)}<br>Run after verification: ${esc(r.command)}<br>Signing key SHA-256: ${esc(r.signing_key_sha256)}</div>`;
             const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '8px';
             const dl = document.createElement('button'); dl.className = 'btn tiny primary'; dl.textContent = 'Download ' + r.filename;
-            dl.addEventListener('click', () => { const blob = new Blob([r.script], { type: 'text/plain' }); const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = r.filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 3000); });
-            const cp = document.createElement('button'); cp.className = 'btn tiny'; cp.textContent = 'Copy script'; cp.addEventListener('click', () => N.copy(r.script));
-            row.appendChild(dl); row.appendChild(cp); out.appendChild(row);
+            for (const [suffix,content] of [['.sig.b64',r.signature],['.pub.pem',r.public_key]]) { const btn=document.createElement('button'); btn.className='btn tiny'; btn.textContent='Download '+suffix; btn.onclick=()=>{const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content])); a.download=r.filename+suffix;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);};row.appendChild(btn); }
+            row.prepend(dl); out.appendChild(row);
+            dl.onclick=()=>{const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([r.script]));a.download=r.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);};
           }
           N.toast('Installer ready — download and run it on the host', 'ok'); return true;
         } catch (e) { N.toast(e.message, 'bad'); return true; }
@@ -406,23 +406,6 @@
     ]);
   };
 
-  function paintMode() {
-    document.querySelectorAll('#mode-switch button').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
-    document.documentElement.dataset.mode = state.mode;
-  }
-
-  async function switchMode(mode) {
-    if (mode === state.mode) return;
-    if (mode === 'red') {
-      N.confirm('Enter red mode?', `<p>Red mode is for <strong>authorised offensive testing only</strong>. It needs a signed capability pack, the red-team operator role, and an active written authorisation. Every action is logged.</p>`, 'Request red mode', async () => {
-        try { await N.api('/modes', { method: 'POST', body: { mode, reason: 'operator switch' } }); state.mode = mode; paintMode(); N.toast('Red mode active', 'ok'); }
-        catch (e) { N.toast(e.message, 'bad'); }
-      });
-      return;
-    }
-    try { await N.api('/modes', { method: 'POST', body: { mode, reason: 'operator switch' } }); state.mode = mode; paintMode(); N.toast('Mode set to ' + mode, 'ok'); N.reload(); }
-    catch (e) { N.toast(e.message, 'bad'); }
-  }
 
   // ---------------- auth ----------------
   function showAuth(mode) {
@@ -433,7 +416,7 @@
     $('#auth-title').textContent = mode === 'mfa' ? 'Two-factor verification' : 'Sign in';
     $('#auth-sub').textContent = mode === 'mfa'
       ? 'Enter the 6-digit code from your authenticator, or a recovery code.'
-      : 'Use the administrator credentials printed by the installer.';
+      : 'Use the account and one-time password from your installer summary.';
   }
 
   async function afterLogin(data) {
@@ -485,7 +468,7 @@
   function mfaSetupModal(force) {
     force = Boolean(force && state.user.require_mfa);
     return N.api('/auth/mfa/enroll', { method: 'POST', body: {} }).then((d) => {
-      N.modal('Enrol TOTP MFA', `
+      N.modal('Set up a rotating login code (TOTP)', `
         <p class="muted">Add this secret to your authenticator app (Google Authenticator, Aegis, 1Password, or any TOTP app). Then enter the current 6-digit code.</p>
         <div class="callout"><strong>Secret:</strong> <span class="mono" id="mfa-secret">${esc(d.secret)}</span>
           <button class="btn tiny" id="mfa-copy">Copy</button></div>
@@ -533,7 +516,7 @@
     if (set) $('#org-name').textContent = set.organization || 'Ravxor';
     const hash = (location.hash || '#/overview').replace(/^#\/?/, '').split('?')[0] || 'overview';
     state.view = N.views[hash] ? hash : 'overview';
-    await refreshCounts(); paintMode(); N.connectStream(); N.loadTelemetry();
+    await refreshCounts();  N.connectStream(); N.loadTelemetry();
     const sb = document.getElementById('sound-btn'); if (sb) sb.textContent = N.soundEnabled() ? '🔔' : '🔕';
     if (!set || !set.setup_complete) { setView('onboarding'); return; }
     if (state.view === 'onboarding') {
@@ -554,11 +537,11 @@
     const s = await N.api('/onboarding/status'); const st = await N.api('/setup/state');
     const steps = [
       ['Change the one-time password', s.password_changed, 'btn-pw', 'Change password'],
-      ['Enrol TOTP MFA', s.mfa_enrolled, 'btn-mfa', 'Enrol MFA'],
+      ['Set up a rotating login code (TOTP)', s.mfa_enrolled, 'btn-mfa', 'Enrol MFA'],
       ['Confirm organization and site', s.setup_complete, 'btn-org', 'Confirm organization'],
-      ['Enrol the first agent', s.agent_enrolled, 'btn-agent', 'Create enrollment token'],
+      ['Enrol the first agent', s.agent_enrolled, 'btn-agent', 'Build installer'],
       ['Review the baseline detections', s.detections_published, 'btn-rules', 'Open detections'],
-      ['Set retention and notifications', true, 'btn-settings', 'Open settings'],
+      ['Review retention and notifications', false, 'btn-settings', 'Open settings'],
     ];
     root.innerHTML = N.pageHead('Welcome to RAVXOR NYXARA', 'Six short steps take you from a fresh install to a monitored environment.') + `
       <div class="split"><div class="card hero">
@@ -579,7 +562,7 @@
         <div class="card"><h3>Safe defaults</h3>
           <ul class="small muted" style="padding-left:18px;margin:0">
             <li>Console binds to 127.0.0.1 until you configure a proxy or TLS.</li>
-            <li>Red mode ships disabled and needs a signed capability pack.</li>
+            <li>Open Detection coverage to compare rule mappings with synthetic replay.</li>
             <li>Playbooks run in dry-run mode until you approve execution.</li>
             <li>No telemetry leaves this server by default.</li>
           </ul></div>
@@ -603,14 +586,14 @@
           } },
         ]);
       }
-      if (a === 'btn-agent') N.views.agents.openEnroll();
+      if (a === 'btn-agent') N.openAgentInstall();
     }));
   } };
 
   // ---------------- overview ----------------
   N.views.overview = { title: 'Command center', async render(root) {
-    const [ov, alerts, modes, allAlerts] = await Promise.all([N.api('/overview'), N.api('/alerts?limit=8'), N.api('/modes'), N.api('/alerts?limit=200')]);
-    state.counts = ov.stats; state.mode = ov.mode.mode; paintMode();
+    const [ov, alerts, allAlerts] = await Promise.all([N.api('/overview'), N.api('/alerts?limit=8'), N.api('/alerts?limit=200')]);
+    state.counts = ov.stats;
     const ruleCounts = {};
     (allAlerts.alerts || []).forEach((a) => { ruleCounts[a.rule_key] = (ruleCounts[a.rule_key] || 0) + 1; });
     const topRules = Object.entries(ruleCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -643,9 +626,7 @@
           <div class="card"><h3>Open alerts by severity</h3>
             <div class="row" style="gap:16px;margin-top:10px"><canvas id="donut" style="width:150px;height:150px"></canvas>
               <div class="stack" style="gap:6px;flex:1">${sevParts.map((p) => `<div class="spread small"><span>${N.badge(p.name)}</span><span class="mono">${p.value}</span></div>`).join('')}</div></div></div>
-          <div class="card"><div class="spread"><h3>Mode</h3><a class="small" href="#/purple">Coverage →</a></div>
-            <p class="small muted" style="margin-top:8px">${state.mode === 'blue' ? 'Blue mode: defensive operations. All sensors active.' : state.mode === 'purple' ? 'Purple mode: safe emulation planning and coverage measurement.' : 'Red mode: authorised testing. Every action is audit-logged.'}</p>
-            <div class="row" style="margin-top:8px">${['blue', 'purple', 'red'].map((m) => `<button class="btn tiny ${state.mode === m ? 'primary' : ''}" data-set-mode="${m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div></div>
+          <div class="card"><h3>Detection coverage</h3><p class="small muted">Check mapped techniques and gaps. Use Detection studio to replay local examples.</p><a href="#/coverage">Review coverage →</a></div>
           <div class="card"><h3>Top detection rules</h3>
             ${topRules.length ? topRules.map(([k, c]) => `<div class="bar-row"><span class="mono small">${esc(k)}</span><span class="bar"><i style="width:${Math.round((c / topMax) * 100)}%"></i></span><span class="mono small">${c}</span></div>`).join('') : '<p class="small muted">No alerts yet.</p>'}</div>
           <div class="card"><h3>Recent activity</h3>
@@ -658,7 +639,6 @@
     const ovExport = $('#ov-export');
     if (ovExport) ovExport.addEventListener('click', () => N.download('/export/alerts.csv', 'nyx4r4-alerts.csv'));
     root.querySelectorAll('[data-open-alert]').forEach((el) => el.addEventListener('click', () => openAlert(el.dataset.openAlert)));
-    root.querySelectorAll('[data-set-mode]').forEach((el) => el.addEventListener('click', () => switchMode(el.dataset.setMode).then(() => N.views.overview.render(root))));
   } };
   function kpi(label, value, sub, cls) {
     return `<div class="card kpi ${cls || ''}"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub)}</div></div>`;
@@ -1016,7 +996,6 @@
       } catch (err) { $('#auth-hint').textContent = err.message; $('#auth-hint').classList.remove('hidden'); }
     });
     $('#mfa-cancel').addEventListener('click', () => { challenge = null; $('#mfa-code').value = ''; showAuth('login'); });
-    const agentBtn = $('#agent-install-btn'); if (agentBtn) agentBtn.addEventListener('click', () => N.openAgentInstall());
     $('#logout-btn').addEventListener('click', signOut);
     $('#user-chip').addEventListener('click', accountSettings);
   }
@@ -1078,7 +1057,6 @@
     $('#preferences').onclick = preferences;
     $('#palette').onclick = palette;
 
-    $('#mode-switch').addEventListener('click', (e) => { const b = e.target.closest('button[data-mode]'); if (b) switchMode(b.dataset.mode); });
     const monBtn = $('#monitor-btn'); if (monBtn) monBtn.addEventListener('click', () => N.openMonitors());
     const sndBtn = $('#sound-btn'); if (sndBtn) sndBtn.addEventListener('click', () => N.toggleSound());
     const menu = $('#menu-btn'), rail = $('#navigation');
