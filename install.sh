@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAVXOR NYXARA installer v1.3.0 (single node, Linux).
+# RAVXOR NYXARA installer v1.3.1 (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
@@ -108,7 +108,7 @@ if [ "$QUIET" = 0 ]; then
  N  NN    Y     X X   A   A  R  R   A   A
  N   N    Y    X   X  A   A  R   R  A   A
 NYXARA by Eftekhar Alam Pranto
-v1.3.0
+v1.3.1
 LOGO
   printf '%s' "$RESET"
 fi
@@ -311,11 +311,21 @@ esac
 stage 4 "Installing application and verified Python packages"
 say "Installing application files to ${APP_DIR}…"
 rm -rf "$APP_DIR"
+# Normalize only the installed tree. A private checkout can have 0700/0600 modes.
+install_code() {
 mkdir -p "$APP_DIR"
 for item in backend frontend agent detections playbooks deploy tools requirements.txt LICENSE NOTICE README.md; do
   if [ -e "$SRC_DIR/$item" ]; then cp -R "$SRC_DIR/$item" "$APP_DIR/"; fi
 done
-chmod 0755 "$APP_DIR/agent/nyx4r4_mcp_stdio.py" 2>/dev/null || true
+chmod u+x "$APP_DIR/agent/nyx4r4_mcp_stdio.py"
+chgrp -Rh "$SERVICE_USER" "$APP_DIR"
+chmod -R u=rwX,g=rX,o= "$APP_DIR"
+}
+install_code
+
+# Make new interpreter libraries readable without relaxing the mask for secrets.
+(
+umask 022
 
 if [ ! -x "$VENV_DIR/bin/python" ]; then
   say "Creating virtual environment…"
@@ -331,6 +341,7 @@ else
   "$VENV_DIR/bin/python" -m pip install --quiet --disable-pip-version-check -r "$APP_DIR/requirements.txt" \
     || fail "Requirements install failed. Check network access, or use --offline <bundle-dir>."
 fi
+)
 
 # ---------------------------------------------------------------- secrets and certificate
 stage 5 "Preparing keys and TLS"
@@ -563,7 +574,7 @@ if [ "$INIT" = none ]; then
 else
   say "Service health check passed"
 fi
-echo "=== NYXARA 1.3.0 | installation summary ==="
+echo "=== NYXARA 1.3.1 | installation summary ==="
 echo "Console: $SCHEME://localhost:$PORT   Bind: $BIND_HOST"
 if [ "$NO_TLS" = 0 ]; then openssl x509 -in "$TLS_CERT" -noout -sha256 -fingerprint; fi
 if [ -f "$DATA_DIR/initial-admin.txt" ]; then

@@ -218,3 +218,25 @@ def test_installer_output_and_agent_digest():
         assert digest in script
         if platform != "windows":
             subprocess.run(["bash", "-n"], input=script, text=True, check=True)
+
+
+def test_private_checkout_install_permissions(tmp_path):
+    import grp
+    import stat
+
+    script = (Path(__file__).parents[1] / "install.sh").read_text()
+    block = script[script.index("install_code() {"):script.index("\ninstall_code\n")]
+    src = tmp_path / "src"
+    app = tmp_path / "app"
+    (src / "agent").mkdir(parents=True)
+    (src / "agent/nyx4r4_mcp_stdio.py").touch(mode=0o600)
+    (src / "backend").mkdir(mode=0o700)
+    (src / "backend/module.py").touch(mode=0o600)
+    subprocess.run(["bash", "-ec", "umask 077\n" + block + "\ninstall_code"],
+                   env={**os.environ, "SERVICE_USER": grp.getgrgid(os.getgid()).gr_name,
+                        "SRC_DIR": str(src), "APP_DIR": str(app)}, check=True)
+    for path, mode in [(app, 0o750), (app / "backend", 0o750),
+                       (app / "backend/module.py", 0o640),
+                       (app / "agent/nyx4r4_mcp_stdio.py", 0o750),
+                       (src / "backend/module.py", 0o600)]:
+        assert stat.S_IMODE(path.stat().st_mode) == mode

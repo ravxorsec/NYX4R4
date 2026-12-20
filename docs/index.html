@@ -52,7 +52,7 @@
         "applicationCategory": "SecurityApplication",
         "applicationSubCategory": "SIEM and SOAR",
         "operatingSystem": "Linux",
-        "softwareVersion": "1.3.0",
+        "softwareVersion": "1.3.1",
         "url": "https://ravxorsec.github.io/NYX4R4/",
         "codeRepository": "https://github.com/ravxorsec/NYX4R4",
         "downloadUrl": "https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip",
@@ -278,7 +278,7 @@
   </header>
   <section class="hero" aria-labelledby="product">
     <div class="intro">
-    <div class="tag">Self-hosted · Apache-2.0 · v1.3.0 evaluation</div>
+    <div class="tag">Self-hosted · Apache-2.0 · v1.3.1 evaluation</div>
     <h1 id="product"><small>RAVXOR</small>NYXARA</h1>
     <p class="lead"><strong>Trace an alert from log to response.</strong> Collect endpoint and network events on one Linux server. Replay a detection, examine the evidence and preview your next action.</p>
     <div class="actions">
@@ -330,16 +330,16 @@
     <a href="assets/triage.png"><img loading="lazy" width="1440" height="920" src="assets/triage.png" alt="A triaged alert showing its risk factors, owner and release control"></a>
   </figure>
   <figure class="tour"><a href="assets/flow.svg"><img loading="lazy" src="assets/flow.svg" width="1080" height="270" alt="Sources enter a shared tenant pipeline. Rules score alerts for investigation on a single SQLite node."></a></figure>
-  <figure class="tour"><a href="assets/replay.png"><img loading="lazy" width="1440" height="920" src="assets/replay.png" alt="Detection Studio with synthetic per-rule precision, recall and match counts"></a><figcaption>Detection Studio · 1.3.0 synthetic replay. Check the source sample before interpreting a quiet queue. These scores describe small test scenarios only.</figcaption></figure>
+  <figure class="tour"><a href="assets/replay.png"><img loading="lazy" width="1440" height="920" src="assets/replay.png" alt="Detection Studio with synthetic per-rule precision, recall and match counts"></a><figcaption>Detection Studio · 1.3.1 synthetic replay. Check the source sample before interpreting a quiet queue. These scores describe small test scenarios only.</figcaption></figure>
   <h2 id="install">Evaluate on Linux</h2>
   <p>Start on a private test host with 4 CPU cores, 8 GB of RAM and 50 GB of disk space. This single-node build uses SQLite. Review the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/VERIFICATION.md">deployment limits</a> and the installer before granting root access.</p>
-  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.3.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.3.1 --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
 ./install.sh --check --loopback --no-ai
 sudo ./install.sh --loopback --no-ai</pre>
   <p>Open <code>https://127.0.0.1:9999</code> on the server, change the one-time password and enrol MFA. These commands skip the optional model download. Verify the local certificate fingerprint before entering credentials. For remote access, review the hardening guide first.</p>
 
-  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.3.0">v1.3.0 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
+  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.3.1">v1.3.1 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
   <h2 id="docs">Guides and references</h2>
   <div class="grid guides">
     <div class="card"><h3>Set up</h3>
@@ -454,7 +454,7 @@ el('planner').addEventListener('input',plan);el('compat').addEventListener('chan
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/pqc.md">Transport options</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FEATURE_VERIFICATION.md">Feature checks</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/SECURITY_REVIEW.md">Security review</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md">Changes</a>
   </section>
   <footer>
-    NYXARA by Eftekhar Alam Pranto · Ravxor Sec · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Apache-2.0 License</a>
+    NYXARA by Eftekhar Alam Pranto · Maintainers <a href="https://github.com/ravxorsec">@ravxorsec</a> · <a href="https://github.com/Pranto-Sec">@Pranto-Sec</a> · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Apache-2.0 License</a>
   </footer>
 </main>
 </body>

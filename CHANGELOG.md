@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+- Install service-readable application files from private checkouts and isolate Python dependency permissions from the operator’s umask. Rebuild the Linux image with updated distribution packages.
+- Credit both maintainers and document GitHub access boundaries.
+
 ## 1.3.0
 
 - Add behavior signals and a synthetic evaluation in AI and MCP. Review tenant event references from case details. Preserve peak risk reasoning during grouping.
