@@ -24,7 +24,7 @@ import (
 	"time"
 )
 
-const version = "1.5.1"
+const version = "1.5.2"
 const capacity = 256
 
 type identity struct {

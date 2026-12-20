@@ -8,6 +8,8 @@ import csv
 import html
 import io
 import os
+import re
+import stat
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -112,6 +114,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
     db = get_db()
     tenant = db.one("SELECT * FROM tenants WHERE id=?", (tenant_id,)) or {"name": "unknown"}
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    extra: dict[str, list[dict[str, Any]]] = {}
     sections: list[tuple[str, str]] = []
 
     alerts = db.query(
@@ -132,6 +135,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
     if kind in ("posture", "incident", "executive", "soc_shift"):
         sections.append(("Open incidents", _table(incidents, ["case_no", "title", "severity", "status", "assignee"])))
         agents = db.query("SELECT hostname, version, health AS status, last_seen FROM agent_health WHERE tenant_id=?", (tenant_id,))
+        extra["agents"] = agents
         sections.append(("Agent fleet", _table(agents, ["hostname", "version", "status", "last_seen"])))
         if kind in ("executive", "soc_shift"):
             by_sev = db.query(
@@ -141,20 +145,22 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
             top = db.query(
                 "SELECT title, severity, risk_score, status, assignee, last_seen FROM alerts WHERE tenant_id=?"
                 " AND status IN ('new','triaged','investigating') ORDER BY risk_score DESC LIMIT 15", (tenant_id,))
+            extra.update(alert_totals=by_sev, top_risks=top)
             sections.append(("Top open risks", _table(top, ["title", "severity", "risk_score", "status", "assignee", "last_seen"])))
         risks = db.required(
             "SELECT COALESCE(AVG(risk_score),0) avg_risk, COUNT(*) c FROM alerts WHERE tenant_id=?"
             " AND status IN ('new','triaged','investigating')", (tenant_id,))
+        extra["risk"] = [risks]
         sections.append(("Risk posture", (
             f"Mean risk of open alerts: **{risks['avg_risk']:.1f}/100** across {risks['c']} open alerts.\n")))
 
-    extra: dict[str, list[dict[str, Any]]] = {}
     if kind == "soc_shift":
-        extra = shift_rows(tenant_id)
+        handover = shift_rows(tenant_id)
+        extra.update(handover)
         sections.append(("Reading the handover", "Activity uses the last 24 hours of arrivals. Other totals use retained data. "
                          "Grouped tables show up to 100 rows. Missing telemetry may reflect retention or collection gaps. "
                          "Framework gaps refer to evidence only."))
-        for label, records in extra.items():
+        for label, records in handover.items():
             sections.append((label, _table(records, list(records[0]) if records else [])))
 
     if kind == "host_onboarding":
@@ -165,6 +171,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
             "SELECT hostname, site, ip, criticality FROM assets WHERE tenant_id=?"
             " AND json_extract(tags_json, '$') LIKE '%endpoint-managed%' ORDER BY hostname LIMIT 200",
             (tenant_id,))
+        extra.update(hosts=ctx, posture_reports=rows)
         sections.append(("Onboarded hosts", _table(ctx, ["hostname", "site", "ip", "criticality"])))
         sections.append(("Posture reports", _table(rows, ["title", "fmt", "created_by", "created_at"])))
 
@@ -222,6 +229,7 @@ def build(tenant_id: str, kind: str) -> dict[str, Any]:
         sections.append(("Audit events", _table(events, ["ts", "actor", "action", "target", "outcome"])))
         from .security import verify_audit_chain
         ok, length, _ = verify_audit_chain(tenant_id)
+        extra.update(audit_events=events, chain=[{"verified": ok, "records": length}])
         sections.append(("Chain integrity", f"Hash chain verified: **{'yes' if ok else 'NO'}** ({length} records).\n"))
 
     if not sections:
@@ -241,13 +249,15 @@ def md_to_html(md: str, title: str) -> str:
     out: list[str] = []
     in_table = False
     for line in md.splitlines():
+        if in_table and re.fullmatch(r"\|(?:-+\|)+", line):
+            continue
         if line.startswith("| "):
-            cells = [c.strip().replace("\\|", "|") for c in line.strip().strip("|").split("|")]
-            if set("".join(cells)) <= set("-"):
-                continue
+            cells = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line[1:-1])]
             tag = "th" if not in_table else "td"
             if not in_table:
                 out.append("<table><thead><tr>")
+            if in_table:
+                out.append("<tr>")
             out.append("".join(f"<{tag}>{html.escape(c)}</{tag}>" for c in cells) +
                        ("</tr></thead><tbody>" if not in_table else "</tr>"))
             in_table = True
@@ -348,5 +358,19 @@ def read_report(tenant_id: str, report_id: str) -> dict[str, Any] | None:
     if not row:
         return None
     path = Path(row["path"])
-    content = path.read_text(encoding="utf-8") if path.exists() else ""
+    root = settings.data_dir / "reports"
+    if (path.parent != root or root.is_symlink() or row["fmt"] not in {"html", "md", "json", "csv"}
+            or not path.name.endswith(f"-{report_id[:8]}.{row['fmt']}")):
+        return None
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        with os.fdopen(os.open(path, flags), "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                return None
+            content = stream.read().decode("utf-8")
+    except (OSError, UnicodeError):
+        return None
     return {**row, "content": content}
