@@ -836,7 +836,8 @@ def remove_token(token_id: str, request: Request) -> dict:
 canary_router = APIRouter()
 
 
-@canary_router.api_route("/deception/{token}", methods=["GET", "HEAD"])
+@canary_router.get("/deception/{token}")
+@canary_router.head("/deception/{token}")
 def canary_hit(token: str, request: Request) -> Response:
     from .canary import observe
     observe(token, request)

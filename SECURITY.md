@@ -43,7 +43,7 @@ Out of scope: findings from testing systems you do not own or lack written permi
 9. Restrict inbound access before choosing Deployment.
 10. Apply updates from verified bundles only; check checksums before installing.
 
-## Residual risk in v1.0.0
+## Residual risk for single-node deployments
 
 - SQLite has no row-level security; tenant isolation is enforced in application code and tested, not by the database.
 - Agents authenticate with a bearer token over TLS; mTLS, certificate rotation, and signed configuration bundles are not implemented yet.

@@ -34,12 +34,19 @@
 
 | Role | Capabilities |
 |---|---|
-| Super admin | read, investigate, respond, approve, admin, manage users, manage tenants, audit |
-| Security admin | read, investigate, respond, approve, admin, manage users, audit |
+| Super admin | read, investigate, respond, approve, admin, manage users, manage tenants, manage agents, audit |
+| Security admin | read, investigate, respond, approve, admin, manage users, manage agents, audit |
 | Responder | read, investigate, respond, approve |
 | Analyst | read, investigate |
 | Auditor | read, audit |
 | Read-only | read |
+| Coverage reviewer | read (legacy role) |
+| SOC manager | read, investigate, respond, approve, audit |
+| Threat hunter | read, investigate |
+| IR lead | read, investigate, respond, approve |
+| Compliance officer | read, audit |
+| Endpoint admin | read, investigate, respond, manage agents |
+| Network analyst | read, investigate |
 
 Rules: high-impact SOAR steps need an approver who is not the requester. Only a super admin creates super admins and can switch tenant context with `X-Tenant-Id`. Password reset generates a one-time password and revokes sessions. Disabling a user revokes sessions immediately.
 

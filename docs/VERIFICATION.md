@@ -2,7 +2,7 @@
 
 This is the current claims register. Earlier reviews describe earlier builds. Use a single Linux node for evaluation. Validate workload, retention and access boundaries before trusting live data.
 
-The inventory contains 38 detections, 13 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The release suite collects 316 tests.
+The inventory contains 38 detections, 13 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The 1.4.0 tag passed 316 tests. The branch adds a regression for explicit approval and request receipts. See [audit notes](FINAL_AUDIT_NOTES.md).
 
 See [feature checks](FEATURE_VERIFICATION.md) and [security review](SECURITY_REVIEW.md) for 1.3 changes. The distribution matrix below records historical 1.2 runs.
 

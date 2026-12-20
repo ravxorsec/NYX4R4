@@ -477,8 +477,10 @@ def honeypot_simulate(payload: dict, request: Request) -> dict:
     return {"ok": True, **result}
 
 
-@public_router.api_route("/honeypot", methods=["GET", "POST"])
-@public_router.api_route("/honeypot/{path:path}", methods=["GET", "POST"])
+@public_router.get("/honeypot")
+@public_router.post("/honeypot")
+@public_router.get("/honeypot/{path:path}")
+@public_router.post("/honeypot/{path:path}")
 async def honeypot_entry(request: Request, path: str = "") -> HTMLResponse:
     db = get_db()
     tenant = db.one("SELECT id FROM tenants ORDER BY created_at LIMIT 1")

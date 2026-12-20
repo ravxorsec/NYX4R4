@@ -48,7 +48,7 @@ The installer:
 8. Installs and starts the `nyx4r4` service and waits for `/healthz`.
 9. Schedules a daily backup at 02:30 (systemd timer or `/etc/cron.d/nyx4r4-backup`).
 10. Creates the artifact drop folder `/var/lib/nyx4r4/import`.
-11. Prints the console URL and the one-time administrator password file path.
+11. Prints the console URL and password file path. Protect the terminal during a fresh interactive setup because it also displays the temporary password.
 
 Useful options:
 
@@ -160,6 +160,8 @@ sudo -u nyx4r4 bash -c 'set -a; . /etc/nyx4r4.env; set +a; \
 ---
 
 ## 7. Enrol the endpoint agent (optional)
+
+Use [signed enrollment](installation.md#deployment-choices) from Agents with agent management permission. The following commands are the manual alternative.
 
 ```bash
 # 1. In the console: Agents → Create enrolment token. Copy it once.

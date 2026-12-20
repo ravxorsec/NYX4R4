@@ -145,7 +145,7 @@ Top bar: mode switch, global search (press `/`), user, sign out.
 3. `python3 nyx4r4_agent.py enroll --url https://<server>:9999 --token <token>`
 4. `python3 nyx4r4_agent.py run --url https://<server>:9999 --interval 5`
 5. Watch Agents and Events in the console.
-**Expected result:** The agent shows online; events appear within seconds; `nyx4r4_agent.py status` shows the agent ID.
+**Expected result:** Confirm a recent heartbeat in Agents. The collection profile and host permissions determine which events appear.
 **Common mistakes:** Reusing a token (single use); a firewall blocking the port; wrong URL scheme; running as a user who cannot read `/var/log/auth.log` (auth events from the log are skipped, host telemetry still works).
 **Safety:** The agent has no remote shell. The token is stored 0600 in `~/.nyx4r4-agent`.
 **Related:** 11, 13, 31.
@@ -260,7 +260,7 @@ Use an approval-gated playbook for containment. Verify the target and request a 
 1. Open **SOAR**; a run shows `awaiting_approval`.
 2. Choose **View**: check step, target, warnings, preview.
 3. **Approve step** or **Reject**. The requester cannot approve.
-**Expected result:** The step executes (or the run is rejected); both actions are audited.
+**Expected result:** Verify the audited decision and each step result. Notification, quarantine and collection only record requests. An isolation tag does not interrupt host traffic.
 **Common mistakes:** Approving without reading warnings; sharing accounts (breaks accountability).
 **Safety:** If unsure, reject and gather evidence first.
 **Related:** 15, 19.
@@ -420,7 +420,7 @@ Read `docs/troubleshooting.md` for symptoms: console down, sign-in, CSRF, ingest
 
 ---
 
-## 39. What is new in 0.2.0 and 1.0.0
+## 39. Workflow reference
 
 **Behavior analytics (UEBA-lite).** The Behavior view shows six deterministic checks:
 new source IP for a user with history, off-hours login (00:00–04:59 UTC), sign-in to a
@@ -463,7 +463,7 @@ reports, and SHA-256 manifest), active session list with revoke, CSV export butt
 alerts, events, cases, and audit, **Run maintenance now**, and the behavior toggle.
 Threat intel supports JSON and CSV bulk import.
 
-**Installer and automation (1.0.0).** One installer for apt, dnf/yum, pacman, zypper, and
+**Installer and automation.** One installer for apt, dnf/yum, pacman, zypper, and
 apk; service setup for systemd, OpenRC, runit, and SysV; daily backups at 02:30 with
 pruning; `tools/doctor.py` self-check; CLI commands `backup`, `mcp-token`, and
 `import-artifact`; optional `--mcp` token at install time.
@@ -473,9 +473,9 @@ error. Alert explanations start with the rule or behavior description. Unexpecte
 errors are logged with tracebacks. `HEAD /` and `HEAD /healthz` work for monitors.
 API key scopes are now enforced: an MCP-only key cannot call ingest routes.
 
-**v1 platform update (2026-12-18).** Sign-in now has **Install Agent**: pick Linux, Windows,
-or macOS, paste a single-use enrollment token, and the server builds a per-host installer
-with its auto-detected URL. Tokens bind to one host; static mode pins the host IP and
+**Signed enrollment.** Sign in with agent management permission and open Agents.
+Choose the platform and verify the server URL. The generated script includes a single-use token.
+[Check the signature](installation.md#deployment-choices) before running it. Tokens bind to one host; static mode pins the host IP and
 dynamic mode accepts an IP change. Enrollment runs an automatic host posture check and
 saves a `host_onboarding` report. Settings → Network manages the IP allowlist
 and the agent server URL. The top bar has **Displays** (open any view or preset wall in a

@@ -2,9 +2,7 @@ key: pb-ai-policy-violation
 name: AI policy violation
 version: 1
 trigger: alert
-description: >-
-  Respond to an AI agent that called a sensitive tool or produced a blocked
-  output. The tool is blocked at the MCP gateway; this playbook records evidence.
+description: Document a reported AI policy violation and review the incident. Check actual enforcement separately.
 steps:
   - id: open_case
     action: create_case

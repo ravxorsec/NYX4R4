@@ -10,7 +10,7 @@ The inventory records: kind (model, agent, copilot, plugin, api, vector_db), nam
 
 Use it to answer: who owns this agent, what can it reach, what data class may it touch, and is it approved? Shadow AI assets can be recorded from discovery events (for example the rule `nyx-1009` flags endpoint contact with unapproved AI providers) and promoted to approved after review.
 
-Not implemented in 0.1.0: automatic discovery agents for SaaS/endpoint AI usage. Ingestion is via API and the console; the shadow-AI detection rule provides a signal from telemetry you already send.
+Outside the current inventory scope are automatic discovery agents for SaaS/endpoint AI usage. Ingestion is via API and the console; the shadow-AI detection rule provides a signal from telemetry you already send.
 
 ## 3. MCP gateway policy
 
@@ -23,7 +23,7 @@ Every recorded AI call that names an MCP server is checked before it is accepted
 
 Denied calls return verdict `block`, a reason, and raise an audit event. A rule (`nyx-1016`) lets you alert on manifest changes sent as events.
 
-Limits: this is a policy and recording gateway, not a network proxy in 0.1.0. A call made directly to an unregistered server is not stopped by NYXARA; it is visible only if you route the call record to `/api/ai/calls` or send endpoint/network telemetry. Runtime enforcement proxy is on the roadmap.
+Limits: this is a policy and recording gateway, without a transparent network proxy. A call made directly to an unregistered server is not stopped by NYXARA; it is visible only if you route the call record to `/api/ai/calls` or send endpoint/network telemetry. Runtime enforcement proxy is on the roadmap.
 
 ## 4. Agent call trail
 
@@ -47,7 +47,7 @@ What it is not: a model-based classifier. Novel phrasing, other languages, or ob
 
 `POST /api/dlp/scan` classifies text and returns a redacted preview. The DLP page also lists flagged AI calls. Endpoint, browser, and email DLP enforcement is not built; the DLP dashboard says so.
 
-## 7. Local model runtime (implemented in 0.2.0, optional)
+## 7. Local model runtime (optional)
 
 A small client in `backend/nyx4r4/ai_runtime.py` talks to a local Ollama endpoint
 (default `http://127.0.0.1:11434`) and falls back to an OpenAI-compatible

@@ -44,7 +44,7 @@ For a restricted network, use the [offline installation instructions](docs/insta
 
 **Behavior** checks for new source addresses, off-hours activity, dormant accounts, multi-host activity, rare processes and event spikes. **Network monitor** analyzes submitted flows for patterns such as regular connections and large transfers. Email and IDS checks use supplied observations. Import indicators from JSON or CSV and review provider matches in context.
 
-**Alerts** groups related matches and shows contributing risk factors. Use expiring suppressions for known noise. Claim an alert, pivot to an asset or identity, save a structured hunt and attach evidence to a case. **Fusion Center** brings team routing, escalation and response times together. Leave a handoff note before releasing work back to the queue.
+The **Alerts** view groups related matches and shows contributing risk factors. Use expiring suppressions for known noise. Claim an alert, pivot to an asset or identity, save a structured hunt and attach evidence to a case. **Fusion Center** brings team routing, escalation and response times together. Leave a handoff note before releasing work back to the queue.
 
 ### Preview and respond
 
@@ -76,7 +76,7 @@ One FastAPI service runs the console and API against SQLite. The original reposi
 
 This is a **single-node evaluation release**. SQLite, in-memory correlation windows and bounded buffers limit scale and recovery. Test bursts, disk pressure and restart behavior with a representative workload. No high-availability or sustained EPS guarantee is published.
 
-A local block does not reconfigure a firewall. Marking an identity disabled does not change a directory account. A queued quarantine or collection result does not prove a file was moved or retrieved. Use TLS with agent bearer credentials. Rotating client certificates are unavailable. Review [transport options](docs/pqc.md) before enabling a hybrid TLS profile.
+A local block does not reconfigure a firewall. Marking an identity disabled does not change a directory account. The SOAR steps for notification, file quarantine and artifact collection record requests only. Verify delivery or endpoint changes separately. The 1.4.0 release can return misleading success flags for those steps. [Audit notes](docs/FINAL_AUDIT_NOTES.md) explain the correction on main. Use TLS with agent bearer credentials. Rotating client certificates are unavailable. Review [transport options](docs/pqc.md) before enabling a hybrid TLS profile.
 
 Compliance mappings help organize evidence. They provide no certification. Read the [security review](docs/SECURITY_REVIEW.md) and [deployment assessment](docs/production-review.md) before connecting sensitive data.
 

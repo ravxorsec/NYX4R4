@@ -24,7 +24,7 @@ Method: STRIDE for the platform plus agentic-AI threat modelling for AI features
 
 ## 3. Threat table
 
-| ID | STRIDE | Threat | Control in 0.1.0 | Residual risk |
+| ID | STRIDE | Threat | Control to review | Residual risk |
 |---|---|---|---|---|
 | T1 | Spoofing | Credential stuffing or password guessing on login | Argon2id, per-IP rate limit, account lockout after 5 failures, MFA | No federated identity yet; users may reuse passwords |
 | T2 | Spoofing | Stolen session cookie | httpOnly + SameSite=Strict + Secure under TLS, CSRF token, expiry, revocation on password change | No device binding; XSS would still matter (CSP limits it) |

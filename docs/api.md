@@ -1,6 +1,6 @@
 # API reference
 
-Base path: `/api`. All request and response bodies are JSON. Authenticated calls use the session cookie plus `X-CSRF-Token` on state-changing methods. Ingest calls use `X-API-Key`.
+Base path: `/api`. Most endpoints use JSON. Downloads, event streams and public decoy responses have separate formats. Authenticated calls use the session cookie plus `X-CSRF-Token` on state-changing methods. Ingest calls use `X-API-Key`.
 
 No OpenAPI document is served at runtime (disabled for attack-surface reduction). This page is the reference.
 
@@ -8,7 +8,7 @@ No OpenAPI document is served at runtime (disabled for attack-surface reduction)
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/setup/state` | Public. Setup completeness and organization |
+| GET | `/setup/state` | Public product and sign-in state. Organisation details require a session |
 | POST | `/auth/login` | `{email, password}` → `{mfa_required, challenge}` or `{csrf, user}` |
 | POST | `/auth/mfa` | `{challenge, code} (authenticator or single-use recovery code)` → session cookie + `{csrf, user}` |
 | POST | `/auth/recovery` | `{challenge, code}` → session with a recovery code |
@@ -99,7 +99,7 @@ Hunt syntax: `field=value`, `field:value`, `field~substring`, `severity>=5`, `-f
 | POST `/ai/guardrail/analyze` | investigate | `{text, mcp_server?, tool?}` |
 | GET `/dlp/summary` · POST `/dlp/scan` | read / investigate |
 | GET/POST `/deception/tokens` · DELETE `/deception/tokens/{id}` | read / admin |
-| GET `/deception/{token}` | public canary URL; any hit raises an event and alert |
+| GET or HEAD `/deception/{token}` (outside the API prefix) | Public URL returns 404. Valid tokens record observations |
 
 ## Detection validation and enrollment
 
@@ -119,7 +119,7 @@ Hunt syntax: `field=value`, `field:value`, `field~substring`, `severity>=5`, `-f
 | GET/POST `/api-keys` · DELETE `/api-keys/{id}` | admin |
 | GET/PATCH `/settings` | admin |
 | GET `/notifications` · POST `/notifications/{id}/read` | read |
-| GET `/agents` · POST `/agents/enroll-token` · POST `/agents/{id}/revoke` | read / admin |
+| GET `/agents` · POST `/agents/enroll-token` · POST `/agents/{id}/revoke` | read / manage_agents / manage_agents |
 | POST `/agents/enroll` · POST `/agents/heartbeat` | public with token / `X-API-Key` agent token |
 | GET `/overview` · GET `/system` · GET `/capacity` | read |
 | GET/POST `/tenants` | read / `manage_tenants` |
@@ -264,3 +264,7 @@ Use the current authenticated session with read access. PUT also requires the se
 - `GET /api/rules` adds nullable replay results with the YAML SHA-256 digest, event count, TP, TN, FP, FN, precision and recall. Updating a rule cannot rename its key.
 - `GET /api/visibility` samples up to 1,000 arrivals in descending database ID order. Each source includes count, last ingestion time, invalid timestamps, skew over 300 seconds in either direction and a stale flag after 3,600 seconds. Missing time zones count as invalid. Categories are distinct strings. Historical imports can trigger skew.
 - `GET /api/display` returns the signed-in user's preferences or an empty object. `PUT /api/display` replaces all preferences and records an audit entry. Send e.g. `{"theme":"contrast","accent":"#51e0ff","intent":"direct"}`. Themes are system, dark, light or contrast. Intent is lab or direct and changes guidance only.
+
+### SOAR result compatibility
+
+On main, `notify`, `collect_artifact` and `quarantine_file` return `status=request_only`. A completed step means the run recorded the request. The `notified` or `queued` field is false. Collection returns null for `chain_of_custody`. The 1.4.0 archive predates this correction. Verify external actions independently on every version.

@@ -38,27 +38,27 @@ ACTIONS: dict[str, dict[str, Any]] = {
         "params": {"type": "str", "value": "str"},
     },
     "isolate_host": {
-        "impact": "high", "description": "Mark a host isolated in NYXARA policy; the agent refuses network collection until released.",
+        "impact": "high", "description": "Add an isolated tag to the local asset. Endpoint networking stays unchanged.",
         "params": {"host": "str"},
     },
     "disable_user": {
-        "impact": "high", "description": "Mark an identity disabled and flag its sessions for review.",
+        "impact": "high", "description": "Mark the local identity disabled. Directory accounts and sessions are unchanged.",
         "params": {"username": "str"},
     },
     "quarantine_file": {
-        "impact": "high", "description": "Queue an approved file quarantine request for the endpoint agent.",
+        "impact": "high", "description": "Record a quarantine request in this run. No file is moved.",
         "params": {"host": "str", "path": "str", "sha256": "str?"},
     },
     "collect_artifact": {
-        "impact": "medium", "description": "Request a bounded forensic artifact collection with chain of custody.",
+        "impact": "medium", "description": "Record a collection request. No evidence is retrieved.",
         "params": {"host": "str", "artifact": "str", "reason": "str"},
     },
     "create_case": {
-        "impact": "low", "description": "Open or update an incident case with linked alerts.",
+        "impact": "low", "description": "Open a new case and link the supplied alert.",
         "params": {"title": "str", "severity": "str"},
     },
     "notify": {
-        "impact": "none", "description": "Send a notification to an approved channel.",
+        "impact": "none", "description": "Record the proposed message in this run. No delivery occurs.",
         "params": {"channel": "str", "message": "str"},
     },
     "generate_report": {
@@ -66,7 +66,7 @@ ACTIONS: dict[str, dict[str, Any]] = {
         "params": {"kind": "str"},
     },
     "request_approval": {
-        "impact": "none", "description": "Pause the run and wait for a second authorized user.",
+        "impact": "high", "description": "Pause the run and wait for a second authorized user.",
         "params": {"reason": "str"},
     },
 }
@@ -193,7 +193,7 @@ def blast_radius(tenant_id: str, action: str, params: dict[str, Any]) -> dict[st
 
 
 def _apply_action(tenant_id: str, action: str, params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
-    """Typed, side-effect action implementations. All are idempotent."""
+    """Apply local actions or record requests for external follow-up."""
     db = get_db()
     from .operations import protected_target
     if action in ("isolate_host", "quarantine_file", "collect_artifact", "block_indicator"):
@@ -253,11 +253,11 @@ def _apply_action(tenant_id: str, action: str, params: dict[str, Any], ctx: dict
         db.execute("UPDATE identities SET status='disabled', updated_at=? WHERE id=?", (utcnow(), ident["id"]))
         return {"disabled": True, "username": username}
     if action == "quarantine_file":
-        return {"queued": True, "host": params.get("host"), "path": params.get("path"),
-                "note": "Agent executes quarantine only when the capability is enabled in its policy."}
+        return {"queued": False, "status": "request_only", "host": params.get("host"), "path": params.get("path"),
+                "note": "No endpoint executor. Verify quarantine independently."}
     if action == "collect_artifact":
-        return {"queued": True, "host": params.get("host"), "artifact": params.get("artifact"),
-                "chain_of_custody": "created"}
+        return {"queued": False, "status": "request_only", "host": params.get("host"), "artifact": params.get("artifact"),
+                "chain_of_custody": None, "note": "No artifact was retrieved."}
     if action == "create_case":
         title = str(params.get("title", "SOAR case"))[:200] or "SOAR case"
         severity = str(params.get("severity", "medium")).lower()
@@ -282,7 +282,7 @@ def _apply_action(tenant_id: str, action: str, params: dict[str, Any], ctx: dict
             db.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)", (inc_id, alert_id))
         return {"incident_id": inc_id, "case_no": case_no}
     if action == "notify":
-        return {"notified": True, "channel": params.get("channel"), "message": params.get("message")}
+        return {"notified": False, "status": "request_only", "channel": params.get("channel"), "message": params.get("message")}
     if action == "generate_report":
         report = reports_mod.generate(tenant_id, str(params.get("kind", "posture")),
                                       actor=str(ctx.get("actor") or "soar"), fmt="markdown")
@@ -338,6 +338,7 @@ def run_playbook(tenant_id: str, playbook_key: str, *, actor: str, dry_run: bool
             "params": step_params, "preview": preview, "status": "planned" if dry_run else "pending",
         }
         needs_approval = bool(step.get("approval")) or meta["impact"] in HIGH_IMPACT
+        preview["requires_approval"] = needs_approval
         if dry_run:
             entry["would_execute"] = True
             entry["requires_approval"] = needs_approval

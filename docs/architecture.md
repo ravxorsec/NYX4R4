@@ -87,16 +87,16 @@ External content (events, prompts, tool output) is data, never instruction. The 
 | Topology | Current status | Path |
 |---|---|---|
 | Single node | Supported | This repository |
-| Split node | Not built | PostgreSQL + ClickHouse + NATS in 0.2 |
-| High availability | Not built | Replicated control plane and stores in 0.2/0.5 |
-| Kubernetes / Helm | Not built | 0.5 |
+| Split node | Not built | PostgreSQL + ClickHouse + NATS proposed |
+| High availability | Not built | Replicated control plane and stores proposed |
+| Kubernetes / Helm | Not built | No release scheduled |
 | Air-gapped | Bundle script provided | `deploy/make_offline_bundle.sh` + `install.sh --offline` |
-| MSSP | Tenant model + explicit context switch | Delegated admin and branding in 0.5 |
+| MSSP | Tenant model + explicit context switch | Validate delegation and reporting scope per tenant |
 
 ## 9. Resource profiles
 
 - **Minimal** (4 CPU, 8 GB RAM, 50 GB disk): single process, SQLite, default retention 90 days.
-- **Standard** (8 CPU, 16 GB RAM, 200 GB): same process; can raise retention and ingest rate; PostgreSQL/ClickHouse in 0.2.
-- **Performance** (16+ CPU, 32+ GB, optional GPU): reserved for the 0.2 data plane and local model runtime.
+- **Standard** (8 CPU, 16 GB RAM, 200 GB): same SQLite process. Measure throughput and disk usage before extending retention.
+- **Performance** (16+ CPU, 32+ GB, optional GPU): additional capacity for local models. The event store remains SQLite.
 
 The installer selects a profile from detected resources and prints why. Profile values are recorded in tenant settings and shown in the console.

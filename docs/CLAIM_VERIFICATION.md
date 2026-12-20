@@ -1,6 +1,6 @@
-# NYXARA 1.4.0 claim register
+# NYXARA claim register
 
-Baseline release 89e3423 on 20 December 2026. The [README](../README.md), [project page](index.html) and guides repeat some claims. Each row groups one capability and its limits. R means README and W means the public website, including its FAQ and structured metadata. Guide names are relative to this directory.
+The original baseline was 89e3423. See [branch corrections](FINAL_AUDIT_NOTES.md) for changes since 1.4.0. The [README](../README.md), [project page](index.html) and guides repeat some claims. Each row groups one capability and its limits. R means README and W means the public website, including its FAQ and structured metadata. Guide names are relative to this directory.
 
 **Verified working** means the stated behavior has local evidence. **Partially working** identifies a narrower implementation or an unverified environment. **Not present** identifies a boundary or proposal. The [303 tests](../tests) passed in four groups of 43, 85, 103 and 72 before editing. File references below point to [backend modules](../backend/nyx4r4) or tests. Static inspection does not prove interoperability with a live provider.
 
@@ -32,7 +32,7 @@ Baseline release 89e3423 on 20 December 2026. The [README](../README.md), [proje
 | Fusion Center routing, escalation, storage and response metrics | R, W, fusion | Verified working | fusion.py, test_fusion.py. Rate estimates depend on analyst labels and recorded times |
 | 13 playbooks, typed steps, dry runs and independent approval | R, W, soar-guide | Verified working | soar.py, test_nyxara.py, test_ai_automation.py. Approval applies to high-impact steps |
 | Blocking, isolation and disabling identities | R, W, defense, soar-guide | Partially working | soar.py and defense.py update NYXARA records and local policy. An asset tag does not disconnect a device |
-| Remote file quarantine, artifact retrieval or firewall enforcement | R, W, soar-guide | Not present | The action result can say queued. The bundled agent has no executor for those requests |
+| Remote file quarantine, artifact retrieval or firewall enforcement | R, W, soar-guide | Not present | Release 1.4.0 can say queued. On main, request-only steps explicitly report that no delivery or queueing occurred. The bundled agent has no executor for those requests |
 | Flow indicators, IDS checks, email rules, posture and zero trust | R, W, defense | Verified working | network_monitor.py, test_v1_features.py, test_defense_features.py. No packet capture or inline appliance |
 | Honeypot and canary events | R, W, deception, defense | Verified working | canary.py, honeypot.py, test_enterprise.py, test_defense_features.py. Policy, source and simulation status affect the response |
 | OT inventory, passive monitoring and device guidance | R, W, enterprise, fusion | Partially working | Asset tags and forwarded observations only. No direct controller support or industrial safety validation |

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Enforce explicit review steps and align dry-run approval previews. SOAR messages and endpoint requests now return request-only receipts. Check integrations that read notified, queued or chain_of_custody.
+- Separate HTTP methods in the internal route schema for canary and decoy handlers.
+
 ## 1.4.0
 
 - Choose Training or Deployment and select modules. Review network access before installing. Deployment now listens on all IPv4 interfaces with TLS by default.

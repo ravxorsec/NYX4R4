@@ -117,7 +117,7 @@
           "name": "Which agents can I install?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Generate signed shell or PowerShell scripts from Agents. Verify the key independently. Collection is Linux-first. There is no signed Windows executable."
+            "text": "Sign in with agent management permission to generate signed shell or PowerShell scripts from Agents. Verify the key independently. Collection is Linux-first. There is no signed Windows executable."
           }
         },
         {
@@ -331,7 +331,7 @@
     <div class="card"><h3>Collect</h3><p>Connect an agent, map a syslog relay to a tenant or import saved output from 21 tools. Check which fields survived parsing.</p></div>
     <div class="card"><h3>Test a rule</h3><p>Replay a known match and a near miss. Compare 38 bundled rules with the ATT&amp;CK techniques that matter to your team.</p></div>
     <div class="card"><h3>Investigate</h3><p>Inspect the risk factors. Hunt for the same source across accounts, compare behavior and attach evidence to a case.</p></div>
-    <div class="card"><h3>Review a response</h3><p>Preview one of 13 playbooks. Automatic case creation can flag a proposed block. Applying a local tag leaves endpoint networking unchanged.</p></div>
+    <div class="card"><h3>Review a response</h3><p>Preview one of 13 playbooks. Check the local case or asset tag after approval. Notification, quarantine and collection steps record requests only. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FINAL_AUDIT_NOTES.md">Check the 1.4.0 result flags</a> before relying on a run.</p></div>
     <div class="card"><h3>Review AI activity</h3><p>Inspect recorded tool calls and guardrail matches. Scope MCP keys separately. A local model can explain alerts or draft a hunt.</p></div>
     <div class="card"><h3>Preserve evidence</h3><p>Export reports, check the audit chain and test a backup restore. Compliance mappings organize evidence for your own assessment.</p></div>
   </div>
@@ -398,7 +398,7 @@ sudo ./install.sh --training --loopback --no-ai</pre>
   <h2 id="faq">Frequently asked questions</h2>
   <details><summary>What can I run offline?</summary><p>With matching wheels and OS prerequisites, ingest events, replay detections and manage cases on a disconnected node. Bring models separately and enforce egress restrictions on the network.</p></details>
   <details><summary>How should I compare NYXARA with Wazuh?</summary><p>Try the same logs in Wazuh decoder tests and NYXARA replay. Compare scripted response with the approval workflow, built-in decoy events and optional local hunt drafts.</p></details>
-  <details><summary>Which agents can I install?</summary><p>Generate signed shell or PowerShell scripts from Agents. Verify the key independently. Collection is Linux-first. There is no signed Windows executable.</p></details>
+  <details><summary>Which agents can I install?</summary><p>Sign in with agent management permission to generate signed shell or PowerShell scripts from Agents. Verify the key independently. Collection is Linux-first. There is no signed Windows executable.</p></details>
   <details><summary>Can I use this for a large SOC?</summary><p>Measure traffic and restore time on your hardware first. The event store is single-node SQLite. Cluster failover and independent security certification are unavailable.</p></details>
   <details><summary>How do I report a security issue?</summary><p>Use private vulnerability reporting on GitHub. Keep credentials and customer logs out of public issues.</p></details>
   <h2>Compare workflows and limits</h2>
