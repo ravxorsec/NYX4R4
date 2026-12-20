@@ -145,6 +145,8 @@ def load_content(tenant_id: str, *, overwrite: bool = False) -> int:
 
 
 def seed_demo(tenant_id: str) -> dict[str, Any]:
+    if settings.deployment != "training":
+        raise PermissionError("Training only")
     """Synthetic, clearly labelled demo data for evaluation. Never auto-runs."""
     from .pipeline import ingest_event
 
@@ -224,4 +226,4 @@ def seed_demo(tenant_id: str) -> dict[str, Any]:
 
 
 def demo_enabled() -> bool:
-    return settings.demo_mode
+    return settings.deployment == "training" and settings.demo_mode

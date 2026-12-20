@@ -185,7 +185,7 @@
 
   // ---------------- detections ----------------
   V.detections = { title: 'Detection studio', async render(root) {
-    const data = await api('/rules');
+    const data = await api('/rules?' + N.filterParams());
     const sample = await api('/visibility').catch(() => null);
     const unseen = sample && [...new Set(data.rules.filter(r => r.status === 'published').map(r => r.logsource.category).filter(c => c && c !== 'any' && !sample.categories.includes(c)))];
     const replay = r => {

@@ -28,7 +28,7 @@
     let recent = { events: [] };
     try { recent = await api('/events?category=network&limit=30'); } catch (e) { /* ok */ }
     root.innerHTML = N.pageHead('Active network monitoring', 'Analyze flow records from agents or network sensors. Deterministic checks find C2 beaconing, port scans, DNS tunneling, and large outbound transfers. Findings follow the normal alert pipeline.',
-      '<button class="btn tiny" id="net-sample">Load sample flows</button><button class="btn primary" id="net-run">Analyze flows</button>') + `
+      (N.state.setup?.training ? '<button class="btn tiny" id="net-sample">Load sample flows</button>' : '') + '<button class="btn primary" id="net-run">Analyze flows</button>') + `
       <div class="grid cols-2">
         <div class="card"><h3>Flow records (JSON array)</h3>
           <p class="small muted">Each flow: hostname, src_ip, dst_ip, dst_port, protocol, bytes_out, bytes_in, ts, optional domain. Max 500 flows.</p>
@@ -49,7 +49,7 @@
               : empty('No network events yet', 'Submit flows to populate network telemetry.')}</div>
         </div>
       </div>`;
-    document.getElementById('net-sample').addEventListener('click', () => { document.getElementById('net-flows').value = JSON.stringify(SAMPLE_FLOWS, null, 2); });
+    document.getElementById('net-sample')?.addEventListener('click', () => { document.getElementById('net-flows').value = JSON.stringify(SAMPLE_FLOWS, null, 2); });
     document.getElementById('net-run').addEventListener('click', async () => {
       const out = document.getElementById('net-out');
       let flows;
@@ -69,7 +69,7 @@
   V.honeypot = { title: 'Honeypot', async render(root) {
     const data = await api('/honeypot');
     root.innerHTML = N.pageHead('Built-in honeypot', 'HTTP decoy with configurable business scenarios. Any access is logged and raises a high-confidence alert through the normal detection pipeline.',
-      '<button class="btn primary" id="hp-sim">Simulate a hit</button>') + `
+      data.simulate ? '<button class="btn primary" id="hp-sim">Simulate a hit</button>' : '') + `
       <div class="grid cols-3">
         <div class="card kpi"><div class="label">Decoy files</div><div class="value">${data.decoys.length}</div><div class="sub">seeded automatically</div></div>
         <div class="card kpi"><div class="label">Recorded hits</div><div class="value">${data.hits.length}</div><div class="sub">from events store</div></div>
@@ -79,7 +79,7 @@
         ${data.hits.length ? `<div class="table-wrap"><table><thead><tr><th>When</th><th>Path</th><th>Decoy</th><th>Method</th><th>Source IP</th><th>Simulated</th></tr></thead><tbody>
           ${data.hits.map((h) => `<tr><td class="small muted">${fmtAgo(h.ts)}</td><td class="mono small">/${esc(h.path)}</td><td class="small">${esc(h.decoy || '—')}</td>
             <td class="small">${esc(h.method || '')}</td><td class="mono small">${esc(h.src_ip || '—')}</td><td class="small">${h.simulated ? 'yes' : 'no'}</td></tr>`).join('')}</tbody></table></div>`
-          : empty('No hits yet', 'Open a decoy path below, or simulate a hit to see the alert pipeline.')}</div>
+          : empty('No hits yet', 'Waiting for a request to a configured decoy.')}</div>
       <div class="card" style="margin-top:14px"><h3>Decoy records</h3>
         <p class="small muted">All values below are fake. They are served only on the honeypot paths. Links open a page that looks like a leaked internal file and log the visit.</p>
         <div class="grid cols-2" style="margin-top:10px">${data.decoys.map((d) => `<div class="card" style="padding:12px"><div class="spread"><strong class="small">${esc(d.title)}</strong><span class="chip">decoy</span></div>
@@ -87,7 +87,7 @@
           <div class="mono small" style="margin-top:6px">/${esc(d.path)}</div>
           <pre class="pre" style="max-height:130px;overflow:auto;margin-top:6px">${esc(JSON.stringify(d.fake_data, null, 2))}</pre></div>`).join('')}</div>
         <p class="hint-inline" style="margin-top:8px">Public entry: <span class="mono">/honeypot/&lt;path&gt;</span>. Every GET or POST feeds <span class="mono">honeypot_hit</span> events to rule nyx-1027 and raises an alert.</p></div>`;
-    document.getElementById('hp-sim').addEventListener('click', async () => {
+    document.getElementById('hp-sim')?.addEventListener('click', async () => {
       try { const r = await api('/honeypot/simulate', { method: 'POST', body: { path: data.decoys[0] ? data.decoys[0].path : 'hr/payroll-2026.xlsx' } });
         N.toast(r.alert_id ? 'Honeypot hit recorded and alert raised' : 'Honeypot hit recorded', 'ok'); N.reload(); N.refreshCounts();
       } catch (e) { N.toast(e.message, 'bad'); }

@@ -78,3 +78,61 @@ def test_connected_case_threshold(api, monkeypatch):
     ingest(api, make_key(api), [_high_alert_event()])
     assert api.get("/ai/automation/decisions").json()["decisions"][0]["mode"] == "detect"
     assert not api.get("/incidents").json()["incidents"]
+
+
+def test_portable_installers_enroll_over_http(api, tmp_path):
+    import os
+    import shutil
+    import socket
+    import threading
+    import time
+    import uvicorn
+    from nyx4r4.app import create_app
+
+    pwsh = shutil.which("pwsh")
+    if not pwsh and os.getenv("CI"):
+        pytest.fail("PowerShell is required for enrollment CI")
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        origin = f"http://127.0.0.1:{listener.getsockname()[1]}"
+        server = uvicorn.Server(uvicorn.Config(create_app(), lifespan="off", log_level="error"))
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        thread.start()
+        try:
+            for _ in range(100):
+                if server.started:
+                    break
+                time.sleep(.05)
+            assert server.started
+            for platform in (("windows",) if os.name == "nt" else ("linux", "windows")):
+                if platform == "windows" and not pwsh:
+                    pytest.skip("Install pwsh to run the Windows enrollment test")
+                data = {"platform": platform, "server_url": origin, "collection": "minimal"}
+                if os.name == "nt":
+                    # Production signing runs on Linux. Exercise the same generator on Windows.
+                    from nyx4r4.routes_v1 import build_installer
+                    token = api.post("/agents/enroll-token", {}).json()["token"]
+                    bundle = build_installer(platform, origin, token, "", "dynamic")
+                else:
+                    bundle = api.post("/agents/install", data).json()
+                script = tmp_path / bundle["filename"]
+                script.write_text(bundle["script"])
+                env = {**os.environ, "HOME": str(tmp_path), "COMPUTERNAME": os.environ.get("COMPUTERNAME", "WIN-LAB-042")}
+                if platform == "windows":
+                    command = [pwsh, "-NoProfile", "-File", str(script), "-EnrollOnly"]
+                    host = env["COMPUTERNAME"]
+                else:
+                    command = ["bash", str(script), "--enroll-only"]
+                    host = socket.gethostname()
+                result = subprocess.run(command, env=env, cwd=tmp_path, capture_output=True, timeout=45)
+                assert result.returncode == 0, f"{platform} enrollment failed"
+                if os.name == "nt":
+                    host = os.environ["COMPUTERNAME"]
+                assert get_db().one("SELECT id FROM agents WHERE hostname=?", (host,))
+            for field in ("token", "hostname"):
+                bad = {"token": "unused", "hostname": "lab", field: None}
+                response = api.raw().post("/api/agents/enroll", json=bad)
+                assert response.status_code == 422 and field in response.json()["detail"]
+        finally:
+            server.should_exit = True
+            thread.join(10)

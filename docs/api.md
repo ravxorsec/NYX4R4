@@ -268,3 +268,9 @@ Use the current authenticated session with read access. PUT also requires the se
 ### SOAR result compatibility
 
 On main, `notify`, `collect_artifact` and `quarantine_file` return `status=request_only`. A completed step means the run recorded the request. The `notified` or `queued` field is false. Collection returns null for `chain_of_custody`. The 1.4.0 archive predates this correction. Verify external actions independently on every version.
+
+## Host monitoring and investigation filters
+
+Authenticated GET /api/monitoring returns tenant assets and evidence. Authorized administrators can PATCH /api/monitoring with critical_hosts, services, offline_minutes or frameworks. For DLP send agent and paths together. Paths must be on that agent's advertised list.
+
+Alerts and detection rules accept src_ip, dst_ip, host, asset (ID), event_type, severity, rule, status, since and until. Use ISO timestamps with UTC offsets. Event filters apply to a single linked event.

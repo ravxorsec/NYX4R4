@@ -24,6 +24,7 @@
   // ---------------- API ----------------
   N.api = async function (path, opts = {}) {
     const init = { method: opts.method || 'GET', headers: {}, credentials: 'same-origin' };
+    if (opts.tenant && path === '/monitoring') init.headers['X-Tenant-Id'] = opts.tenant;
     if (state.csrf && init.method !== 'GET') init.headers['X-CSRF-Token'] = state.csrf;
     if (opts.body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     const res = await fetch('/api' + path, init);
@@ -243,7 +244,7 @@
     $('#nav').innerHTML = NAV.map((g) =>
       `<div class="nav-group">${esc(g.group)}</div>` + g.items.map(([id, ico, label]) => {
         const c = id === 'alerts' && counts.open_alerts ? `<span class="count">${counts.open_alerts}</span>` : '';
-        return `<a href="#/${id}" class="${state.view === id ? 'active' : ''}" data-nav="${id}"><span class="ico">${ico}</span>${esc(label)}${c}</a>`;
+        return `<a href="#/${id}" class="${state.view === id ? 'active' : ''}" data-nav="${id}"><span class="ico">${N.icon(id)}</span>${esc(label)}${c}</a>`;
       }).join('')).join('');
   }
 
@@ -260,6 +261,7 @@
     main.innerHTML = `<div class="card"><span class="muted">Loading…</span></div>`;
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
     Promise.resolve().then(() => meta.render(main, state.params)).then(() => {
+      if (main.isConnected) N.enhance(view, main);
       if (main.isConnected && $('#modal').hidden) main.focus({ preventScroll: true });
     }).catch((err) => {
       if (!main.isConnected) return;
@@ -372,7 +374,7 @@
     const mr = document.getElementById('mon-refresh'); if (mr) mr.addEventListener('click', () => N.loadTelemetry());
   };
 
-  // ---------------- install agent (works before sign-in) ----------------
+  // ---------------- agent management requires sign-in ----------------
   N.openAgentInstall = function () {
 
     N.modal('Install RAVXOR NYXARA Agent', `
@@ -380,7 +382,7 @@
       <label>Operating system</label><select id="ai-os"><option value="linux">Linux</option><option value="windows">Windows</option><option value="macos">macOS</option></select>
       <details><summary>Custom settings</summary><label>Server URL (leave blank for configured server)</label><input id="ai-url" placeholder="https://soc.example:9999">
       <label>Collection</label><select id="ai-collection"><option value="standard">Standard sensors</option><option value="inventory">Inventory and heartbeat only</option><option value="minimal">Heartbeat only</option></select><label>Tags (comma separated)</label><input id="ai-tags" placeholder="branch, laptops">
-      <label>Hostname (optional — auto-detected by the agent)</label><input id="ai-host" placeholder="leave empty to use this computer's hostname">
+      <label>Hostname (optional — auto-detected by the agent)</label><input id="ai-host" placeholder="leave empty to use the endpoint hostname">
       <label>Client mode</label><select id="ai-mode"><option value="dynamic">Dynamic — keep sending logs if the IP changes</option><option value="static">Static — bind this host to its current IP</option></select>
       </details><p class="hint">Keep the generated file private. It contains a single-use credential. Verify the signature before running it.</p>
       <div id="ai-script-out"></div>`, [
@@ -785,6 +787,8 @@
       const body = $('#al-body');
       const query = new URLSearchParams({limit: size, offset: start, owner: $('#al-owner').value,
         status: $('#al-status').value, severity: $('#al-sev').value});
+      for (const [key,value] of N.filterParams()) if (!query.has(key)) query.set(key,value);
+      N.shareFilters('alerts', query);
       let data;
       try { data = await N.api('/alerts?' + query); }
       catch (err) {
@@ -829,6 +833,9 @@
         <div class="table-wrap"><table><thead><tr><th>Risk</th><th>Alert</th><th>Severity</th><th>Status</th><th>Owner</th><th>Count</th><th>Last seen</th></tr></thead>
         <tbody id="al-body"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody></table></div>
         <div class="toolbar"><button class="btn" id="al-prev" disabled>Previous</button><span role="status" id="al-range"></span><button class="btn" id="al-next" disabled>Next</button></div></div>`;
+    for(const [key,id] of [['status','status'],['severity','sev'],['owner','owner']]) {
+      const value=N.filterParams().get(key); if(value) $('#al-'+id).value=value;
+    }
     $('#al-prev').onclick = () => load(Math.max(0, offset - size));
     $('#al-next').onclick = () => load(offset + size);
     $('#al-refresh').onclick = () => load();
@@ -1093,7 +1100,7 @@
     window.addEventListener('hashchange', () => {
       if (!state.user || state.user.must_change_password) return;
       const parts = (location.hash || '#/overview').replace(/^#\/?/, '').split('/');
-      const view = parts[0] || 'overview';
+      const view = parts[0].split('?')[0] || 'overview';
       if (view === 'onboarding' && state.setup && state.setup.setup_complete) { location.hash = '#/overview'; return; }
       if (N.views[view]) setView(view, { id: parts[1] });
     });

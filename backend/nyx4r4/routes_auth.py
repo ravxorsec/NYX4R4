@@ -41,6 +41,7 @@ def setup_state(request: Request) -> dict:
     tenant_settings = unj(tenant["settings_json"], {}) if tenant else {}
     return {
         "product": "RAVXOR NYXARA",
+        "training": bool(user) and settings.deployment == "training",
         "authenticated": bool(user),
         "setup_complete": bool(tenant_settings.get("setup_complete")),
         "organization": tenant["name"] if tenant else "",

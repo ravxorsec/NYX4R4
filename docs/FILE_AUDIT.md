@@ -1,6 +1,6 @@
 # File audit
 
-255 tracked paths including this index. Rows record file purpose and the available check. A source or configuration check does not establish that a provider, device or operating system works in production. See [claim evidence](CLAIM_VERIFICATION.md) for operational limits. Historical reports describe the versions named in them.
+261 tracked paths including this index. Rows record file purpose and the available check. A source or configuration check does not establish that a provider, device or operating system works in production. See [claim evidence](CLAIM_VERIFICATION.md) for operational limits. Historical reports describe the versions named in them.
 
 
 ## Root
@@ -337,3 +337,14 @@
 | Path | Purpose or stated scope | Check |
 |---|---|---|
 | `uninstall.sh` | Linux service removal | Source or configuration |
+
+## New in 1.5
+
+| Path | Purpose | Check |
+|---|---|---|
+| `backend/nyx4r4/watch.py` | Tenant monitoring and filters | See FINAL_RECHECK_REPORT.md |
+| `docs/FINAL_RECHECK_REPORT.md` | FINAL RECHECK REPORT | See FINAL_RECHECK_REPORT.md |
+| `docs/README.md` | Operator hub | See FINAL_RECHECK_REPORT.md |
+| `docs/adr/0009-portable-monitoring.md` | 0009-portable-monitoring | See FINAL_RECHECK_REPORT.md |
+| `frontend/monitoring.js` | Console controls | See FINAL_RECHECK_REPORT.md |
+| `tests/test_monitoring.py` | Monitoring regression suite | See FINAL_RECHECK_REPORT.md |

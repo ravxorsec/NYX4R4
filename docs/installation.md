@@ -37,7 +37,7 @@ What the installer does and explains before it starts:
 6. Creates `secret.key` (0600) and, unless `--no-tls`, a self-signed certificate for localhost and the detected LAN IP.
 7. Writes `/etc/nyx4r4.env` (0640), initialises the database, and loads 38 rules and 13 playbooks.
 8. Installs and starts the `nyx4r4` service with systemd, OpenRC, runit, or SysV; waits for `/healthz`; and prints the URL and one-time password file path.
-9. Unless `--no-ai` or `--offline` is set, tries the OS package manager if needed and uses local Ollama to pull `qwen2.5:3b-instruct` (best effort; a failure does not stop the install). Set `NYX4R4_LLM_MODEL` to change the model.
+9. Interactive setup recommends a local model from CPU, RAM and free disk. Select low, medium or high with --ai-tier. NYX4R4_LLM_MODEL overrides the model. Missing resources or a failed pull leave deterministic analysis available. Use --no-ai or --offline to skip provisioning.
 10. Schedules a daily backup at 02:30 (systemd timer, or `/etc/cron.d/nyx4r4-backup` when cron exists). Old archives are pruned to `NYX4R4_BACKUP_KEEP` (default 14).
 11. Creates the artifact drop folder `${DATA_DIR}/import`. Any supported export copied there is auto-detected and imported by the scheduler.
 12. With `--mcp`, saves a read-only MCP key under `/root`.
@@ -82,7 +82,7 @@ NYX4R4_DATA="$PWD/../data" ../.venv/bin/python -m nyx4r4 init
 NYX4R4_DATA="$PWD/../data" ../.venv/bin/python -m nyx4r4 serve --host 127.0.0.1 --port 9999
 ```
 
-Optional synthetic demo data (never automatic): `NYX4R4_DEMO_MODE=1 ../.venv/bin/python -m nyx4r4 seed-demo`, or Settings → seed is off by default.
+Optional synthetic demo data (never automatic): `NYX4R4_DEPLOYMENT=training NYX4R4_DEMO_MODE=1 ../.venv/bin/python -m nyx4r4 seed-demo`, or Settings → seed is off by default.
 
 Run the self-check (read-only) at any time:
 
@@ -189,7 +189,7 @@ Choose `--modules all`, `core` or a comma-separated subset of `ai,business,honey
 
 ### Verify an agent installer
 
-Open Agents with agent management permission. Confirm the destination and choose the host platform. Use Custom to narrow collection, set tags or change addressing. The generated script carries a single-use credential. Transfer it privately. Windows uses PowerShell. Native signed Windows executables are unavailable.
+Open Agents with agent management permission. Confirm the destination and choose the host platform. Use Custom to narrow collection, set tags or change addressing. The generated script carries a single-use credential. Transfer it privately. Windows uses elevated PowerShell. Regenerate scripts created before 1.5.0. Leave hostname blank for the destination machine name. Use a fresh script for each machine, even over USB. Install machine-wide Python 3.11–3.14 first on disconnected hosts. On connected hosts the installer can request Python 3.12 through winget. Native signed Windows executables are unavailable.
 
 On the trusted server, fingerprint the public key using `openssl pkey -in /var/lib/nyx4r4/.installer-keys/installer.pem -pubout | sha256sum`. Compare against the downloaded public key hash through an independent channel. On a verification host with OpenSSL, substitute the actual filenames below. Stop on any mismatch.
 

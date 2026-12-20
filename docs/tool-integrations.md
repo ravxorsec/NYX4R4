@@ -58,9 +58,9 @@ Default detection is covered by tests for every supported tool format
 | `zeek_conn` | Zeek (Bro) | `conn.log` with `#fields` header | `network_connection` | intel, UEBA |
 | `suricata_eve` | Suricata | `eve.json` lines with `event_type: alert` | `ids_alert` | `nyx-1020` |
 | `snort` | Snort | fast alert text or `alert_json` lines | `ids_alert` | `nyx-1020` |
-| `ossec` | OSSEC / Wazuh | `alerts.log` blocks or JSON alert lines | `hids_alert` | `nyx-1026` |
+| `ossec` | host IDS | `alerts.log` blocks or JSON alert lines | `hids_alert` | `nyx-1026` |
 | `security_onion` | Security Onion | Hunt CSV/JSON export with ECS columns | `ids_alert`, `network_connection`, `soc_log` | `nyx-1020` |
-| `splunk` | Splunk | search export JSON (`results`) or CSV | `ids_alert`, `network_connection`, `soc_log` | `nyx-1020` |
+| `splunk` | search platform | search export JSON (`results`) or CSV | `ids_alert`, `network_connection`, `soc_log` | `nyx-1020` |
 | `elk` | ELK / Elasticsearch | search response JSON (`hits.hits`), NDJSON, or CSV | `ids_alert`, `network_connection`, `soc_log` | `nyx-1020` |
 | `openvas` | OpenVAS / GVM | XML report or CSV | `vuln_finding` | `nyx-1025` |
 | `yara` | YARA | match output (default or `-s`) | `av_detection` | `nyx-1024` |
@@ -130,7 +130,7 @@ Default detection is covered by tests for every supported tool format
 - Value: IDS alerts even when you use Snort instead of Suricata.
 - Limits: fast and JSON formats only. `unified2` binary needs conversion.
 
-**OSSEC / Wazuh** (`ossec`)
+**host IDS** (`ossec`)
 - Capture: `alerts.log` text blocks or JSON alert lines (`alerts.json`).
 - Extract: rule ID, rule level (0–16), description, agent/host name, source IP,
   full log excerpt, groups.
@@ -165,16 +165,16 @@ Default detection is covered by tests for every supported tool format
 
 ### SIEM and data platforms
 
-**Splunk** (`splunk`)
+**search platform** (`splunk`)
 - Capture: `splunk search "..." -output json` (the `results` array) or the CSV
-  export from the Splunk UI.
+  export from the search platform UI.
 - Extract: `_time`, `host`, `sourcetype`, `source`, `_raw`, plus fields such as
   `signature`, `severity`, `src`, `dest`. If `_raw` is JSON, its scalar fields
   are read too.
 - Value: rows with a signature/rule field become `ids_alert`; IP pairs become
   `network_connection`; other rows become `soc_log`. Every event carries
   `soc.tool = splunk` and `soc.dataset = sourcetype`.
-- Limits: export only. No Splunk API connection, no saved-search scheduling.
+- Limits: export only. No search platform API connection, no saved-search scheduling.
 
 **ELK / Elasticsearch** (`elk`)
 - Capture: an Elasticsearch search response (`hits.hits[]._source`), NDJSON
@@ -368,7 +368,7 @@ Eicar-Test-Signature FOUND
 
 - Parsers are format-specific and rule-based. A changed tool output format may
   need a parser update. Skipped or unmatched input is reported in `notes`.
-- No connector is live: NYXARA does not call Splunk, Elasticsearch, Security
+- No connector is live: NYXARA does not call search platform, Elasticsearch, Security
   Onion, MISP, Any.run, Cuckoo, Velociraptor, OpenVAS, or Velociraptor APIs.
   You export, then import.
 - No tool is executed. No shell action exists.

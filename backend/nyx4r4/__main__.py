@@ -20,7 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--reload", action="store_true")
 
     sub.add_parser("init", help="create the database, admin, and baseline content")
-    sub.add_parser("seed-demo", help="add synthetic demo events (needs NYX4R4_DEMO_MODE=1)")
+    sub.add_parser("seed-demo", help="add synthetic demo events (Training only, needs NYX4R4_DEMO_MODE=1)")
     sub.add_parser("verify", help="check the audit chain and content integrity")
     sub.add_parser("backup", help="write a zip backup and prune older archives")
     sub.add_parser("update-check", help="ask GitHub for the latest release and SHA256 list")
@@ -110,8 +110,8 @@ def seed_demo_command() -> int:
     from .db import get_db
     from .seed import ensure_bootstrap, seed_demo
 
-    if not settings.demo_mode:
-        print("Set NYX4R4_DEMO_MODE=1 to allow synthetic demo data.")
+    if settings.deployment != "training" or not settings.demo_mode:
+        print("Training requires NYX4R4_DEPLOYMENT=training and NYX4R4_DEMO_MODE=1 for synthetic demo data.")
         return 2
     ensure_bootstrap()
     tenant = get_db().required("SELECT id, name FROM tenants ORDER BY created_at LIMIT 1")

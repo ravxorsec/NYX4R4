@@ -22,7 +22,7 @@
 | `NYX4R4_RETENTION_DAYS` | `90` | Default retention shown in onboarding |
 | `NYX4R4_INGEST_QUEUE_LIMIT` | `10000` | Concurrent ingest slots before 429 |
 | `NYX4R4_LOGIN_RATE_LIMIT` | `10` | Login attempts per 5 minutes per IP |
-| `NYX4R4_DEMO_MODE` | `0` | Allow `/api/demo/seed` and `seed-demo` |
+| `NYX4R4_DEMO_MODE` | `0` | Training only. Allow `/api/demo/seed` and `seed-demo` |
 | NYX4R4_AI_DISABLED | 0 | Set to 1 and restart to disable AI assistance |
 | `NYX4R4_SCHEDULER` | on in `serve` | Set `0` to disable the maintenance thread |
 | `NYX4R4_MAINTENANCE_INTERVAL` | `300` | Seconds between maintenance runs |
@@ -104,7 +104,7 @@ cd /opt/nyx4r4/app/backend
 sudo -u nyx4r4 env $(grep -v '^$' /etc/nyx4r4.env | xargs) PYTHONPATH=/opt/nyx4r4/app/backend \
   /opt/nyx4r4/venv/bin/python -m nyx4r4 verify      # audit chain + rule syntax
   ... -m nyx4r4 init                                 # idempotent; shows message if admin exists
-  ... -m nyx4r4 seed-demo                            # only with NYX4R4_DEMO_MODE=1
+  ... -m nyx4r4 seed-demo                            # only in Training with NYX4R4_DEMO_MODE=1
 ```
 
 ## 11. Release gate (for maintainers)

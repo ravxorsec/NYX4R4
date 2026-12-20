@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAVXOR NYXARA installer v1.4.0 (single node, Linux).
+# RAVXOR NYXARA installer v1.5.0 (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
@@ -17,6 +17,8 @@ CHECK_ONLY=0
 SKIP_DEPS=0
 WITH_MCP=0
 NO_AI=0
+AI_TIER=auto
+ASK_TIER=0
 LOOPBACK=""
 DEPLOYMENT=""
 MODULES=""
@@ -74,6 +76,7 @@ while [ $# -gt 0 ]; do
     --no-tls) NO_TLS=1; shift ;;
     --skip-deps) SKIP_DEPS=1; shift ;;
     --mcp) WITH_MCP=1; shift ;;
+    --ai-tier) [ "$#" -ge 2 ] || fail "Supply low, medium or high"; AI_TIER="$2"; shift 2 ;;
     --no-ai) NO_AI=1; shift ;;
     --lan) LOOPBACK=0; shift ;;
     --loopback) LOOPBACK=1; shift ;;
@@ -113,12 +116,13 @@ if [ "$QUIET" = 0 ]; then
  N  NN    Y     X X   A   A  R  R   A   A
  N   N    Y    X   X  A   A  R   R  A   A
 NYXARA by Eftekhar Alam Pranto
-v1.4.0
+v1.5.0
 LOGO
   printf '%s' "$RESET"
 fi
 if [ -z "$DEPLOYMENT" ] && [ -n "$OFFLINE_DIR" ]; then DEPLOYMENT=air-gapped; fi
 if [ -z "$DEPLOYMENT" ] && [ -t 0 ] && [ -t 1 ] && [ "$QUIET" = 0 ]; then
+  ASK_TIER=1
   read -r -p "1 Training/Learning | 2 Deployment [2] " choice
   case "$choice" in
     1) DEPLOYMENT=training ;;
@@ -177,6 +181,27 @@ CPU="$(nproc 2>/dev/null || grep -c '^processor' /proc/cpuinfo 2>/dev/null || ec
 MEM_MB="$(awk '/MemTotal/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)"
 FREE_GB="$(df -Pk "${SRC_DIR}" | awk 'NR==2 {printf "%d", $4/1024/1024}')"
 
+recommended=low
+if (( CPU >= 8 && MEM_MB >= 15000 && FREE_GB >= 20 )); then recommended=high
+elif (( CPU >= 4 && MEM_MB >= 7500 && FREE_GB >= 10 )); then recommended=medium; fi
+if [[ "$NO_AI" == 0 && "$ASK_TIER" == 1 && "$AI_TIER" == auto ]]; then
+  read -r -p "Local AI tier low / medium / high [$recommended] " AI_TIER || AI_TIER=auto
+fi
+AI_TIER=${AI_TIER:-auto}
+if [[ "$AI_TIER" == auto ]]; then AI_TIER="$recommended"; fi
+case "$AI_TIER" in
+ low) model=qwen2.5:0.5b ;;
+ medium) model=qwen2.5:3b-instruct ;;
+ high) model=qwen2.5:7b ;;
+ *) fail "Use --ai-tier low, medium or high" ;;
+esac
+AI_MODEL=${NYX4R4_LLM_MODEL:-$model}
+if (( NO_AI == 0 && (MEM_MB < 3500 || FREE_GB < 4 || CPU < 2) )); then
+  warn "Limited resources. Skipping model download. Deterministic analysis remains available."
+  SKIP_MODEL=1
+else
+  SKIP_MODEL=0
+fi
 PKG=none
 if command -v apt-get >/dev/null 2>&1; then PKG=apt
 elif command -v dnf >/dev/null 2>&1; then PKG=dnf
@@ -214,7 +239,7 @@ cat <<EOF
   Python:    ${PYVER}
   Port ${PORT}: $([ "$PORT_FREE" = 1 ] && echo free || echo IN USE)
   Bind:      ${BIND_HOST}:${PORT} (LAN IP: ${LAN_IP})
-  Local AI:  $([ "$NO_AI" = 1 ] || [ -n "$OFFLINE_DIR" ] && echo "skipped (--no-ai or offline)" || echo "existing Ollama service + ${AI_MODEL}")
+  Local AI:  $([ "$NO_AI" = 1 ] || [ -n "$OFFLINE_DIR" ] && echo "skipped (--no-ai or offline)" || echo "tier $AI_TIER (recommended $recommended) + ${AI_MODEL}")
 EOF
 fi
 if [ "$VERBOSE" = 1 ]; then say "Source $SRC_DIR | data $DATA_DIR | service $INIT"; fi
@@ -490,7 +515,9 @@ rm -f "$INIT_LOG"
 
 # ---------------------------------------------------------------- local AI runtime (default)
 stage 8 "Checking optional local AI"
-if [ "$NO_AI" = 1 ]; then
+if [ "$SKIP_MODEL" = 1 ]; then
+  warn "Use deploy/setup-ai.sh after increasing capacity."
+elif [ "$NO_AI" = 1 ]; then
   warn "Local AI skipped (--no-ai or offline). Core detection, SOAR, and audit do not need a model."
 elif [ -n "$OFFLINE_DIR" ]; then
   warn "Offline install: Ollama install skipped. Install it from your offline mirror later or run deploy/setup-ai.sh."
@@ -515,14 +542,14 @@ else
     warn "Local Ollama is offline. Start it separately and run deploy/setup-ai.sh."
   else
     export OLLAMA_HOST=http://127.0.0.1:11434
-    if ollama list 2>/dev/null | awk -v model="$AI_MODEL" '$1==model {found=1} END {exit !found}' ; then
+    if timeout 20 ollama list 2>/dev/null | awk -v model="$AI_MODEL" '$1==model {found=1} END {exit !found}' ; then
       say "Model ${AI_MODEL} is already present."
     else
       say "Pulling model ${AI_MODEL} (one-time download, may take several minutes)…"
       if command -v timeout >/dev/null 2>&1; then
         timeout 900 ollama pull "${AI_MODEL}" >/dev/null 2>&1 || warn "Model pull did not finish. Run 'ollama pull ${AI_MODEL}' later."
       else
-        ollama pull "${AI_MODEL}" >/dev/null 2>&1 || warn "Model pull did not finish. Run 'ollama pull ${AI_MODEL}' later."
+        warn "No timeout command. Run ollama pull ${AI_MODEL} separately."
       fi
     fi
   fi
@@ -644,7 +671,7 @@ if [ "$INIT" = none ]; then
 else
   say "Service health check passed"
 fi
-echo "=== NYXARA by Eftekhar Alam Pranto | NYX4R4 1.4.0 ==="
+echo "=== NYXARA by Eftekhar Alam Pranto | NYX4R4 1.5.0 ==="
 echo "Profile: $DEPLOYMENT | Modules: $MODULES"
 if [ "$LOOPBACK" = 0 ]; then echo "Network: https://$LAN_IP:$PORT (verify firewall and certificate)"; fi
 echo "Console: $SCHEME://localhost:$PORT   Bind: $BIND_HOST"

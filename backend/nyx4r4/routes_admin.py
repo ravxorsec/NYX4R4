@@ -186,7 +186,7 @@ def get_settings(request: Request) -> dict:
         "settings": _visible_settings(user, tenant_settings),
         "runtime": {
             "profile": settings.profile, "port": settings.port, "tls": bool(settings.tls_cert),
-            "data_dir": str(settings.data_dir) if user["role"] == "super_admin" else None, "demo_mode": settings.demo_mode,
+            "data_dir": str(settings.data_dir) if user["role"] == "super_admin" else None, "demo_mode": settings.deployment == "training" and settings.demo_mode,
             "red_capability_pack": settings.red_enabled,
             "retention_days": tenant_settings.get("retention_days", settings.retention_days),
             "llm": {"endpoint": settings.ollama_url, "model": settings.llm_model or "not configured"},

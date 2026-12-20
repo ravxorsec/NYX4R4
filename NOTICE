@@ -7,3 +7,4 @@ Third-party software retains its own licenses. See requirements.txt for the runt
 The release design survey and source revisions are recorded in docs/third-party.md. No third-party rule corpus is included.
 XML input hardening uses defusedxml 0.7.1 under the Python Software Foundation License. See docs/third-party.md.
 NYXARA 1.3 behavior heuristics and synthetic observations are original project work. No external rule corpus or model weights are included in this change.
+Optional indicator providers and terms are listed in docs/third-party.md. No provider code or data is distributed.

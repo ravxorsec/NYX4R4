@@ -1,4 +1,6 @@
-# Verification matrix · 1.4.0
+# Verification matrix · 1.5.0
+
+See [release checks](FINAL_RECHECK_REPORT.md) for the current test scope. Earlier measurements below retain their original scope.
 
 This is the current claims register. Earlier reviews describe earlier builds. Use a single Linux node for evaluation. Validate workload, retention and access boundaries before trusting live data.
 

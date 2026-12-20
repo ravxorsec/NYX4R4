@@ -4,7 +4,7 @@
 
 | Version | Status |
 |---|---|
-| 1.4.x | Report against the latest patch when possible. |
+| 1.5.x | Report against the latest patch when possible. |
 | Internal builds before 1.0.0 | Not supported. They were never public releases. |
 
 Maintainer: **Eftekhar Alam Pranto** ([@ravxorsec](https://github.com/ravxorsec)).

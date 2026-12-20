@@ -149,7 +149,7 @@ In the console: Detections → Open → edit YAML → Test with an event → Sav
 - `nyx-1023` Sandbox marked a sample as malicious or suspicious — fires on `event.type: sandbox_report` with `raw.sandbox.verdict` in `malicious`, `suspicious` (Any.run, Cuckoo).
 - `nyx-1024` Antivirus or YARA reported malware — fires on `event.type: av_detection` (ClamAV, YARA).
 - `nyx-1025` Critical vulnerability found by OpenVAS — fires on `event.type: vuln_finding` with `raw.vuln.cvss` at or above 9.0.
-- `nyx-1026` Host intrusion detection raised a high-level alert — fires on `event.type: hids_alert` with `raw.hids.level` at or above 10 (OSSEC, Wazuh).
+- `nyx-1026` Host intrusion detection raised a high-level alert — fires on `event.type: hids_alert` with `raw.hids.level` at or above 10 (OSSEC, host IDS).
 
 Rules can read raw fields with the `raw.<field>` path and compare numbers with `gt`, `gte`, `lt`, `lte`. See [tool-integrations.md](tool-integrations.md).
 

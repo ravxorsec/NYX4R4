@@ -2,7 +2,7 @@
 
 NYXARA is a self-hosted SIEM and SOAR console for security teams evaluating their own logs on one Linux server. Start with a source you know, replay a detection, then follow a matching event through risk scoring, case assignment and a response preview.
 
-[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) · [1.4.0 downloads](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.4.0) · [Console tour](https://ravxorsec.github.io/NYX4R4/#tour) · [Feature evidence](docs/CLAIM_VERIFICATION.md) · [Apache-2.0](LICENSE)
+[![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) · [1.5.0 downloads](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.0) · [Console tour](https://ravxorsec.github.io/NYX4R4/#tour) · [Feature evidence](docs/CLAIM_VERIFICATION.md) · [Apache-2.0](LICENSE)
 
 ![Synthetic alert opened in the console with its contributing risk factors](docs/assets/triage.png)
 
@@ -13,7 +13,7 @@ NYXARA is a self-hosted SIEM and SOAR console for security teams evaluating thei
 Use a private evaluation host. The minimum profile targets 4 CPU cores, 8 GB of RAM and 50 GB of disk. Check disk use against your own retention period with the [storage calculator](https://ravxorsec.github.io/NYX4R4/#planner).
 
 ```bash
-git clone --branch v1.4.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+git clone --branch v1.5.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
 ./install.sh --check --training --loopback --no-ai
 sudo ./install.sh --training --loopback --no-ai
@@ -33,7 +33,7 @@ For a restricted network, use the [offline installation instructions](docs/insta
 
 - **Endpoint and API.** Use scoped ingest keys or enroll the Python agent with a single-use token. The agent reports heartbeats, process, authentication, file and network observations where the host permits. It buffers events locally for retries. Generated shell and PowerShell installers support static or changing addresses.
 - **Network devices.** Map UDP or TCP syslog senders to tenants on a trusted network. Inspect raw events, normalized fields, asset and identity context, and drop counters. For industrial devices, forward copied sensor records and keep assets in monitor-only scope.
-- **Artifact import.** Choose from [21 parser profiles](docs/tool-integrations.md) for captured output, including Zeek, Suricata, Wazuh, MISP, YARA and sandbox reports. Check the detected format or select one explicitly. A scheduled importer also reads the drop folder. The importer never launches the source tools.
+- **Artifact import.** Choose from [21 parser profiles](docs/tool-integrations.md) for captured output, including Zeek, Suricata, host IDS alerts, MISP, YARA and sandbox reports. Check the detected format or select one explicitly. A scheduled importer also reads the drop folder. The importer never launches the source tools.
 - **Business systems.** Forward payment or ERP events to the integration webhook. Inventory records and provider settings alone do not collect transactions.
 
 ### Detect and investigate
@@ -76,15 +76,23 @@ One FastAPI service runs the console and API against SQLite. The original reposi
 
 This is a **single-node evaluation release**. SQLite, in-memory correlation windows and bounded buffers limit scale and recovery. Test bursts, disk pressure and restart behavior with a representative workload. No high-availability or sustained EPS guarantee is published.
 
-A local block does not reconfigure a firewall. Marking an identity disabled does not change a directory account. The SOAR steps for notification, file quarantine and artifact collection record requests only. Verify delivery or endpoint changes separately. The 1.4.0 release can return misleading success flags for those steps. [Audit notes](docs/FINAL_AUDIT_NOTES.md) explain the correction on main. Use TLS with agent bearer credentials. Rotating client certificates are unavailable. Review [transport options](docs/pqc.md) before enabling a hybrid TLS profile.
+A local block does not reconfigure a firewall. Marking an identity disabled does not change a directory account. The SOAR steps for notification, file quarantine and artifact collection record requests only. Verify delivery or endpoint changes separately. The 1.4.0 release can return misleading success flags for those steps. [Audit notes](docs/FINAL_AUDIT_NOTES.md) explain the correction included in 1.5.0. Use TLS with agent bearer credentials. Rotating client certificates are unavailable. Review [transport options](docs/pqc.md) before enabling a hybrid TLS profile.
 
 Compliance mappings help organize evidence. They provide no certification. Read the [security review](docs/SECURITY_REVIEW.md) and [deployment assessment](docs/production-review.md) before connecting sensitive data.
 
 ## Choosing a workflow
 
-Compare Wazuh decoder tests and scripted active response with NYXARA’s local replay, approval queue, canary events and optional AI assistance. The [workflow comparison](docs/competitive-analysis.md) also covers Microsoft Sentinel and Defender XDR, Google SecOps, Splunk ES and Elastic Security. Test with your own log formats and response policies.
+Compare [workflows](docs/competitive-analysis.md) with your current SIEM or SOAR. Replay a known match and a near miss, time the investigation and check which response steps actually changed an asset.
+
+## Host monitoring
+
+In Fusion Center, browse from organization to site, device type and host. Filter Alerts by both IPs, host and time, then share the filtered URL with another authorized analyst. Detections uses linked alert evidence for event filters. Set critical hostnames and service names in Settings. Missing heartbeats can mean a collector outage. Confirm connectivity before escalating.
+
+Administrators can select files offered by each standard agent and review host evidence for selected frameworks. [Monitoring setup and limits](docs/README.md) covers local file permissions, alarm thresholds and manual checks.
 
 ## Documentation
+
+Start at the [operator hub](docs/README.md).
 
 | Task | References |
 |---|---|
