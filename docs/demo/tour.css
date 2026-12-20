@@ -1,0 +1,54 @@
+* { box-sizing: border-box }
+body {
+  --signal: #73ebff;
+  --muted: #b1c4da;
+  --edge: #30445e;
+  --panel: #101d30;
+  margin: auto;
+  max-width: 1232px;
+  padding: 24px clamp(16px, 4vw, 48px) 44px;
+  font: 1rem/1.55 "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: radial-gradient(1000px 600px at 85% -10%, #26bee729, transparent 60%) #060c16;
+  color: #ebf6ff;
+}
+.Violet { --signal: #ccbcff }
+.Amber { --signal: #ffcf76 }
+.day { background: #f3f7fc; color: #101d30; --signal: #006883; --edge: #8094ad; --muted: #405772; --panel: white }
+.day.Violet { --signal: #6234a1 }
+.day.Amber { --signal: #884900 }
+.day header img { background: #060c16; border-radius: 4px }
+header, .guide { display: flex; justify-content: space-between; align-items: center; gap: 18px }
+header { border-bottom: 1px solid var(--edge); padding-bottom: 16px }
+header img { display: block; max-width: 36vw; height: auto }
+a { color: var(--signal); text-underline-offset: 4px }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px }
+h1, h2, p { margin: 0 }
+h1, h2 { line-height: 1.2; letter-spacing: -.025em; margin-bottom: 8px }
+h1 { font-size: clamp(2rem, 5vw, 3rem) }
+h2 { font-size: clamp(1.25rem, 3vw, 1.55rem) }
+p { color: var(--muted); max-width: 80ch }
+.tag { display: inline-block; margin: 26px 0 12px; color: var(--signal); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; border: 1px solid var(--edge); border-radius: 99px; padding: 4px 12px }
+nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 24px 0 16px; scroll-margin: 12px }
+nav a, .next { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--edge) }
+nav a { color: var(--muted) }
+nav span { font: .85rem ui-monospace, monospace }
+nav a:hover, .screen:hover { border-color: var(--signal) }
+[aria-current] { background: var(--panel); color: var(--signal); border-color: currentColor; box-shadow: inset 0 -3px currentColor }
+.guide { margin: 18px 0; padding: 20px; background: var(--panel); border: 1px solid var(--edge); border-radius: 12px }
+.next { padding: 10px 20px; white-space: nowrap; background: linear-gradient(140deg,#075978,#5232a1); border-color: #51e0ff; color: white }
+.next:hover { text-decoration: underline }
+.screen { display: block; overflow: hidden; border-radius: 12px; border: 1px solid var(--edge); cursor: zoom-in }
+.screen img { display: block; width: 100%; height: auto }
+.note { margin: 12px auto; font-size: .9rem; text-align: center }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (max-width: 700px) {
+  header { font-size: .875rem; gap: 6px }
+  nav { grid-template-columns: repeat(2,1fr); gap: 8px; margin-top: 16px }
+  .guide { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; margin: 12px 0 }
+  .screen { max-width: 412px; margin: auto }
+}
+dialog { background: var(--panel); color: var(--signal); border: 1px solid var(--edge); border-radius: 12px; padding: 10px; max-width: 96vw; max-height: 96dvh }
+dialog::backdrop { background: #030712e8 }
+dialog button { display: block; margin: 0 0 10px auto; padding: 8px 16px; font: inherit; color: inherit; background: none; border: 1px solid; border-radius: 8px; cursor: pointer }
+.zoom { overflow: auto; max-height: calc(96dvh - 88px); max-width: calc(96vw - 24px) }
+.zoom img { display: block }
