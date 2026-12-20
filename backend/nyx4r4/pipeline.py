@@ -114,13 +114,13 @@ FIELD_MAP = {
 ALIASES = {
     "Computer": "host.name", "Image": "process.name", "CommandLine": "process.command_line",
     "ParentImage": "process.parent.name", "ProcessId": "process.pid", "User": "user.name",
-    "DestinationIp": "destination.ip", "DestinationPort": "destination.port",
+    "SourceIp": "source.ip", "SourcePort": "source.port", "DestinationIp": "destination.ip", "DestinationPort": "destination.port",
     "target_path": "file.path", "auid": "user.name", "comm": "process.name",
     "host": "host.name", "hostname": "host.name", "computer": "host.name",
     "user": "user.name", "username": "user.name", "account": "user.name",
     "process": "process.name", "image": "process.name", "exe": "process.name",
     "command": "process.command_line", "cmdline": "process.command_line",
-    "parent": "process.parent.name", "ppid_name": "process.parent.name",
+    "parent_process": "process.parent.name", "parent": "process.parent.name", "ppid_name": "process.parent.name",
     "path": "file.path", "file": "file.path",
     "src_ip": "source.ip", "source_ip": "source.ip", "srcip": "source.ip",
     "dst_ip": "destination.ip", "dest_ip": "destination.ip",
@@ -230,7 +230,7 @@ def ingest_event(tenant_id: str, source: str, payload: dict[str, Any], *, actor:
     event_type = str(payload.get("event_type") or "generic")[:120]
     try:
         severity = int(payload.get("severity") or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         severity = 0
     severity = max(0, min(severity, 10))
     raw = payload["data"] if isinstance(payload.get("data"), dict) else {
@@ -246,6 +246,8 @@ def ingest_event(tenant_id: str, source: str, payload: dict[str, Any], *, actor:
             from .operations import mark_passive
             mark_passive(conn, tenant_id, asset_id, normalized, utcnow())
         identity_id = _enrich_identity(tenant_id, normalized, conn)
+        if asset_id:
+            normalized.setdefault("asset", {})["id"] = asset_id
         cur = conn.execute(
             "INSERT INTO events (tenant_id, event_id, ts, ingest_at, source, event_type, category, severity,"
             " raw_json, normalized_json, asset_id, identity_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -256,8 +258,6 @@ def ingest_event(tenant_id: str, source: str, payload: dict[str, Any], *, actor:
         row_id = cur.lastrowid
         if row_id is None:
             raise RuntimeError("missing event row ID")
-        if asset_id:
-            normalized.setdefault("asset", {})["id"] = asset_id
 
     metrics.bump("ingested")
     matches = _detect(tenant_id, normalized, row_id, event_id)
@@ -355,7 +355,7 @@ def _suppressed(tenant_id: str, rule_key: str, entity: dict[str, str]) -> bool:
     rows = db.query("SELECT * FROM suppressions WHERE tenant_id=? AND rule_key=?", (tenant_id, rule_key))
     now = utcnow()
     for row in rows:
-        if row["expires_at"] and row["expires_at"] < now:
+        if row["expires_at"] and row["expires_at"] <= now:
             continue
         match = unj(row["match_json"], {})
         if not isinstance(match, dict):
@@ -369,22 +369,22 @@ def _suppressed(tenant_id: str, rule_key: str, entity: dict[str, str]) -> bool:
 
 def _ti_match(tenant_id: str, event: dict[str, Any]) -> bool:
     db = get_db()
-    values = []
-    for path in ("source.ip", "destination.ip", "file.hash.sha256", "dns.question.name", "url.full"):
-        cur: Any = event
-        for part in path.split("."):
-            cur = cur.get(part) if isinstance(cur, dict) else None
-        if cur:
-            values.append(str(cur))
-    if not values:
-        return False
+    fields = {"source.ip": "ip", "destination.ip": "ip", "file.hash.sha256": "sha256",
+              "process.hash.sha256": "sha256", "dns.question.name": "domain",
+              "url.full": "url", "file.name": "filename"}
     now = utcnow()
-    for value in values:
-        row = db.one(
-            "SELECT id FROM indicators WHERE tenant_id=? AND value=? AND (expires_at IS NULL OR expires_at > ?)",
-            (tenant_id, value, now),
-        )
-        if row:
+    for path, kind in fields.items():
+        value = _lookup_flat(event, path)
+        if not isinstance(value, str) or not value:
+            continue
+        if kind in ("domain", "sha256"):
+            query = ("SELECT id FROM indicators WHERE tenant_id=? AND ioc_type=? "
+                     "AND lower(rtrim(value,'.'))=? AND (expires_at IS NULL OR expires_at > ?)")
+            value = value.lower().rstrip(".") if kind == "domain" else value.lower()
+        else:
+            query = ("SELECT id FROM indicators WHERE tenant_id=? AND ioc_type=? "
+                     "AND value=? AND (expires_at IS NULL OR expires_at > ?)")
+        if db.one(query, (tenant_id, kind, value, now)):
             return True
     return False
 
@@ -535,7 +535,7 @@ def _notify(tenant_id: str, alert_id: str, title: str, severity: str, score: flo
 HUNT_ALIASES = {
     "host": "host.name", "hostname": "host.name", "user": "user.name", "username": "user.name",
     "process": "process.name", "cmd": "process.command_line", "command": "process.command_line",
-    "parent": "process.parent.name", "path": "file.path", "file": "file.path",
+    "parent_process": "process.parent.name", "parent": "process.parent.name", "path": "file.path", "file": "file.path",
     "src_ip": "source.ip", "ip": "source.ip", "destination": "destination.ip",
     "dst_ip": "destination.ip", "dns": "dns.question.name", "action": "event.action",
     "type": "event.type", "sha256": "file.hash.sha256",
@@ -589,12 +589,19 @@ def hunt(tenant_id: str, query: str, limit: int = 100) -> list[dict[str, Any]]:
                 if not HUNT_FIELD_RE.match(field):
                     raise ValueError(f"invalid field name: {field!r}")
                 expr = f"json_extract(raw_json, '$.{field}')"
+            elif field in ("asset", "asset.id", "identity.id"):
+                expr = "identity_id" if field == "identity.id" else "asset_id"
             elif field in ("severity", "level"):
-                expr = "severity"
-                if value.isdigit():
-                    params.append(int(value))
-                    clauses.append(f"severity {'<=' if negate else '>='} ?")
-                    continue
+                levels = {"informational": 0, "low": 1, "medium": 4, "high": 7, "critical": 9}
+                if value.lower() in levels:
+                    value = str(levels[value.lower()])
+                if not re.fullmatch(r"[0-9]{1,2}", value) or int(value) > 10:
+                    raise ValueError("severity must be 0–10 or a severity name")
+                comparator = op if op in (">=", "<=") else "="
+                sql = f"severity {comparator} ?"
+                params.append(int(value))
+                clauses.append(("NOT " if negate else "") + sql)
+                continue
             elif field in ("source", "category", "event_type"):
                 expr = {"category": "category", "event_type": "event_type"}.get(field, "source")
             else:

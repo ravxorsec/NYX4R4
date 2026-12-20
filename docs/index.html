@@ -59,7 +59,7 @@
       "applicationCategory": "SecurityApplication",
       "applicationSubCategory": "SIEM and SOAR",
       "operatingSystem": "Linux",
-      "softwareVersion": "1.5.0",
+      "softwareVersion": "1.5.1",
       "url": "https://ravxorsec.github.io/NYX4R4/",
       "codeRepository": "https://github.com/ravxorsec/NYX4R4",
       "downloadUrl": "https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip",
@@ -301,7 +301,7 @@
   </header>
   <section class="hero" aria-labelledby="product">
     <div class="intro">
-    <div class="tag">Self-hosted · Apache-2.0 · v1.5.0 evaluation</div>
+    <div class="tag">Self-hosted · Apache-2.0 · v1.5.1 evaluation</div>
     <h1 id="product"><small>RAVXOR</small>NYXARA</h1>
     <p class="lead"><strong>Which log triggered this alert?</strong> Follow the event through its rule, risk score and case on one Linux server. Preview the response before asking a colleague to approve it.</p>
     <div class="actions">
@@ -360,7 +360,7 @@
     <label>Observation <select id="scenario"><option>Payment change</option><option>Lookalike domain + payment change</option><option>Headless browser alone</option></select></label>
     <p id="reason" role="status"></p>
     <figure class="tour"><a href="assets/ai-review.png"><img loading="lazy" src="assets/ai-review.png" alt="AI runtime disabled with the synthetic behavior evaluation visible"></a>
-    <figcaption>Lab console · Nine positive and nine negative fixtures check rule behavior. They cannot establish field accuracy or identify AI authorship.</figcaption></figure>
+    <figcaption>Lab console · Thirteen positive and thirteen negative fixtures check sensor summaries. They cannot establish field accuracy or identify AI authorship.</figcaption></figure>
     <h2>Deployment boundaries</h2>
     <p>Single Linux node with SQLite. Hybrid TLS requires a compatible terminator. Post-quantum release signing remains planned.</p>
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/pqc.md">Transport options</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FEATURE_VERIFICATION.md">Feature checks</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/SECURITY_REVIEW.md">Security review</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md">Changes</a>
@@ -368,19 +368,27 @@
   <figure class="tour"><a href="assets/coverage.png"><img loading="lazy" src="assets/coverage.png" width="1440" height="920" alt="ATT&amp;CK coverage checklist in a synthetic tenant"></a><figcaption>A mapping helps you choose the next test. Verify that your sources actually report the fields the rule needs.</figcaption></figure>
   <h2 id="install">Evaluate on Linux</h2>
   <p>Start on a private test host with 4 CPU cores, 8 GB of RAM and 50 GB of disk space. This single-node build uses SQLite. Review the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/VERIFICATION.md">deployment limits</a> and the installer before granting root access.</p>
-  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.5.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.5.1 --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
 ./install.sh --check --training --loopback --no-ai
 sudo ./install.sh --training --loopback --no-ai</pre>
   <p>Verify the certificate fingerprint before signing in at <code>https://127.0.0.1:9999</code>. Change the temporary password and enroll MFA. This training example skips AI. Deployment listens on all IPv4 interfaces by default. Restrict inbound access first or choose <code>--loopback</code>.</p>
 
-  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.0">v1.5.0 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
+  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.1">v1.5.1 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
   <h2>From a missing signal to a host</h2>
   <div class="grid">
     <div class="card"><h3>Find the source</h3><p>Browse sites and device types in Fusion Center. Check the last heartbeat before deciding a critical host is down. A stopped collector can cause the same warning.</p></div>
     <div class="card"><h3>Share an investigation</h3><p>Combine IP, host, status and time filters. Share the filtered URL with another analyst. Their permissions still apply. Claiming an alert stops its repeat reminder.</p></div>
     <div class="card"><h3>Check host evidence</h3><p>Pick files authorized on the endpoint for a bounded local scan. Review inventory and log coverage by framework. Organization-wide controls still require human review.</p></div>
   </div>
+  <h2>What a shift handover can establish</h2>
+  <div class="grid">
+    <div class="card"><h3>Collection</h3><p>Review source counts over 24 hours, invalid timestamps and clock differences over an hour. Delayed imports also cause skew. Shared servers require tenant-scoped artifact import.</p></div>
+    <div class="card"><h3>Detection</h3><p>Check 38 bundled rules and 26 synthetic behavior observations. Missing grouping fields prevent account correlation. Synthetic replay cannot establish production error rates or malware authorship.</p></div>
+    <div class="card"><h3>Response</h3><p>Review unassigned alerts, case deadlines, failed runs and pending approvals. A request for quarantine does not prove a file moved.</p></div>
+    <div class="card"><h3>Governance</h3><p>Review AI decisions, tool outcomes, expiring indicators and selected framework gaps. An inventory record cannot establish certification.</p></div>
+  </div>
+  <p><a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/MASTER_CHECKLIST.md">Inspect requirements and test evidence</a></p>
   <h2 id="docs">Guides and references</h2>
   <p>Start with the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/README.md">operator hub</a> for installation, agent prerequisites, monitoring and recovery. Use Training for sample events.</p>
   <div class="grid guides">

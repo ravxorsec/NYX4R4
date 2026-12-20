@@ -1,5 +1,7 @@
 # NYXARA operator hub
 
+[Requirements](MASTER_CHECKLIST.md) · [Current verification](FINAL_VERIFICATION_REPORT.md) · [Security review history](SECURITY_REVIEW.md)
+
 ## Start here
 
 1. Choose [Linux, Docker or offline setup](installation.md). Use Training for built-in simulations. Deployment rejects the seed and simulated hit routes. An authenticated log sender can still supply inaccurate data.
@@ -15,6 +17,12 @@
 - **DLP** — on the endpoint, set NYX4R4_DLP_FILES in the standard agent service environment to a JSON array of approved absolute filenames, for example ["/srv/approved/test.txt"]. Restart that agent and wait for a heartbeat. Select the agent and files in DLP and save. The local check reads up to 64 KiB per file for selected patterns. Treat filenames and findings as sensitive. No file browser or full disk scan is provided.
 - **Compliance** — select frameworks and save. Review inventory and recent telemetry by host. A gap indicates missing evidence. Check manual items with the control owner. These indicators cannot establish certification.
 - **Investigation** — [detection guide](detection-guide.md), [artifact formats](tool-integrations.md), [AI assistance](ai-automation.md), [response limits](soar-guide.md).
+
+## Create a handover
+
+In Reports, generate **SOC shift handover**. The arrivals table counts the last 24 hours by ingestion time, so an old imported record can appear today. Check clock differences before treating a gap as an outage. Other totals use retained data. Confirm pending approvals with the reviewer. Investigate framework gaps with the evidence owner.
+
+In Hunt, use `severity<=3` for lower numeric severities, `severity=7` for exactly seven, and `asset.id=<id>` to pivot across a host's events. Existing equality queries that relied on the old minimum behavior should use `>=`. Named values map to 0, 1, 4, 7 and 9 from informational to critical.
 
 ## Maintain the service
 

@@ -14,7 +14,7 @@ Checks in this build:
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Any
 
 from .db import get_db, unj
@@ -49,20 +49,17 @@ def _match(rule_key: str, name: str, level: str, confidence: float, entity: dict
     }
 
 
-def _prior_view(tenant_id: str, username: str, row_id: int) -> dict[str, Any]:
+def _prior_view(tenant_id: str, username: str, row_id: int, current_ip: Any) -> dict[str, Any]:
     """History for a user, excluding the event currently being evaluated."""
     db = get_db()
-    ips = db.query(
-        "SELECT DISTINCT json_extract(normalized_json,'$.source.ip') AS ip FROM events"
-        " WHERE tenant_id=? AND event_type='auth_success' AND json_valid(normalized_json) AND id<>?"
-        " AND json_extract(normalized_json,'$.user.name')=? LIMIT 100",
-        (tenant_id, row_id, username),
+    row = db.required(
+        "SELECT COUNT(DISTINCT json_extract(normalized_json,'$.source.ip')) AS ips,"
+        " MAX(json_extract(normalized_json,'$.source.ip')=?) AS known FROM events"
+        " WHERE tenant_id=? AND event_type='auth_success' AND json_valid(normalized_json) AND id<?"
+        " AND json_extract(normalized_json,'$.user.name')=?",
+        (current_ip, tenant_id, row_id, username),
     )
-    ip_set = {row["ip"] for row in ips if row["ip"]}
-    count = db.required(
-        "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND event_type='auth_success' AND json_valid(normalized_json) AND id<>?"
-        " AND json_extract(normalized_json,'$.user.name')=?", (tenant_id, row_id, username))["c"]
-    return {"ips": ip_set, "auth_success_count": count}
+    return {"unique_ips": row["ips"], "known": bool(row["known"])}
 
 
 def behavioral_matches(tenant_id: str, event: dict[str, Any], row_id: int) -> list[dict[str, Any]]:
@@ -85,26 +82,26 @@ def behavioral_matches(tenant_id: str, event: dict[str, Any], row_id: int) -> li
         ts = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
         if ts.tzinfo is None:
             ts = ts.replace(tzinfo=timezone.utc)
-    except ValueError:
-        ts = datetime.now(timezone.utc)
+        ts = ts.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        ts = None
 
-    prior = _prior_view(tenant_id, user, row_id)
+    prior = _prior_view(tenant_id, user, row_id, source_ip)
     db = get_db()
 
     # 1. New source IP for a user with existing history.
-    if source_ip and prior["auth_success_count"] >= MIN_PRIOR_IPS_FOR_NOVELTY and source_ip not in prior["ips"] \
-            and len(prior["ips"]) >= MIN_PRIOR_IPS_FOR_NOVELTY:
+    if source_ip and not prior["known"] and prior["unique_ips"] >= MIN_PRIOR_IPS_FOR_NOVELTY:
         matches.append(_match(
             "ueba-new-source-ip", f"Successful login to {user} from a new source address",
             "medium", 0.6, entity, event,
             f"{user} signed in from {source_ip}, which was not seen in the user's previous successful logins "
-            f"({len(prior['ips'])} known source addresses).",
+            f"({prior['unique_ips']} known source addresses).",
             "Confirm with the user that this login was expected. If not, reset the credential and review the session.",
             ["T1078"], ["User working from a new network, VPN, or mobile hotspot."],
         ))
 
     # 2. Off-hours successful login.
-    if OFF_HOURS_START <= ts.hour < OFF_HOURS_END:
+    if ts is not None and OFF_HOURS_START <= ts.hour < OFF_HOURS_END:
         matches.append(_match(
             "ueba-off-hours-login", f"Off-hours login for {user}",
             "low", 0.5, entity, event,
@@ -126,15 +123,15 @@ def behavioral_matches(tenant_id: str, event: dict[str, Any], row_id: int) -> li
         ))
 
     # 4. One user authenticating to many hosts in a short window.
-    if FANOUT_HOST_THRESHOLD >= 2:
-        cutoff = (ts - timedelta(seconds=FANOUT_WINDOW_SECONDS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if ts is not None and FANOUT_HOST_THRESHOLD >= 2:
+        instant = ts.isoformat()
         rows = db.query(
             "SELECT DISTINCT json_extract(normalized_json,'$.host.name') AS host FROM events"
-            " WHERE tenant_id=? AND event_type='auth_success' AND ts >= ? AND id<>?"
-            " AND json_extract(normalized_json,'$.user.name')=?", (tenant_id, cutoff, row_id, user))
-        hosts = {row["host"] for row in rows if row["host"]}
+            " WHERE tenant_id=? AND event_type='auth_success' AND julianday(ts) BETWEEN julianday(?) - ? / 86400.0 AND julianday(?) AND id<?"
+            " AND json_extract(normalized_json,'$.user.name')=?", (tenant_id, instant, FANOUT_WINDOW_SECONDS, instant, row_id, user))
+        hosts = {str(row["host"]) for row in rows if row["host"]}
         if host:
-            hosts.add(host)
+            hosts.add(str(host))
         if len(hosts) >= FANOUT_HOST_THRESHOLD:
             matches.append(_match(
                 "ueba-multi-host-activity", f"{user} authenticated to many hosts quickly",
@@ -157,10 +154,10 @@ def _process_matches(tenant_id: str, event: dict[str, Any], row_id: int) -> list
     matches: list[dict[str, Any]] = []
 
     history = db.required(
-        "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND id<>?"
+        "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND id<?"
         " AND json_extract(normalized_json,'$.host.name')=?", (tenant_id, row_id, host))["c"]
     seen = db.required(
-        "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND id<>? AND event_type='process_start'"
+        "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND id<? AND event_type='process_start'"
         " AND json_extract(normalized_json,'$.host.name')=?"
         " AND json_extract(normalized_json,'$.process.name')=?", (tenant_id, row_id, host, process))["c"]
     if history >= RARE_PROCESS_MIN_HISTORY and seen == 0:
@@ -178,12 +175,15 @@ def _process_matches(tenant_id: str, event: dict[str, Any], row_id: int) -> list
         ts = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
         if ts.tzinfo is None:
             ts = ts.replace(tzinfo=timezone.utc)
-    except ValueError:
-        ts = datetime.now(timezone.utc)
-    cutoff = (ts - timedelta(seconds=SPIKE_WINDOW_SECONDS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        ts = ts.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        ts = None
+    if ts is None:
+        return matches
+    instant = ts.isoformat()
     recent = db.required(
-        "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND id<>? AND ts >= ?"
-        " AND json_extract(normalized_json,'$.host.name')=?", (tenant_id, row_id, cutoff, host))["c"] + 1
+        "SELECT COUNT(*) c FROM events WHERE tenant_id=? AND id<? AND julianday(ts) BETWEEN julianday(?) - ? / 86400.0 AND julianday(?)"
+        " AND json_extract(normalized_json,'$.host.name')=?", (tenant_id, row_id, instant, SPIKE_WINDOW_SECONDS, instant, host))["c"] + 1
     if recent >= SPIKE_THRESHOLD:
         matches.append(_match(
             "anomaly-event-spike", f"Event-rate spike on {host}",

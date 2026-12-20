@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.1
+
+- Correct missing-entity correlations, process ancestry detection, UTC windows and historical IP checks. Align nyx-1013 wording with its single failure followed by success.
+- Fix hunt comparisons. Use >= for minimum severity. Require explicit tenant context for shared artifact imports. Reissue agents for UTF-16 DLP checks and sample change tracking.
+- Expand the shift handover and structured exports, exclude resolved cases from open lists, harden CSV cells and ignore expired exposure matches.
+- Back up data before applying the additive indicator index. Existing stored reports and rule descriptions remain historical snapshots.
+
+
 ## 1.5.0
 
 - Fix Windows enrollment hostname expansion and report the invalid enrollment field.

@@ -454,13 +454,22 @@ class DetectionEngine:
             "data_source": rule.get("logsource", {}).get("category", "unknown") if isinstance(rule.get("logsource"), dict) else "unknown",
         }
 
+    @staticmethod
+    def _group(event: dict[str, Any], fields: list[str]) -> str | None:
+        values = [get_field(event, f) for f in fields]
+        if any(value is MISSING or not _as_text(value).strip() for value in values):
+            return None
+        return j([_as_text(value) for value in values])
+
     def _record_threshold(self, key: str, threshold: dict[str, Any], event: dict[str, Any]) -> int | None:
         count_limit = int(threshold.get("count", 5))
         window = _seconds(threshold.get("timeframe", 300))
         group_fields = threshold.get("group_by") or []
         if isinstance(group_fields, str):
             group_fields = [group_fields]
-        group = j([_as_text(get_field(event, f)) for f in group_fields])
+        group = self._group(event, group_fields)
+        if group is None:
+            return None
         now = time.time()
         with self._lock:
             buckets = self._thresholds.setdefault(key, {})
@@ -487,7 +496,9 @@ class DetectionEngine:
             group_fields = rule.get("group_by") or ["host.name"]
             if isinstance(group_fields, str):
                 group_fields = [group_fields]
-            group = j([_as_text(get_field(event, f)) for f in group_fields])
+            group = self._group(event, group_fields)
+            if group is None:
+                return False
             entry = state_map.setdefault(group, {"index": 0, "first": now, "last": now})
             if now - entry["first"] > within:
                 entry.update({"index": 0})

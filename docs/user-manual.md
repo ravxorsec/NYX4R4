@@ -435,7 +435,7 @@ search platform, ELK Stack, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo Sandbox
 Autopsy, Ghidra, and Metasploit — then sends the result through the normal pipeline.
 NYXARA does not run these tools. See [tool-integrations.md](tool-integrations.md).
 The default format is **auto**: paste or load any supported export and NYXARA picks the
-parser, then shows the detected tool and confidence. You can also copy an export file into
+parser, then shows the detected tool and confidence. On single-tenant servers you can also copy an export file into
 `/var/lib/nyx4r4/import` (the **drop folder**). The scheduler imports it on the next
 maintenance pass and moves it to `done/` (with a result file) or `failed/` (with the error).
 Eight artifact rules cover exposed remote-access ports (`nyx-1019`), high-severity IDS

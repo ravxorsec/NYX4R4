@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_inert_evaluation():
-    assert behavior.evaluate() == dict(tp=9, tn=9, fp=0, fn=0, precision=1, recall=1)
+    assert behavior.evaluate() == dict(tp=13, tn=13, fp=0, fn=0, precision=1, recall=1)
     assert (
         behavior.signals(
             "session_observation", {"intervals_ms": [False] * 10, "failed_accounts": 10}

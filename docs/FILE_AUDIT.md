@@ -1,6 +1,6 @@
 # File audit
 
-261 tracked paths including this index. Rows record file purpose and the available check. A source or configuration check does not establish that a provider, device or operating system works in production. See [claim evidence](CLAIM_VERIFICATION.md) for operational limits. Historical reports describe the versions named in them.
+265 tracked paths including this index. Rows record file purpose and the available check. A source or configuration check does not establish that a provider, device or operating system works in production. See [claim evidence](CLAIM_VERIFICATION.md) for operational limits. Historical reports describe the versions named in them.
 
 
 ## Root
@@ -136,7 +136,7 @@
 | `detections/nyx-1010-discovery-burst.yml` | Discovery commands run in a burst · medium | Rule validation and synthetic replay |
 | `detections/nyx-1011-ransomware-file-burst.yml` | Rapid file modification burst · high | Rule validation and synthetic replay |
 | `detections/nyx-1012-ai-tool-abuse.yml` | AI agent called a sensitive tool · high | Rule validation and synthetic replay |
-| `detections/nyx-1013-failures-then-success.yml` | Successful login after repeated failures · high | Rule validation and synthetic replay |
+| `detections/nyx-1013-failures-then-success.yml` | Successful login after a failed attempt · high | Rule validation and synthetic replay |
 | `detections/nyx-1014-public-bucket.yml` | Cloud storage ACL made public · high | Rule validation and synthetic replay |
 | `detections/nyx-1015-usb-insert.yml` | Removable media connected · low | Rule validation and synthetic replay |
 | `detections/nyx-1016-mcp-change.yml` | MCP server or tool definition changed · high | Rule validation and synthetic replay |
@@ -184,7 +184,7 @@
 | `docs/RAVXOR_NYXARA_RECHECK_REPORT.md` | NYXARA 1.3.1 · Maintainer and release recheck | Document scope |
 | `docs/SECURITY_REVIEW.md` | 1.3 focused security review | Document scope |
 | `docs/SETUP-GUIDE.md` | Clarified interactive password display and signed script option. | Document scope |
-| `docs/VERIFICATION.md` | Verification matrix · 1.4.0 | Document scope |
+| `docs/VERIFICATION.md` | Verification matrix · 1.5.1 | Document scope |
 | `docs/administration.md` | Expanded role matrix and corrected enrollment grants against models.py. | Document scope |
 | `docs/adr/0001-competitive-gap.md` | ADR 0001 — Competitive gap analysis and differentiators | Historical decision |
 | `docs/adr/0002-technology-stack.md` | ADR 0002 — Technology stack choices | Historical decision |
@@ -348,3 +348,12 @@
 | `docs/adr/0009-portable-monitoring.md` | 0009-portable-monitoring | See FINAL_RECHECK_REPORT.md |
 | `frontend/monitoring.js` | Console controls | See FINAL_RECHECK_REPORT.md |
 | `tests/test_monitoring.py` | Monitoring regression suite | See FINAL_RECHECK_REPORT.md |
+
+## New in 1.5.1
+
+| Path | Purpose | Check |
+|---|---|---|
+| `docs/MASTER_CHECKLIST.md` | Requirements and scenario evidence | Local test results |
+| `docs/FINAL_VERIFICATION_REPORT.md` | Verification and limitations | Release checks |
+| `docs/adr/0010-evidence-boundaries.md` | Detection, import and report decisions | Source review |
+| `tests/test_master.py` | Release regression cases | pytest |

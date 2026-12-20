@@ -20,7 +20,7 @@ Three ways to import, all through the same code path:
   Session users need the `investigate` capability; an `X-API-Key` also works.
 - **AI agent (MCP)**: tool `nyx4r4_import_artifact` with `content` and optional
   `tool` (scope `mcp:write`).
-- **Automatic drop folder**: copy any export file into `<data>/import`
+- **Automatic drop folder** (single tenant only) — copy a regular export file into `<data>/import`
   (`/var/lib/nyx4r4/import` by default). The scheduler checks the folder on each
   maintenance pass (default every 300 s), detects the format, ingests the file,
   moves it to `done/` with a `.result.json` beside it, or to `failed/` with a

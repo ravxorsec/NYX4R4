@@ -163,6 +163,8 @@ Limits: 2 MB, 500 events. Errors: 422 for unknown tool, empty content, or invali
 
 ### Automatic artifact drop folder
 
+The scheduler requires exactly one active tenant with no other tenants in the database. On shared servers use the authenticated import endpoint. Check artifacts_error if processing pauses. Use ordinary files in service-owned directories. The scheduler ignores symlinks. The result records file_sha256 for original bytes and content_sha256 for decoded text.
+
 Files copied into `<NYX4R4_DATA>/import/` (default `/var/lib/nyx4r4/import`) are detected and
 imported by the maintenance scheduler. Results: `POST /api/maintenance/run` summary fields
 `artifacts_imported` and `artifacts_failed`. Done files move to `import/done/` with a

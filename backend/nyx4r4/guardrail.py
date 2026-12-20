@@ -73,6 +73,8 @@ def analyze(text: str) -> dict[str, Any]:
     normalized = "".join(c for c in normalized if unicodedata.category(c) != "Cf")
     reasons = _matches(INJECTION_PATTERNS, normalized) + _matches(EXFIL_PATTERNS, normalized)
     for blob in decode_blobs(normalized):
+        blob = unicodedata.normalize("NFKC", unquote(blob))
+        blob = "".join(c for c in blob if unicodedata.category(c) != "Cf")
         if _matches(INJECTION_PATTERNS, blob):
             reasons.append({"label": "base64-encoded injection", "weight": 0.9})
             break
@@ -82,8 +84,7 @@ def analyze(text: str) -> dict[str, Any]:
     for pattern, _label, _weight in EXFIL_PATTERNS:
         redacted = re.sub(pattern, "[REDACTED]", redacted, flags=re.IGNORECASE)
     for pattern, _label in SENSITIVE_DATA:
-        if _label != "email address":
-            redacted = re.sub(pattern, "[SENSITIVE]", redacted)
+        redacted = re.sub(pattern, "[SENSITIVE]", redacted)
     labels = sorted({r["label"] for r in reasons})
     explanation = ("No injection or secret pattern matched." if not reasons
                    else "Matched: " + ", ".join(labels) + ".")
