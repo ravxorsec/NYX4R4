@@ -244,3 +244,33 @@ steps:
         assert result["status"] == "request_only"
         assert result["notified" if action == "notify" else "queued"] is False
         assert result.get("chain_of_custody") is None
+
+
+def test_preview_survives_successive_approvals(api):
+    from nyx4r4.soar import run_playbook, approve_run
+    tenant = api.user["tenant_id"]
+    key = "pb-malware-containment"
+    body = """key: pb-malware-containment
+name: Sequential reviews
+trigger: manual
+steps:
+  - id: first
+    action: request_approval
+  - id: second
+    action: block_indicator
+    params: {type: ip, value: 192.0.2.5}
+  - id: third
+    action: quarantine_file
+    params: {host: unknown-lab, path: sample.txt}
+"""
+    get_db().execute("UPDATE playbooks SET yaml=? WHERE tenant_id=? AND playbook_key=?", (body, tenant, key))
+    preview = run_playbook(tenant, key, actor="requester")
+    run = run_playbook(tenant, key, actor="requester", dry_run=False)
+    for index in (1, 2):
+        run = approve_run(tenant, run["run_id"], approver="reviewer", approver_id="different")
+        assert run["status"] == "awaiting_approval"
+        step = run["steps"][-1]
+        assert step["requires_approval"] is True
+        assert step["preview"] == preview["steps"][index]["preview"]
+    assert run["steps"][1]["preview"]["targets"] == [{"indicator": "192.0.2.5", "type": "ip"}]
+    assert any("quarantine" in warning for warning in step["preview"]["warnings"])

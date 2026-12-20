@@ -182,14 +182,21 @@ def blast_radius(tenant_id: str, action: str, params: dict[str, Any]) -> dict[st
             warnings.append(f"Identity {username} is not in the inventory.")
     elif action == "block_indicator":
         targets.append({"indicator": params.get("value"), "type": params.get("type")})
-    elif action == "quarantine_file":
-        warnings.append("File quarantine is a high-impact action and needs a second approver.")
+    if action == "quarantine_file":
+        warnings.append("File quarantine requires independent approval. This step records a request only.")
     return {
         "action": action,
         "targets": targets,
         "warnings": warnings,
         "requires_approval": ACTIONS.get(action, {}).get("impact") in HIGH_IMPACT,
     }
+
+
+def _step_preview(tenant_id: str, step: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
+    """Use the same target and approval rules before and after a run pauses."""
+    preview = blast_radius(tenant_id, step["action"], params)
+    preview["requires_approval"] = preview["requires_approval"] or bool(step.get("approval"))
+    return preview
 
 
 def _apply_action(tenant_id: str, action: str, params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
@@ -328,17 +335,14 @@ def run_playbook(tenant_id: str, playbook_key: str, *, actor: str, dry_run: bool
         action = step["action"]
         step_params = _step_params(step, ctx)
         meta = ACTIONS[action]
-        preview = blast_radius(tenant_id, action, step_params) if action in (
-            "isolate_host", "disable_user", "quarantine_file", "block_indicator", "collect_artifact") else {
-            "action": action, "targets": [], "warnings": [], "requires_approval": meta["impact"] in HIGH_IMPACT}
+        preview = _step_preview(tenant_id, step, step_params)
         context_update = {"alert": ctx.get("alert"), "entity": ctx.get("entity"), "host": ctx.get("host"),
                           "user": ctx.get("user"), "params": ctx.get("params"), "actor": actor}
         entry = {
             "index": idx, "id": step["id"], "action": action, "impact": meta["impact"],
             "params": step_params, "preview": preview, "status": "planned" if dry_run else "pending",
         }
-        needs_approval = bool(step.get("approval")) or meta["impact"] in HIGH_IMPACT
-        preview["requires_approval"] = needs_approval
+        needs_approval = preview["requires_approval"]
         if dry_run:
             entry["would_execute"] = True
             entry["requires_approval"] = needs_approval
@@ -480,7 +484,10 @@ def approve_run(tenant_id: str, run_id: str, *, approver: str, approver_id: str,
         meta = ACTIONS[step["action"]]
         entry = {"index": offset, "id": step["id"], "action": step["action"],
                  "impact": meta["impact"], "params": params, "status": "pending"}
-        if meta["impact"] in HIGH_IMPACT or bool(step.get("approval")):
+        preview = _step_preview(tenant_id, step, params)
+        entry["preview"] = preview
+        if preview["requires_approval"]:
+            entry["requires_approval"] = True
             entry["playbook_sha256"] = pending["playbook_sha256"]
             entry["status"] = "awaiting_approval"
             steps.append(entry)
