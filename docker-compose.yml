@@ -12,7 +12,7 @@ services:
     environment:
       NYX4R4_DATA: /data
       NYX4R4_PROFILE: minimal
-      NYX4R4_DEMO_MODE: "0"   # set to 1 only for synthetic demo data
+      NYX4R4_DEMO_MODE: "0"   # Training requires NYX4R4_DEPLOYMENT=training, this flag set to 1 and a separate volume
       NYX4R4_ALLOW_PUBLIC_BIND: "1"  # required because the container binds 0.0.0.0 internally
     volumes:
       - nyx4r4-data:/data

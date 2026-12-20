@@ -76,25 +76,33 @@ Notes for specific systems:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt pytest httpx
-cd backend
-NYX4R4_DATA="$PWD/../data" ../.venv/bin/python -m nyx4r4 init
-NYX4R4_DATA="$PWD/../data" ../.venv/bin/python -m nyx4r4 serve --host 127.0.0.1 --port 9999
+.venv/bin/python -m pip install --require-hashes -r requirements.txt
+export PYTHONPATH=backend NYX4R4_DATA="$PWD/data"
+.venv/bin/python -m nyx4r4 init
+.venv/bin/python -m nyx4r4 serve --host 127.0.0.1 --port 9999
 ```
 
-Optional synthetic demo data (never automatic): `NYX4R4_DEPLOYMENT=training NYX4R4_DEMO_MODE=1 ../.venv/bin/python -m nyx4r4 seed-demo`, or Settings → seed is off by default.
-
-Run the self-check (read-only) at any time:
+Run these commands from the repository root. For a separate synthetic lab, use the following **instead** after installing dependencies. Keep the lab directory separate from operational data. Run the seed command once.
 
 ```bash
-PYTHONPATH=backend NYX4R4_DATA="$PWD/data" .venv/bin/python tools/doctor.py --url http://127.0.0.1:9999
+export PYTHONPATH=backend NYX4R4_DATA="$HOME/.local/share/nyx4r4-training"
+export NYX4R4_DEPLOYMENT=training NYX4R4_DEMO_MODE=1
+.venv/bin/python -m nyx4r4 init
+.venv/bin/python -m nyx4r4 seed-demo
+.venv/bin/python -m nyx4r4 serve --host 127.0.0.1 --port 9999
 ```
 
-Create an MCP token for an AI agent:
+For diagnostics in a second terminal, start at the repository root and export the same data path as the running server. For the lab, change `$PWD/data` to `$HOME/.local/share/nyx4r4-training`.
 
 ```bash
-cd backend
-NYX4R4_DATA="$PWD/../data" ../.venv/bin/python -m nyx4r4 mcp-token --name my-agent --write
+export PYTHONPATH=backend NYX4R4_DATA="$PWD/data"
+.venv/bin/python tools/doctor.py --url http://127.0.0.1:9999
+```
+
+Optional read-only MCP token for the selected data directory. Keep the printed token private. Add `--write` only for authorized artifact imports.
+
+```bash
+.venv/bin/python -m nyx4r4 mcp-token --name my-agent
 ```
 
 ## 4. Docker and Windows
@@ -117,20 +125,23 @@ Notes:
 
 ## 5. Air-gapped installation
 
-On a connected machine with the same Python major version:
+Build from a clean checkout on a connected Linux machine matching the target CPU architecture, Python major and minor version, and libc. Keep runtime data outside the source tree. Inspect the file list before distributing a bundle, especially when building from an extracted source archive without a Git index.
 
 ```bash
-bash deploy/make_offline_bundle.sh
-sha256sum dist/nyx4r4-offline-*/SHA256SUMS       # record the value
+bash deploy/make_offline_bundle.sh dist/nyx4r4-offline
+cd dist
+tar tzf nyx4r4-offline.tar.gz
+sha256sum nyx4r4-offline.tar.gz
 ```
 
-Copy the `.tar.gz` to the target host, verify `sha256sum -c SHA256SUMS`, then:
+Copy the archive to the target and compare its digest with the build output obtained through a trusted channel **before** extracting it. In a fresh directory run the following commands.
 
 ```bash
-tar xzf nyx4r4-offline-*.tar.gz
-cd nyx4r4-offline-*/
-sha256sum -c SHA256SUMS
-sudo ./install.sh --offline "$PWD"
+sha256sum nyx4r4-offline.tar.gz
+# Stop if the digest differs.
+tar xzf nyx4r4-offline.tar.gz
+cd nyx4r4-offline
+sha256sum -c SHA256SUMS && sudo ./install.sh --offline "$PWD" --loopback
 ```
 
 Offline installation disables the weekly GitHub check. Keep optional remote integrations disabled for isolated operation. Update bundles use the same pattern (see `docs/runbooks/upgrade.md`).

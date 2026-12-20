@@ -12,9 +12,23 @@ if [ -e "$OUT" ] || [ -e "${OUT}.tar.gz" ]; then
 fi
 mkdir -p "$OUT/wheels"
 "$PY" -m pip download --only-binary=:all: --quiet -r "$ROOT/requirements.txt" -d "$OUT/wheels"
-tar -C "$ROOT" --exclude='__pycache__' --exclude='*.pyc' --exclude='.env' --exclude='*.db' \
-  -cf - backend frontend agent detections playbooks deploy docs tools install.sh uninstall.sh requirements.txt Makefile README.md LICENSE NOTICE |
-  tar -C "$OUT" -xf -
+# Restrict checkout builds to tracked paths. Release archives have no Git index.
+sources=(backend frontend agent detections playbooks deploy docs tools install.sh uninstall.sh requirements.txt Makefile README.md LICENSE NOTICE THIRD_PARTY_NOTICES.md)
+source_files() {
+  if [ -e "$ROOT/.git" ]; then
+    git -C "$ROOT" ls-files -z -- "${sources[@]}"
+  else
+    (cd "$ROOT" && find "${sources[@]}" -type f -print0)
+  fi
+}
+source_files | tar -C "$ROOT" --no-recursion --null \
+  --exclude='*/data/*' --exclude='*/backups/*' --exclude='*/.nyx4r4-agent*/*' \
+  --exclude='*/__pycache__/*' --exclude='*.pyc' --exclude='.env*' --exclude='*.env' \
+  --exclude='*.db*' --exclude='*.sqlite*' --exclude='*.key' --exclude='*.pem' \
+  --exclude='initial-admin.txt' --exclude='*.log' --exclude='*.zip' \
+  -cf - -T - | tar -C "$OUT" -xf -
+test -s "$OUT/requirements.txt"
+test -s "$OUT/install.sh"
 ( cd "$OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
 tar -czf "${OUT}.tar.gz" -C "$(dirname "$OUT")" "$(basename "$OUT")"
 echo "Offline bundle: ${OUT}.tar.gz"

@@ -125,6 +125,30 @@ def test_cli_updates_runtime_address(monkeypatch):
 
 def test_offline_preflight_validates_manifest(tmp_path):
     import hashlib
+    import os
+    import shutil
+
+    # Exercise the release-tree builder without a package download or live credentials.
+    source = tmp_path / "source"
+    for folder in ("backend", "frontend", "agent", "detections", "playbooks", "deploy", "docs", "tools"):
+        (source / folder).mkdir(parents=True)
+    for name in ("install.sh", "uninstall.sh", "requirements.txt", "Makefile", "README.md",
+                 "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"):
+        (source / name).write_text("fixture")
+    builder = source / "deploy/make_offline_bundle.sh"
+    shutil.copyfile(ROOT / "deploy/make_offline_bundle.sh", builder)
+    private = ["backend/data/secret.key", "backend/data/initial-admin.txt", "backend/data/reports/example.csv",
+               "backend/data/backups/example.zip", "backend/example.db-wal", "agent/.nyx4r4-agent/state.json"]
+    for name in private:
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    bundle = tmp_path / "bundle"
+    subprocess.run(["bash", str(builder), str(bundle)], env={**os.environ, "PYTHON": "true"}, check=True)
+    with tarfile.open(tmp_path / "bundle.tar.gz") as archive:
+        assert "bundle/install.sh" in archive.getnames()
+        assert not any("bundle/" + name in archive.getnames() for name in private)
+
     (tmp_path / "wheels").mkdir()
     sample = tmp_path / "sample"
     sample.write_bytes(b"original")
