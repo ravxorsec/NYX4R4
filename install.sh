@@ -542,7 +542,7 @@ else
     warn "Local Ollama is offline. Start it separately and run deploy/setup-ai.sh."
   else
     export OLLAMA_HOST=http://127.0.0.1:11434
-    if ollama list 2>/dev/null | awk -v model="$AI_MODEL" '$1==model {found=1} END {exit !found}' ; then
+    if timeout 20 ollama list 2>/dev/null | awk -v model="$AI_MODEL" '$1==model {found=1} END {exit !found}' ; then
       say "Model ${AI_MODEL} is already present."
     else
       say "Pulling model ${AI_MODEL} (one-time download, may take several minutes)…"

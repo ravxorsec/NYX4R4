@@ -1,0 +1,21 @@
+# NYXARA operator hub
+
+## Start here
+
+1. Choose [Linux, Docker or offline setup](installation.md). Use Training for built-in simulations. Deployment rejects the seed and simulated hit routes. An authenticated log sender can still supply inaccurate data.
+2. Follow [first login and MFA](user-manual.md). Edit the organization name in Settings. Verify the console certificate before sending an enrollment token.
+3. Generate a fresh installer in Agents. The server URL must be reachable from the destination. Leave the host override empty for portable use. Retire older Windows scripts. An enrollment error naming hostname means the submitted name failed validation. A consumed token requires a new installer.
+4. Check Fusion Center. Grouping uses the recorded site. An authorized super administrator may switch organization context for the monitoring view. Check the active organization before investigating.
+
+## Operate a shift
+
+- **Alerts and Detections** — combine exact filters, share the URL privately and use Clear to reset. Event criteria must match one retained linked event. Missing evidence can exclude a rule. See the [API](api.md).
+- **Settings** — enter exact agent hostnames for missed heartbeats and service names for forwarded start and stop events. Set the outage interval in minutes. Maintenance must run. Investigate clock drift, network loss and stopped agents before declaring an outage.
+- **Repeat alarm** — choose critical, high, medium or off per browser account. The open signed-in console checks every 15 seconds. Enable sound and interact with the page for audio. Claim or triage each new unassigned alert to acknowledge it. Background tabs can delay reminders.
+- **DLP** — on the endpoint, set NYX4R4_DLP_FILES in the standard agent service environment to a JSON array of approved absolute filenames, for example ["/srv/approved/test.txt"]. Restart that agent and wait for a heartbeat. Select the agent and files in DLP and save. The local check reads up to 64 KiB per file for selected patterns. Treat filenames and findings as sensitive. No file browser or full disk scan is provided.
+- **Compliance** — select frameworks and save. Review inventory and recent telemetry by host. A gap indicates missing evidence. Check manual items with the control owner. These indicators cannot establish certification.
+- **Investigation** — [detection guide](detection-guide.md), [artifact formats](tool-integrations.md), [AI assistance](ai-automation.md), [response limits](soar-guide.md).
+
+## Maintain the service
+
+Use the [setup reference](SETUP-GUIDE.md) for proxy and maintenance commands, the [manual](user-manual.md) for backup and recovery and the [verification register](CLAIM_VERIFICATION.md) before relying on an integration.

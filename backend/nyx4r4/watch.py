@@ -80,7 +80,9 @@ def overview(request: Request):
     config = read(tenant, "monitoring", {})
     assets = db.query("SELECT s.id,s.hostname,s.site,s.asset_type,s.agent_id,s.criticality,h.health,h.last_seen,"
                       "(SELECT MAX(e.ingest_at) FROM events e WHERE e.tenant_id=s.tenant_id AND e.asset_id=s.id) AS seen "
-                      "FROM assets s LEFT JOIN agent_health h ON h.id=s.agent_id AND h.tenant_id=s.tenant_id "
+                      "FROM assets s LEFT JOIN agent_health h ON h.tenant_id=s.tenant_id "
+                      "AND h.id=COALESCE(s.agent_id,(SELECT id FROM agents WHERE tenant_id=s.tenant_id "
+                      "AND hostname=s.hostname AND status!='revoked' ORDER BY created_at DESC LIMIT 1)) "
                       "WHERE s.tenant_id=? ORDER BY s.site,s.asset_type,s.hostname", (tenant,))
     org = db.one("SELECT name FROM tenants WHERE id=?", (tenant,))
     agents = []

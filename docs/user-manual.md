@@ -140,10 +140,10 @@ Top bar: mode switch, global search (press `/`), user, sign out.
 **Purpose:** Collect real telemetry from a host.
 **Audience:** Administrators.
 **Prerequisites:** An agent host with Python 3 and network access to the console.
-1. Agents → **Create enrollment token**. Copy it (valid one hour, single use).
-2. On the host: copy `agent/nyx4r4_agent.py`.
-3. `python3 nyx4r4_agent.py enroll --url https://<server>:9999 --token <token>`
-4. `python3 nyx4r4_agent.py run --url https://<server>:9999 --interval 5`
+1. Open Agents and generate a fresh installer for the target operating system.
+2. Verify the signature using the [installation guide](installation.md).
+3. Run on the destination with elevated privileges. Keep the embedded credential private.
+4. Check the host in Agents and Fusion Center.
 5. Watch Agents and Events in the console.
 **Expected result:** Confirm a recent heartbeat in Agents. The collection profile and host permissions determine which events appear.
 **Common mistakes:** Reusing a token (single use); a firewall blocking the port; wrong URL scheme; running as a user who cannot read `/var/log/auth.log` (auth events from the log are skipped, host telemetry still works).
@@ -430,8 +430,8 @@ finding enters the normal alert queue, risk calculation, and suppression path. T
 checks off per tenant in Behavior or Settings. Existing tests explain the exact thresholds.
 
 **Artifact import (automatic).** The Artifact import view parses captured output from 21 tools —
-nmap, Wireshark/tshark, tcpdump, Zeek (Bro), Suricata, Snort, OSSEC/Wazuh, Security Onion,
-Splunk, ELK Stack, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo Sandbox, Velociraptor,
+nmap, Wireshark/tshark, tcpdump, Zeek (Bro), Suricata, Snort, host IDS, Security Onion,
+search platform, ELK Stack, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo Sandbox, Velociraptor,
 Autopsy, Ghidra, and Metasploit — then sends the result through the normal pipeline.
 NYXARA does not run these tools. See [tool-integrations.md](tool-integrations.md).
 The default format is **auto**: paste or load any supported export and NYXARA picks the
@@ -442,7 +442,7 @@ Eight artifact rules cover exposed remote-access ports (`nyx-1019`), high-severi
 signatures (`nyx-1020`), risky APIs in a binary export (`nyx-1021`), exploitation framework
 activity (`nyx-1022`), malicious or suspicious sandbox verdicts (`nyx-1023`), ClamAV/YARA
 malware matches (`nyx-1024`), critical OpenVAS findings (`nyx-1025`), and high-level
-OSSEC/Wazuh alerts (`nyx-1026`).
+host IDS alerts (`nyx-1026`).
 
 **AI agent access (MCP).** AI & MCP includes an MCP panel. It shows the `POST /mcp`
 endpoint, the 8 tools, and the recent MCP call trail. Create a read-only or read+write
@@ -488,7 +488,7 @@ custom CSV) are configured under **Threat intelligence** and are off by default 
 air-gap mode. Six new roles join RBAC; reports add executive, SOC shift, host onboarding,
 and network kinds; compliance adds NIST 800-171, CMMC 2.0, ISO 27017, ATT&CK coverage, and
 regional cybersecurity requirements. Limits: no raw packet capture, no native signed
-Windows `.exe` (PowerShell + Python), no file-content DLP, and external TI sync needs
+Windows `.exe` (PowerShell + Python), limited endpoint file inspection, and external TI sync needs
 outbound HTTPS.
 
 ### Workspace and validation shortcuts

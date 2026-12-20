@@ -59,7 +59,7 @@
       "applicationCategory": "SecurityApplication",
       "applicationSubCategory": "SIEM and SOAR",
       "operatingSystem": "Linux",
-      "softwareVersion": "1.4.0",
+      "softwareVersion": "1.5.0",
       "url": "https://ravxorsec.github.io/NYX4R4/",
       "codeRepository": "https://github.com/ravxorsec/NYX4R4",
       "downloadUrl": "https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip",
@@ -106,10 +106,10 @@
         },
         {
           "@type": "Question",
-          "name": "How should I compare NYXARA with Wazuh?",
+          "name": "How do I compare SIEM and SOAR workflows?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Try the same logs in Wazuh decoder tests and NYXARA replay. Compare scripted response with the approval workflow, built-in decoy events and optional local hunt drafts."
+            "text": "Replay a known match and a near miss. Compare scripted response with the approval workflow, built-in decoy events and optional local hunt drafts."
           }
         },
         {
@@ -301,7 +301,7 @@
   </header>
   <section class="hero" aria-labelledby="product">
     <div class="intro">
-    <div class="tag">Self-hosted · Apache-2.0 · v1.4.0 evaluation</div>
+    <div class="tag">Self-hosted · Apache-2.0 · v1.5.0 evaluation</div>
     <h1 id="product"><small>RAVXOR</small>NYXARA</h1>
     <p class="lead"><strong>Which log triggered this alert?</strong> Follow the event through its rule, risk score and case on one Linux server. Preview the response before asking a colleague to approve it.</p>
     <div class="actions">
@@ -331,7 +331,7 @@
     <div class="card"><h3>Collect</h3><p>Connect an agent, map a syslog relay to a tenant or import saved output from 21 tools. Check which fields survived parsing.</p></div>
     <div class="card"><h3>Test a rule</h3><p>Replay a known match and a near miss. Compare 38 bundled rules with the ATT&amp;CK techniques that matter to your team.</p></div>
     <div class="card"><h3>Investigate</h3><p>Inspect the risk factors. Hunt for the same source across accounts, compare behavior and attach evidence to a case.</p></div>
-    <div class="card"><h3>Review a response</h3><p>Preview one of 13 playbooks. Check the local case or asset tag after approval. Notification, quarantine and collection steps record requests only. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FINAL_AUDIT_NOTES.md">Check the 1.4.0 result flags</a> before relying on a run.</p></div>
+    <div class="card"><h3>Review a response</h3><p>Preview one of 13 playbooks. Check the local case or asset tag after approval. Notification, quarantine and collection steps record requests only. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FINAL_AUDIT_NOTES.md">Review the request-only steps</a> before relying on a run.</p></div>
     <div class="card"><h3>Review AI activity</h3><p>Inspect recorded tool calls and guardrail matches. Scope MCP keys separately. A local model can explain alerts or draft a hunt.</p></div>
     <div class="card"><h3>Preserve evidence</h3><p>Export reports, check the audit chain and test a backup restore. Compliance mappings organize evidence for your own assessment.</p></div>
   </div>
@@ -353,7 +353,7 @@
     <a href="assets/triage.png"><img loading="lazy" width="1440" height="920" src="assets/triage.png" alt="A triaged alert showing its risk factors, owner and release control"></a>
   </figure>
   <figure class="tour"><a href="assets/flow.svg"><img loading="lazy" src="assets/flow.svg" width="1080" height="270" alt="Sources enter a shared tenant pipeline. Rules score alerts for investigation on a single SQLite node."></a></figure>
-  <figure class="tour"><a href="assets/replay.png"><img loading="lazy" width="1440" height="920" src="assets/replay.png" alt="Detection Studio with synthetic per-rule precision, recall and match counts"></a><figcaption>Detection Studio · 1.4.0 synthetic replay. Check the source sample before interpreting a quiet queue. These scores describe small test scenarios only.</figcaption></figure>
+  <figure class="tour"><a href="assets/replay.png"><img loading="lazy" width="1440" height="920" src="assets/replay.png" alt="Detection Studio with synthetic per-rule precision, recall and match counts"></a><figcaption>Detection Studio · 1.5.0 synthetic replay. Check the source sample before interpreting a quiet queue. These scores describe small test scenarios only.</figcaption></figure>
   <section id="signals">
     <h2>AI threat review</h2>
     <p>Inspect sensor evidence before acting. Try these synthetic examples locally. The explanations are fixed examples and send no requests.</p>
@@ -368,14 +368,21 @@
   <figure class="tour"><a href="assets/coverage.png"><img loading="lazy" src="assets/coverage.png" width="1440" height="920" alt="ATT&amp;CK coverage checklist in a synthetic tenant"></a><figcaption>A mapping helps you choose the next test. Verify that your sources actually report the fields the rule needs.</figcaption></figure>
   <h2 id="install">Evaluate on Linux</h2>
   <p>Start on a private test host with 4 CPU cores, 8 GB of RAM and 50 GB of disk space. This single-node build uses SQLite. Review the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/VERIFICATION.md">deployment limits</a> and the installer before granting root access.</p>
-  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.4.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.5.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
 ./install.sh --check --training --loopback --no-ai
 sudo ./install.sh --training --loopback --no-ai</pre>
   <p>Verify the certificate fingerprint before signing in at <code>https://127.0.0.1:9999</code>. Change the temporary password and enroll MFA. This training example skips AI. Deployment listens on all IPv4 interfaces by default. Restrict inbound access first or choose <code>--loopback</code>.</p>
 
-  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.4.0">v1.4.0 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
+  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.0">v1.5.0 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
+  <h2>From a missing signal to a host</h2>
+  <div class="grid">
+    <div class="card"><h3>Find the source</h3><p>Browse sites and device types in Fusion Center. Check the last heartbeat before deciding a critical host is down. A stopped collector can cause the same warning.</p></div>
+    <div class="card"><h3>Share an investigation</h3><p>Combine IP, host, status and time filters. Share the filtered URL with another analyst. Their permissions still apply. Claiming an alert stops its repeat reminder.</p></div>
+    <div class="card"><h3>Check host evidence</h3><p>Pick files authorized on the endpoint for a bounded local scan. Review inventory and log coverage by framework. Organization-wide controls still require human review.</p></div>
+  </div>
   <h2 id="docs">Guides and references</h2>
+  <p>Start with the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/README.md">operator hub</a> for installation, agent prerequisites, monitoring and recovery. Use Training for sample events.</p>
   <div class="grid guides">
     <div class="card"><h3>Set up</h3>
       <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/installation.md">Installation and offline bundles</a>
@@ -397,12 +404,12 @@ sudo ./install.sh --training --loopback --no-ai</pre>
 
   <h2 id="faq">Frequently asked questions</h2>
   <details><summary>What can I run offline?</summary><p>With matching wheels and OS prerequisites, ingest events, replay detections and manage cases on a disconnected node. Bring models separately and enforce egress restrictions on the network.</p></details>
-  <details><summary>How should I compare NYXARA with Wazuh?</summary><p>Try the same logs in Wazuh decoder tests and NYXARA replay. Compare scripted response with the approval workflow, built-in decoy events and optional local hunt drafts.</p></details>
+  <details><summary>How do I compare SIEM and SOAR workflows?</summary><p>Replay a known match and a near miss. Compare scripted response with the approval workflow, built-in decoy events and optional local hunt drafts.</p></details>
   <details><summary>Which agents can I install?</summary><p>Sign in with agent management permission to generate signed shell or PowerShell scripts from Agents. Verify the key independently. Collection is Linux-first. There is no signed Windows executable.</p></details>
   <details><summary>Can I use this for a large SOC?</summary><p>Measure traffic and restore time on your hardware first. The event store is single-node SQLite. Cluster failover and independent security certification are unavailable.</p></details>
   <details><summary>How do I report a security issue?</summary><p>Use private vulnerability reporting on GitHub. Keep credentials and customer logs out of public issues.</p></details>
   <h2>Compare workflows and limits</h2>
-  <p>Compare Wazuh, Microsoft Sentinel and Defender XDR, Google SecOps, Splunk ES and Elastic Security by task in the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/competitive-analysis.md">workflow guide</a>. Check the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/CLAIM_VERIFICATION.md">claim register</a> and <a href="https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md">change history</a>.</p>
+  <p>Compare investigation and response tasks in the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/competitive-analysis.md">workflow guide</a>. Check the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/CLAIM_VERIFICATION.md">claim register</a> and <a href="https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md">change history</a>.</p>
   <p>NYXARA runs on a single node. It has not undergone an independent security audit. Read the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/production-review.md">verification report</a> for what is tested and what is not built yet. Offensive testing features are off by default and must be used only with written authorisation.</p>
 
   <section id="planner" aria-labelledby="plan-title">

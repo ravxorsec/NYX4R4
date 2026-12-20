@@ -56,3 +56,14 @@ The original baseline was 89e3423. See [branch corrections](FINAL_AUDIT_NOTES.md
 | Two maintainers and common repository URL | R, W, CONTRIBUTING | Verified working | [Access record](adr/0007-maintainers.md). Project credit does not confer identical GitHub privileges |
 
 [Decision records](adr), [source references](third-party.md), [historical releases](../CHANGELOG.md) and the [roadmap](../ROADMAP.md) explain design choices and future work. They are not a list of current product guarantees.
+
+## 1.5.0 additions
+
+| Claim | Source | Result | Evidence and scope |
+|---|---|---|---|
+| Portable enrollment | installation | Verified for enrollment | tests/test_deployment.py and native Windows CI. Provisioning and service startup require a separate host check. |
+| Host monitoring, file selections, event filters | operator hub and README | Verified with fixtures | tests/test_monitoring.py. Endpoint allowlist and heartbeat required. |
+| Framework gaps and hierarchy | site and operator hub | Partial | frontend/monitoring.js and browser walkthrough. Site grouping and selected evidence only. |
+| Repeat alarm | operator hub | Partial | Browser setting checked. Audibility depends on the browser and sound switch. |
+| Training restrictions | operator hub | Verified for built-in controls | tests/test_monitoring.py checks all five deployment profiles. |
+| Additional feed formats and tier selection | installation and provider list | Verified with fixtures | tests/test_monitoring.py. No provider availability or host model performance guarantee. |

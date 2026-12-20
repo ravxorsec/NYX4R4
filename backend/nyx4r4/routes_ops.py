@@ -906,7 +906,7 @@ def _coverage_brief(tenant_id: str) -> dict:
 def seed_demo_endpoint(request: Request) -> dict:
     user = require("admin")(request)
     if settings.deployment != "training" or not settings.demo_mode:
-        raise HTTPException(status_code=403, detail="demo seeding is disabled; set NYX4R4_DEMO_MODE=1")
+        raise HTTPException(status_code=403, detail="demo seeding requires Training and NYX4R4_DEMO_MODE=1")
     return seed_demo(user["tenant_id"])
 
 

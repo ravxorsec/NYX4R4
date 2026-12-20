@@ -30,3 +30,7 @@ GitHub repository metadata and revision survey, 20 December 2026. These are refe
 
 [defusedxml 0.7.1](https://pypi.org/project/defusedxml/0.7.1/) is a PSF-licensed runtime dependency installed from the hash-locked distribution. Its code was not copied into the project. The complete Python distribution versions and accepted hashes are in [requirements.txt](../requirements.txt).
 NYXARA 1.3 behavior heuristics and synthetic observations are original project work. No external rule corpus or model weights are included in this change.
+
+## Optional indicator sources in 1.5
+
+[Feodo Tracker](https://feodotracker.abuse.ch/), [Emerging Threats](https://rules.emergingthreats.net/) and [OpenPhish](https://openphish.com/) supply text feeds on operator request. Check each provider's terms before retrieval or redistribution. No feed data or provider code is bundled.

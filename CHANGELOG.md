@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
+
+- Fix Windows enrollment hostname expansion and report the invalid enrollment field.
+- Add host monitoring, scoped file selection, framework evidence, repeat reminders and shareable filters.
+- Restrict built-in sample events to Training and offer resource-based local model tiers.
 
 - Restore target details and warnings when a playbook pauses for another approval.
 
@@ -96,7 +100,7 @@ First public release of **RAVXOR NYXARA** (Apache-2.0, single-node Linux) under 
 - **Triage and response**: explainable risk score with factor breakdown, dedup, grouping, expiring suppressions, alert queue, hunting language with saved hunts, asset/identity graph, cases with tasks and evidence hashes, YAML SOAR playbooks with typed actions, dry-run preview, and second-person approval for high-impact steps.
 - **AI and MCP security**: AI-BOM, MCP allowlist with per-tool permissions, agent call trail, deterministic prompt-injection and secret guardrail with alerts on blocked calls, AI proactive hunt, AI-drafted playbooks with validation, DLP text classification and per-host file-type DLP policies, optional local Ollama-compatible AI runtime (default server-side Ollama in the installer) with deterministic fallback, and a real MCP server at `POST /mcp` (Streamable HTTP, JSON-RPC 2.0, revision 2025-06-18) with 8 scoped tools and a stdlib-only stdio bridge.
 - **Analytics and content**: UEBA-lite behavior checks, 32 bundled detection rules (including honeypot, AI guardrail, beaconing, port scan, DNS tunnel, and exfiltration), 6 starter playbooks, threat-intel indicator import with optional provider API config (URLhaus, OTX, AbuseIPDB, MISP, custom CSV) disabled by default in air-gap mode, ATT&CK coverage and safe planning, deception canary tokens, reports (posture, executive, SOC shift, host onboarding, network, incident, coverage, AI, compliance, audit), and compliance mapping including NIST 800-171, CMMC 2.0, ISO 27017, ATT&CK coverage, and regional cybersecurity requirements.
-- **Tool artifact import**: automatic parser selection for 21 tools (nmap, Wireshark/tshark, tcpdump, Zeek, Suricata, Snort, OSSEC/Wazuh, Security Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, Metasploit). Parses captured files only; never runs the tools.
+- **Tool artifact import**: automatic parser selection for 21 tools (nmap, Wireshark/tshark, tcpdump, Zeek, Suricata, Snort, host IDS, Security Onion, search platform, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, Metasploit). Parses captured files only; never runs the tools.
 - **Endpoint agent**: stdlib-only agent v0.2.0 with enrolment token, process/auth/file/network collection, disk buffer, at-least-once delivery, heartbeat, no remote shell, macOS/Windows collection fallbacks. Sign-in and Agents page expose **Install Agent** with per-host single-use tokens, auto-detected server URL, Linux/macOS shell and Windows PowerShell installers, static (IP-pinned) or dynamic mode, and an automatic host onboarding posture report.
 - **Network and deception**: active network flow analysis (beaconing, port scans, DNS tunneling/DGA, large outbound transfers) from submitted flow records; built-in HTTP honeypot with a configurable business scenario on `/honeypot/<path>` feeding the alert pipeline.
 - **Console and branding**: RAVXOR graphite theme and brand assets (wordmark, mark, favicon, fonts), Alert Install button on sign-in, multi-monitor/presentation mode, telemetry strip (disk, memory, hot/cold backups, AI status, honeypot hits), critical alert sound, Take Action bar on alerts (isolate host, block IP, open case, assign to me), Network and Honeypot views, DLP policy UI, TI provider UI, AI hunt and AI playbook buttons, audit major-action flag.
