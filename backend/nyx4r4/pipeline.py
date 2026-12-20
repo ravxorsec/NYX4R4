@@ -284,6 +284,10 @@ def _detect(tenant_id: str, event: dict[str, Any], row_id: int, event_id: str) -
         matches += behavioral_matches(tenant_id, event, row_id)
     except Exception:
         metrics.bump("detection_errors")
+    from .behavior import match as review_behavior
+    signal = review_behavior(event)
+    if signal:
+        matches.append(signal)
     results = []
     for match in matches:
         try:
@@ -452,11 +456,18 @@ def fuse_alert(tenant_id: str, match: dict[str, Any], event: dict[str, Any], row
         ).fetchone()
         if existing:
             new_count = int(existing["count"]) + 1
+            confidence = match["confidence"]
+            if float(existing["risk_score"]) > risk["score"]:
+                risk = unj(existing["risk_breakdown_json"], risk)
+                explanation = existing["explanation"]
+                confidence = existing["confidence"]
             new_score = max(float(existing["risk_score"]), risk["score"])
+            severity = max((existing["severity"], match["level"], severity_from_score(new_score)),
+                           key=lambda level: LEVEL_RANK.get(level, 0))
             conn.execute(
-                "UPDATE alerts SET count=?, last_seen=?, risk_score=?, risk_breakdown_json=?, explanation=?, updated_at=?"
+                "UPDATE alerts SET count=?, last_seen=?, confidence=?, severity=?, risk_score=?, risk_breakdown_json=?, explanation=?, updated_at=?"
                 " WHERE id=?",
-                (new_count, now, new_score, j(risk), explanation, now, existing["id"]),
+                (new_count, now, confidence, severity, new_score, j(risk), explanation, now, existing["id"]),
             )
             conn.execute("INSERT OR IGNORE INTO alert_events (alert_id, event_id) VALUES (?,?)",
                          (existing["id"], str(row_id)))

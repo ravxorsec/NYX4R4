@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-It+Xvpb53+h1rb1l+ZmjLGIYk8i+pOPhTF1NxUcUozk='; script-src 'sha256-LXR6r+xa/h5D+8/mUrK+zwiv4X0OjXnwC3bAIDa/9Go='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-5HPvQbi5Q1ZbbQBFXJ9PxBXJQGzESVBx59XGMH/klX0='; script-src 'sha256-ZiXMQ4toNpcvB2QL64wSR0lZPxkMstRCK9/Gl1c7suo='; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAVXOR NYXARA — Self-Hosted SIEM, SOAR &amp; Security Operations Platform</title>
@@ -52,7 +52,7 @@
         "applicationCategory": "SecurityApplication",
         "applicationSubCategory": "SIEM and SOAR",
         "operatingSystem": "Linux",
-        "softwareVersion": "1.2.0",
+        "softwareVersion": "1.3.0",
         "url": "https://ravxorsec.github.io/NYX4R4/",
         "codeRepository": "https://github.com/ravxorsec/NYX4R4",
         "downloadUrl": "https://github.com/ravxorsec/NYX4R4/archive/refs/heads/main.zip",
@@ -247,7 +247,21 @@
       .preview button { font-size:12px; padding:4px }
       #planner .grid { grid-template-columns:1fr }
     }
-  </style>
+
+    :root { --signal:#73ebff }
+    html[data-tone=Violet] { --signal:#cfbaff }
+    html[data-tone=Amber] { --signal:#ffcf72 }
+    .mast :is(button,select),#signals select {padding:8px;background:#111e31;color:var(--signal);border:1px solid currentColor;border-radius:6px;font:inherit;max-width:100%}
+    h2 {border-left:3px solid var(--signal);padding-left:12px}
+    :focus-visible {outline:3px solid var(--signal);outline-offset:3px}
+    html.day {color-scheme:light;--signal:#005b73}
+    html.day[data-tone=Violet] {--signal:#573292}
+    html.day[data-tone=Amber] {--signal:#854400}
+    .day body,.day main :is(section,div,article,aside,details,figure,pre,code,button,select,input,output,header,nav,footer,table,tr,td,th,a) {background:#f4f8fc!important;color:#102741!important;border-color:#617991!important}
+    .day main :is(p,small,span,strong,label,li,summary,figcaption,dt,dd,h1,h3,b) {color:#183550!important}
+    .day main :is(h2,a,button[aria-pressed=true]) {color:var(--signal)!important;text-decoration:underline}
+    .day .mast img {background:#060c16}
+    </style>
 </head>
 <body>
 <a class="skip" href="#features">Skip to features</a>
@@ -257,11 +271,14 @@
     <nav aria-label="Page navigation">
       <a href="#features">Features</a><a href="#tour">Console tour</a><a href="#install">Install</a><a href="#docs">Guides</a><a href="https://github.com/ravxorsec/NYX4R4">GitHub ↗</a><a href="#faq">FAQ</a>
       <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">Security</a>
+    <a href="#signals">Threat review</a>
+      <button type="button" id="light" aria-pressed="false">Light theme</button>
+      <label>Accent <select id="accent"><option>Cyan</option><option>Violet</option><option>Amber</option></select></label>
     </nav>
   </header>
   <section class="hero" aria-labelledby="product">
     <div class="intro">
-    <div class="tag">Self-hosted · Apache-2.0 · v1.2.0 evaluation</div>
+    <div class="tag">Self-hosted · Apache-2.0 · v1.3.0 evaluation</div>
     <h1 id="product"><small>RAVXOR</small>NYXARA</h1>
     <p class="lead"><strong>Trace an alert from log to response.</strong> Collect endpoint and network events on one Linux server. Replay a detection, examine the evidence and preview your next action.</p>
     <div class="actions">
@@ -313,16 +330,16 @@
     <a href="assets/triage.png"><img loading="lazy" width="1440" height="920" src="assets/triage.png" alt="A triaged alert showing its risk factors, owner and release control"></a>
   </figure>
   <figure class="tour"><a href="assets/flow.svg"><img loading="lazy" src="assets/flow.svg" width="1080" height="270" alt="Sources enter a shared tenant pipeline. Rules score alerts for investigation on a single SQLite node."></a></figure>
-  <figure class="tour"><a href="assets/replay.png"><img loading="lazy" width="1440" height="920" src="assets/replay.png" alt="Detection Studio with synthetic per-rule precision, recall and match counts"></a><figcaption>Detection Studio · 1.2.0 synthetic replay. Check the source sample before interpreting a quiet queue. These scores describe small test scenarios only.</figcaption></figure>
+  <figure class="tour"><a href="assets/replay.png"><img loading="lazy" width="1440" height="920" src="assets/replay.png" alt="Detection Studio with synthetic per-rule precision, recall and match counts"></a><figcaption>Detection Studio · 1.3.0 synthetic replay. Check the source sample before interpreting a quiet queue. These scores describe small test scenarios only.</figcaption></figure>
   <h2 id="install">Evaluate on Linux</h2>
   <p>Start on a private test host with 4 CPU cores, 8 GB of RAM and 50 GB of disk space. This single-node build uses SQLite. Review the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/VERIFICATION.md">deployment limits</a> and the installer before granting root access.</p>
-  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.2.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.3.0 --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
 ./install.sh --check --loopback --no-ai
 sudo ./install.sh --loopback --no-ai</pre>
   <p>Open <code>https://127.0.0.1:9999</code> on the server, change the one-time password and enrol MFA. These commands skip the optional model download. Verify the local certificate fingerprint before entering credentials. For remote access, review the hardening guide first.</p>
 
-  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.2.0">v1.2.0 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
+  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.3.0">v1.3.0 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
   <h2 id="docs">Guides and references</h2>
   <div class="grid guides">
     <div class="card"><h3>Set up</h3>
@@ -382,6 +399,23 @@ sudo ./install.sh --loopback --no-ai</pre>
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/fusion.md">Read the operator guide</a>
   </section>
   <script>(()=>{
+    document.addEventListener('DOMContentLoaded',()=>{
+      const pick=id=>document.getElementById(id), root=document.documentElement;
+      const light=pick('light'), accent=pick('accent'), sample=pick('scenario');
+      function paint(day){
+        root.classList.toggle('day',day);
+        root.dataset.tone=accent.value;
+        light.setAttribute('aria-pressed',String(day));
+        try{localStorage.setItem('nyxara-site',JSON.stringify([day,accent.value]))}catch{}
+      }
+      let day=false;
+      try{const saved=JSON.parse(localStorage.getItem('nyxara-site')); if(saved){day=saved[0]===true;accent.value=saved[1]}}catch{}
+      paint(day);
+      light.onclick=()=>paint(!root.classList.contains('day'));
+      accent.onchange=()=>paint(root.classList.contains('day'));
+      sample.onchange=()=>{pick('reason').textContent=['Insufficient evidence. Confirm the request with a known contact.','Review the sender and payment request together. Verify the destination independently.','Automation alone can be legitimate. Check for repeated challenge failures.'][sample.selectedIndex]};
+      sample.onchange();
+    });
 const el=id=>document.getElementById(id);
 const shots=document.querySelectorAll('[data-shot]');
 shots.forEach(button=>button.addEventListener('click',()=>{
@@ -408,8 +442,19 @@ function plan(){
 el('planner').addEventListener('input',plan);el('compat').addEventListener('change',plan);plan();
 })();</script>
   <section class="card"><h2>Plan a deployment</h2><p>Start with a single node and copied sensor logs. Measure peak traffic and recovery time before expanding access.</p><a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">Site acceptance guide</a> · <a href="https://github.com/ravxorsec/NYX4R4/releases/latest">Download release</a></section>
+  <section id="signals">
+    <h2>AI threat review</h2>
+    <p>Inspect sensor evidence before acting. Try these synthetic examples locally. The explanations are fixed examples and send no requests.</p>
+    <label>Observation <select id="scenario"><option>Payment change</option><option>Lookalike domain + payment change</option><option>Headless browser alone</option></select></label>
+    <p id="reason" role="status"></p>
+    <figure class="tour"><a href="assets/ai-review.png"><img loading="lazy" src="assets/ai-review.png" alt="AI runtime disabled with the synthetic behavior evaluation visible"></a>
+    <figcaption>Lab console · Nine positive and nine negative fixtures check rule behavior. They cannot establish field accuracy or identify AI authorship.</figcaption></figure>
+    <h2>Deployment boundaries</h2>
+    <p>Single Linux node with SQLite. Hybrid TLS requires a compatible terminator. Post-quantum release signing remains planned.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/pqc.md">Transport options</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FEATURE_VERIFICATION.md">Feature checks</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/SECURITY_REVIEW.md">Security review</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/CHANGELOG.md">Changes</a>
+  </section>
   <footer>
-    Maintained by Ravxor Sec · Eftekhar Alam Pranto · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Apache-2.0 License</a>
+    NYXARA by Eftekhar Alam Pranto · Ravxor Sec · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Apache-2.0 License</a>
   </footer>
 </main>
 </body>

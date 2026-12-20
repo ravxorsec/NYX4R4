@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import ipaddress
 import math
+import os
 import re
 import socket
 import urllib.error
@@ -1175,7 +1176,7 @@ class _SafeRedirect(urllib.request.HTTPRedirectHandler):
     max_redirections = 3
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not _valid_public_url(newurl):
+        if urlparse(newurl).netloc != urlparse(req.full_url).netloc or urlparse(newurl).scheme != "https" or not _valid_public_url(newurl):
             raise urllib.error.HTTPError(newurl, code, "redirect to non-public address blocked", headers, fp)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -1302,6 +1303,19 @@ def list_social_accounts(tenant_id: str, employee: str | None = None) -> dict[st
             "providers": [i for i in get_integrations(tenant_id)["integrations"] if i["category"] == "social"]}
 
 
+def _authorize_public(tenant_id: str, actor: str, payload: dict, domains: set[str], kind: str) -> None:
+    """Operator-maintained tenant boundaries. A client cannot grant itself a domain."""
+    scope = unj(os.getenv("NYX4R4_OSINT_SCOPE", "{}"), {})
+    allowed = scope.get(tenant_id) if isinstance(scope, dict) else None
+    reference = payload.get("authorization")
+    if (not isinstance(reference, str) or not re.fullmatch(r"[a-zA-Z0-9._/-]{4,80}", reference)
+            or not isinstance(allowed, list) or not domains or not all(d and d in allowed for d in domains)):
+        audit(tenant_id, actor, "osint.external", target=kind, outcome="denied")
+        raise ValueError("Online checks require an authorization reference and operator-approved domains")
+    audit(tenant_id, actor, "osint.external", target=kind,
+          detail={"authorization": reference, "domains": sorted(domains)})
+
+
 def check_social_accounts(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
     if payload is not None and not isinstance(payload, dict):
         raise ValueError("request body must be an object")
@@ -1309,7 +1323,7 @@ def check_social_accounts(tenant_id: str, payload: Any, actor: str) -> dict[str,
     config = get_config(tenant_id)["osint"]
     if not config.get("enabled", True):
         raise ValueError("OSINT monitoring is disabled in defense settings")
-    online = payload.get("online", config.get("online_lookup", True)) is not False
+    online = payload.get("online") is True and config.get("online_lookup") is True
     account_id = _text(payload.get("account_id"), 60)
     db = get_db()
     if account_id:
@@ -1320,6 +1334,11 @@ def check_social_accounts(tenant_id: str, payload: Any, actor: str) -> dict[str,
         if account_id:
             raise ValueError("social account not found")
         raise ValueError("no social accounts to check; add an account first")
+    if online:
+        urls = [urlparse(row["profile_url"]) for row in rows if row.get("profile_url")]
+        if len(urls)>5 or any(u.scheme != "https" or u.port not in (None,443) for u in urls):
+            raise ValueError("Check at most five HTTPS profiles on port 443 per request")
+        _authorize_public(tenant_id, actor, payload, {u.hostname or "" for u in urls}, "profiles")
     # Local exposure indicators (breach, dark web, or imported OSINT records).
     checked = []
     all_alerts: list[str] = []
@@ -1517,9 +1536,13 @@ def darkweb_check(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
     stored = _setting(tenant_id, "integrations_config", {})
     saved = stored if isinstance(stored, dict) else {}
     row = saved["hibp"] if isinstance(saved.get("hibp"), dict) else {}
-    if row.get("enabled") and row.get("api_key") and payload.get("online", config.get("online_lookup", True)) is not False:
-        for value in cleanup[:5]:
-            if EMAIL_RE.match(value):
+    if row.get("enabled") and row.get("api_key") and payload.get("online") is True and config.get("online_lookup") is True:
+        addresses = [value for value in cleanup if EMAIL_RE.fullmatch(value)]
+        if len(addresses)>5:
+            raise ValueError("Check at most five email addresses per request")
+        _authorize_public(tenant_id, actor, payload, {v.rsplit("@", 1)[1] for v in addresses}, "hibp")
+        for value in addresses:
+            if EMAIL_RE.fullmatch(value):
                 provider_checks.append(_hibp_lookup(str(row["api_key"]), value))
     for check in provider_checks:
         for breach in check.get("breaches") or []:

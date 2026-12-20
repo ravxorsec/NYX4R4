@@ -147,6 +147,8 @@ def build_installer(platform: str, server_url: str, token: str, hostname: str, m
         raise ValueError("mode must be static or dynamic")
     if not URL_RE.fullmatch(server_url):
         raise ValueError("invalid server URL")
+    from hashlib import sha256
+    digest = sha256((ROOT / "agent" / "nyx4r4_agent.py").read_bytes()).hexdigest()
     ca_b64 = _server_ca_b64()
     if platform in ("linux", "macos"):
         q_url, q_tok = shlex.quote(server_url), shlex.quote(token)
@@ -158,6 +160,7 @@ def build_installer(platform: str, server_url: str, token: str, hostname: str, m
             default_dir = "$HOME/Library/Application Support/NYX4R4-Agent"
             header = "#!/usr/bin/env bash\n# RAVXOR NYXARA macOS agent installer\n"
         script = header + f"""set -euo pipefail
+echo "NYXARA by Eftekhar Alam Pranto | [1/3] Checking agent prerequisites"
 SERVER_URL={q_url}
 ENROLL_TOKEN={q_tok}
 HOSTNAME_TARGET={q_host}
@@ -181,7 +184,7 @@ open(sys.argv[1], "wb").write(base64.b64decode(sys.argv[2]))
 PY
   chmod 600 "$CA_FILE"
 fi
-echo "Downloading RAVXOR NYXARA agent from $SERVER_URL ..."
+echo "[2/3] Downloading RAVXOR NYXARA agent from $SERVER_URL ..."
 if command -v curl >/dev/null 2>&1; then
   if [ -n "$CA_FILE" ]; then
     curl -fsSL --cacert "$CA_FILE" "$SERVER_URL/agent/nyx4r4_agent.py" -o "$AGENT"
@@ -199,6 +202,13 @@ with urllib.request.urlopen(sys.argv[1], timeout=60, context=ctx) as resp, open(
     fh.write(resp.read())
 PY
 fi
+python3 - "$AGENT" <<'PYVERIFY'
+from pathlib import Path
+import hashlib, sys
+if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != "{digest}":
+    sys.exit("Agent digest mismatch. Obtain a fresh installer.")
+PYVERIFY
+echo "[3/3] Verified agent. Enrolling"
 chmod 700 "$AGENT"
 export NYX4R4_HOSTNAME="$HOSTNAME_TARGET"
 export NYX4R4_AGENT_STATE="$STATE_DIR"
@@ -219,6 +229,7 @@ echo "It is running in the background. Log: $DIR/agent.log"
     ps_ca = ca_b64 or ""
     script = f"""$ErrorActionPreference = "Stop"
 # RAVXOR NYXARA Windows agent installer
+Write-Host "NYXARA by Eftekhar Alam Pranto | [1/3] Checking agent prerequisites"
 $Server = '{ps_url}'
 $EnrollToken = '{ps_token}'
 $TargetHost = '{ps_host}'
@@ -245,12 +256,15 @@ if len(sys.argv) > 3 and sys.argv[3]:
 with urllib.request.urlopen(sys.argv[1], timeout=60, context=ctx) as resp, open(sys.argv[2], "wb") as fh:
     fh.write(resp.read())
 '@ | Set-Content -Encoding ASCII (Join-Path $Dir "download_agent.py")
-Write-Host "Downloading RAVXOR NYXARA agent from $Server ..."
+Write-Host "[2/3] Downloading RAVXOR NYXARA agent from $Server ..."
 & $Python (Join-Path $Dir "download_agent.py") "$Server/agent/nyx4r4_agent.py" $Agent $CaArg
+if ($LASTEXITCODE -ne 0 -or (Get-FileHash $Agent -Algorithm SHA256).Hash -ne '{digest}') {{ throw "Agent download or digest check failed" }}
+Write-Host "[3/3] Verified agent. Enrolling"
 $env:NYX4R4_HOSTNAME = $TargetHost
 $env:NYX4R4_AGENT_STATE = $StateDir
 if ($CaArg -ne '') {{ $env:NYX4R4_CA_CERT = $CaArg }}
 & $Python $Agent enroll --url $Server --token $EnrollToken
+if ($LASTEXITCODE -ne 0) {{ throw "Agent enrollment failed" }}
 [Environment]::SetEnvironmentVariable("NYX4R4_HOSTNAME", $TargetHost, "Machine")
 [Environment]::SetEnvironmentVariable("NYX4R4_AGENT_STATE", $StateDir, "Machine")
 if ($CaArg -ne '') {{ [Environment]::SetEnvironmentVariable("NYX4R4_CA_CERT", $CaArg, "Machine") }}

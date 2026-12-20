@@ -303,7 +303,13 @@ def import_artifact(payload: dict, request: Request, x_api_key: str | None = Hea
 @router.get("/ai/runtime")
 def ai_status(request: Request) -> dict:
     user = require("read")(request)
-    info = ai_runtime.status()
+    from .behavior import evaluate
+    info = dict(ai_runtime.status())
+    info["synthetic"] = evaluate()
+    info["disabled"] = settings.ai_disabled
+    info["assistant"] = get_db().required(
+        "SELECT MAX(ts) last_call, COUNT(CASE WHEN outcome='withheld' THEN 1 END) withheld "
+        "FROM audit_events WHERE tenant_id=? AND action='ai.assist'", (user["tenant_id"],))
     tenant_model = _tenant_model(user["tenant_id"])
     if tenant_model:
         info["configured_model"] = tenant_model
@@ -322,7 +328,13 @@ def ai_set_model(payload: dict, request: Request) -> dict:
     tenant_settings["llm_model"] = model
     db.execute("UPDATE tenants SET settings_json=? WHERE id=?", (j(tenant_settings), user["tenant_id"]))
     audit(user["tenant_id"], user["email"], "ai.model.set", target=model or "none")
-    info = ai_runtime.status()
+    from .behavior import evaluate
+    info = dict(ai_runtime.status())
+    info["synthetic"] = evaluate()
+    info["disabled"] = settings.ai_disabled
+    info["assistant"] = get_db().required(
+        "SELECT MAX(ts) last_call, COUNT(CASE WHEN outcome='withheld' THEN 1 END) withheld "
+        "FROM audit_events WHERE tenant_id=? AND action='ai.assist'", (user["tenant_id"],))
     info["configured_model"] = model or None
     if model and info["reachable"]:
         names = [m["name"] for m in info["models"]]
@@ -437,6 +449,7 @@ def ai_assist(payload: dict, request: Request) -> dict:
     model = str(payload.get("model", "")) or _tenant_model(tenant_id)
     result = ai_runtime.run_task(task, context, model=model or None)
     audit(tenant_id, user["email"], "ai.assist", target=task,
+          outcome="withheld" if not result.get("ok") and result.get("guardrail") else "success",
           detail={"model": result.get("model"), "ok": result.get("ok"), "fallback": result.get("fallback")})
     gate = result.get("guardrail") or {}
     if gate.get("verdict") == "block":

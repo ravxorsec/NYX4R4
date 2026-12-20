@@ -134,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="download and verify, but do not write target files")
     args = parser.parse_args(argv)
 
+    print("NYXARA by Eftekhar Alam Pranto | Checking release metadata")
     print(f"Installed version: {__version__}")
     try:
         release = updater.fetch_release(timeout=10)

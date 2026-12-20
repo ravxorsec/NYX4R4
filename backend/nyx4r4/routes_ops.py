@@ -334,8 +334,9 @@ def list_incidents(request: Request, status: str | None = None) -> dict:
     for inc in incidents:
         inc["alerts"] = db.query(
             "SELECT a.id, a.title, a.severity, a.risk_score FROM alerts a"
-            " JOIN incident_alerts ia ON ia.alert_id=a.id WHERE ia.incident_id=?", (inc["id"],))
-        inc["tasks"] = db.query("SELECT * FROM tasks WHERE incident_id=? ORDER BY created_at", (inc["id"],))
+            " JOIN incident_alerts ia ON ia.alert_id=a.id WHERE ia.incident_id=? AND a.tenant_id=?", (inc["id"], user["tenant_id"]))
+        inc["tasks"] = db.query("SELECT * FROM tasks WHERE incident_id=? AND tenant_id=? ORDER BY created_at",
+                                (inc["id"], user["tenant_id"]))
     return {"incidents": incidents}
 
 
@@ -395,6 +396,12 @@ def get_incident(incident_id: str, request: Request) -> dict:
         " WHERE ia.incident_id=? AND a.tenant_id=?", (incident_id, tid))
     for alert in inc["alerts"]:
         alert["risk_breakdown"] = unj(alert["risk_breakdown_json"], {})
+    # The timeline references tenant-scoped events instead of duplicating untrusted payloads.
+    inc["observations"] = db.query(
+        "SELECT DISTINCT e.id, e.ts, e.source, e.event_type, e.ingest_at FROM incident_alerts ia "
+        "JOIN alerts a ON a.id=ia.alert_id JOIN alert_events ae ON ae.alert_id=a.id "
+        "JOIN events e ON e.id=CAST(ae.event_id AS INTEGER) AND e.tenant_id=a.tenant_id "
+        "WHERE ia.incident_id=? AND a.tenant_id=? ORDER BY e.id DESC LIMIT 50", (incident_id, tid))
     inc["tasks"] = db.query("SELECT * FROM tasks WHERE incident_id=? AND tenant_id=? ORDER BY created_at",
                             (incident_id, tid))
     inc["evidence"] = db.query("SELECT * FROM evidence WHERE incident_id=? AND tenant_id=? ORDER BY created_at DESC",
