@@ -1,6 +1,10 @@
 # Contributing to RAVXOR NYXARA
 
-Thank you for helping. Please read this short guide first.
+NYXARA by Eftekhar Alam Pranto
+
+Project maintainers · [@ravxorsec](https://github.com/ravxorsec) · [@Pranto-Sec](https://github.com/Pranto-Sec)
+
+Both maintainers welcome contributions through pull requests. See [repository permissions](docs/adr/0007-maintainers.md) for the distinction between review responsibility and administrator access.
 
 ## Ground rules
 
