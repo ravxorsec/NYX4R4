@@ -37,7 +37,17 @@ Bandit reported 26 low and 22 medium findings, zero high. The 14 constructed SQL
 
 Semgrep reported five advisories. The agent directory uses owner-only mode 0700. The remaining four are URL opens in the breach and update clients. A fixed provider origin and release-origin checks reduce exposure. Redirect and network policy still require review in each deployment. Static analysis is not clean.
 
-GitHub returned owner type User and permission read for Pranto-Sec. The two maintainers have unequal access. No account transfer or privilege change was attempted. Other gaps include native service installation across operating systems, live providers and model accuracy, production load, HA, endpoint response enforcement and independent accessibility review. Post-build gates in the checklist are deliberately left without a pre-publication pass claim.
+GitHub returned owner type User and permission read for Pranto-Sec. The two maintainers have unequal access. No account transfer or privilege change was attempted. Other gaps include native service installation across operating systems, live providers and model accuracy, production load, HA, endpoint response enforcement and independent accessibility review. The post-release evidence below supersedes the pending publication entries in the immutable tag.
+
+## Post-release verification
+
+[Pull request 21](https://github.com/ravxorsec/NYX4R4/pull/21) merged as bf56f77. [Main CI](https://github.com/ravxorsec/NYX4R4/actions/runs/50629750605), native Windows enrollment, [Pages deployment](https://github.com/ravxorsec/NYX4R4/actions/runs/50629749115) and the release checksum workflow passed. Gitleaks scanned the complete local Git history. Trivy found no known package vulnerabilities in the source or image.
+
+All six release asset digests matched locally. The three public archives and two SBOMs matched the downloaded checksum index. GitHub verified the attestation for the index. The live site and its images matched the source. Browser checks covered the planner, four widths, theme controls and README images. All 47 public link destinations returned HTTP 200.
+
+The extracted offline bundle installed in Training, Managed SOC, Hybrid, In-house, Air-gapped and Cloud profiles in isolated Linux amd64 Python 3.12 containers. Each had only loopback and returned 200 on both health endpoints. Switching images from 1.5.0 to 1.5.1 and back preserved a synthetic event and passed database integrity checks. A separate Deployment instance denied eight signed-out API reads and rejected CLI seeding with the demo flag enabled.
+
+The local pilot retained its existing loopback-only binding. The database backup passed integrity verification before the switch. HTTPS readiness briefly reset during startup, then stabilized. The 1.5.1 database probe, container health check and both HTTP endpoints passed. All 136 runtime files matched the release.
 
 ## Reproduction
 

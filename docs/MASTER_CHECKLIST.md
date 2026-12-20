@@ -17,7 +17,10 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | Helm, split-node and production Kubernetes install | missing | no verified cluster environment |
 | Commercial scale SLOs and independently measured performance | missing | no representative workload |
 | Offline Linux amd64 Python 3.12 bundle | verified working | Training installed with checksummed wheels and networking disabled |
-| Supported distro matrix and clean upgrades with rollback | missing | one available host environment, no complete fresh distro matrix |
+| Upgrade and rollback preserving a synthetic record | verified working | 1.5.0 to 1.5.1 and back in disposable containers, database integrity and hunt at each step |
+| Supported distro matrix including upgrades and rollback | missing | A single container base cannot establish parity across all requested OS versions |
+| Fresh offline installs across all six profiles | verified working | Linux amd64 Python 3.12 with only loopback. Each profile returned HTTP 200 on healthz and readyz |
+| On-prem pilot upgrade | verified working | Pre-upgrade SQLite backup passed integrity check. TLS, database and service checks passed. 136 runtime files matched the tag. |
 | Interactive installer branding and quiet mode | verified working | [Tests](../tests/test_polish.py) · scenario names below |
 | Training and five deployment profiles | verified working | [Tests](../tests/test_deployment.py) · scenario names below |
 | Feature presets and reconfiguration | verified working | [Tests](../tests/test_deployment.py) · scenario names below |
@@ -31,7 +34,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | PQC hybrid TLS and PQ signing end to end | missing | runtime capability dependent, no PQ signing chain |
 | Apache-2.0 repository license and local credits | verified working | LICENSE, README and CODEOWNERS reviewed |
 | Pinned Python runtime dependencies | verified working | 20 pinned Python wheels downloaded with hash checking |
-| SBOM and attested checksums | missing | Post-build gate. Check the [attestation workflow](https://github.com/ravxorsec/NYX4R4/actions/workflows/provenance.yml) and published release assets. |
+| SBOM and attested checksums | verified working | [v1.5.1](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.1) downloaded. Both CycloneDX inventories and all three archives matched SHA256SUMS. GitHub attestation verified for that index. |
 | Independent external audit and certification | missing | external assessment required |
 
 ## Identity and safety
@@ -50,8 +53,8 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | Encrypted backups with proven disaster recovery times | missing | no independently timed DR drill |
 | Equal GitHub admin permissions | missing | personal repo, GitHub API returned read for Pranto-Sec |
 | Two named maintainers | verified working | LICENSE, README and CODEOWNERS reviewed |
-| Offensive execution and de-anonymization | missing | excluded permanently by safety requirements |
-| Color-coded team navigation | missing | superseded by plain coverage and replay |
+| Exclude offensive execution and identity unmasking | verified working | Scoped to local replay, passive decoys and legacy mode restrictions exercised by test_platform and test_enterprise. No remote attack test. |
+| Remove team-mode navigation | verified working | 29 ordinary console views. Coverage and local replay remain available. |
 
 ## Collection and investigation
 
@@ -92,7 +95,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | Seasonal peer group ML | missing | deterministic checks |
 | ATT&CK coverage | verified working | [Tests](../tests/test_quality.py) · scenario names below |
 | Typed playbooks and approvals | verified working | [Tests](../tests/test_platform.py) · scenario names below |
-| Unattended destructive response | missing | superseded by human approval |
+| Require review of destructive actions | verified working | Approval and non-execution checks in test_platform and test_enterprise. Unattended destructive requests were superseded. |
 | Remote firewall, EDR, NAC and actual file quarantine | missing | local actions and recorded requests only |
 | Cases and evidence | verified working | [Tests](../tests/test_platform.py) · scenario names below |
 | Live Jira, chat and mail notification delivery | missing | no live provider credentials |
@@ -125,7 +128,9 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | Per-control automated compliance certification | missing | manual evidence still required |
 | Training-only sample controls | verified working | [Tests](../tests/test_monitoring.py) · scenario names below |
 | Critical host silence and service-event triggers | verified working | [Tests](../tests/test_monitoring.py) · scenario names below |
-| Alarm sound on physical speakers and background tabs | missing | browser and hardware dependent |
+| Alarm sound on physical speakers and background tabs | missing | No hardware or background scheduling guarantee |
+| Signed-out access denials | verified working | A separate Deployment instance denied eight unauthenticated API reads with HTTP 401 |
+| Parser robustness smoke check | verified working | 200 generated Unicode records per artifact parser and 200 syslog inputs completed with valid results or controlled rejection |
 | Shared alert and rule filters | verified working | [Tests](../tests/test_monitoring.py) · scenario names below |
 | WCAG AA independent conformance | missing | no full screen reader audit |
 | Complete bilingual and RTL console | missing | partial translations |
@@ -134,7 +139,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | Markdown, HTML, CSV and JSON reporting | verified working | [Tests](../tests/test_platform.py) · scenario names below |
 | PDF generation | missing | browser printing only |
 | Documentation hub, public claims and project credits | verified working | LICENSE, README and CODEOWNERS reviewed |
-| Live site images, controls and GitHub rendering | missing | Post-build gate. Local images and controls passed four viewport checks. See [deployment records](https://github.com/ravxorsec/NYX4R4/actions). |
+| Live site images, controls and GitHub rendering | verified working | [Pages build](https://github.com/ravxorsec/NYX4R4/actions/runs/50629749115), byte comparison, four viewport widths, four README images and 47 public links |
 | Historical workstation cleanup outside checkout | missing | outside current verification scope |
 | Shift handover in four formats | verified working | test_master.py and Chromium |
 | UTF-16 sample and unchanged-metadata DLP edits | verified working | test_master.py |
