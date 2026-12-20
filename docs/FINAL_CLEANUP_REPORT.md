@@ -4,7 +4,13 @@
 
 The starting branch contained 19 commits from the initial release through PR 22. The [backup tag](https://github.com/ravxorsec/NYX4R4/tree/pre-cleanup-20261220-6343a09) preserves 6343a09. The history already consisted of distinct milestones. No prior commits were squashed, deleted or reattributed. No force push was needed. No tracked source files were deleted. The new work is grouped into a single pull request milestone on main.
 
-The [public repository](https://github.com/ravxorsec/NYX4R4), [Pages site](https://ravxorsec.github.io/NYX4R4/), [build history](https://github.com/ravxorsec/NYX4R4/actions) and [release assets](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.2) provide independent publication evidence. This file travels with the build. Check those records for final workflow and attestation status.
+The [public repository](https://github.com/ravxorsec/NYX4R4), [Pages site](https://ravxorsec.github.io/NYX4R4/), [build history](https://github.com/ravxorsec/NYX4R4/actions) and [release assets](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.2) provide independent publication evidence. GitHub squash-merged [PR 23](https://github.com/ravxorsec/NYX4R4/pull/23) as 21d077f. [CI](https://github.com/ravxorsec/NYX4R4/actions/runs/50658919595), [Pages](https://github.com/ravxorsec/NYX4R4/actions/runs/50658918663) and [release checksums](https://github.com/ravxorsec/NYX4R4/actions/runs/50659316244) passed for this commit.
+
+## Post-publication checks
+
+All 346 tests passed from a fresh checkout. All five downloaded release artifacts matched SHA256SUMS and GitHub verified the attestation for that manifest. Published site files matched the checkout. All 46 public link checks passed and all four README images loaded.
+
+Six offline profiles passed health and readiness checks in local containers. A disposable upgrade from 1.5.1 to 1.5.2 and rollback preserved the test event, report and database integrity. The loopback pilot now runs 1.5.2 after a verified database backup. Two connection resets during startup cleared on retry. Both HTTPS probes returned 200 and 136 runtime files matched the fresh checkout. Installation preflight warned of less than 10 GB free on the test workstation.
 
 ## Organization
 
