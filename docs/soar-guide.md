@@ -1,6 +1,6 @@
 # SOAR guide
 
-Playbooks automate evidence gathering and response through a fixed, typed action catalog. There is no shell action and no arbitrary code execution.
+Playbooks look up local records, open cases, generate reports and record response requests. There is no shell action and no arbitrary code execution.
 
 ## 1. Playbook format
 
@@ -36,21 +36,21 @@ Placeholders: `{{alert.id}}`, `{{alert.title}}`, `{{alert.severity}}`, `{{entity
 | `enrich_indicator` | none | Look up an indicator in tenant threat intel |
 | `lookup_asset` | none | Return asset posture, tags and agent state |
 | `lookup_identity` | none | Return identity record |
-| `notify` | none | Record a notification (in-app queue) |
+| `notify` | none | Record a message in the run without delivery |
 | `generate_report` | none | Generate a report artifact |
-| `request_approval` | none | Pause for a second authorised user |
+| `request_approval` | high | Pause for a second authorised user |
 | `create_case` | low | Open a case and link the alert |
-| `block_indicator` | medium | Add an indicator to the block list (idempotent) |
-| `collect_artifact` | medium | Queue a bounded forensic collection request |
-| `isolate_host` | high | Tag the asset `isolated`; agent refuses network collection |
-| `disable_user` | high | Mark the identity disabled |
-| `quarantine_file` | high | Queue a quarantine request; agent acts only if policy allows |
+| `block_indicator` | high | Add a local indicator or return an existing match |
+| `collect_artifact` | medium | Record a request without retrieving evidence |
+| `isolate_host` | high | Tag the local asset without changing its network access |
+| `disable_user` | high | Mark the local identity disabled without changing a directory account |
+| `quarantine_file` | high | Record a quarantine request without moving a file |
 
 Impact level `high` always requires approval, whether or not the step sets `approval: required`.
 
 ## 3. Execution model
 
-1. A run starts with `dry_run: true` by default. Dry-run validates parameters, renders placeholders, computes the **blast radius**, and changes nothing.
+1. A run starts with `dry_run: true` by default. Dry-run validates parameters, renders placeholders, computes the **blast radius**, and records a preview without applying actions.
 2. A real run executes steps in order. When a step needs approval, the run status becomes `awaiting_approval`. Prior non-approval steps have already executed (they are low/medium impact).
 3. A different authorised user (capability `approve`, not the requester) approves or rejects. On approval, the pending step executes and later steps continue; a later high-impact step pauses again.
 4. Every run and step outcome is stored and audited (`soar.run`, `soar.approve`, `soar.reject`).
@@ -70,7 +70,7 @@ Warnings are informational; approval still applies. Review them before approving
 
 - `block_indicator` and `isolate_host` are idempotent.
 - No action calls a shell or arbitrary HTTP endpoint.
-- No rate-limit breaker exists in 0.1.0 beyond approval and impact classes; review runs daily.
+- No rate-limit breaker exists in this engine beyond approval and impact classes; review runs daily.
 - A failed step marks the run failed and stops. The error is stored in the step record.
 - If a step's target is an unknown host, the action returns a "not found" result instead of guessing.
 
@@ -78,12 +78,21 @@ Warnings are informational; approval still applies. Review them before approving
 
 | Key | Trigger | Steps | Approval |
 |---|---|---|---|
-| `pb-phishing-triage` | alert | enrich, create case, notify | none |
-| `pb-malware-containment` | alert | lookup asset, isolate host, collect artifact, create case | isolate host |
-| `pb-bruteforce-response` | alert | lookup identity, block source, disable user, notify | disable user |
-| `pb-honeytoken` | alert | lookup host, create case, collect artifact | collect artifact |
-| `pb-ai-policy-violation` | alert | create case, AI report, notify | none |
-| `pb-vuln-prioritization` | schedule | lookup asset, create case, notify | none |
+| `pb-ai-policy-violation` | alert | create_case → generate_report → notify | none |
+| `pb-bruteforce-response` | alert | lookup_identity → block_indicator → disable_user → notify | block_indicator, disable_user |
+| `pb-cloud` | alert | create_case → notify | none |
+| `pb-credential` | alert | create_case → notify | none |
+| `pb-exfiltration` | alert | create_case → notify | none |
+| `pb-honeytoken` | alert | lookup_asset → create_case → collect_artifact | collect_artifact |
+| `pb-malware-containment` | alert | lookup_asset → isolate_host → collect_artifact → create_case | isolate_host |
+| `pb-mcp` | alert | create_case → notify | none |
+| `pb-phishing-triage` | alert | enrich_indicator → create_case → notify | none |
+| `pb-ransomware` | alert | create_case → notify | none |
+| `pb-shadow-ai` | alert | create_case → notify | none |
+| `pb-travel` | alert | create_case → notify | none |
+| `pb-vuln-prioritization` | schedule | lookup_asset → create_case → notify | none |
+
+Trigger labels describe intended use. They do not schedule a run by themselves. On the 1.4.0 tag set `approval: required` explicitly for a standalone review step in a multi-step playbook. The branch enforces the pause automatically.
 
 ## 7. Importing a playbook
 
@@ -97,5 +106,5 @@ API: `POST /api/playbooks` with `{"yaml": "..."}` (admin).
 2. SOAR → `pb-malware-containment` → select the alert → **Dry run**.
 3. Read the `isolate_host` preview: warning that `dc-01` is tagged protected/domain-controller.
 4. Decide. If approved, run with **Execute**. The run stops at `awaiting_approval`.
-5. A responder approves. `dc-01` is tagged isolated and `collect_artifact` is queued. The case is created.
-6. Record the decision in the case timeline; harvest evidence before releasing isolation.
+5. A responder approves. `dc-01` is tagged isolated and the run records a collection request. The case is created.
+6. Record the decision in the case timeline; verify actual endpoint state separately.

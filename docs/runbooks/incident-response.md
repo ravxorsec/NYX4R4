@@ -30,8 +30,8 @@ This runbook uses NYXARA itself for a suspected incident. Adapt names to your or
 1. **SOAR** → choose the playbook (for example `pb-malware-containment`) → select the alert → **Dry run**.
 2. Read every step's blast-radius preview, especially the warnings for protected or domain-controller assets.
 3. Decide. If approved, run with **Execute**. The run pauses at the high-impact step.
-4. A second authorised responder approves or rejects. Isolation tags the asset `isolated`; quarantine requests are queued for the agent policy.
-5. Verify the action in **Assets** and in the run record.
+4. A second authorised responder approves or rejects. Isolation adds a local asset tag. A quarantine step records a request only.
+5. Verify the tag in **Assets**. Check the endpoint independently before reporting containment.
 
 ## 4. Eradicate and recover
 

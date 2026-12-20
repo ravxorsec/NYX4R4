@@ -2,7 +2,7 @@ key: pb-bruteforce-response
 name: Brute-force response
 version: 1
 trigger: alert
-description: Check the identity, block the source when it is external, and notify. Disabling an account needs approval.
+description: Look up the identity, review a local indicator and identity status change, and record a proposed message.
 steps:
   - id: lookup
     action: lookup_identity

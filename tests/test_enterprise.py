@@ -216,3 +216,31 @@ def test_breach_key_stays_on_provider_request(monkeypatch):
 
     monkeypatch.setattr(urllib.request, "urlopen", check)
     assert defense._hibp_lookup("fixture", "lab@example.invalid")["status"] == "ok"
+
+
+def test_explicit_review_and_request_receipts(api):
+    from nyx4r4.soar import run_playbook, _apply_action
+    tenant = api.user["tenant_id"]
+    key = "pb-malware-containment"
+    body = """key: pb-malware-containment
+name: Review first
+trigger: manual
+steps:
+  - id: review
+    action: request_approval
+    params: {reason: review}
+  - id: message
+    action: notify
+    params: {message: review}
+"""
+    get_db().execute("UPDATE playbooks SET yaml=? WHERE tenant_id=? AND playbook_key=?", (body, tenant, key))
+    preview = run_playbook(tenant, key, actor="requester")
+    assert preview["steps"][0]["preview"]["requires_approval"]
+    run = run_playbook(tenant, key, actor="requester", dry_run=False)
+    assert run["status"] == "awaiting_approval"
+    assert len(run["steps"]) == 1
+    for action in ("notify", "quarantine_file", "collect_artifact"):
+        result = _apply_action(tenant, action, {"host": "fixture"}, {})
+        assert result["status"] == "request_only"
+        assert result["notified" if action == "notify" else "queued"] is False
+        assert result.get("chain_of_custody") is None
