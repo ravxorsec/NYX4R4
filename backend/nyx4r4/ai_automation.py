@@ -359,34 +359,36 @@ def _iso_now() -> str:
 def _open_case(tenant_id: str, alert: dict[str, Any], actions: list[dict[str, Any]],
                actor: str) -> dict[str, Any]:
     db = get_db()
-    title = f"AI containment: {_text(alert.get('title'), 170)}"[:200]
-    existing = db.one(
-        "SELECT i.id, i.case_no FROM incidents i JOIN incident_alerts ia ON ia.incident_id=i.id"
-        " WHERE i.tenant_id=? AND ia.alert_id=? AND i.title LIKE 'AI containment:%' LIMIT 1",
-        (tenant_id, alert["id"]))
-    if existing:
-        return {"action": "case_linked", "target": existing["case_no"],
-                "incident_id": existing["id"], "case_no": existing["case_no"]}
-    from .soar import next_case_no
-    inc_id = str(uuid.uuid4())
-    case_no = next_case_no(db, tenant_id)
-    severity = alert.get("severity") if alert.get("severity") in SEVERITIES else "high"
-    if _severity_rank(severity) < _severity_rank("medium"):
-        severity = "medium"
-    action_text = ", ".join(f"{a.get('action')} {a.get('target', '')}".strip() for a in actions)[:500] or "detect"
-    summary = (f"Opened automatically by local AI automation for alert {alert.get('rule_key')} "
-               f"({_text(alert.get('title'), 120)}, risk {alert.get('risk_score')}). Actions: {action_text}.")
-    db.execute(
-        "INSERT INTO incidents (id, tenant_id, case_no, title, severity, status, assignee, summary,"
-        " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-        (inc_id, tenant_id, case_no, title, severity, "open", None, summary[:1000], _iso_now(), _iso_now()))
-    db.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)",
-               (inc_id, alert["id"]))
-    db.execute("INSERT INTO timeline (id, tenant_id, incident_id, kind, message, actor, created_at)"
-               " VALUES (?,?,?,?,?,?,?)",
-               (str(uuid.uuid4()), tenant_id, inc_id, "created",
-                "Case opened by the local AI automation engine", actor, _iso_now()))
-    return {"action": "open_case", "target": case_no, "incident_id": inc_id, "case_no": case_no}
+    with db.tx() as conn:
+        title = f"AI containment: {_text(alert.get('title'), 170)}"[:200]
+        existing = db.one(
+            "SELECT i.id, i.case_no FROM incidents i JOIN incident_alerts ia ON ia.incident_id=i.id"
+            " WHERE i.tenant_id=? AND ia.alert_id=? AND i.title LIKE 'AI containment:%' LIMIT 1",
+            (tenant_id, alert["id"]))
+        if existing:
+            return {"action": "case_linked", "target": existing["case_no"],
+                    "incident_id": existing["id"], "case_no": existing["case_no"]}
+        from .soar import next_case_no
+        inc_id = str(uuid.uuid4())
+        case_no = next_case_no(db, tenant_id)
+        severity = alert.get("severity") if alert.get("severity") in SEVERITIES else "high"
+        if _severity_rank(severity) < _severity_rank("medium"):
+            severity = "medium"
+        action_text = ", ".join(f"{a.get('action')} {a.get('target', '')}".strip() for a in actions)[:500] or "detect"
+        summary = (f"Opened automatically by local AI automation for alert {alert.get('rule_key')} "
+                   f"({_text(alert.get('title'), 120)}, risk {alert.get('risk_score')}). Actions: {action_text}.")
+        conn.execute(
+            "INSERT INTO incidents (id, tenant_id, case_no, title, severity, status, assignee, summary,"
+            " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (inc_id, tenant_id, case_no, title, severity, "open", None, summary[:1000], _iso_now(), _iso_now()))
+        conn.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)",
+                   (inc_id, alert["id"]))
+        conn.execute("INSERT INTO timeline (id, tenant_id, incident_id, kind, message, actor, created_at)"
+                   " VALUES (?,?,?,?,?,?,?)",
+                   (str(uuid.uuid4()), tenant_id, inc_id, "created",
+                    "Case opened by the local AI automation engine", actor, _iso_now()))
+        audit(tenant_id, actor, "incident.create", target=inc_id, detail={"case": case_no, "alert": alert["id"]}, transaction=conn)
+        return {"action": "open_case", "target": case_no, "incident_id": inc_id, "case_no": case_no}
 
 
 def _record_decision(tenant_id: str, alert: dict[str, Any], config: dict[str, Any], decision: str,

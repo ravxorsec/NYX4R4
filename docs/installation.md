@@ -38,7 +38,7 @@ What the installer does and explains before it starts:
 5. Installs the pinned requirements from `requirements.txt` (offline mode installs from `wheels/`). The MCP bridge and the endpoint agent need only the standard library.
 6. Creates `secret.key` (0600) and, unless `--no-tls`, a self-signed certificate for localhost and the detected LAN IP.
 7. Writes `/etc/nyx4r4.env` (0640), initialises the database, and loads 38 rules and 13 playbooks.
-8. Installs and starts the `nyx4r4` service with systemd, OpenRC, runit, or SysV; waits for `/healthz`; and prints the URL and one-time password.
+8. Installs and starts the `nyx4r4` service with systemd, OpenRC, runit, or SysV; waits for `/healthz`; and prints the URL and one-time password file path.
 9. Unless `--no-ai` or `--offline` is set, uses an existing local Ollama service to pull `qwen2.5:3b-instruct` (best effort; a failure does not stop the install). Set `NYX4R4_LLM_MODEL` to change the model.
 10. Schedules a daily backup at 02:30 (systemd timer, or `/etc/cron.d/nyx4r4-backup` when cron exists). Old archives are pruned to `NYX4R4_BACKUP_KEEP` (default 14).
 11. Creates the artifact drop folder `${DATA_DIR}/import`. Any supported export copied there is auto-detected and imported by the scheduler.

@@ -46,7 +46,7 @@ The installer:
 8. Installs and starts the `nyx4r4` service and waits for `/healthz`.
 9. Schedules a daily backup at 02:30 (systemd timer or `/etc/cron.d/nyx4r4-backup`).
 10. Creates the artifact drop folder `/var/lib/nyx4r4/import`.
-11. Prints the console URL and the one-time administrator password.
+11. Prints the console URL and the one-time administrator password file path.
 
 Useful options:
 
@@ -83,7 +83,7 @@ on runit `sv status nyx4r4`.
 ## 3. First login and setup wizard
 
 1. Open `https://localhost:9999` (accept the self-signed certificate for testing).
-2. Sign in as `admin@nyx4r4.local` with the one-time password printed by the installer.
+2. Sign in as `admin@nyx4r4.local` with the one-time password from the initial-admin.txt file identified by the installer.
    It is also in `/var/lib/nyx4r4/initial-admin.txt` (mode 0600).
 3. Set a strong password: at least 12 characters with upper case, lower case, and a digit.
    The one-time password file is deleted after this change.

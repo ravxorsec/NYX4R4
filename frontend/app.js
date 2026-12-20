@@ -889,6 +889,9 @@
       <div class="row">${N.badge(c.severity)}<span class="chip">${esc(c.status)}</span>
         <span class="hint-inline">SLA ${fmtTime(c.sla_due)}</span><span class="chip">${esc(c.assignee || 'unassigned')}</span></div>
       <p class="small muted" style="margin-top:8px">${esc(c.summary || '')}</p>
+      ${c.observations?.length ? `<details><summary>Recent evidence · ${c.observations.length} arrivals</summary>
+      <p class="small muted">Most recent 50 arrivals. Review the linked alerts for source records. An observed network address may belong to a proxy.</p>
+      ${c.observations.map(o=>`<p class="small">#${esc(o.id)} · ${esc(o.ingest_at)} · ${esc(o.source)} · ${esc(o.event_type)}</p>`).join('')}</details>` : ''}
       ${c.alerts.length ? `<h3>Linked alerts</h3>${c.alerts.map((a) => `<div class="small spread"><span class="link" data-a="${esc(a.id)}">${esc(a.title)}</span>${N.badge(a.severity)}</div>`).join('')}` : ''}
       <h3 style="margin-top:14px">Tasks</h3>
       ${c.tasks.map((t) => `<div class="spread small" style="padding:4px 0"><span>${t.status === 'done' ? '✓' : '○'} ${esc(t.title)}</span>

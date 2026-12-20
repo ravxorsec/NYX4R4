@@ -407,7 +407,7 @@ response: Check the parent process, then review what the process did.
             <div id="mcp-token-out" style="margin-top:8px"></div>
             <div id="mcp-calls" style="margin-top:10px"></div></div>
           <div class="card"><h3>Ask NYXARA</h3>
-            <p class="small muted">Ask about the current posture or a specific alert. The answer uses only stored facts and is audit-logged.</p>
+            <p class="small muted">Ask about the current posture or a specific alert. Check each claim against the linked evidence. Requests are audited.</p>
             <textarea id="ask-q" placeholder="Which hosts have the highest risk right now?"></textarea>
             <button class="btn primary" id="ask-go" style="margin-top:8px">Ask</button>
             <div id="ask-out" style="margin-top:10px"></div></div>
@@ -429,11 +429,15 @@ response: Check the parent process, then review what the process did.
       const chip = document.getElementById('ai-rt-chip'); const body = document.getElementById('ai-rt-body');
       try {
         const rt = await api('/ai/runtime');
-        chip.textContent = rt.reachable ? 'reachable' : 'offline';
+        chip.textContent = rt.disabled ? 'disabled' : rt.reachable ? 'reachable' : 'offline';
         chip.className = 'chip ' + (rt.reachable ? 'cyan' : '');
         document.getElementById('ai-model').value = rt.configured_model || '';
         body.innerHTML = `<div class="spread small"><span class="muted">Endpoint</span><span class="mono">${esc(rt.endpoint)}</span></div>
           <div class="spread small"><span class="muted">Configured model</span><span class="mono">${esc(rt.configured_model || 'none')}</span></div>
+          <p class="small">Last assistant request · ${esc(rt.assistant.last_call || 'None recorded')} · ${esc(rt.assistant.withheld)} withheld by policy or guardrail</p>
+          <details><summary>AI Threat Intelligence · synthetic evaluation</summary><p>Review decisions on inert sensor summaries. No AI authorship inference or live malware testing.</p>
+          <p>Precision ${(100*rt.synthetic.precision).toFixed(1)}% · Recall ${(100*rt.synthetic.recall).toFixed(1)}%</p>
+          <p>${rt.synthetic.tp} TP · ${rt.synthetic.tn} TN · ${rt.synthetic.fp} FP · ${rt.synthetic.fn} FN</p></details>
           <div class="spread small"><span class="muted">Installed models</span><span class="small">${rt.models.length ? rt.models.map((m) => esc(m.name)).join(', ') : 'none detected'}</span></div>
           ${rt.error ? `<div class="callout warn" style="margin-top:8px">${esc(rt.error)}</div>` : ''}
           ${rt.warning ? `<div class="callout warn" style="margin-top:8px">${esc(rt.warning)}</div>` : ''}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- Add behavior signals and a synthetic evaluation in AI and MCP. Review tenant event references from case details. Preserve peak risk reasoning during grouping.
+- Require explicit online exposure scope and authorization. Fix console exposure routes and make automatic case creation atomic.
+- Show the first-login file location in the installer. Verify agent download digests.
+
 ## 1.2.0
 
 - Create the dedicated BusyBox service group on Alpine and install util-linux on minimal Fedora. Use an existing local Ollama service and avoid executing a downloaded installer as root. For a new AI deployment, install the runtime separately from a trusted package source.

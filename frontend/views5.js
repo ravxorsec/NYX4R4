@@ -210,9 +210,9 @@
       'Social account visibility, employee exposure checks, dark web and breach matches, and integration API keys.') +
       '<div class="card"><span class="muted">Loading…</span></div>';
     let social, integ, reports;
-    try { social = await api('/osint/social'); } catch (e) { social = { accounts: [], stats: {}, platforms: {} }; }
+    try { social = await api('/defense/osint/social'); } catch (e) { social = { accounts: [], stats: {}, platforms: {} }; }
     try { integ = await api('/defense/integrations'); } catch (e) { integ = { integrations: [] }; }
-    try { reports = await api('/osint/reports'); } catch (e) { reports = { reports: [] }; }
+    try { reports = await api('/defense/osint/reports'); } catch (e) { reports = { reports: [] }; }
     const platformOptions = Object.entries(social.platforms || {}).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
     const accountRows = (social.accounts || []).map((a) =>
       `<tr><td class="small">${esc(a.employee)}</td><td class="small">${esc(a.platform_label || a.platform)}</td>
@@ -251,7 +251,9 @@
           <pre id="os-out" class="pre small" style="margin-top:8px;display:none;max-height:260px;overflow:auto"></pre>
         </div>
         <div class="card"><h3>Dark web / breach check</h3>
-          <p class="small muted">Enter identifiers separated by commas. Local breach imports and enabled dark web API providers are checked.</p>
+          <p class="small muted">Enter identifiers separated by commas. Local records only by default. External checks require operator-approved domains and a written authorization reference.</p>
+          <label>Authorization reference for online checks<input id="os-ref" maxlength="80" placeholder="Approval ticket ID"></label>
+          <label><input type="checkbox" id="dw-online"> Send authorized email addresses to configured HIBP</label>
           <input id="dw-ids" class="input" placeholder="email, phone, username" style="margin-top:8px">
           <div class="row" style="margin-top:8px;gap:8px"><button class="btn primary" id="dw-run">Check identifiers</button></div>
           <pre id="dw-out" class="pre small" style="margin-top:8px;display:none;max-height:220px;overflow:auto"></pre>
@@ -287,7 +289,7 @@
     $('#os-run').addEventListener('click', async () => {
       const out = $('#os-out'); out.style.display = '';
       try {
-        const r = await api('/osint/employee-check', { method: 'POST', body: {
+        const r = await api('/defense/osint/employee-check', { method: 'POST', body: {
           name: $('#os-name').value.trim(), email: $('#os-email').value.trim(), phone: $('#os-phone').value.trim(),
           username: $('#os-user').value.trim(), department: $('#os-dept').value.trim(),
         } });
@@ -299,7 +301,8 @@
     $('#dw-run').addEventListener('click', async () => {
       const out = $('#dw-out'); out.style.display = '';
       try {
-        const r = await api('/osint/darkweb/check', { method: 'POST', body: {
+        const r = await api('/defense/osint/darkweb/check', { method: 'POST', body: {
+          authorization: $('#os-ref').value.trim(), online: $('#dw-online').checked,
           identifiers: $('#dw-ids').value.split(',').map((s) => s.trim()).filter(Boolean),
         } });
         out.textContent = JSON.stringify(r, null, 2);
@@ -309,13 +312,13 @@
     $('#br-import').addEventListener('click', async () => {
       try {
         let records; try { records = JSON.parse($('#br-body').value || '[]'); } catch (e) { throw new Error('Breach list is not valid JSON'); }
-        const r = await api('/osint/breach/import', { method: 'POST', body: { records } });
+        const r = await api('/defense/osint/breach/import', { method: 'POST', body: { records } });
         N.toast('Imported ' + r.imported + ' record(s), skipped ' + r.skipped, 'ok');
       } catch (e) { N.toast(e.message, 'bad'); }
     });
     $('#sc-add').addEventListener('click', async () => {
       try {
-        await api('/osint/social', { method: 'POST', body: {
+        await api('/defense/osint/social', { method: 'POST', body: {
           employee: $('#sc-emp').value.trim(), platform: $('#sc-platform').value, handle: $('#sc-handle').value.trim(),
           email: $('#sc-email').value.trim(), profile_url: $('#sc-url').value.trim(), visibility: $('#sc-vis').value,
         } });
@@ -324,7 +327,7 @@
     });
     $('#sc-check').addEventListener('click', async () => {
       try {
-        const r = await api('/osint/social/check', { method: 'POST', body: { online: $('#sc-online').checked } });
+        const r = await api('/defense/osint/social/check', { method: 'POST', body: { online: $('#sc-online').checked, authorization: $('#os-ref').value.trim() } });
         N.toast('Checked ' + r.checked.length + ' account(s)', 'ok'); N.reload();
       } catch (e) { N.toast(e.message, 'bad'); }
     });

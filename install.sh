@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# RAVXOR NYXARA installer v1.2.0 (single node, Linux).
+# RAVXOR NYXARA installer v1.3.0 (single node, Linux).
 # Supports: Debian/Ubuntu (apt), Fedora/RHEL/Rocky/Alma (dnf/yum), Arch (pacman),
 # openSUSE/SLES (zypper), Alpine (apk). Init: systemd, OpenRC, runit, SysV.
 # Usage: sudo ./install.sh [--port 9999] [--profile minimal|standard|performance]
 #        [--offline <bundle-dir>] [--no-tls] [--skip-deps] [--mcp] [--check]
-#        [--no-ai] [--loopback|--lan] [--update]
+#        [--quiet|--verbose] [--no-ai] [--loopback|--lan] [--update]
 # Default: listens on 127.0.0.1 and uses an existing local Ollama service if available.
 # Use --lan for remote agents over TLS and --no-ai to skip the local AI runtime.
 set -euo pipefail
@@ -27,12 +27,42 @@ APP_DIR="/opt/nyx4r4/app"
 VENV_DIR="/opt/nyx4r4/venv"
 ENV_FILE="/etc/nyx4r4.env"
 
-say()  { printf '\033[1;36m[nyx4r4]\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m[nyx4r4]\033[0m %s\n' "$*" >&2; }
-fail() { printf '\033[1;31m[nyx4r4]\033[0m %s\n' "$*" >&2; exit 1; }
+QUIET=0
+VERBOSE=0
+STEP=0
+LOG=""
+COLOR=""
+RESET=""
+if [ -t 1 ] && [ -z "${NO_COLOR+x}" ] && [ "${TERM:-dumb}" != dumb ]; then
+  COLOR=$'\033[1;36m'
+  RESET=$'\033[0m'
+fi
+record() {
+  if [ -n "$LOG" ]; then printf '%ss %s\n' "$SECONDS" "$*" >> "$LOG"; fi
+}
+say() {
+  record "$*"
+  if [ "$QUIET" = 0 ]; then printf '%s[NYXARA]%s %s\n' "$COLOR" "$RESET" "$*"; fi
+}
+warn() { record "WARN $*"; printf 'WARN  %s\n' "$*" >&2; }
+fail() {
+  record "FAIL $*"
+  printf 'FAIL  %s\nNext check: bash install.sh --check --verbose\n' "$*" >&2
+  if [ -n "$LOG" ]; then printf 'Progress log: %s\n' "$LOG" >&2; fi
+  exit 1
+}
+stage() {
+  local n="$1" label="$2" bars
+  if [ "$STEP" -gt 0 ]; then say "OK  [$STEP/9]  ${SECONDS}s elapsed"; fi
+  STEP="$n"
+  printf -v bars '%*s' "$((n-1))" ''
+  say "[$n/9] [${bars// /#}$(printf '%*s' "$((10-n))" '')] $(((n-1)*100/9))%  $label"
+}
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --quiet) QUIET=1; VERBOSE=0; shift ;;
+    --verbose) VERBOSE=1; QUIET=0; shift ;;
     --port) [ "$#" -ge 2 ] || fail "--port needs a value"; PORT="$2"; shift 2 ;;
     --profile) [ "$#" -ge 2 ] || fail "--profile needs a value"; PROFILE="$2"; shift 2 ;;
     --offline) OFFLINE_DIR="${2:-}"; [ -n "$OFFLINE_DIR" ] || fail "--offline needs a bundle directory"; shift 2 ;;
@@ -69,7 +99,25 @@ esac
 if [ "$LOOPBACK" = 0 ] && [ "$NO_TLS" = 1 ]; then fail "--lan requires TLS"; fi
 
 # ---------------------------------------------------------------- detect system
-say "Inspecting system…"
+if [ "$QUIET" = 0 ]; then
+  printf '%s' "$COLOR"
+  cat <<'LOGO'
+ N   N  Y   Y  X   X    A    RRRR     A
+ NN  N   Y Y    X X    A A   R   R   A A
+ N N N    Y      X    AAAAA  RRRR   AAAAA
+ N  NN    Y     X X   A   A  R  R   A   A
+ N   N    Y    X   X  A   A  R   R  A   A
+NYXARA by Eftekhar Alam Pranto
+v1.3.0
+LOGO
+  printf '%s' "$RESET"
+fi
+if [ "$CHECK_ONLY" = 0 ] && [ "$(id -u)" = 0 ]; then
+  LOG="$(mktemp /var/log/nyx4r4-install.XXXXXX)"
+  chmod 0600 "$LOG"
+  say "Progress log: $LOG"
+fi
+stage 1 "Checking system"
 OS_NAME="Linux"
 if [ -r /etc/os-release ]; then
   # shellcheck disable=SC1091
@@ -107,6 +155,7 @@ if [ -z "$LAN_IP" ]; then LAN_IP="$(hostname -I 2>/dev/null | awk '{print $1}' |
 if [ -z "$LAN_IP" ]; then LAN_IP="127.0.0.1"; fi
 if [ "$LOOPBACK" = 1 ]; then BIND_HOST="127.0.0.1"; else BIND_HOST="0.0.0.0"; fi
 
+if [ "$QUIET" = 0 ]; then
 cat <<EOF
   OS:        ${OS_NAME} (${ARCH})
   Package:   ${PKG}        Init: ${INIT}
@@ -118,6 +167,8 @@ cat <<EOF
   Bind:      ${BIND_HOST}:${PORT} (LAN IP: ${LAN_IP})
   Local AI:  $([ "$NO_AI" = 1 ] || [ -n "$OFFLINE_DIR" ] && echo "skipped (--no-ai or offline)" || echo "existing Ollama service + ${AI_MODEL}")
 EOF
+fi
+if [ "$VERBOSE" = 1 ]; then say "Source $SRC_DIR | data $DATA_DIR | service $INIT"; fi
 
 if [ "$PROFILE" = "" ]; then
   if   [ "$CPU" -ge 16 ] && [ "$MEM_MB" -ge 30000 ]; then PROFILE="performance"
@@ -137,7 +188,7 @@ if [ -n "$OFFLINE_DIR" ]; then
 fi
 
 if [ "$CHECK_ONLY" = 1 ]; then
-  say "Check complete. No changes were made."
+  say "OK  Check complete. No changes were made."
   if ! command -v runuser >/dev/null 2>&1 && ! command -v su >/dev/null 2>&1; then
     warn "Missing runuser or su. On minimal Fedora, install util-linux."
   fi
@@ -146,30 +197,13 @@ if [ "$CHECK_ONLY" = 1 ]; then
 fi
 
 # ---------------------------------------------------------------- plan
-cat <<EOF
-
-The installer will now:
-  1. Install missing OS packages${PKG:+ with ${PKG}} (python3, venv/pip, openssl, curl, CA certificates).
-  2. Create the system user '${SERVICE_USER}' and directories under ${DATA_DIR} (mode 0750).
-  3. Copy the application to ${APP_DIR} and build a Python venv in ${VENV_DIR}.
-  4. Install pinned requirements from requirements.txt (or wheels/ with --offline).
-  5. Create a local application secret and, unless --no-tls, a self-signed TLS certificate.
-  6. Write ${ENV_FILE} and initialise the database, rules, and playbooks.
-  7. Install a '${INIT}' service named 'nyx4r4' listening on ${BIND_HOST}:${PORT}.
-  8. Use an existing local Ollama service to pull ${AI_MODEL} unless --no-ai or --offline is given.
-  9. Schedule a daily backup (02:30) with retention (NYX4R4_BACKUP_KEEP, default 14).
- 10. Wait for /healthz, then print the console URL and the one-time administrator password.
-The running service makes no outbound call for core functions. Local AI uses only 127.0.0.1.
-For remote agents use --lan with TLS and configure an IP allowlist in Settings → Network.
-Use --lan for remote agents over TLS, --offline <dir> for no-network installs, --skip-deps to skip
-package installs, --no-ai to skip Ollama, --mcp to create a read+write MCP token for AI agents.
-Existing data in ${DATA_DIR} is kept.
-EOF
-
+say "Plan: provision a dedicated service user, local database, console and backup configuration."
+say "Existing data in $DATA_DIR is retained. Back up before upgrading."
 [ "$(id -u)" = 0 ] || fail "Run as root (sudo ./install.sh), or use the manual venv flow in README.md."
 [ "$PORT_FREE" = 1 ] || fail "Port ${PORT} is in use. Choose another with --port."
 
 # ---------------------------------------------------------------- OS dependencies
+stage 2 "Installing OS prerequisites"
 install_deps() {
   case "$PKG" in
     apt)
@@ -238,6 +272,7 @@ PY
 [ "$PYVER" = "3.14" ] && warn "Python 3.14 is newer than the tested baseline (3.11–3.13); validate your workload before deployment."
 
 # ---------------------------------------------------------------- user and directories
+stage 3 "Preparing service account"
 if ! id "$SERVICE_USER" >/dev/null 2>&1; then
   if command -v useradd >/dev/null 2>&1; then
     useradd --system --home-dir "$DATA_DIR" --shell /usr/sbin/nologin "$SERVICE_USER" 2>/dev/null || \
@@ -273,6 +308,7 @@ case "$INIT" in
 esac
 
 # ---------------------------------------------------------------- code and venv
+stage 4 "Installing application and verified Python packages"
 say "Installing application files to ${APP_DIR}…"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"
@@ -292,12 +328,12 @@ if [ -n "$OFFLINE_DIR" ]; then
     --find-links "$OFFLINE_DIR/wheels" -r "$APP_DIR/requirements.txt" || fail "Offline requirements install failed."
 else
   say "Installing Python requirements (requirements.txt)…"
-  "$VENV_DIR/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade pip 2>/dev/null || true
   "$VENV_DIR/bin/python" -m pip install --quiet --disable-pip-version-check -r "$APP_DIR/requirements.txt" \
     || fail "Requirements install failed. Check network access, or use --offline <bundle-dir>."
 fi
 
 # ---------------------------------------------------------------- secrets and certificate
+stage 5 "Preparing keys and TLS"
 if [ ! -f "$DATA_DIR/secret.key" ]; then
   python3 -c 'import secrets;print(secrets.token_urlsafe(48))' > "$DATA_DIR/secret.key"
   chmod 0600 "$DATA_DIR/secret.key"
@@ -338,6 +374,7 @@ if [ "$NO_TLS" = 1 ]; then
 fi
 
 # ---------------------------------------------------------------- environment file
+stage 6 "Writing service configuration"
 {
   echo "NYX4R4_DATA=${DATA_DIR}"
   echo "NYX4R4_HOST=${BIND_HOST}"
@@ -374,6 +411,7 @@ run_as_service() {
 }
 
 # ---------------------------------------------------------------- database init
+stage 7 "Initializing database and rules"
 # The init output contains the one-time admin password. Keep it in a private temp file and remove it.
 INIT_LOG="$(mktemp)"
 chmod 0600 "$INIT_LOG"
@@ -384,6 +422,7 @@ run_as_service "${VENV_DIR}/bin/python -m nyx4r4 init" > "$INIT_LOG" 2>&1 \
 rm -f "$INIT_LOG"
 
 # ---------------------------------------------------------------- local AI runtime (default)
+stage 8 "Checking optional local AI"
 if [ "$NO_AI" = 1 ]; then
   warn "Local AI skipped (--no-ai or offline). Core detection, SOAR, and audit do not need a model."
 elif [ -n "$OFFLINE_DIR" ]; then
@@ -409,6 +448,7 @@ else
 fi
 
 # ---------------------------------------------------------------- service manager
+stage 9 "Starting service"
 SCHEME=$([ "$NO_TLS" = 0 ] && echo https || echo http)
 export SCHEME
 
@@ -512,32 +552,24 @@ fi
 MCP_OUTPUT=""
 if [ "$WITH_MCP" = 1 ]; then
   say "Creating a read-only MCP agent token…"
-  MCP_OUTPUT="$(run_as_service "${VENV_DIR}/bin/python -m nyx4r4 mcp-token --name installer-agent" 2>&1 || true)"
+  MCP_OUTPUT="$(mktemp /root/nyx4r4-mcp.XXXXXX)"
+  chmod 0600 "$MCP_OUTPUT"
+  run_as_service "${VENV_DIR}/bin/python -m nyx4r4 mcp-token --name installer-agent" > "$MCP_OUTPUT" || fail "Could not create MCP credentials."
 fi
 
-# ---------------------------------------------------------------- finish
-echo
-say "RAVXOR NYXARA 1.2.0 is installed and running."
-echo "  Console:  ${SCHEME}://localhost:${PORT}"
-echo "  Admin:    admin@nyx4r4.local"
-if [ -f "$DATA_DIR/initial-admin.txt" ]; then
-  echo "  One-time password:"
-  grep '^Password:' "$DATA_DIR/initial-admin.txt" | sed 's/^/    /' || true
-  echo "  (also in ${DATA_DIR}/initial-admin.txt, mode 0600; deleted after the first password change)"
-fi
-if [ -n "$MCP_OUTPUT" ]; then
-  echo
-  echo "  MCP agent access (keep this token secret):"
-  echo "$MCP_OUTPUT" | grep -E 'Token|Scopes|NYX4R4_API_KEY|Tenant' | sed 's/^/    /' || true
-fi
-echo
-echo "  Next: open the console, sign in, set your own password, enrol MFA, run the onboarding wizard."
-if [ "$LOOPBACK" = 1 ]; then
-  echo "  Console listens on 127.0.0.1 only (--loopback). Use a TLS reverse proxy for remote access."
+say "OK  [9/9] [#########] 100%  ${SECONDS}s elapsed"
+if [ "$INIT" = none ]; then
+  warn "No service manager detected. Start manually and verify /readyz."
 else
-  echo "  Console listens on ${BIND_HOST}:${PORT}. Open https://${LAN_IP}:${PORT}."
-  echo "  Add an IP allowlist in Settings → Network if the LAN is not fully trusted. Agent installers are on the sign-in screen."
+  say "Service health check passed"
 fi
-echo "  Local AI: ${NYX4R4_OLLAMA_URL:-http://127.0.0.1:11434} (${AI_MODEL}) — configure in AI & MCP if offline."
-echo "  AI agents: MCP endpoint POST /mcp; desktop bridge ${APP_DIR}/agent/nyx4r4_mcp_stdio.py. See docs/mcp.md."
-echo "  Backups: daily, in ${DATA_DIR}/backups. Logs: journalctl -u nyx4r4 -f (systemd). Docs: ${APP_DIR}/README.md"
+echo "=== NYXARA 1.3.0 | installation summary ==="
+echo "Console: $SCHEME://localhost:$PORT   Bind: $BIND_HOST"
+if [ "$NO_TLS" = 0 ]; then openssl x509 -in "$TLS_CERT" -noout -sha256 -fingerprint; fi
+if [ -f "$DATA_DIR/initial-admin.txt" ]; then
+  echo "First login: admin@nyx4r4.local | password file: $DATA_DIR/initial-admin.txt"
+fi
+if [ -n "$MCP_OUTPUT" ]; then echo "Private MCP credentials: $MCP_OUTPUT"; fi
+echo "Verify the certificate, reset your password and enroll MFA."
+echo "Backups: $DATA_DIR/backups | Verify scheduling and test restore."
+echo "Next: open the setup guide and connect a test source."
