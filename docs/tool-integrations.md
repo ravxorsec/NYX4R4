@@ -273,7 +273,7 @@ Default detection is covered by tests for every supported tool format
 - Limits: no MISP API sync, no PUSH, no sightings, no edit. Feed expiry is not
   imported; set `expires_at` yourself when needed.
 
-### Offensive and lab tools
+### Captured lab artifacts
 
 **Metasploit** (`msf_log`)
 - Capture: console or log text from an **authorised** test: sessions,

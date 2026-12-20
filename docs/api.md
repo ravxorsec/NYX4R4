@@ -112,6 +112,7 @@ Hunt syntax: `field=value`, `field:value`, `field~substring`, `severity>=5`, `-f
 | Method | Path | Capability |
 |---|---|---|
 | GET `/reports` · GET `/reports/{id}` | read |
+| GET `/reports/{id}/download` | read · attachment, private no-store, SHA-256 in `X-Content-SHA256`. A successful request records `report.download`. Missing or linked files return 404. The digest describes the served bytes and is not a signature. |
 | POST `/reports` | investigate | `{kind, format}`; kinds: posture, incident, coverage (legacy report identifier, select in console), ai_security, compliance, audit; formats: markdown, html, json, csv |
 | GET `/compliance` | read |
 | GET/POST `/users` · PATCH `/users/{id}` · POST `/users/{id}/reset` | admin (create needs `manage_users`) |
@@ -131,7 +132,7 @@ API key scopes: `ingest` (default) allows `/api/ingest`, `X-API-Key` artifact im
 `/api/ai/calls`. Keys created with only `mcp:read` or `mcp:write` are refused with 403 on
 those routes and work only on `/mcp`. An empty scope list is treated as a legacy ingest key.
 
-## Operations endpoints (v0.2.0 and 1.0.0)
+## Operations endpoints
 
 ### Live stream
 
@@ -269,7 +270,7 @@ Use the current authenticated session with read access. PUT also requires the se
 
 ### SOAR result compatibility
 
-On main, `notify`, `collect_artifact` and `quarantine_file` return `status=request_only`. A completed step means the run recorded the request. The `notified` or `queued` field is false. Collection returns null for `chain_of_custody`. The 1.4.0 archive predates this correction. Verify external actions independently on every version.
+In the 1.5 series, `notify`, `collect_artifact` and `quarantine_file` return `status=request_only`. A completed step means the run recorded the request. The `notified` or `queued` field is false. Collection returns null for `chain_of_custody`. The 1.4.0 archive predates this correction. Verify external actions independently on every version.
 
 ## Host monitoring and investigation filters
 

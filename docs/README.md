@@ -2,6 +2,17 @@
 
 [Requirements](MASTER_CHECKLIST.md) · [Current verification](FINAL_VERIFICATION_REPORT.md) · [Security review history](SECURITY_REVIEW.md)
 
+## Guide directory
+
+| Task | References |
+|---|---|
+| Start and administer | [Installation](installation.md) · [Advanced setup](SETUP-GUIDE.md) · [Manual](user-manual.md) · [Administration](administration.md) · [Browser trust](ca-install.md) |
+| Connect sources | [API](api.md) · [Syslog](syslog.md) · [Artifact formats](tool-integrations.md) · [Defense and integrations](defense.md) |
+| Investigate | [Detection guide](detection-guide.md) · [Fusion Center](fusion.md) · [Playbooks](soar-guide.md) · [Deception](deception.md) · [Exposure checks](osint.md) |
+| Govern AI | [AI security](ai-security.md) · [Automation](ai-automation.md) · [MCP](mcp.md) |
+| Operate safely | [Hardening](runbooks/hardening.md) · [Backups](runbooks/backup-restore.md) · [Updates](runbooks/upgrade.md) · [Troubleshooting](troubleshooting.md) |
+| Evaluate scope | [Architecture](architecture.md) · [Verification](VERIFICATION.md) · [Comparison](competitive-analysis.md) · [Exercise safety](detection-validation.md) · [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md) |
+
 ## Start here
 
 1. Choose [Linux, Docker or offline setup](installation.md). Use Training for built-in simulations. Deployment rejects the seed and simulated hit routes. An authenticated log sender can still supply inaccurate data.
@@ -20,10 +31,19 @@
 
 ## Create a handover
 
-In Reports, generate **SOC shift handover**. The arrivals table counts the last 24 hours by ingestion time, so an old imported record can appear today. Check clock differences before treating a gap as an outage. Other totals use retained data. Confirm pending approvals with the reviewer. Investigate framework gaps with the evidence owner.
+In Reports, generate **SOC shift handover**. Select Download to save the full file. Open the original from History when reviewing an earlier shift. The arrivals table counts the last 24 hours by ingestion time, so an old imported record can appear today. Check clock differences before treating a gap as an outage. Other totals use retained data. Confirm pending approvals with the reviewer. Investigate framework gaps with the evidence owner.
 
 In Hunt, use `severity<=3` for lower numeric severities, `severity=7` for exactly seven, and `asset.id=<id>` to pivot across a host's events. Existing equality queries that relied on the old minimum behavior should use `>=`. Named values map to 0, 1, 4, 7 and 9 from informational to critical.
 
 ## Maintain the service
 
 Use the [setup reference](SETUP-GUIDE.md) for proxy and maintenance commands, the [manual](user-manual.md) for backup and recovery and the [verification register](CLAIM_VERIFICATION.md) before relying on an integration.
+
+## Verification history
+
+Use [the cleanup report](FINAL_CLEANUP_REPORT.md) for the current patch. Compare [the 1.5.1 measurements](FINAL_VERIFICATION_REPORT.md) with [the requirements register](MASTER_CHECKLIST.md). Earlier reviews describe the build at the time of testing.
+
+- [1.5.0 enrollment and monitoring](FINAL_RECHECK_REPORT.md)
+- [1.4.0 verification](RAVXOR_NYXARA_FINAL_PASS_REPORT.md), [presentation](PRESENTATION_UPDATE_NOTES.md) and [follow-up](FINAL_AUDIT_NOTES.md)
+- [1.3 feature checks](FEATURE_VERIFICATION.md), [security review](SECURITY_REVIEW.md) and [repository access](RAVXOR_NYXARA_RECHECK_REPORT.md)
+- [Claim evidence](CLAIM_VERIFICATION.md), [file inventory](FILE_AUDIT.md), [architecture decisions](adr/) and [third-party notices](third-party.md)

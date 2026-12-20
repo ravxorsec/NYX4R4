@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] Tests added or updated for behaviour changes (`pytest tests -q` passes)
+- [ ] Tests added or updated for behavior changes (`pytest tests -q` passes)
 - [ ] Documentation updated if a rule format, playbook step, API route, or default changed
 - [ ] No secrets, personal data, or local paths committed
 - [ ] No new dependency without a note below
@@ -14,4 +14,6 @@
 
 <!-- What could go wrong? What did you test? If none, say none. -->
 
-## Notes for reviewers
+## Verification evidence
+
+List the commands you ran, the results and any platforms you could not check.

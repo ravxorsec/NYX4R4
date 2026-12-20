@@ -155,7 +155,7 @@ Top bar: mode switch, global search (press `/`), user, sign out.
 **Purpose:** Send syslog, firewall, proxy, or DNS metadata.
 **Audience:** Administrators.
 
-For the current branch, configure the optional [UDP and TCP syslog listener](syslog.md) on a trusted network. For v1.0.0 or authenticated forwarding, use a forwarder that posts JSON to `/api/ingest` with an API key. Field aliases: `src_ip`, `dst_ip`, `dns`, `action`, `hostname`, `username`, `process`, `path`, `event_type`. Example body: `{"source":"fw","events":[{"event_type":"network_connection","data":{"src_ip":"10.0.0.5","dst_ip":"203.0.113.9","dst_port":443}}]}`.
+Configure the optional [UDP and TCP syslog listener](syslog.md) on a trusted network. For authenticated forwarding, use a forwarder that posts JSON to `/api/ingest` with an API key. Field aliases: `src_ip`, `dst_ip`, `dns`, `action`, `hostname`, `username`, `process`, `path`, `event_type`. Example body: `{"source":"fw","events":[{"event_type":"network_connection","data":{"src_ip":"10.0.0.5","dst_ip":"203.0.113.9","dst_port":443}}]}`.
 **Expected result:** Events appear under category network with normalised fields.
 **Common mistakes:** Sending an array without the `events` wrapper; using a revoked key.
 **Safety:** Do not send full packet payloads; keep to metadata.
@@ -330,7 +330,7 @@ Detection engineers can [validate locally](detection-validation.md). Compare an 
 
 **Purpose:** Produce defensible reports for stakeholders.
 **Audience:** Analysts, managers, auditors.
-**Reports** → choose report (posture, incident, detection coverage, AI security, compliance, audit trail), format (Markdown, HTML, JSON, CSV) → **Generate**. Open a past report from History.
+**Reports** → choose report (posture, incident, detection coverage, AI security, compliance, audit trail), format (Markdown, HTML, JSON, CSV) → **Generate**. Choose Download for the complete file. The preview shows at most 16,000 characters. History lets you reopen or download a saved snapshot. If the file is unavailable, check retention and restore the original from backup. Regenerating queries current data.
 **Expected result:** A report file in `data/reports/` and a view in the console. Empty sections say so.
 **Common mistakes:** Expecting PDF; print HTML to PDF from the browser instead.
 **Safety:** Reports contain tenant data; handle as confidential.

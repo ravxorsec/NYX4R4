@@ -5,9 +5,9 @@
 | Version | Status |
 |---|---|
 | 1.5.x | Report against the latest patch when possible. |
-| Internal builds before 1.0.0 | Not supported. They were never public releases. |
+| Internal builds before 1.0.0 | Not supported. Reproduce issues on a maintained build when safe. |
 
-Maintainer: **Eftekhar Alam Pranto** ([@ravxorsec](https://github.com/ravxorsec)).
+NYXARA by Eftekhar Alam Pranto · [@ravxorsec](https://github.com/ravxorsec) and [@Pranto-Sec](https://github.com/Pranto-Sec) maintain the project. [Repository access](docs/adr/0007-maintainers.md) is separate from review responsibility.
 
 ## Report a vulnerability
 
@@ -28,7 +28,7 @@ Out of scope: findings from testing systems you do not own or lack written permi
 - High-impact actions require approval by a different authorised user. The requester cannot self-approve.
 - The platform makes no outbound network call by default.
 - No secrets in logs, error messages, or frontend bundles.
-- Every release lists test results, known limitations, and checksums (see release gate in `docs/administration.md`).
+- Compare the release checksums with the downloaded artifacts. Verify the attestation on the checksum index before installing.
 
 ## Hardening checklist for operators
 
@@ -37,7 +37,7 @@ Out of scope: findings from testing systems you do not own or lack written permi
 3. Change the one-time administrator password and enrol MFA at first login.
 4. Create least-privilege users; do not share accounts; keep one break-glass super admin.
 5. Enable the audit chain verification in your monitoring (`GET /api/audit/verify`).
-6. Back up `data/nyx4r4.db`, `data/secret.key`, and `data/evidence/` to encrypted storage.
+6. Follow the [backup runbook](docs/runbooks/backup-restore.md). Protect the database, secret, evidence and reports in encrypted storage.
 7. Rotate ingestion API keys; revoke tokens for retired agents.
 8. Review the threat model (`docs/threat-model.md`) against your environment.
 9. Restrict inbound access before choosing Deployment.

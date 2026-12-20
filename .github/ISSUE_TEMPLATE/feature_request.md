@@ -10,4 +10,4 @@ labels: enhancement
 **Proposal**: the smallest change that solves it.
 **Alternatives considered**:
 **Safety impact**: does it add an offensive action, a data flow, or a privilege change?
-**Would you contribute it?** yes / no / need guidance
+**Acceptance check** — Describe a synthetic example and the result you expect.
