@@ -19,7 +19,7 @@ Use before exposing the platform to any production network.
 - [ ] `NYX4R4_HOST=127.0.0.1` with a TLS proxy (or TLS certificates set directly).
 - [ ] `NYX4R4_ALLOW_PUBLIC_BIND` unset.
 - [ ] `NYX4R4_DEMO_MODE` unset in production.
-- [ ] Verify Red mode remains unavailable.
+- [ ] Check inbound firewall policy before enabling LAN access.
 
 ## Accounts and keys
 
@@ -45,5 +45,5 @@ Use before exposing the platform to any production network.
 - [ ] Suppressions have a reason and an expiry.
 - [ ] Playbooks tested in dry run; high-impact steps reviewed.
 - [ ] Backup restore drill completed within the last quarter (recorded).
-- [ ] Red/purple tests have written authorisation and a case.
+- [ ] Scope local validation and retain test results.
 - [ ] Incident response runbook and contact list available offline.

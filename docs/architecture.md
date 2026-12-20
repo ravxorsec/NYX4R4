@@ -18,7 +18,7 @@ NYXARA is an API-first, event-driven, modular monolith: one FastAPI process with
 | Pipeline | `nyx4r4/pipeline.py` | Ingest → normalise → enrich → detect → fuse; hunting; metrics; backpressure |
 | SOAR | `nyx4r4/soar.py` | Playbook parser, typed action catalog, blast radius, runs, approvals |
 | Guardrail | `nyx4r4/guardrail.py` | Injection and secret patterns, redaction, data classification, MCP policy |
-| Purple | `nyx4r4/purple.py` | Technique catalog, coverage, emulation planning |
+| Detection validation | Coverage API | Technique catalog, mapping and planning |
 | Compliance | `nyx4r4/compliance.py` | Framework-to-evidence mapping with live status |
 | Reports | `nyx4r4/reports.py` | Report builder, Markdown/HTML/JSON/CSV writers |
 | Seed | `nyx4r4/seed.py` | Bootstrap admin, content import, labelled demo data |

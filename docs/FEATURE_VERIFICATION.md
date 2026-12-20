@@ -30,8 +30,7 @@ Scope is a single-node evaluation. The console smoke check opened 29 views. The 
 | Backup | Works | test_features.py · creation, download and permissions |
 | DLP | Partially works | test_platform.py · synthetic scope, coverage unmeasured |
 | Threat intelligence | Works | test_features.py · JSON and CSV indicator import |
-| Purple | Partially works | local simulations only, see VERIFICATION.md |
-| Red execution | Not built | test_features.py · authorization revocation, no offensive runtime |
+| Detection validation | Local mapping and planning | test_deployment.py and replay tests |
 | Deception | Works | test_enterprise.py · local canary path |
 | RBAC | Works | test_nyxara.py · role restrictions |
 | Audit | Works | test_defense_features.py · chain checks, no external anchor guarantee |

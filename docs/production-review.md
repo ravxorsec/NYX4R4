@@ -6,7 +6,7 @@
 
 ## Run and check
 
-Use the [Linux quick start](../README.md#quick-start-on-linux) on a disposable machine. Keep the default loopback listener. Use [the enrollment guide](../agent/collector/README.md) for the optional Go inventory collector and [syslog setup](syslog.md) for trusted relays. Start with the [user manual](user-manual.md) and [incident runbook](runbooks/incident-response.md).
+Use the [Linux quick start](../README.md#quick-start-on-linux) on a disposable machine. Keep the training command’s explicit loopback listener. Use [the enrollment guide](../agent/collector/README.md) for the optional Go inventory collector and [syslog setup](syslog.md) for trusted relays. Start with the [user manual](user-manual.md) and [incident runbook](runbooks/incident-response.md).
 
 - `GET /healthz` checks liveness. `GET /readyz` returns 503 if the tenant database cannot be queried or the data volume has less than 512 MiB free. This is an emergency threshold. Reserve space for retention and a full restore before use.
 - Monitor `nyx4r4_disk_free_bytes`, the syslog queue depth and capacity, and changes in per-reason drop counters at `/api/metrics`. Ingest counts now include all committed event sources. Queue depth and capacity are instantaneous gauges. Restrict metrics at the proxy.

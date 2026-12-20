@@ -68,7 +68,7 @@ sudo -u nyx4r4 sh -c 'set -a; . /etc/nyx4r4.env; set +a; PYTHONPATH=/opt/nyx4r4/
   /opt/nyx4r4/venv/bin/python -m nyx4r4 mcp-token --name my-agent --write'
 ```
 
-`./install.sh --mcp` creates one read+write token during installation and prints it.
+`./install.sh --mcp` saves a read-only credential in a protected file under `/root`.
 
 API (admin session): `POST /api/mcp/token` with `{"name": "agent", "write": true}`.
 

@@ -338,7 +338,7 @@ class Database:
             # Version 6: per-host, single-use enrollment with static/dynamic client modes.
             token_cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(enrollment_tokens)").fetchall()}
             for col, ddl in (("mode", "TEXT NOT NULL DEFAULT 'dynamic'"),
-                             ("hostname", "TEXT"), ("bound_ip", "TEXT")):
+                             ("hostname", "TEXT"), ("bound_ip", "TEXT"), ("options_json", "TEXT")):
                 if col not in token_cols:
                     self._conn.execute(f"ALTER TABLE enrollment_tokens ADD COLUMN {col} {ddl}")
             # Version 7: asset type for network devices, IoT, mobile, payment and ERP assets.

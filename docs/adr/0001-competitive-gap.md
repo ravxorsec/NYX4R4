@@ -6,7 +6,7 @@
 
 ## Context
 
-NYXARA is positioned between agent-based open-source SIEM, commercial XDR, open-source SOAR, AI-security point tools, and standalone purple-team products. This ADR records what each alternative does well, where users struggle, and what NYXARA commits to. Each claim has a measurable success criterion and an honest tradeoff.
+NYXARA is positioned between agent-based open-source SIEM, commercial XDR, open-source SOAR, AI-security point tools, and standalone validation products. This ADR records what each alternative does well, where users struggle, and what NYXARA commits to. Each claim has a measurable success criterion and an honest tradeoff.
 
 ## Alternatives reviewed
 
@@ -30,11 +30,11 @@ Tradeoffs: cost per endpoint or per gigabyte, cloud dependency or heavy data egr
 
 ### AI-security and AI-SPM tools
 
-Strengths: prompt and model monitoring, policy checks, sometimes red-teaming for LLM apps.
+Strengths: prompt and model monitoring, policy checks, sometimes adversarial tests for LLM apps.
 
 Gaps: they watch prompts and models, not the full agent, tool, MCP server, credential, and data path; they rarely correlate AI activity with endpoint, identity, and network evidence.
 
-### Purple-team / breach-and-attack-simulation tools
+### Detection validation / breach-and-attack-simulation tools
 
 Strengths: deep adversary emulation, ATT&CK mapping, reporting.
 
@@ -47,7 +47,7 @@ Gaps: they live outside daily SOC workflows; evidence and coverage are not share
 | 1 | Unified event, asset, identity, case, and AI-agent context | Analysts pivot across four tools and lose evidence | SIEM + SOAR + AI tool stitched by hand | One schema and graph; alerts carry entity, asset, and identity context; cases link alerts, evidence, and timeline | An analyst opens one alert, sees risk factors, linked raw events, and opens a case without leaving the console | Breadth is shallower than a dedicated tool in each category |
 | 2 | Native multi-tenancy and MSSP delegation | Service providers need per-client isolation | Separate deployments or complex cluster config | Tenant ID enforced on every query; super-admin context switch is explicit and audited; per-tenant rules, playbooks, audit chain | Tenant-isolation test passes; a second tenant sees zero alerts from the first | SQLite has no row-level security; isolation is application-enforced |
 | 3 | AI/MCP security first-class | AI agents call tools with credentials and nobody sees the path | Prompt-only monitoring | AI-BOM, MCP allowlist with per-tool permissions, call trail, deterministic guardrail with reasons, audit on blocked calls | A blocked MCP call returns verdict, reason, and appears in the AI call trail and audit log | Guardrail is heuristic, not a complete injection defence; no runtime proxy in 0.1.0 |
-| 4 | Shared evidence for Blue, Purple, and Red | Coverage measurement is disconnected from operations | Separate red-team reports | Coverage computed from published rules; purple planner produces reviewed steps tied to detections; all mode changes audited | Coverage report lists covered, partial, and gap techniques with the rules that map to them | NYXARA plans emulation; it does not execute techniques in 0.1.0 |
+| 4 | Shared evidence for investigation and validation | Coverage measurement is disconnected from operations | Separate assessment reports | Coverage computed from published rules; validation planner produces reviewed steps tied to detections; all mode changes audited | Coverage report lists covered, partial, and gap techniques with the rules that map to them | NYXARA plans emulation; it does not execute techniques in 0.1.0 |
 | 5 | Resource-aware profiles | Small teams cannot run a heavy stack | Multi-node Elastic/Wazuh clusters | Minimal/Standard/Performance profiles; single process + SQLite for small deployments; bounded queue; on-demand features | Runs on 4 CPU / 8 GB / 50 GB profile; health endpoint reports capacity and queue metrics | Single-node scale limits; PostgreSQL/ClickHouse path is roadmap |
 | 6 | One-command install and guided onboarding | New admins need CLI guesswork | Manual multi-service setup | `install.sh` checks system, creates user, secrets, TLS, service; console wizard lists six steps with live status | New admin reaches a meaningful alert within 10 minutes using only the manual | Installer targets Linux + systemd; Windows uses WSL2 or Docker |
 | 7 | Signed atomic updates with rollback | Updates break production | Manual upgrades with no rollback | Update channel status in console; manual verified bundle process documented; automatic signed rollout on roadmap | Operator can update and roll back with documented steps and audit entries | Not automatic in 0.1.0; no signed channel yet |

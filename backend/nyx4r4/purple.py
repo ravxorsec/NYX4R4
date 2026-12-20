@@ -1,4 +1,4 @@
-"""Purple-team coverage and safe adversary-emulation planning.
+"""Detection coverage and local validation planning.
 
 Honest boundary: NYXARA plans and scores emulation; it does not execute
 offensive techniques itself in this build. Planning output is a reviewed
@@ -107,8 +107,8 @@ def coverage(tenant_id: str) -> dict[str, Any]:
 
 def plan(tenant_id: str, technique_ids: list[str], *, authorized_scope: str | None) -> dict[str, Any]:
     """Build a reviewed, non-executing emulation plan."""
-    if not authorized_scope:
-        raise PermissionError("purple-team planning needs an authorized scope statement")
+    if not isinstance(authorized_scope, str) or not authorized_scope.strip() or len(authorized_scope) > 1024:
+        raise PermissionError("A bounded, authorized validation scope is required")
     unknown = [t for t in technique_ids if t not in CATALOG_INDEX]
     if unknown:
         raise ValueError(f"unknown technique(s): {', '.join(unknown)}")
@@ -128,7 +128,7 @@ def plan(tenant_id: str, technique_ids: list[str], *, authorized_scope: str | No
     return {
         "tenant": tenant_id,
         "scope": authorized_scope,
-        "mode": "purple",
+        "mode": "validation",
         "executes_anything": False,
         "steps": steps,
         "safety": [

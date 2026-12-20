@@ -18,3 +18,5 @@ Desk review on 20 December 2026. Each link describes one workflow. No competitor
 4. Validate a scale tier under failure before promising distributed operation. Replaying one process cannot establish a clustered service level.
 
 The [source register](third-party.md) separates reference ideas from distributed assets. The [verification matrix](VERIFICATION.md) records delivery boundaries.
+
+For response testing, compare [Wazuh Active Response](https://documentation.wazuh.com/current/user-manual/capabilities/active-response/how-it-works.html) scripts with a NYXARA case, approval and local record. Check the target independently. NYXARA can prepare a proposal without enforcing a firewall change.

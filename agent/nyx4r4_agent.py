@@ -151,6 +151,7 @@ class Agent:
         resp = self._request("/api/agents/enroll", payload, auth=False)
         self.state["agent_id"] = resp["agent_id"]
         self.state["agent_token"] = resp["token"]
+        self.state["collection"] = resp.get("collection", "standard")
         self._save_state()
         print(f"Enrolled as agent {resp['agent_id']}. Token stored in {self.state_file} (mode 0600).")
 
@@ -450,7 +451,8 @@ class Agent:
     # ------------------------------------------------------------ loop
     def cycle(self) -> int:
         events = []
-        for collector in (self.collect_processes, self.collect_auth, self.collect_files, self.collect_network):
+        collectors = (self.collect_processes, self.collect_auth, self.collect_files, self.collect_network)
+        for collector in collectors if self.state.get("collection", "standard") == "standard" else ():
             try:
                 events += collector()
             except Exception as exc:  # one failing collector must not stop the others
@@ -470,7 +472,7 @@ class Agent:
         signal.signal(signal.SIGINT, lambda *_: setattr(self, "stop", True))
         inventory_due = 0.0
         while not self.stop:
-            if time.time() >= inventory_due:
+            if self.state.get("collection") != "minimal" and time.time() >= inventory_due:
                 self.enqueue(self.collect_inventory())
                 inventory_due = time.time() + 3600
             try:

@@ -34,13 +34,12 @@
 
 | Role | Capabilities |
 |---|---|
-| Super admin | read, investigate, respond, approve, admin, manage users, manage tenants, audit, red |
+| Super admin | read, investigate, respond, approve, admin, manage users, manage tenants, audit |
 | Security admin | read, investigate, respond, approve, admin, manage users, audit |
 | Responder | read, investigate, respond, approve |
 | Analyst | read, investigate |
 | Auditor | read, audit |
 | Read-only | read |
-| Red-team operator | read, red |
 
 Rules: high-impact SOAR steps need an approver who is not the requester. Only a super admin creates super admins and can switch tenant context with `X-Tenant-Id`. Password reset generates a one-time password and revokes sessions. Disabling a user revokes sessions immediately.
 
@@ -58,7 +57,7 @@ Rules: high-impact SOAR steps need an approver who is not the requester. Only a 
 
 ## 5. Retention and capacity
 
-- Set retention in Settings. The maintenance scheduler (on by default in `serve`, every 300 seconds) purges events, closed alerts, suppressions, and notifications past retention, expires red authorisations, and clears expired sessions. Run it manually with **Run maintenance now** in Settings or `POST /api/maintenance/run`. The summary shows how many rows were purged.
+- Set retention in Settings. The maintenance scheduler (on by default in `serve`, every 300 seconds) purges events, closed alerts, suppressions, and notifications past retention, expires historical authorisations, and clears expired sessions. Run it manually with **Run maintenance now** in Settings or `POST /api/maintenance/run`. The summary shows how many rows were purged.
 - Watch `GET /api/capacity`: status becomes `warning` above 85% disk use.
 - Backpressure: 429 on ingest means the queue limit was reached. Events already accepted are stored; rejected batches must be retried by the sender (the agent retries automatically).
 

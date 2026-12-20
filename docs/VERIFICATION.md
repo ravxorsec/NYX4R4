@@ -1,8 +1,8 @@
-# Verification matrix · 1.3.1
+# Verification matrix · 1.4.0
 
 This is the current claims register. Earlier reviews describe earlier builds. Use a single Linux node for evaluation. Validate workload, retention and access boundaries before trusting live data.
 
-The inventory contains 38 detections, 13 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The release suite collects 303 tests.
+The inventory contains 38 detections, 13 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The release suite collects 316 tests.
 
 See [feature checks](FEATURE_VERIFICATION.md) and [security review](SECURITY_REVIEW.md) for 1.3 changes. The distribution matrix below records historical 1.2 runs.
 
@@ -17,7 +17,7 @@ See [feature checks](FEATURE_VERIFICATION.md) and [security review](SECURITY_REV
 | AI shutdown, injection filters, key-level MCP anomalies, optional manifest verification | Encoded and indirect inputs, changed manifests, local OpenSSL trials | Universal injection prevention, signed-by-default inventory, session-level behavioral model |
 | [Snapshot export and recovery](enterprise.md) | Tenant export verification, local backup integrity and synthetic restore | Live PostgreSQL, ClickHouse, JetStream, HA failover and recovery SLA |
 | Offline installation and optional hybrid TLS policy | Network-isolated Debian 13 amd64 with Python 3.12, local hybrid and classical handshakes | Universal zero-egress guarantee, all distributions, post-quantum trust chain |
-| Blue monitoring, Purple simulations, authorization records | Local synthetic data and refusal checks | Red execution and signed capability loader are absent |
+| Coverage and local validation | Synthetic replay and checklist generation | Mapping alone cannot establish field coverage |
 
 ## Release checks
 

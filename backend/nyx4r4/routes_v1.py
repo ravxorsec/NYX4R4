@@ -9,6 +9,8 @@ import os
 import re
 import shlex
 import shutil
+import subprocess
+from . import installer_signing
 import socket
 import uuid
 from pathlib import Path
@@ -110,10 +112,17 @@ def _safe_server_url(raw: Any, request: Request | None = None) -> str:
         url = network_settings.load_config().get("server_url") or ""
     if not url and request is not None:
         candidate = str(request.base_url).rstrip("/")
-        url = candidate if "testserver" not in candidate else network_settings.detect()["suggested_server_url"]
+        url = candidate if candidate != "http://testserver" else "http://127.0.0.1:9999"
     url = url.rstrip("/")
     if not URL_RE.fullmatch(url) or len(url) > 300:
         raise ValueError("server_url must be a simple http:// or https:// URL without spaces")
+    parts = urlparse(url)
+    if (parts.scheme not in ("https", "http") or not parts.hostname or parts.port == 0
+            or parts.username is not None or parts.path or parts.params or parts.query or parts.fragment
+            or not re.fullmatch(r"https?://[A-Za-z0-9.:_\[\]-]+", url)):
+        raise ValueError("Use a server origin without credentials, paths or query strings")
+    if parts.scheme == "http" and parts.hostname not in ("127.0.0.1", "localhost", "::1"):
+        raise ValueError("Remote agents require HTTPS")
     return url
 
 
@@ -169,7 +178,9 @@ DIR="{default_dir}"
 CA_B64={shlex.quote(ca_b64)}
 mkdir -p "$DIR"
 chmod 700 "$DIR"
-AGENT="$DIR/nyx4r4_agent.py"
+umask 077
+AGENT="$(mktemp "$DIR/agent.XXXXXX")"
+trap 'rm -f "$AGENT"' EXIT
 STATE_DIR="$DIR/state"
 CA_FILE=""
 if ! command -v python3 >/dev/null 2>&1; then
@@ -187,9 +198,9 @@ fi
 echo "[2/3] Downloading RAVXOR NYXARA agent from $SERVER_URL ..."
 if command -v curl >/dev/null 2>&1; then
   if [ -n "$CA_FILE" ]; then
-    curl -fsSL --cacert "$CA_FILE" "$SERVER_URL/agent/nyx4r4_agent.py" -o "$AGENT"
+    curl --max-time 60 -fsS --cacert "$CA_FILE" "$SERVER_URL/agent/nyx4r4_agent.py" -o "$AGENT"
   else
-    curl -fsSL "$SERVER_URL/agent/nyx4r4_agent.py" -o "$AGENT"
+    curl --max-time 60 -fsS "$SERVER_URL/agent/nyx4r4_agent.py" -o "$AGENT"
   fi
 else
   python3 - "$SERVER_URL/agent/nyx4r4_agent.py" "$AGENT" "$CA_FILE" <<'PY'
@@ -210,6 +221,9 @@ if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != "{digest}":
 PYVERIFY
 echo "[3/3] Verified agent. Enrolling"
 chmod 700 "$AGENT"
+mv -f "$AGENT" "$DIR/nyx4r4_agent.py"
+trap - EXIT
+AGENT="$DIR/nyx4r4_agent.py"
 export NYX4R4_HOSTNAME="$HOSTNAME_TARGET"
 export NYX4R4_AGENT_STATE="$STATE_DIR"
 if [ -n "$CA_FILE" ]; then export NYX4R4_CA_CERT="$CA_FILE"; fi
@@ -294,45 +308,32 @@ def create_install_bundle(payload: dict, request: Request) -> dict:
         ttl = max(60, min(int(payload.get("ttl_seconds", 3600)), 86400))
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    tags = payload.get("tags", [])
+    collection = payload.get("collection", "standard")
+    if (not isinstance(tags, list) or len(tags) > 12 or
+            any(not isinstance(tag, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", tag) for tag in tags)):
+        raise HTTPException(status_code=422, detail="Use up to 12 plain asset tags")
+    if collection not in ("standard", "inventory", "minimal"):
+        raise HTTPException(status_code=422, detail="Unknown collection profile")
     token = new_token(24)
     expires = iso_in(ttl)
+    try:
+        bundle = build_installer(platform, server_url, token, hostname, mode)
+        bundle.update(installer_signing.sign(settings.data_dir / ".installer-keys", bundle["script"]))
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise HTTPException(status_code=503, detail="Check OpenSSL and installer key permissions") from exc
     db = get_db()
     db.execute(
         "INSERT INTO enrollment_tokens (id, tenant_id, token_hash, site, expires_at, created_by, created_at,"
-        " mode, hostname) VALUES (?,?,?,?,?,?,?,?,?)",
+        " mode, hostname, options_json) VALUES (?,?,?,?,?,?,?,?,?,?)",
         (str(uuid.uuid4()), user["tenant_id"], token_hash(token),
          str(payload.get("site") or "").strip()[:80] or None, expires, user["email"], utcnow(),
-         mode, hostname or None))
-    try:
-        bundle = build_installer(platform, server_url, token, hostname, mode)
-    except ValueError as exc:
-        db.execute("DELETE FROM enrollment_tokens WHERE token_hash=?", (token_hash(token),))
-        raise HTTPException(status_code=422, detail=str(exc))
+         mode, hostname or None, j({"tags": tags, "collection": collection})))
     audit(user["tenant_id"], user["email"], "agent.install_bundle",
-          detail={"platform": platform, "mode": mode, "host_bound": bool(hostname)})
+          detail={"platform": platform, "mode": mode, "host_bound": bool(hostname), "collection": collection, "tags": tags,
+                  "key_sha256": bundle["signing_key_sha256"]})
     return {"ok": True, "expires_at": expires, "mode": mode, "server_url": server_url,
             "hostname": hostname or None, "single_use": True, **bundle}
-
-
-@public_router.post("/api/agent/install-script")
-def public_install_script(payload: dict, request: Request) -> dict:
-    """Build an installer script for an existing single-use enrollment token.
-
-    This endpoint is public so the Install Agent panel works before sign-in.
-    It does not create tokens and cannot read host secrets.
-    """
-    platform = str(payload.get("platform") or "linux").lower()
-    token = str(payload.get("token") or "").strip()
-    try:
-        if not TOKEN_RE.fullmatch(token):
-            raise ValueError("enter the enrollment token from Agents → Deploy agent")
-        hostname = _clean_hostname(payload.get("hostname"))
-        server_url = _safe_server_url(payload.get("server_url") or payload.get("url"), request)
-        mode = str(payload.get("mode") or network_settings.load_config().get("client_mode") or "dynamic")
-        bundle = build_installer(platform, server_url, token, hostname, mode)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
-    return {"ok": True, "server_url": server_url, **bundle}
 
 
 @public_router.get("/agent/nyx4r4_agent.py")
@@ -739,7 +740,7 @@ def update_ti_providers(payload: dict, request: Request) -> dict:
 def sync_ti_provider(provider_id: str, request: Request) -> dict:
     user = require("admin")(request)
     config = _ti_config(user["tenant_id"])
-    if config["airgap_mode"]:
+    if settings.offline or config["airgap_mode"]:
         raise HTTPException(status_code=409, detail="air-gap mode is enabled; external API access is disabled")
     provider = next((p for p in config["providers"] if p["id"] == provider_id), None)
     if not provider:

@@ -1,4 +1,4 @@
-/* NYXARA console views — agents, purple, deception, compliance, reports, users, audit, settings, help */
+/* NYXARA console views — agents, coverage, deception, compliance, reports, users, audit, settings, help */
 (function () {
   'use strict';
   const N = window.N; const V = N.views;
@@ -18,8 +18,8 @@
         : `<tr><td colspan="8">${empty('No agents enrolled', 'Create an enrollment token, then run the agent on the host with that token.')}</td></tr>`}
       </tbody></table></div></div>
       <div class="card" style="margin-top:14px"><div class="spread"><h3>Install the agent</h3><button class="btn tiny primary" id="ag-install2">Build installer</button></div>
-        <p class="small muted">Use <strong>Build installer</strong> (also on the sign-in screen) for an auto-detected installer script for Linux, macOS, or Windows/PowerShell. Each enrollment token works once for one host. A native signed .exe is not shipped in this build; Windows uses PowerShell and Python.</p>
-        <p class="hint-inline" style="margin-top:8px">The agent buffers events on disk when the server is unreachable, signs each batch with its agent token, and has no remote-shell capability. Static mode pins the host to its IP; dynamic mode accepts an IP change.</p></div>`;
+        <p class="small muted">Use Build installer to issue a single-use credential. Choose Custom to limit collection or change the server address.</p>
+        <p class="hint-inline">The agent retries buffered events. Verify the new heartbeat before relying on telemetry.</p></div>`;
     document.getElementById('ag-enroll').addEventListener('click', agentsView.openEnroll);
     document.getElementById('ag-install').addEventListener('click', () => N.openAgentInstall());
     document.getElementById('ag-install2').addEventListener('click', () => N.openAgentInstall());
@@ -41,43 +41,43 @@
     }).catch((e) => N.toast(e.message, 'bad'));
   };
 
-  // ---------------- purple ----------------
-  V.purple = { title: 'Purple team', async render(root) {
-    const [cov, modes] = await Promise.all([api('/purple/coverage'), api('/modes')]);
-    const mode = modes.mode.mode; const s = cov.summary;
+  // ---------------- coverage ----------------
+  V.coverage = { title: 'Detection coverage', async render(root) {
+    const cov = await api('/coverage');
+    const s = cov.summary;
     const tactics = [];
     cov.techniques.forEach((t) => {
       let col = tactics.find((c) => c.name === t.tactic);
       if (!col) { col = { name: t.tactic, items: [] }; tactics.push(col); }
       col.items.push(t);
     });
-    root.innerHTML = N.pageHead('Purple team coverage', 'Measure detection coverage against an ATT&CK-mapped technique catalog and plan safe, non-destructive emulation.') + `
+    root.innerHTML = N.pageHead('Detection coverage', 'Compare published rules with ATT&CK techniques. A mapping alone cannot prove a match.') + `
       <div class="grid cols-4">
         <div class="card kpi"><div class="label">Coverage</div><div class="value">${s.coverage_percent}%</div><div class="sub">${s.covered} of ${s.total} techniques</div></div>
         <div class="card kpi"><div class="label">Covered</div><div class="value">${s.covered}</div><div class="sub">published rule mapped</div></div>
         <div class="card kpi amber"><div class="label">Partial</div><div class="value">${s.partial}</div><div class="sub">needs review</div></div>
         <div class="card kpi red"><div class="label">Gaps</div><div class="value">${s.gap}</div><div class="sub">no detection mapped</div></div>
       </div>
-      <div class="callout" style="margin-top:12px">${esc(cov.note)} Current mode: <strong>${esc(mode)}</strong>. Planning needs purple mode.</div>
+      <div class="callout">${esc(cov.note)} <a href="#/detections">Open Detection studio for local replay</a></div>
       <div class="card" style="margin-top:14px"><div class="spread"><h3>ATT&amp;CK coverage matrix</h3><span class="hint-inline">green covered · amber partial · red gap</span></div>
         <div class="matrix">${tactics.map((col) => `<div class="matrix-col"><div class="matrix-head">${esc(col.name)}</div>
           ${col.items.map((t) => `<div class="matrix-cell ${esc(t.status)}" title="${esc(t.id + ' — ' + t.name)}"><span class="mono">${esc(t.id)}</span><span class="matrix-name">${esc(t.name)}</span></div>`).join('')}</div>`).join('')}</div></div>
       <div class="split" style="margin-top:14px"><div class="card"><div class="spread"><h3>Technique catalog</h3><span class="hint-inline">${COV_HINT}</span></div>
         <div class="grid cols-2" style="margin-top:10px">${cov.techniques.map((t) => `<label class="tech ${esc(t.status)}" style="cursor:pointer"><div class="spread"><span class="mono small">${esc(t.id)}</span>${badge(t.status === 'covered' ? 'ok' : t.status === 'partial' ? 'high' : 'bad')}<span class="small">${esc(t.status)}</span></div>
           <div class="small" style="margin-top:4px">${esc(t.name)}</div><div class="hint-inline">${esc(t.tactic)} · rules: ${esc(t.rules.join(', ') || 'none')}</div>
-          <input type="checkbox" data-tech="${esc(t.id)}" style="display:none"></label>`).join('')}</div></div>
-        <div class="card"><h3>Plan safe emulation</h3>
-          <p class="small muted">Select techniques on the left, state the written scope, and generate a reviewed checklist. NYXARA does not execute offensive techniques in this build.</p>
+          <input type="checkbox" data-tech="${esc(t.id)}" style="display:inline"></label>`).join('')}</div></div>
+        <div class="card"><h3>Build a validation checklist</h3>
+          <p class="small muted">Select techniques and describe your authorized local test scope. This checklist does not execute steps.</p>
           <label>Selected techniques</label><input id="pl-tech" placeholder="T1059.004, T1110.003" class="mono">
           <label>Authorised scope statement</label><textarea id="pl-scope" placeholder="Test window 02:00–04:00 UTC; targets demo-ws-01, demo-web-01; owner: security lead; ref: RT-2026-01"></textarea>
-          <button class="btn primary" id="pl-go" style="margin-top:10px" ${mode !== 'purple' ? 'disabled' : ''}>Generate plan</button>
-          ${mode !== 'purple' ? '<p class="hint">Switch to purple mode in the top bar to enable planning.</p>' : ''}
+          <button class="btn primary" id="pl-go">Generate checklist</button>
           <div id="pl-out" style="margin-top:10px"></div></div></div>`;
+    root.querySelectorAll("[data-tech]").forEach(box => box.onchange = () => { document.getElementById("pl-tech").value = Array.from(root.querySelectorAll("[data-tech]:checked"), el => el.dataset.tech).join(", "); });
     document.getElementById('pl-go').addEventListener('click', async () => {
       try {
         const ids = document.getElementById('pl-tech').value.split(',').map((s) => s.trim()).filter(Boolean);
-        const r = await api('/purple/plan', { method: 'POST', body: { technique_ids: ids, scope: document.getElementById('pl-scope').value } });
-        document.getElementById('pl-out').innerHTML = `<div class="callout warn"><strong>Plan only — nothing was executed.</strong> Operator runs each step inside the written scope.</div>
+        const r = await api('/coverage/plan', { method: 'POST', body: { technique_ids: ids, scope: document.getElementById('pl-scope').value } });
+        document.getElementById('pl-out').innerHTML = `<div class="callout">Checklist only. Use synthetic events in your own instance.</div>
           ${r.steps.map((x, i) => `<div class="card" style="margin-top:8px;padding:10px"><div class="spread"><strong class="small">${i + 1}. ${esc(x.technique)} ${esc(x.name)}</strong>${badge(x.coverage === 'covered' ? 'ok' : 'high')}</div>
             <div class="small muted" style="margin-top:4px">Safe action: ${esc(x.safe_action)}</div>
             <div class="small muted">Expected telemetry: ${esc(x.expected_telemetry)}</div>
@@ -86,7 +86,7 @@
       } catch (e) { N.toast(e.message, 'bad'); }
     });
   } };
-  const COV_HINT = 'Checkbox selects a technique';
+  const COV_HINT = 'Select a technique to add it to your checklist';
 
   // ---------------- deception ----------------
   V.deception = { title: 'Deception', async render(root) {
@@ -129,7 +129,7 @@
   // ---------------- reports ----------------
   V.reports = { title: 'Reports', async render(root) {
     const data = await api('/reports');
-    const kinds = [['posture', 'Security posture summary'], ['executive', 'Executive brief'], ['soc_shift', 'SOC shift handover'], ['host_onboarding', 'Host onboarding posture'], ['network', 'Network and honeypot summary'], ['incident', 'Incident report'], ['purple_coverage', 'Purple-team coverage'], ['ai_security', 'AI & MCP security'], ['compliance', 'Compliance evidence'], ['audit', 'Audit trail extract']];
+    const kinds = [['posture', 'Security posture summary'], ['executive', 'Executive brief'], ['soc_shift', 'SOC shift handover'], ['host_onboarding', 'Host onboarding posture'], ['network', 'Network and honeypot summary'], ['incident', 'Incident report'], ['purple_coverage', 'Detection coverage'], ['ai_security', 'AI & MCP security'], ['compliance', 'Compliance evidence'], ['audit', 'Audit trail extract']];
     root.innerHTML = N.pageHead('Report center', 'Generate defensible reports from live tenant data in Markdown, HTML, JSON, or CSV.') + `
       <div class="split"><div class="card"><h3>Generate</h3>
         <label>Report</label><select id="rp-kind">${kinds.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select>
@@ -165,20 +165,20 @@
   V.users = { title: 'Users & roles', async render(root) {
     const [data, modes] = await Promise.all([api('/users'), api('/modes')]);
     const roles = Object.keys(modes.roles);
-    root.innerHTML = N.pageHead('Users & roles', 'Role-based access: super admin, security admin, SOC manager, threat hunter, IR lead, compliance officer, endpoint admin, network analyst, responder, analyst, auditor, read-only, and red-team operator.', `<button class="btn primary" id="usr-add">Add user</button>`) + `
+    root.innerHTML = N.pageHead('Users & roles', 'Role-based access: super admin, security admin, SOC manager, threat hunter, IR lead, compliance officer, endpoint admin, network analyst, responder, analyst, auditor, read-only, and coverage reviewer.', `<button class="btn primary" id="usr-add">Add user</button>`) + `
       <div class="card"><div class="table-wrap"><table><thead><tr><th>Email</th><th>Username</th><th>Role</th><th>Status</th><th>MFA</th><th>Last login</th><th></th></tr></thead><tbody>
         ${data.users.map((u) => `<tr><td>${esc(u.email)}</td><td class="mono small">${esc(u.username)}</td>
-          <td><select data-role="${esc(u.id)}">${roles.map((r) => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${esc(r.replace('_', ' '))}</option>`).join('')}</select></td>
+          <td><select data-role="${esc(u.id)}">${roles.map((r) => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${esc(r === 'red_operator' ? 'coverage reviewer' : r.replace('_', ' '))}</option>`).join('')}</select></td>
           <td><span class="chip ${u.status === 'active' ? 'cyan' : ''}">${esc(u.status)}</span></td>
           <td>${u.mfa_enabled ? badge('ok') : badge('high')}<span class="small"> ${u.mfa_enabled ? 'on' : 'off'}</span></td>
           <td class="small muted">${u.last_login ? fmtAgo(u.last_login) : 'never'}</td>
           <td><button class="btn tiny" data-reset="${esc(u.id)}">Reset password</button>
             ${u.status === 'active' ? `<button class="btn tiny danger" data-disable="${esc(u.id)}">Disable</button>` : `<button class="btn tiny" data-enable="${esc(u.id)}">Enable</button>`}</td></tr>`).join('')}
       </tbody></table></div></div>
-      <div class="callout" style="margin-top:12px">Capabilities: read · investigate · respond · approve · admin · manage_users · manage_tenants · manage_agents · red · audit. A second user must approve high-impact actions.</div>`;
+      <div class="callout" style="margin-top:12px">Capabilities: read · investigate · respond · approve · admin · manage_users · manage_tenants · manage_agents · audit. A second user must approve high-impact actions.</div>`;
     document.getElementById('usr-add').addEventListener('click', () => {
       N.modal('Add user', `<label>Email</label><input id="nu-email" type="email"><label>Username</label><input id="nu-name">
-        <label>Role</label><select id="nu-role">${roles.map((r) => `<option value="${r}" ${r === 'analyst' ? 'selected' : ''}>${esc(r.replace('_', ' '))}</option>`).join('')}</select>`, [
+        <label>Role</label><select id="nu-role">${roles.map((r) => `<option value="${r}" ${r === 'analyst' ? 'selected' : ''}>${esc(r === 'red_operator' ? 'coverage reviewer' : r.replace('_', ' '))}</option>`).join('')}</select>`, [
         { label: 'Cancel', kind: 'ghost' },
         { label: 'Create user', kind: 'primary', onClick: async () => {
           try {
@@ -289,7 +289,7 @@
             <button class="btn tiny" data-exp="cases">Cases CSV</button><button class="btn tiny" data-exp="audit">Audit CSV</button></div>
           <div class="row" style="margin-top:10px"><button class="btn tiny ghost" id="mt-run" ${serverControl}>Run maintenance now</button></div>
           <div id="mt-out" style="margin-top:8px"></div>
-          <p class="hint-inline" style="margin-top:8px">Maintenance applies retention, expires red authorisations, and clears expired sessions. The scheduler runs it every ${esc(String((health.scheduler || {}).interval || 300))} seconds when enabled.</p></div>
+          <p class="hint-inline" style="margin-top:8px">Maintenance applies retention, and clears expired sessions. The scheduler runs it every ${esc(String((health.scheduler || {}).interval || 300))} seconds when enabled.</p></div>
         <div class="card"><h3>Tenants</h3>
           ${tenants.tenants.map((x) => `<div class="spread small"><span>${esc(x.name)} <span class="mono faint">${esc(x.slug)}</span></span><span class="chip">${esc(x.status)}</span></div>`).join('')}
           <p class="hint-inline" style="margin-top:8px">Super admins can add tenants through the API (POST /api/tenants) and switch context with the X-Tenant-Id header.</p></div>
@@ -382,7 +382,7 @@
     const sections = [
       ['Start', [
         ['First run', 'Sign in with the one-time password from data/initial-admin.txt, set a strong password, enrol TOTP MFA, confirm your organization, and install the first agent with the Agent Install button on the sign-in screen.'],
-        ['Agent Install', 'On the sign-in screen or Agents page, click Install agent. Pick Linux, Windows (PowerShell), or macOS. Paste a one-time enrollment token. The server auto-detects its URL, gives a per-host installer, and binds the token to one host. Static mode pins the host IP; dynamic mode allows IP changes.'],
+        ['Agent setup', 'Open Agents, choose Build installer and select a platform. Verify the signature using the trusted server key. Windows uses PowerShell.'],
         ['Multi-monitor', 'Use Displays in the top bar to open one view or a preset wall on another monitor. Each window opens in presentation mode (no sidebar) and scales for large screens. The telemetry strip shows disk, memory, data size, hot/cold backups, AI status, and honeypot hits.'],
         ['API key onboarding', 'Settings → Create API key. Send it as X-API-Key to /api/ingest. Cloud and threat-intel connectors are documented in docs/api.md; no paid dependency is required.'],
         ['Offline / air-gap', 'Install from the offline bundle and use the local update mirror. No outbound network call is made by default.'],
@@ -401,7 +401,7 @@
         ['Deception', 'Canary URLs and tokens raise a high-confidence alert on first touch. The built-in Honeypot view hosts fake decoy files for the selected scenario.'],
         ['Alerts & sound', 'Critical and high alerts play a short browser tone (toggle with the bell in the top bar) and flash the screen edge. Browsers block audio until you click the page once.'],
       ]],
-      ['AI & Purple/Red', [
+      ['AI and validation', [
         ['AI & MCP', 'AI-BOM with owner and data class; MCP allowlist with per-tool permissions; guardrail verdicts list the exact patterns that fired. Blocked AI output raises an AI guardrail alert so misbehaviour is never silent. AI proactive hunt summarizes the open queue; AI playbook generation drafts typed-action YAML.'],
         ['Network monitor', 'Submit flow records as JSON. Deterministic checks find beaconing, port scans, DNS tunneling/DGA, and large outbound transfers. Raw packet capture is not included; use an agent or firewall exporter.'],
         ['Honeypot', 'Built-in HTTP decoy with configurable business scenarios. Public path /honeypot/<decoy> logs every access and raises an alert. All decoy values are fake.'],
@@ -409,22 +409,21 @@
         ['Threat-intel providers', 'API feeds (URLhaus, OTX, AbuseIPDB, MISP, custom CSV) are disabled by default in air-gap mode. Turn air-gap off, set an https feed URL and key, then Sync.'],
         ['Take Action', 'On any alert drawer: Isolate host (marks asset isolated), Block IP (adds a block indicator), Open case, or Assign to me. Each action is audit-logged.'],
         ['Local AI runtime', 'Optional and free. Point NYXARA at Ollama (default 127.0.0.1:11434), set a model such as qwen2.5:3b-instruct, and use Explain with AI or Ask NYXARA. Without a model, deterministic summaries still work. AI output is a suggestion and cannot run actions.'],
-        ['Purple', 'Coverage is mapped from published rules to the technique catalog. Planning needs purple mode and a written scope. It does not run offensive actions.'],
-        ['Red', 'Ships disabled. Needs a signed capability pack, the red-team operator role, and an active written authorisation. No active exploitation is implemented.'],
+        ['Detection coverage', 'Compare technique mappings with published rules. Use Detection studio to test with sample events.'],
       ]],
       ['Administer', [
-        ['Users & roles', 'Super admin, security admin, SOC manager, threat hunter, IR lead, compliance officer, endpoint admin, network analyst, responder, analyst, auditor, read-only, red-team operator.'],
+        ['Users & roles', 'Super admin, security admin, SOC manager, threat hunter, IR lead, compliance officer, endpoint admin, network analyst, responder, analyst, auditor, read-only, coverage reviewer.'],
         ['Audit', 'Append-only hash chain; verify at any time. Any tampering breaks the chain and is shown as BROKEN.'],
         ['Backup', 'Settings → Create backup writes a hot backup zip with a consistent SQLite copy, the secret, reports, and a SHA-256 manifest. Use a separate encrypted backup job for off-server copies. the telemetry strip shows hot and cold status. Download and encrypt archives before moving them off the host. See docs/runbooks/backup-restore.md.'],
         ['Network settings', 'Settings → Network & LAN sets LAN reachability, IP allowlist with CIDRs, and the server URL that agents use. The server still needs NYX4R4_HOST=0.0.0.0 and NYX4R4_ALLOW_PUBLIC_BIND=1 to listen beyond loopback.'],
-        ['Maintenance', 'The scheduler applies retention, expires red authorisations, and clears expired sessions. Run it manually in Settings. Sessions can be revoked there too.'],
+        ['Maintenance', 'The scheduler applies retention, and clears expired sessions. Run it manually in Settings. Sessions can be revoked there too.'],
         ['Updates', 'Manual from a verified bundle in this build. Signed automatic rollout is on the roadmap.'],
       ]],
     ];
     root.innerHTML = N.pageHead('Manual', 'Plain-English guide to every workflow. The full manual ships in docs/user-manual.md.') + `
       <div class="grid cols-2">${sections.map(([title, items]) => `<div class="card"><h3>${esc(title)}</h3>${items.map(([h, b]) => `<div style="margin-top:10px"><strong class="small">${esc(h)}</strong><p class="small muted" style="margin:2px 0 0">${esc(b)}</p></div>`).join('')}</div>`).join('')}</div>
       <div class="card" style="margin-top:14px"><h3>Keyboard</h3><div class="row small"><span><kbd>/</kbd> focus search</span><span><kbd>Esc</kbd> close panel</span><span><kbd>Enter</kbd> run search, hunt, or login</span></div></div>
-      <div class="callout" style="margin-top:12px">Legal and ethical use: offensive capability is provided only for systems you own or have explicit written authorisation to test. See docs/red-team-safety.md and SECURITY.md.</div>`;
+      <div class="callout">Use only authorized data and synthetic validation events. See the user manual for setup and troubleshooting.</div>`;
   } };
 })();
 

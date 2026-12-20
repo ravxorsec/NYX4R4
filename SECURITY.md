@@ -4,7 +4,7 @@
 
 | Version | Status |
 |---|---|
-| 1.0.x | Current. Security fixes go to the latest 1.0 release. |
+| 1.4.x | Report against the latest patch when possible. |
 | Internal builds before 1.0.0 | Not supported. They were never public releases. |
 
 Maintainer: **Eftekhar Alam Pranto** ([@ravxorsec](https://github.com/ravxorsec)).
@@ -24,7 +24,7 @@ Out of scope: findings from testing systems you do not own or lack written permi
 ## Our security commitments
 
 - No claim of being unhackable, bug-free, or quantum-proof. We document residual risk.
-- Offensive capabilities ship disabled. Red mode needs a signed capability pack, the red-team role, and a written authorisation record.
+- Validate detections using synthetic inputs on your own instance.
 - High-impact actions require approval by a different authorised user. The requester cannot self-approve.
 - The platform makes no outbound network call by default.
 - No secrets in logs, error messages, or frontend bundles.
@@ -40,7 +40,7 @@ Out of scope: findings from testing systems you do not own or lack written permi
 6. Back up `data/nyx4r4.db`, `data/secret.key`, and `data/evidence/` to encrypted storage.
 7. Rotate ingestion API keys; revoke tokens for retired agents.
 8. Review the threat model (`docs/threat-model.md`) against your environment.
-9. Do not grant the red-team operator role without a written test authority process.
+9. Restrict inbound access before choosing Deployment.
 10. Apply updates from verified bundles only; check checksums before installing.
 
 ## Residual risk in v1.0.0
@@ -48,5 +48,4 @@ Out of scope: findings from testing systems you do not own or lack written permi
 - SQLite has no row-level security; tenant isolation is enforced in application code and tested, not by the database.
 - Agents authenticate with a bearer token over TLS; mTLS, certificate rotation, and signed configuration bundles are not implemented yet.
 - The guardrail is deterministic pattern matching, not a complete injection defence.
-- Red mode has gating and authorisation records only; no offensive execution capability exists in the codebase.
 - The update channel is manual; signed automatic updates are on the roadmap.

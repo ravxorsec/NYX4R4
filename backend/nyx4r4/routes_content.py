@@ -670,24 +670,11 @@ def set_mode(payload: dict, request: Request) -> dict:
     user = require("admin")(request)
     mode = payload.get("mode")
     if mode not in ("blue", "purple", "red"):
-        raise HTTPException(status_code=422, detail="mode must be blue, purple, or red")
+        raise HTTPException(status_code=422, detail="Unsupported mode")
     db = get_db()
     if mode == "red":
-        if not settings.red_enabled:
-            audit(user["tenant_id"], user["email"], "mode.change", outcome="denied",
-                  detail={"mode": mode, "reason": "no capability pack"})
-            raise HTTPException(status_code=403,
-                                detail="red mode needs a signed capability pack; it ships disabled")
-        if Role(user["role"]) not in (Role.SUPER_ADMIN, Role.RED_OPERATOR):
-            audit(user["tenant_id"], user["email"], "mode.change", outcome="denied",
-                  detail={"mode": mode, "reason": "role"})
-            raise HTTPException(status_code=403, detail="red mode requires the red-team operator role")
-        active = db.one("SELECT id FROM red_authorizations WHERE tenant_id=? AND status='active'"
-                        " AND expires_at > ?", (user["tenant_id"], utcnow()))
-        if not active:
-            audit(user["tenant_id"], user["email"], "mode.change", outcome="denied",
-                  detail={"mode": mode, "reason": "no authorization"})
-            raise HTTPException(status_code=403, detail="no active authorization covers red mode")
+        audit(user["tenant_id"], user["email"], "mode.change", outcome="denied")
+        raise HTTPException(status_code=403, detail="Unsupported mode")
     db.execute("INSERT OR REPLACE INTO mode_state (tenant_id, mode, changed_at, changed_by) VALUES (?,?,?,?)",
                (user["tenant_id"], mode, utcnow(), user["email"]))
     audit(user["tenant_id"], user["email"], "mode.change", detail={"mode": mode,
@@ -731,6 +718,7 @@ def add_authorization(payload: dict, request: Request) -> dict:
     return {"id": auth_id}
 
 
+@router.get("/coverage")
 @router.get("/purple/coverage")
 def purple_coverage(request: Request) -> dict:
     user = require("read")(request)
@@ -743,11 +731,12 @@ def purple_catalog(request: Request) -> dict:
     return {"catalog": CATALOG}
 
 
+@router.post("/coverage/plan")
 @router.post("/purple/plan")
 def purple_plan(payload: dict, request: Request) -> dict:
     user = require("investigate")(request)
-    if _mode(user["tenant_id"])["mode"] != "purple":
-        raise HTTPException(status_code=409, detail="switch to purple mode before planning emulation")
+    if request.url.path.endswith("/purple/plan") and _mode(user["tenant_id"])["mode"] != "purple":
+        raise HTTPException(status_code=409, detail="Use /api/coverage/plan for local validation")
     techniques = payload.get("technique_ids") or []
     if not isinstance(techniques, list) or not techniques:
         raise HTTPException(status_code=422, detail="technique_ids is required")

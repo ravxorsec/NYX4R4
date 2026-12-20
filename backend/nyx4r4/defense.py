@@ -385,6 +385,9 @@ def auto_respond_honeypot(tenant_id: str, hit: dict[str, Any], actor: str = "hon
     config = get_config(tenant_id).get("honeypot", {})
     if not config.get("enabled", True):
         return {"enabled": False, "action": "none", "reason": "auto response disabled"}
+    from .config import settings
+    if settings.deployment == "training" and os.getenv("NYX4R4_DEPLOYMENT") == "training":
+        return {"enabled": False, "action": "none", "reason": "training"}
     if hit.get("simulated"):
         return {"enabled": True, "action": "none", "reason": "simulated hit"}
     source_ip = _text(hit.get("source_ip"), 64)
@@ -1305,6 +1308,9 @@ def list_social_accounts(tenant_id: str, employee: str | None = None) -> dict[st
 
 def _authorize_public(tenant_id: str, actor: str, payload: dict, domains: set[str], kind: str) -> None:
     """Operator-maintained tenant boundaries. A client cannot grant itself a domain."""
+    from .config import settings
+    if settings.offline:
+        raise ValueError("Online checks are disabled for this installation")
     scope = unj(os.getenv("NYX4R4_OSINT_SCOPE", "{}"), {})
     allowed = scope.get(tenant_id) if isinstance(scope, dict) else None
     reference = payload.get("authorization")

@@ -360,12 +360,14 @@
 
   N.views.aia = { title: 'AI automation', async render(root) {
     root.innerHTML = N.pageHead('AI automation',
-      'Review proposed responses to alerts and open cases for investigation. Containment requires an approved playbook.') +
+      'Review proposed responses to alerts and open cases for investigation. Connected deployments require at least 80% rule confidence for automatic cases. Containment proposals require review.') +
       '<div class="card"><span class="muted">Loading AI automation…</span></div>';
     let data;
     try { data = await api('/ai/automation'); }
     catch (e) { root.innerHTML = empty('AI automation failed', e.message); return; }
     const cfg = data.config || {};
+    const rules = (await api('/rules')).rules;
+    const exceptions = new Set(cfg.suggest_only_rules || []);
     const st = data.stats || {};
     const sel = (id, val, options) => `<select id="${id}" class="input" style="max-width:150px">${options.map(([v, l]) => `<option value="${esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     const check = (id, label, val) => `<label class="row small" style="gap:6px;margin:4px 0"><input type="checkbox" id="${id}" ${val ? 'checked' : ''} style="width:auto"> ${esc(label)}</label>`;
@@ -377,10 +379,10 @@
     }).join('');
     const endpointOk = data.local_endpoint ? 'local loopback' : 'remote endpoint';
     root.innerHTML = N.pageHead('AI automation',
-      'Review proposed responses to alerts and open cases for investigation. Containment requires an approved playbook.') + `
+      'Review proposed responses to alerts and open cases for investigation. Connected deployments require at least 80% rule confidence for automatic cases. Containment proposals require review.') + `
       <div class="grid cols-4">
         <div class="card kpi"><div class="label">Decisions</div><div class="value">${st.total || 0}</div><div class="sub">all time</div></div>
-        <div class="card kpi"><div class="label">Contained</div><div class="value">${st.contained || 0}</div><div class="sub">blocked or isolated</div></div>
+        <div class="card kpi"><div class="label">Review required</div><div class="value">${st.review_required || 0}</div><div class="sub">proposed actions</div></div>
         <div class="card kpi"><div class="label">Detected</div><div class="value">${st.detected || 0}</div><div class="sub">detect mode</div></div>
         <div class="card kpi"><div class="label">Skipped</div><div class="value">${st.skipped || 0}</div><div class="sub">local-only guard</div></div>
       </div>
@@ -388,14 +390,14 @@
         <p class="small muted" style="margin-top:6px">Endpoint: <span class="mono">${esc(data.endpoint || '')}</span> (${esc(endpointOk)}) · Model: ${esc(data.model || 'none')}. ${esc(data.mode_note || '')}</p>
         <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
           ${check('aia-enabled', 'Enabled', cfg.enabled)}
-          <label class="small">Mode ${sel('aia-mode', cfg.mode, [['detect', 'detect (observe only)'], ['protect', 'protect (propose and open cases)']])}</label>
+          <label class="small">Mode ${sel('aia-mode', cfg.mode, [['detect', 'Suggest only'], ['protect', 'Open cases for review']])}</label>
           <label class="small">Min severity ${sel('aia-sev', cfg.min_severity, [['informational', 'informational'], ['low', 'low'], ['medium', 'medium'], ['high', 'high'], ['critical', 'critical']])}</label>
           <label class="small">Min risk <input id="aia-risk" class="input" type="number" min="1" max="100" style="max-width:90px" value="${esc(String(cfg.min_risk || 70))}"></label>
           <label class="small">Max per run <input id="aia-max" class="input" type="number" min="1" max="100" style="max-width:90px" value="${esc(String(cfg.max_per_run || 20))}"></label>
         </div>
         <div class="grid cols-2" style="margin-top:8px">
           <div>
-            <div class="small muted"><strong>Proposals in protect mode</strong></div>
+            <div class="small muted"><strong>Proposed actions only</strong></div>
             ${check('aia-ips', 'Block source IPs', cfg.block_ips)}
             ${check('aia-domains', 'Block domains', cfg.block_domains)}
             ${check('aia-emails', 'Block email senders', cfg.block_emails)}
@@ -403,8 +405,8 @@
           </div>
           <div>
             <div class="small muted"><strong>Containment and safety</strong></div>
-            ${check('aia-hosts', 'Tag hosts as isolated in NYXARA', cfg.isolate_hosts)}
-            ${check('aia-users', 'Disable identities in NYXARA', cfg.disable_users)}
+            ${check('aia-hosts', 'Propose isolation tags', cfg.isolate_hosts)}
+            ${check('aia-users', 'Propose identity restrictions', cfg.disable_users)}
             ${check('aia-case', 'Open case', cfg.open_case)}
             ${check('aia-local', 'Require local AI endpoint (loopback)', cfg.local_only)}
             ${check('aia-model', 'Ask the configured model for a short review', cfg.use_model)}
@@ -412,6 +414,10 @@
           </div>
         </div>
         <div class="row" style="gap:8px;margin-top:10px">
+          <details><summary>Suggest only for selected rules</summary>
+            <p class="hint">Checked rules never open a case through this policy. Independent sensor policies are managed in Defense.</p>
+            ${rules.map(r=>`<label class="row small"><input type="checkbox" data-suggest="${esc(r.key)}" ${exceptions.has(r.key)?'checked':''}> ${esc(r.key)} · ${esc(r.name)}</label>`).join('')}
+          </details>
           <button class="btn primary" id="aia-save">Save policy</button>
           <button class="btn ghost" id="aia-run">Run on open alerts now</button>
         </div>
@@ -424,6 +430,8 @@
     $('#aia-save').addEventListener('click', async () => {
       try {
         await api('/ai/automation', { method: 'PATCH', body: {
+          suggest_only_rules: [...exceptions].filter(k=>!rules.some(r=>r.key===k)).concat(
+            Array.from(root.querySelectorAll('[data-suggest]:checked'), el=>el.dataset.suggest)),
           enabled: $('#aia-enabled').checked, mode: $('#aia-mode').value, min_severity: $('#aia-sev').value,
           min_risk: Number($('#aia-risk').value || 70), max_per_run: Number($('#aia-max').value || 20),
           block_ips: $('#aia-ips').checked, block_domains: $('#aia-domains').checked,
@@ -438,7 +446,7 @@
     $('#aia-run').addEventListener('click', async () => {
       try {
         const r = await api('/ai/automation/run', { method: 'POST', body: {} });
-        N.toast(r.enabled === false ? (r.reason || 'Disabled') : `Evaluated ${r.evaluated}, contained ${r.contained}, detected ${r.detected}`, r.enabled === false ? 'warn' : 'ok');
+        N.toast(r.enabled === false ? (r.reason || 'Disabled') : `Evaluated ${r.evaluated}, detected ${r.detected}`, r.enabled === false ? 'warn' : 'ok');
         N.reload();
       } catch (e) { N.toast(e.message, 'bad'); }
     });

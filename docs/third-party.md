@@ -8,7 +8,7 @@ GitHub repository metadata and revision survey, 20 December 2026. These are refe
 | [Yara-Rules/rules · 0f93570194a8](https://github.com/Yara-Rules/rules/tree/0f93570194a8) | GPL-2.0 | Metadata and match tags |
 | [mitre-attack/attack-stix-data · a8db2f52eb93](https://github.com/mitre-attack/attack-stix-data/tree/a8db2f52eb93) | MITRE terms | Stable technique references |
 | [mitre-attack/car · 1b922fe1527d](https://github.com/mitre-attack/car/tree/1b922fe1527d) | Apache-2.0 | Separate analytic hypotheses and evidence |
-| [redcanaryco/atomic-red-team · a0e3f9bc69fe](https://github.com/redcanaryco/atomic-red-team/tree/a0e3f9bc69fe) | MIT | Repeatable fixture scenarios only |
+| [Atomic test scenarios · a0e3f9bc69fe](https://github.com/redcanaryco/atomic-red-team/tree/a0e3f9bc69fe) | MIT | Repeatable fixture scenarios only |
 | [wazuh/wazuh · ce5e4b54d993](https://github.com/wazuh/wazuh/tree/ce5e4b54d993) | Mixed, inspect file | Decoder and rule testing |
 | [Velocidex/velociraptor · f49eb271a4c4](https://github.com/Velocidex/velociraptor/tree/f49eb271a4c4) | Mixed, inspect file | Explicit collection artifacts |
 | [OpenCTI-Platform/opencti · 1324bc54a35b](https://github.com/OpenCTI-Platform/opencti/tree/1324bc54a35b) | Mixed, inspect file | Source provenance |

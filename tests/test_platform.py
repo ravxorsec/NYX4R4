@@ -307,7 +307,7 @@ def test_blue_purple_red_gating(api, admin, monkeypatch):
     assert api.get("/modes").json()["mode"]["mode"] == "blue"
     # Red is refused without a capability pack.
     r = api.post("/modes", {"mode": "red"})
-    assert r.status_code == 403 and "capability pack" in r.json()["detail"]
+    assert r.status_code == 403
     # Purple planning needs purple mode first.
     r = api.post("/purple/plan", {"technique_ids": ["T1059.004"], "scope": "lab only"})
     assert r.status_code == 409
@@ -320,17 +320,11 @@ def test_blue_purple_red_gating(api, admin, monkeypatch):
     assert plan["executes_anything"] is False and len(plan["steps"]) == 2
     cov = api.get("/purple/coverage").json()
     assert cov["summary"]["covered"] > 0 and any(t["id"] == "T1059.004" and t["status"] == "covered" for t in cov["techniques"])
-    # With the capability pack enabled, red still needs an authorisation and the right role.
+    # A stale setting or authorization cannot activate the retired mode.
     monkeypatch.setattr(config.settings, "red_enabled", True)
-    r = api.post("/modes", {"mode": "red"})
-    assert r.status_code == 403 and "authorization" in r.json()["detail"]
-    auth = api.post("/red/authorizations", {"scope": "10.20.0.0/24", "operator": "admin",
-                                            "reference": "RT-2026-01", "expires_at": "2030-01-01T00:00:00Z"})
-    assert auth.status_code == 200
-    r = api.post("/modes", {"mode": "red", "reason": "authorised test RT-2026-01"})
-    assert r.status_code == 200 and r.json()["mode"] == "red"
-    audit = api.get("/audit?limit=50").json()["events"]
-    assert sum(1 for e in audit if e["action"] == "mode.change") >= 3
+    assert api.post("/modes", {"mode": "red"}).status_code == 403
+    assert api.get("/coverage").json()["summary"] == cov["summary"]
+    assert api.post("/coverage/plan", {"technique_ids": ["T1059.004"], "scope": "  "}).status_code == 422
 
 
 # ------------------------------------------------------------------ reports and audit
