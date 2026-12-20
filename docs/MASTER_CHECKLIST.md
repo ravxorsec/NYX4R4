@@ -1,8 +1,8 @@
-# Master checklist · 1.5.1
+# Master checklist · 1.5.2
 
 This is a consolidated register of requirements recoverable from the supplied passes, ADRs and reports. Repeated requests share one entry. A later safety or scope decision takes precedence. The scenario appendix expands test modules into individual acceptance checks. Parameter variations share a row with the execution count.
 
-**Verified working** covers only the stated scope in this build. **Missing** includes absent features, excluded or superseded requests and missing current evidence. **Broken** means an observed failure that remains after the run. A successful smoke check cannot establish complete subsystem coverage. [Review the measurements and unresolved items](FINAL_VERIFICATION_REPORT.md).
+**Verified working** covers only the stated scope in this build. **Missing** includes absent features, excluded or superseded requests and missing current evidence. **Broken** means an observed failure that remains after the run. A successful smoke check cannot establish complete subsystem coverage. [Release checks](FINAL_CLEANUP_REPORT.md) cover 1.5.2. [Earlier measurements](FINAL_VERIFICATION_REPORT.md) cover 1.5.1.
 
 ## Architecture and release
 
@@ -17,7 +17,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | Helm, split-node and production Kubernetes install | missing | no verified cluster environment |
 | Commercial scale SLOs and independently measured performance | missing | no representative workload |
 | Offline Linux amd64 Python 3.12 bundle | verified working | Training installed with checksummed wheels and networking disabled |
-| Upgrade and rollback preserving a synthetic record | verified working | 1.5.0 to 1.5.1 and back in disposable containers, database integrity and hunt at each step |
+| Upgrade and rollback preserving a synthetic record | verified working | 1.5.1 to 1.5.2 and back in disposable containers, with a synthetic event, report and database integrity check |
 | Supported distro matrix including upgrades and rollback | missing | A single container base cannot establish parity across all requested OS versions |
 | Fresh offline installs across all six profiles | verified working | Linux amd64 Python 3.12 with only loopback. Each profile returned HTTP 200 on healthz and readyz |
 | On-prem pilot upgrade | verified working | Pre-upgrade SQLite backup passed integrity check. TLS, database and service checks passed. 136 runtime files matched the tag. |
@@ -28,13 +28,13 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | One-time password on an interactive terminal | verified working | Disposable terminal compared printed and protected values without recording either |
 | Local model tier selection | verified working | [Tests](../tests/test_monitoring.py) · scenario names below |
 | Provision all model tiers without internet | missing | model weights absent |
-| System status checks | verified working | 17/17 isolated doctor checks |
+| System status checks | verified working | 17/17 isolated checks and 18/18 on the TLS pilot |
 | Backup integrity and recovery | verified working | [Tests](../tests/test_enterprise.py) · scenario names below |
 | Signed atomic fleet updates with rollback | missing | release checksum verification only |
 | PQC hybrid TLS and PQ signing end to end | missing | runtime capability dependent, no PQ signing chain |
 | Apache-2.0 repository license and local credits | verified working | LICENSE, README and CODEOWNERS reviewed |
 | Pinned Python runtime dependencies | verified working | 20 pinned Python wheels downloaded with hash checking |
-| SBOM and attested checksums | verified working | [v1.5.1](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.1) downloaded. Both CycloneDX inventories and all three archives matched SHA256SUMS. GitHub attestation verified for that index. |
+| SBOM and attested checksums | verified working | [v1.5.2](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.2) downloaded. Both CycloneDX inventories and all three archives matched SHA256SUMS. GitHub attestation verified for that index. |
 | Independent external audit and certification | missing | external assessment required |
 
 ## Identity and safety
@@ -148,7 +148,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 
 ## Scenario evidence
 
-343 pytest executions across five isolated batches. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
+346 pytest executions across five isolated batches. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
 
 | Scenario | Status | Test file | Runs |
 |---|---|---|---:|
@@ -234,6 +234,9 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | formats | verified working | [test_fusion](../tests/test_fusion.py) | 1 |
 | log hints | verified working | [test_fusion](../tests/test_fusion.py) | 10 |
 | team metrics and intel | verified working | [test_fusion](../tests/test_fusion.py) | 1 |
+| all report formats and downloads | verified working | [test_master](../tests/test_master.py) | 1 |
+| export structure | verified working | [test_master](../tests/test_master.py) | 1 |
+| report file boundary | verified working | [test_master](../tests/test_master.py) | 1 |
 | drop scope and links | verified working | [test_master](../tests/test_master.py) | 1 |
 | encoded guard and expired exposure | verified working | [test_master](../tests/test_master.py) | 1 |
 | every behavior label reaches matcher | verified working | [test_master](../tests/test_master.py) | 1 |

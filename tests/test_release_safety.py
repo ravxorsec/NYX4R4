@@ -142,6 +142,23 @@ def test_site_metadata_and_content_match_distribution():
     html = (ROOT / "docs/index.html").read_text()
     data = json.loads(html.split('<script type="application/ld+json">')[1].split("</script>")[0])
     app = next(obj for obj in data["@graph"] if obj["@type"] == "SoftwareApplication")
+    from nyx4r4 import __version__, reports
+
+    assert app["softwareVersion"] == __version__
+    for document in ("MASTER_CHECKLIST.md", "VERIFICATION.md"):
+        heading = (ROOT / "docs" / document).read_text(encoding="utf-8").splitlines()[0]
+        assert heading.endswith(f" · {__version__}"), document
+
+    checklist = (ROOT / "docs/MASTER_CHECKLIST.md").read_text(encoding="utf-8")
+    appendix = checklist.split("## Scenario evidence", 1)[1]
+    total = int(appendix.split(" pytest executions", 1)[0].strip())
+    assert total == sum(map(int, re.findall(r"^\| .*? \| (\d+) \|$", appendix, re.M)))
+
+    reference = (ROOT / "docs/api.md").read_text(encoding="utf-8")
+    for label, values in (("kinds", reports.ALLOWED_KINDS), ("formats", reports.ALLOWED_FORMATS)):
+        row = next(line for line in reference.splitlines() if line.startswith(f"- Report {label}:"))
+        assert sorted(re.findall(r"`([a-z_]+)`", row)) == sorted(values)
+
     assert app["license"] == "https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE"
     assert "Apache-2.0" in html and "source-available" not in html.lower()
     count = len(list((ROOT / "detections").glob("*.yml")))

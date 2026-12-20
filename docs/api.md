@@ -47,59 +47,61 @@ Response: `{accepted, results: [{event_id, row_id, category, matches, alerts}]}`
 | GET | `/events?limit=&category=&q=` | read | Latest events + category counts |
 | GET | `/events/{id}` | read | Event with linked alerts |
 | POST | `/hunt` | investigate | `{query, limit}`; syntax below |
-| GET `/hunts` · POST `/hunts` · DELETE `/hunts/{name}` | | investigate | Saved hunts |
+| GET | `/hunts` | read | List saved hunts |
+| POST | `/hunts` | investigate | Save a hunt |
+| DELETE | `/hunts/{name}` | investigate | Delete a saved hunt |
 
 Hunt syntax: `field=value`, `field:value`, `field~substring`, `severity>=5`, `-field=value` (negate), free text. Aliases: `host`, `user`, `process`, `path`, `src_ip`, `dst_ip`, `type`, `action`, `dns`. `raw.<field>` addresses the raw payload.
 
 ## Alerts, cases, assets, identities
 
-| Method | Path | Capability |
+| Endpoint | Capability | Notes |
 |---|---|---|
-| GET `/alerts?status=&severity=&limit=` · GET `/alerts/{id}` | read |
+| GET `/alerts?status=&severity=&limit=` · GET `/alerts/{id}` | read | |
 | PATCH `/alerts/{id}` | investigate | `{status?, assignee?, note?}`; closure needs a note |
-| GET `/incidents` · GET `/incidents/{id}` | read |
+| GET `/incidents` · GET `/incidents/{id}` | read | |
 | POST `/incidents` | investigate | `{title, severity, alert_ids[], assignee?}` |
 | PATCH `/incidents/{id}` | investigate | `status, assignee, severity, summary, close_reason, lessons`; close needs `close_reason` |
-| POST `/incidents/{id}/tasks` · PATCH `/tasks/{id}` | investigate |
-| POST `/incidents/{id}/comments` · POST `/incidents/{id}/evidence` | investigate | evidence: `{name, kind?, content? | sha256?, ref?}` |
-| GET `/assets` · PATCH `/assets/{id}` · GET `/identities` · PATCH `/identities/{id}` | read / investigate |
-| GET `/graph?entity=host:x` (also `user:`, `ip:`) | read |
+| POST `/incidents/{id}/tasks` · PATCH `/tasks/{id}` | investigate | |
+| POST `/incidents/{id}/comments` · POST `/incidents/{id}/evidence` | investigate | evidence: `{name, kind?, content? or sha256?, ref?}` |
+| GET `/assets` · PATCH `/assets/{id}` · GET `/identities` · PATCH `/identities/{id}` | read / investigate | |
+| GET `/graph?entity=host:x` (also `user:`, `ip:`) | read | |
 
 ## Detections, intel, suppressions
 
-| Method | Path | Capability |
+| Endpoint | Capability | Notes |
 |---|---|---|
-| GET `/rules` | read |
-| POST `/rules` · PUT `/rules/{key}` · DELETE `/rules/{key}` | admin |
+| GET `/rules` | read | |
+| POST `/rules` · PUT `/rules/{key}` · DELETE `/rules/{key}` | admin | |
 | POST `/rules/{key}/test` | investigate | `{yaml?, event}` → `{matched, selections, normalized}` |
 | POST `/rules/{key}/publish` | admin | `{tests: {positive, negative}}`; both must pass |
-| GET/POST `/indicators` · DELETE `/indicators/{id}` | read / investigate |
-| GET/POST `/suppressions` · DELETE `/suppressions/{id}` | read / investigate |
+| GET/POST `/indicators` · DELETE `/indicators/{id}` | read / investigate | |
+| GET/POST `/suppressions` · DELETE `/suppressions/{id}` | read / investigate | |
 
 ## SOAR
 
-| Method | Path | Capability |
+| Endpoint | Capability | Notes |
 |---|---|---|
-| GET `/playbooks` · GET `/playbooks/{key}` | read |
+| GET `/playbooks` · GET `/playbooks/{key}` | read | |
 | POST `/playbooks` | admin | `{yaml}` |
 | POST `/playbooks/{key}/run` | respond | `{dry_run=true, alert_id?, params?}` |
-| GET `/runs` · GET `/runs/{id}` | read |
+| GET `/runs` · GET `/runs/{id}` | read | |
 | POST `/runs/{id}/approve` | approve | `{approved, note?}`; requester cannot approve |
 
 ## AI, DLP, deception
 
-| Method | Path | Capability |
+| Endpoint | Capability | Notes |
 |---|---|---|
-| GET `/ai/overview` · GET `/ai/assets` · GET `/ai/mcp` · GET `/ai/calls` | read |
+| GET `/ai/overview` · GET `/ai/assets` · GET `/ai/mcp` · GET `/ai/calls` | read | |
 | GET `/mcp` · POST `/mcp` | API key with `mcp:read` / `mcp:write` (or `Authorization: Bearer`) | MCP JSON-RPC 2.0 endpoint; see `docs/mcp.md` |
 | GET `/api/mcp/info` · GET `/api/mcp/calls` | read | MCP surface description and recent MCP tool calls |
 | POST `/api/mcp/token` · GET `/api/mcp/tokens` | admin | create (shown once) and list scoped MCP agent keys |
-| POST `/ai/assets` · PATCH `/ai/assets/{id}` | investigate |
-| POST `/ai/mcp` · PATCH `/ai/mcp/{id}` | admin |
+| POST `/ai/assets` · PATCH `/ai/assets/{id}` | investigate | |
+| POST `/ai/mcp` · PATCH `/ai/mcp/{id}` | admin | |
 | POST `/ai/guardrail/analyze` | investigate | `{text, mcp_server?, tool?}` |
-| GET `/dlp/summary` · POST `/dlp/scan` | read / investigate |
-| GET/POST `/deception/tokens` · DELETE `/deception/tokens/{id}` | read / admin |
-| GET or HEAD `/deception/{token}` (outside the API prefix) | Public URL returns 404. Valid tokens record observations |
+| GET `/dlp/summary` · POST `/dlp/scan` | read / investigate | |
+| GET/POST `/deception/tokens` · DELETE `/deception/tokens/{id}` | read / admin | |
+| GET or HEAD `/deception/{token}` (outside the API prefix) | Public URL returns 404. Valid tokens record observations | |
 
 ## Detection validation and enrollment
 
@@ -109,28 +111,36 @@ Hunt syntax: `field=value`, `field:value`, `field~substring`, `severity>=5`, `-f
 
 ## Reports, compliance, admin
 
-| Method | Path | Capability |
+| Endpoint | Capability | Notes |
 |---|---|---|
-| GET `/reports` · GET `/reports/{id}` | read |
-| GET `/reports/{id}/download` | read · attachment, private no-store, SHA-256 in `X-Content-SHA256`. A successful request records `report.download`. Missing or linked files return 404. The digest describes the served bytes and is not a signature. |
-| POST `/reports` | investigate | `{kind, format}`; kinds: posture, incident, coverage (legacy report identifier, select in console), ai_security, compliance, audit; formats: markdown, html, json, csv |
-| GET `/compliance` | read |
-| GET/POST `/users` · PATCH `/users/{id}` · POST `/users/{id}/reset` | admin (create needs `manage_users`) |
-| GET `/audit?limit=&action=` · GET `/audit/verify` | audit |
-| GET/POST `/api-keys` · DELETE `/api-keys/{id}` | admin |
-| GET/PATCH `/settings` | admin |
-| GET `/notifications` · POST `/notifications/{id}/read` | read |
-| GET `/agents` · POST `/agents/enroll-token` · POST `/agents/{id}/revoke` | read / manage_agents / manage_agents |
-| POST `/agents/enroll` · POST `/agents/heartbeat` | public with token / `X-API-Key` agent token |
-| GET `/overview` · GET `/system` · GET `/capacity` | read |
-| GET/POST `/tenants` | read / `manage_tenants` |
-| GET `/healthz` · GET `/readyz` (503 on database or disk pressure) · GET `/api/health` · GET `/api/metrics` | public (monitoring; keep on a trusted network) |
+| GET `/reports` · GET `/reports/{id}` | read | |
+| GET `/reports/{id}/download` | read | attachment, private no-store, SHA-256 in `X-Content-SHA256`. A successful request records `report.download`. Missing or linked files return 404. The digest describes the served bytes and is not a signature. |
+| POST `/reports` | investigate | Send `{"kind":"soc_shift","format":"csv"}` for a shift handover. Omitted fields default to `posture` and `markdown`. Unknown values return HTTP 422. |
+| GET `/compliance` | read | |
+| GET `/users` | admin | List users |
+| POST `/users` · PATCH `/users/{id}` · POST `/users/{id}/reset` | manage_users | Create or edit a user, or reset a password |
+| GET `/audit?limit=&action=` · GET `/audit/verify` | audit | |
+| GET/POST `/api-keys` · DELETE `/api-keys/{id}` | admin | |
+| GET/PATCH `/settings` | admin | |
+| GET `/notifications` · POST `/notifications/{id}/read` | read | |
+| GET `/agents` · POST `/agents/enroll-token` · POST `/agents/{id}/revoke` | read / manage_agents / manage_agents | |
+| POST `/agents/enroll` · POST `/agents/heartbeat` | public with token / `X-API-Key` agent token | |
+| GET `/overview` · GET `/system` · GET `/capacity` | read | |
+| GET/POST `/tenants` | read / `manage_tenants` | |
+| GET `/healthz` · GET `/readyz` (503 on database or disk pressure) · GET `/api/health` · GET `/api/metrics` | public (monitoring; keep on a trusted network) | |
 
 Tenant context: a super admin can send `X-Tenant-Id: <tenant-id>` to act in another tenant. Every response and audit record is scoped to that tenant. Non-super-admins get 403.
 
 API key scopes: `ingest` (default) allows `/api/ingest`, `X-API-Key` artifact import, and
 `/api/ai/calls`. Keys created with only `mcp:read` or `mcp:write` are refused with 403 on
 those routes and work only on `/mcp`. An empty scope list is treated as a legacy ingest key.
+
+## Report parameters
+
+For `POST /api/reports`, use the exact identifiers below. The console displays the legacy identifier `purple_coverage` as Detection coverage. Sending `coverage` alone returns HTTP 422.
+
+- Report kinds: `posture`, `incident`, `purple_coverage`, `ai_security`, `compliance`, `audit`, `executive`, `soc_shift`, `host_onboarding`, `network`
+- Report formats: `markdown`, `html`, `json`, `csv`
 
 ## Operations endpoints
 
@@ -247,7 +257,7 @@ Toggle per tenant: `PATCH /api/settings {"ueba_enabled": false}`.
 | POST `/api/defense/osint/breach/import` · GET `/api/defense/osint/reports` | admin / read | breach record import and exposure reports |
 | GET `/api/defense/ca` · GET `/nyx4r4-ca.crt` | read / public | CA certificate info and download |
 | GET `/api/defense/update/status` · POST `/api/defense/update/check` | read / admin | weekly update status and manual GitHub check |
-| GET/PATCH `/api/defense/honeypot` and `/api/defense/honeypot/config` | read / admin | honeypot scenario, organization, and geo settings |
+| GET `/api/defense/honeypot` · PATCH `/api/defense/honeypot/config` | read / admin | honeypot scenario, organization, and geo settings |
 
 ## Shift handoff and triage
 

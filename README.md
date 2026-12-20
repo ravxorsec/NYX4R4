@@ -12,7 +12,7 @@ NYXARA is a self-hosted SIEM and SOAR console for security teams evaluating thei
 
 Download the complete report from **Reports** or **History**. The **SOC shift handover** groups arrivals by source and event type. Use it to find timestamps more than an hour from arrival, hosts without recent events, overdue cases and response runs still waiting for approval. It lists expiring indicators and missing framework evidence without including employee identifiers in exposure totals.
 
-[Requirements and evidence](docs/MASTER_CHECKLIST.md) · [Verification report](docs/FINAL_VERIFICATION_REPORT.md) · [Operator hub](docs/README.md)
+[Requirements and evidence](docs/MASTER_CHECKLIST.md) · [Release verification](docs/FINAL_CLEANUP_REPORT.md) · [Operator hub](docs/README.md)
 
 ## Quick start on Linux
 

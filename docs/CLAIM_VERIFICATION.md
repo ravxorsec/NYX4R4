@@ -2,7 +2,7 @@
 
 The original baseline was 89e3423. See [branch corrections](FINAL_AUDIT_NOTES.md) for changes since 1.4.0. The [README](../README.md), [project page](index.html) and guides repeat some claims. Each row groups one capability and its limits. R means README and W means the public website, including its FAQ and structured metadata. Guide names are relative to this directory.
 
-**Verified working** means the stated behavior has local evidence. **Partially working** identifies a narrower implementation or an unverified environment. **Not present** identifies a boundary or proposal. The [303 tests](../tests) passed in four groups of 43, 85, 103 and 72 before editing. File references below point to [backend modules](../backend/nyx4r4) or tests. Static inspection does not prove interoperability with a live provider.
+**Verified working** means the stated behavior has local evidence. **Partially working** identifies a narrower implementation or an unverified environment. **Not present** identifies a boundary or proposal. The original review covered 303 tests. The [1.5.2 checklist](MASTER_CHECKLIST.md) records 346 executions. See [release verification](FINAL_CLEANUP_REPORT.md) for deployment evidence. File references below point to [backend modules](../backend/nyx4r4) or tests. Static inspection does not prove interoperability with a live provider.
 
 | Claim | Where stated | Status | Evidence and boundary |
 |---|---|---|---|
@@ -44,6 +44,7 @@ The original baseline was 89e3423. See [branch corrections](FINAL_AUDIT_NOTES.md
 | Eight MCP tools, scoped keys and stdio bridge | R, W, mcp, api | Verified working | mcp.py, test_mcp.py. Installer issues read-only credentials. Artifact import requires write scope |
 | Optional Ollama explanations, summaries, drafts and hunt assistance | R, W, ai-security | Partially working | ai_runtime.py and test_features.py cover fallback. A live model and its answer quality were not validated |
 | Detect recommendations and Protect proposals | R, W, ai-automation | Verified working | test_ai_automation.py, test_polish.py. Protect can open cases. Model text cannot execute a response |
+| Full report downloads | R, W, api | Verified working | [Report tests](../tests/test_master.py) cover ten kinds in four formats, digest and audit records, tenant isolation and missing or linked files. |
 | Reports, CSV, event stream and console display preferences | R, W, manual §§9, 29, 39 | Verified working | reports.py, test_features.py, test_quality.py. Reconnect behavior under sustained load remains unmeasured |
 | Backups, archive placement, retention, session revocation and health | R, W, administration, runbooks/backup-restore | Verified working | backups.py, maintenance.py, test_features.py, test_release_safety.py. Verify timers and practice restoration locally |
 | Release digests and signed checksum index | R, W, runbooks/upgrade | Verified working | [Release evidence](RAVXOR_NYXARA_RECHECK_REPORT.md). No autonomous signed binary rollout |
