@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>From alert to case · NYXARA demo</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="demo/tour.css">
+  <script defer src="demo/tour.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./" aria-label="RAVXOR home"><img src="assets/wordmark.svg" alt="RAVXOR" width="166" height="27"></a>
+    <a href="./">← Back to NYXARA</a>
+  </header>
+  <main>
+    <p class="tag">Static demo · Synthetic data</p>
+    <h1>From alert to case</h1>
+    <p>Explore real console screens with sample data. No live actions run.</p>
+    <nav aria-label="Demo steps">
+      <a href="#dashboard"><span>01</span>Overview</a>
+      <a href="#alert"><span>02</span>Alert</a>
+      <a href="#response"><span>03</span>Response</a>
+      <a href="#case"><span>04</span>Case</a>
+    </nav>
+    <section id="dashboard" aria-labelledby="dashboard-title">
+      <div class="guide">
+        <div>
+          <h2 id="dashboard-title" tabindex="-1"><span class="sr">Step 1 of 4. </span>One critical alert among four</h2>
+          <p>The Command center ranks a possible credential theft on demo-db-01 first. Open the alert to see why it scored 95.6 out of 100.</p>
+        </div>
+        <a class="next" href="#alert">Review alert <span aria-hidden="true">→</span></a>
+      </div>
+      <a class="screen" href="demo/dashboard1440.webp" aria-label="View full desktop screenshot of overview">
+        <picture>
+          <source media="(max-width: 700px)" srcset="demo/dashboard412.webp" width="412" height="920">
+          <img src="demo/dashboard1440.webp" width="1440" height="1050" alt="Command center with 11 events, four open alerts and a critical LSASS access alert at the top of Highest-risk alerts.">
+        </picture>
+      </a>
+    </section>
+    <section id="alert" aria-labelledby="alert-title">
+      <div class="guide">
+        <div>
+          <h2 id="alert-title" tabindex="-1"><span class="sr">Step 2 of 4. </span>What pushed the risk to 95.6?</h2>
+          <p>Rule nyx-1003 flagged a process on a critical server. The risk breakdown shows how asset criticality raised the score. Choose Open case to investigate.</p>
+        </div>
+        <a class="next" href="#response">Open case <span aria-hidden="true">→</span></a>
+      </div>
+      <a class="screen" href="demo/alert1440.webp" aria-label="View full desktop screenshot of alert">
+        <picture>
+          <source media="(max-width: 700px)" srcset="demo/alert412.webp" width="412" height="920">
+          <img src="demo/alert1440.webp" width="1440" height="1050" alt="Critical alert drawer showing the process on demo-db-01, technique T1003.001 and the 1.25 asset criticality multiplier." loading="lazy">
+        </picture>
+      </a>
+    </section>
+    <section id="response" aria-labelledby="response-title">
+      <div class="guide">
+        <div>
+          <h2 id="response-title" tabindex="-1"><span class="sr">Step 3 of 4. </span>Escalate the finding</h2>
+          <p>Keep the alert title and set the case severity to critical. In the console, Create case links the alert and marks it as investigating.</p>
+        </div>
+        <a class="next" href="#case">Create case <span aria-hidden="true">→</span></a>
+      </div>
+      <a class="screen" href="demo/response1440.webp" aria-label="View full desktop screenshot of response">
+        <picture>
+          <source media="(max-width: 700px)" srcset="demo/response412.webp" width="412" height="920">
+          <img src="demo/response1440.webp" width="1440" height="1050" alt="Open case from alert dialog with the title Credential dumping tool or LSASS access and critical severity selected." loading="lazy">
+        </picture>
+      </a>
+    </section>
+    <section id="case" aria-labelledby="case-title">
+      <div class="guide">
+        <div>
+          <h2 id="case-title" tabindex="-1"><span class="sr">Step 4 of 4. </span>A record for the next analyst</h2>
+          <p>CASE-00001 now links the alert to an open investigation. The next analyst can add a task, register evidence or leave a comment in the case.</p>
+        </div>
+        <a class="next" href="#dashboard">Replay demo <span aria-hidden="true">→</span></a>
+      </div>
+      <a class="screen" href="demo/case1440.webp" aria-label="View full desktop screenshot of case">
+        <picture>
+          <source media="(max-width: 700px)" srcset="demo/case412.webp" width="412" height="920">
+          <img src="demo/case1440.webp" width="1440" height="1050" alt="Critical, unassigned case with one linked alert, a creation entry in the timeline and fields for tasks, evidence and comments." loading="lazy">
+        </picture>
+      </a>
+    </section>
+    <p class="note">Select any screenshot to see the full desktop view.</p>
+  </main>
+  <dialog aria-label="Full desktop view">
+    <button type="button">Close ×</button>
+    <div class="zoom" tabindex="0" role="region" aria-label="Scrollable screenshot"></div>
+  </dialog>
+</body>
+</html>
