@@ -165,7 +165,7 @@ def test_report_file_boundary(api, tmp_path):
 
     report = api.post("/reports", {"kind": "posture"}).json()
     route = f"/reports/{report['id']}"
-    other = api.post("/tenants", {"name": "Lab B", "slug": "lab-b"}).json()["id"]
+    other = api.post("/tenants", {"name": "Lab B", "slug": "labb"}).json()["id"]
     assert api.raw().get("/api" + route + "/download", headers={"X-Tenant-Id": other}).status_code == 404
     path = Path(report["path"])
     path.unlink()

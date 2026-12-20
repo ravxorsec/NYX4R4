@@ -1,6 +1,6 @@
 # NYXARA operator hub
 
-[Requirements](MASTER_CHECKLIST.md) · [Current verification](FINAL_VERIFICATION_REPORT.md) · [Security review history](SECURITY_REVIEW.md)
+[Requirements](MASTER_CHECKLIST.md) · [Current checks](FINAL_CLEANUP_REPORT.md) · [Security review history](SECURITY_REVIEW.md)
 
 ## Guide directory
 
