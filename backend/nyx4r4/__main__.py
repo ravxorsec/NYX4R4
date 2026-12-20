@@ -110,7 +110,7 @@ def seed_demo_command() -> int:
     from .db import get_db
     from .seed import ensure_bootstrap, seed_demo
 
-    if not settings.demo_mode:
+    if settings.deployment != "training" or not settings.demo_mode:
         print("Set NYX4R4_DEMO_MODE=1 to allow synthetic demo data.")
         return 2
     ensure_bootstrap()

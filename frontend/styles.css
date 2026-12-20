@@ -492,3 +492,22 @@ summary { cursor: pointer; font-weight: 650; }
 :root[data-theme=light] :is(.nav a, .nav-group, .mode-switch button, .user-chip, .search input) { color:var(--text); }
 :root[data-theme=light] :is(.nav a.active, .mode-switch button.active, .btn:not(.primary,.danger,[data-color]):hover) { background:#d3e8fa; color:#16304b; }
 @media(max-width: 720px) { .topbar-right { flex-wrap:wrap; } }
+
+.rail-brand .tenant-brand{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.tenant-brand strong#org-name{font:700 19px/1.15 var(--sans, sans-serif);letter-spacing:-.025em}
+.tenant-brand span{font:600 12px var(--mono);letter-spacing:.16em;color:var(--accent)}
+.tenant-brand small{font-size:10px;color:var(--muted)}
+.ico svg{display:block;margin:auto}
+.filter-set{display:grid;gap:12px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));margin:12px 0}
+.filter-set label,.monitor-panel label{display:grid;gap:6px;min-width:0;font-size:12px}
+.filter-set input,.monitor-panel select,.monitor-panel progress{min-width:0;width:100%;max-width:100%}
+.filter-set small{grid-column:1/-1;color:var(--muted)}
+.monitor-panel{display:grid;gap:12px;margin-bottom:16px;overflow-wrap:anywhere}
+.monitor-panel details{padding:8px 12px;border-inline-start:2px solid var(--line)}
+.monitor-panel summary{cursor:pointer;padding:5px}
+.monitor-panel .files label{display:flex;align-items:center;margin-block:8px}
+.files input[type=checkbox]{width:auto}
+.monitor-panel progress{accent-color:var(--accent)}
+@keyframes attention{50%{box-shadow:inset 0 0 0 3px #ee795c}}
+.urgent-queue [data-nav="alerts"]{outline:2px solid #ee795c;animation:attention 2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.urgent-queue [data-nav="alerts"]{animation:none}}

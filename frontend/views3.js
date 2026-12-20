@@ -329,6 +329,8 @@
         } else {
           await api('/settings', {method:'PATCH', body:changes});
         }
+        if (document.getElementById('set-name') && !document.getElementById('set-name').disabled)
+          document.getElementById('org-name').textContent = document.getElementById('set-name').value.trim();
         N.toast('Settings saved', 'ok'); N.loadTelemetry();
       } catch (e) { N.toast(e.message, 'bad'); }
     });

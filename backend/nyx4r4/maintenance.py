@@ -28,6 +28,11 @@ def run_maintenance(now: datetime | None = None, check_updates: bool = False) ->
     for tenant in db.query("SELECT id, settings_json FROM tenants"):
         tenant_id = tenant["id"]
         summary["tenants"] += 1
+        from .watch import check_silence
+        try:
+            check_silence(tenant_id, now)
+        except Exception:
+            audit(tenant_id, "scheduler", "monitoring.error", outcome="error")
         t = unj(tenant["settings_json"], {})
         retention_days = int(t.get("retention_days", settings.retention_days) or settings.retention_days)
         cutoff = _iso(now - timedelta(days=retention_days))

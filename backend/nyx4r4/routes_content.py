@@ -56,7 +56,11 @@ def _strict_bool(value: Any, default: bool) -> bool:
 @router.get("/rules")
 def list_rules(request: Request) -> dict:
     user = require("read")(request)
-    rows = get_db().query("SELECT * FROM rules WHERE tenant_id=? ORDER BY rule_key", (user["tenant_id"],))
+    from .watch import criteria
+    clauses = ["tenant_id=?"]
+    params = [user["tenant_id"]]
+    criteria(request, clauses, params, rules=True)
+    rows = get_db().query("SELECT * FROM rules WHERE " + " AND ".join(clauses) + " ORDER BY rule_key", params)
     from .replay import bundled
     reference = bundled()
     rules = []

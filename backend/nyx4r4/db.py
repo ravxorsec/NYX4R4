@@ -99,6 +99,7 @@ CREATE TABLE IF NOT EXISTS events (
   raw_json TEXT NOT NULL, normalized_json TEXT NOT NULL, asset_id TEXT, identity_id TEXT,
   processed INTEGER NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS idx_watch_evidence ON events(tenant_id,asset_id,ingest_at);
 CREATE INDEX IF NOT EXISTS idx_events_arrival ON events(tenant_id,id DESC);
 CREATE INDEX IF NOT EXISTS idx_events_tenant_ts ON events(tenant_id, ts DESC);
 CREATE INDEX IF NOT EXISTS idx_events_user_auth ON events(tenant_id,json_extract(normalized_json,'$.user.name'),id)

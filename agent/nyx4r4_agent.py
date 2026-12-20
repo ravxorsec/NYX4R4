@@ -430,6 +430,49 @@ class Agent:
             self._replace_buffer(lines)
         return sent
 
+    def offered_files(self):
+        # The endpoint owner controls the list. The server may only select from it.
+        if self.state.get("collection", "standard") != "standard":
+            return []
+        try:
+            offered = json.loads(os.getenv("NYX4R4_DLP_FILES", "[]"))
+            if not isinstance(offered, list):
+                return []
+            return [p for p in offered[:32] if isinstance(p, str) and len(p) <= 400
+                    and all(ord(c) >= 32 for c in p) and Path(p).is_absolute()]
+        except (ValueError, OSError):
+            return []
+
+    def collect_watched(self):
+        import re
+        import stat
+        results = []
+        for name in set(self.offered_files()).intersection(self.seen.get("watch_paths", [])):
+            path = Path(name)
+            try:
+                if path.resolve(strict=True) != path or not path.is_file():
+                    continue
+                flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+                with os.fdopen(os.open(path, flags), "rb") as f:
+                    info = os.fstat(f.fileno())
+                    if not stat.S_ISREG(info.st_mode):
+                        continue
+                    data = f.read(65536)
+                key = "dlp:" + name
+                fingerprint = (info.st_mtime_ns, info.st_size)
+                if self.seen.get(key) == list(fingerprint):
+                    continue
+                self.seen[key] = list(fingerprint)
+                patterns = {"private_key": rb"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+                            "credential": rb"(?i)\b(password|api_key|secret)\s*[:=]\s*\S+",
+                            "email": rb"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}"}
+                findings = [label for label, regex in patterns.items() if re.search(regex, data)]
+                results.append(self._event("dlp_observation", {"path": name, "size": info.st_size,
+                                           "sample_bytes": len(data), "findings": findings}))
+            except (OSError, RuntimeError):
+                continue
+        return results
+
     def heartbeat(self) -> None:
         if not self.state.get("agent_id"):
             return
@@ -439,11 +482,13 @@ class Agent:
                 "buffer_depth": len(self.buffer_file.read_text().splitlines()) if self.buffer_file.exists() else 0}
             if self.state.get("agent_id"):
                 body["agent_id"] = self.state["agent_id"]
+            body["available_paths"] = self.offered_files()
             resp = self._request("/api/agents/heartbeat", body)
             if resp.get("agent_id"):
                 self.state["agent_id"] = resp["agent_id"]
                 self._save_state()
             policy = resp.get("policy") or {}
+            self.seen["watch_paths"] = policy.get("watch_paths", [])
             self.seen["isolated"] = "isolated" in policy.get("state", [])
         except (urllib.error.URLError, urllib.error.HTTPError, OSError, ValueError) as exc:
             print(f"[heartbeat] failed: {exc}")
@@ -451,7 +496,7 @@ class Agent:
     # ------------------------------------------------------------ loop
     def cycle(self) -> int:
         events = []
-        collectors = (self.collect_processes, self.collect_auth, self.collect_files, self.collect_network)
+        collectors = (self.collect_processes, self.collect_auth, self.collect_files, self.collect_network, self.collect_watched)
         for collector in collectors if self.state.get("collection", "standard") == "standard" else ():
             try:
                 events += collector()
@@ -492,7 +537,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd")
     enroll = sub.add_parser("enroll", help="enrol once with a one-time token")
     enroll.add_argument("--url", required=True)
-    enroll.add_argument("--token", required=True)
+    enroll.add_argument("--token", default=os.environ.pop("NYX4R4_ENROLL_TOKEN", None))
     run = sub.add_parser("run", help="collect and ship events")
     run.add_argument("--url", default=os.environ.get("NYX4R4_URL", "http://127.0.0.1:9999"))
     run.add_argument("--interval", type=int, default=int(os.environ.get("NYX4R4_INTERVAL", "5")))
@@ -500,7 +545,20 @@ def main() -> int:
     sub.add_parser("status", help="show local agent state")
     args = parser.parse_args()
     if args.cmd == "enroll":
-        Agent(args.url, state_dir=STATE_DIR).enroll(args.token)
+        if not args.token:
+            raise SystemExit("Missing enrollment token")
+        try:
+            Agent(args.url, state_dir=STATE_DIR).enroll(args.token)
+        except urllib.error.HTTPError as exc:
+            error = "Check the server URL, token expiry and host binding."
+            if exc.code == 422:
+                try:
+                    detail = json.loads(exc.read(4096)).get("detail")
+                except (ValueError, AttributeError):
+                    detail = None
+                field = str(detail).split(" ", 1)[0]
+                error = ("Invalid " + field if field in ("hostname", "token") else "Expected JSON with token and hostname")
+            raise SystemExit(f"Enrollment failed (HTTP {exc.code}). {error}") from None
     elif args.cmd == "run":
         token = os.environ.get("NYX4R4_AGENT_TOKEN", "")
         Agent(args.url, token=token, state_dir=STATE_DIR, run_once=args.once).run(args.interval)

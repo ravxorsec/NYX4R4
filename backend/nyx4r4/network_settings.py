@@ -211,7 +211,7 @@ def _parse_ip(host: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None
         text = text[1:-1]
     try:
         addr = ipaddress.ip_address(text)
-        return (addr.ipv4_mapped or addr) if addr.version == 6 else addr
+        return (addr.ipv4_mapped or addr) if isinstance(addr, ipaddress.IPv6Address) else addr
     except ValueError:
         return None
 

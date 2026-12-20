@@ -227,7 +227,8 @@ AGENT="$DIR/nyx4r4_agent.py"
 export NYX4R4_HOSTNAME="$HOSTNAME_TARGET"
 export NYX4R4_AGENT_STATE="$STATE_DIR"
 if [ -n "$CA_FILE" ]; then export NYX4R4_CA_CERT="$CA_FILE"; fi
-python3 "$AGENT" enroll --url "$SERVER_URL" --token "$ENROLL_TOKEN"
+NYX4R4_ENROLL_TOKEN="$ENROLL_TOKEN" python3 "$AGENT" enroll --url "$SERVER_URL"
+if [ "${{1:-}}" = "--enroll-only" ]; then exit 0; fi
 nohup env NYX4R4_HOSTNAME="$HOSTNAME_TARGET" NYX4R4_AGENT_STATE="$STATE_DIR" NYX4R4_CA_CERT="${{CA_FILE:-}}" \\
   python3 "$AGENT" run --url "$SERVER_URL" >"$DIR/agent.log" 2>&1 &
 echo $! > "$DIR/agent.pid"
@@ -239,23 +240,48 @@ echo "It is running in the background. Log: $DIR/agent.log"
     # Windows PowerShell installer. The one-time token is single-use and bound to this host.
     ps_url = server_url.replace("'", "''")
     ps_token = token.replace("'", "''")
-    ps_host = hostname.replace("'", "''") or "$env:COMPUTERNAME"
+    hostname = _clean_hostname(hostname)
+    ps_host = f"'{hostname}'" if hostname else "$env:COMPUTERNAME"
     ps_ca = ca_b64 or ""
-    script = f"""$ErrorActionPreference = "Stop"
+    script = f"""param([switch]$EnrollOnly)
+$ErrorActionPreference = "Stop"
 # RAVXOR NYXARA Windows agent installer
 Write-Host "NYXARA by Eftekhar Alam Pranto | [1/3] Checking agent prerequisites"
 $Server = '{ps_url}'
 $EnrollToken = '{ps_token}'
-$TargetHost = '{ps_host}'
+$TargetHost = {ps_host}
+if (-not $TargetHost) {{ $TargetHost = [Environment]::MachineName }}
 $CaB64 = '{ps_ca}'
-$Dir = Join-Path $env:ProgramData "RAVXOR\\NYX4R4-Agent"
+if ($EnrollOnly) {{
+  $Dir = Join-Path $HOME ".nyx4r4-enrollment"
+  $Python = (Get-Command python -ErrorAction Stop).Source
+}} else {{
+  $Principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+  if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {{ throw "Run from an administrator terminal." }}
+  $Root = [Environment]::GetFolderPath("ProgramFiles")
+  $Dir = Join-Path $Root "RAVXOR-NYX4R4-Agent"
+  function Find-Runtime {{
+    foreach ($ver in '314','313','312','311') {{
+      $exe = Join-Path $Root ("Python" + $ver + "\\python.exe")
+      if (Test-Path $exe -PathType Leaf) {{ return $exe }}
+    }}
+  }}
+  $Python = Find-Runtime
+  if (-not $Python -and (Get-Command winget.exe -ErrorAction SilentlyContinue)) {{
+    Write-Host "Provisioning system Python 3.12 with Windows Package Manager"
+    winget.exe install --exact --id Python.Python.3.12 --source winget --scope machine
+    $Python = Find-Runtime
+  }}
+  if (-not $Python) {{ throw "Install Python 3.12 for all users in Program Files and retry." }}
+}}
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+if (-not $EnrollOnly) {{
+  & "$env:SystemRoot\\System32\\icacls.exe" $Dir /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
+  if ($LASTEXITCODE -ne 0) {{ throw "Cannot secure agent directory" }}
+}}
 $Agent = Join-Path $Dir "nyx4r4_agent.py"
 $StateDir = Join-Path $Dir "state"
 $CaFile = Join-Path $Dir "server-ca.pem"
-$Python = (Get-Command python.exe -ErrorAction SilentlyContinue).Source
-if (-not $Python) {{ $Python = (Get-Command py.exe -ErrorAction SilentlyContinue).Source }}
-if (-not $Python) {{ throw "Python 3.9+ is required. Install Python from python.org and run this installer again." }}
 $CaArg = ""
 if ($CaB64 -ne '') {{
   & $Python -c "import base64,sys; open(sys.argv[1],'wb').write(base64.b64decode(sys.argv[2]))" $CaFile $CaB64
@@ -277,8 +303,10 @@ Write-Host "[3/3] Verified agent. Enrolling"
 $env:NYX4R4_HOSTNAME = $TargetHost
 $env:NYX4R4_AGENT_STATE = $StateDir
 if ($CaArg -ne '') {{ $env:NYX4R4_CA_CERT = $CaArg }}
-& $Python $Agent enroll --url $Server --token $EnrollToken
+$env:NYX4R4_ENROLL_TOKEN = $EnrollToken
+try {{ & $Python $Agent enroll --url $Server }} finally {{ Remove-Item Env:NYX4R4_ENROLL_TOKEN }}
 if ($LASTEXITCODE -ne 0) {{ throw "Agent enrollment failed" }}
+if ($EnrollOnly) {{ exit 0 }}
 [Environment]::SetEnvironmentVariable("NYX4R4_HOSTNAME", $TargetHost, "Machine")
 [Environment]::SetEnvironmentVariable("NYX4R4_AGENT_STATE", $StateDir, "Machine")
 if ($CaArg -ne '') {{ [Environment]::SetEnvironmentVariable("NYX4R4_CA_CERT", $CaArg, "Machine") }}
@@ -461,13 +489,15 @@ def honeypot_status(request: Request) -> dict:
     config = honeypot.get_config(tenant_id)
     return {"config": config, "decoys": honeypot.scenario_decoys(config)[:50],
             "scenarios": honeypot.scenario_catalog(), "hits": honeypot.list_hits(tenant_id),
-            "base_path": "/honeypot",
+            "base_path": "/honeypot", "simulate": settings.deployment == "training" and "honeypot" in settings.modules,
             "note": "Built-in HTTP decoy. Every access is logged through the detection pipeline. "
                     "A real hit blocks the source IP and opens a case at once."}
 
 
 @router.post("/honeypot/simulate")
 def honeypot_simulate(payload: dict, request: Request) -> dict:
+    if settings.deployment != "training" or "honeypot" not in settings.modules:
+        raise HTTPException(403, "Simulation is available only in Training with honeypot enabled")
     user = require("investigate")(request)
     path = str(payload.get("path") or honeypot.DECOYS[0]["path"])[:200]
     result = honeypot.record_hit(user["tenant_id"], path, "GET", "127.0.0.1",
@@ -607,6 +637,12 @@ def delete_dlp_policy(host: str, request: Request) -> dict:
 
 # ------------------------------------------------------------------ threat intelligence providers
 TI_PROVIDERS: list[dict[str, Any]] = [
+    {"id": "feodo", "name": "Feodo Tracker", "kind": "Botnet IP list", "requires_key": False,
+     "feed_url": "https://feodotracker.abuse.ch/downloads/ipblocklist.txt", "enabled": False},
+    {"id": "emerging", "name": "Emerging Threats", "kind": "Compromised IP list", "requires_key": False,
+     "feed_url": "https://rules.emergingthreats.net/blockrules/compromised-ips.txt", "enabled": False},
+    {"id": "openphish", "name": "OpenPhish", "kind": "Phishing URL list", "requires_key": False,
+     "feed_url": "https://openphish.com/feed.txt", "enabled": False},
     {"id": "urlhaus", "name": "URLhaus (abuse.ch)", "kind": "Malware URL feed", "requires_key": False,
      "feed_url": "https://urlhaus.abuse.ch/downloads/csv_recent/", "enabled": False},
     {"id": "otx", "name": "AlienVault OTX", "kind": "IP, domain, hash pulses", "requires_key": True,
@@ -796,6 +832,18 @@ def sync_ti_provider(provider_id: str, request: Request) -> dict:
             parts = next(csv.reader([line]))
         except csv.Error:
             continue
+        if provider_id in ("feodo", "emerging"):
+            import ipaddress
+            try:
+                parts = ["ip", str(ipaddress.ip_address(line.strip()))]
+            except ValueError:
+                continue
+        elif provider_id == "openphish":
+            if not re.fullmatch(r"https?://[^\s]{1,500}", line.strip()):
+                continue
+            parts = ["url", line.strip()]
+        elif provider_id == "urlhaus" and len(parts) > 2 and parts[2].startswith(("http://", "https://")):
+            parts = ["url", parts[2]]
         if len(parts) >= 2:
             kind = parts[0].strip().lower()
             value = parts[1].strip()

@@ -288,6 +288,11 @@ def _detect(tenant_id: str, event: dict[str, Any], row_id: int, event_id: str) -
     signal = review_behavior(event)
     if signal:
         matches.append(signal)
+    from .watch import signal as watch_signal
+    if event["event"]["type"] in ("agent_silent", "service_start", "service_stop", "dlp_observation"):
+        monitored = watch_signal(tenant_id, event)
+        if monitored:
+            matches.append(monitored)
     results = []
     for match in matches:
         try:

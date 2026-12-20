@@ -20,6 +20,8 @@ from .soar import next_case_no
 
 router = APIRouter(prefix="/api", tags=["operations"])
 from . import fusion
+from . import watch
+router.include_router(watch.router)
 router.include_router(fusion.router)
 
 
@@ -198,6 +200,7 @@ def list_alerts(request: Request, status: str | None = None, severity: str | Non
     if severity:
         clauses.append("severity=?")
         params.append(severity)
+    watch.criteria(request, clauses, params)
     if rule_prefix:
         clauses.append("rule_key LIKE ?")
         params.append(rule_prefix.replace("%", "") + "%")
@@ -710,10 +713,14 @@ def create_enroll_token(payload: dict, request: Request) -> dict:
 
 @router.post("/agents/enroll")
 def enroll_agent(payload: dict, request: Request) -> dict:
-    token = str(payload.get("token", ""))
-    hostname = str(payload.get("hostname", "")).strip()
-    if not token or not hostname:
-        raise HTTPException(status_code=422, detail="token and hostname are required")
+    token = payload.get("token")
+    if not isinstance(token, str) or not token.strip() or len(token) > 256:
+        raise HTTPException(422, "token must be a non-empty enrollment token")
+    token = token.strip()
+    hostname = payload.get("hostname")
+    if not isinstance(hostname, str) or not hostname.strip():
+        raise HTTPException(422, "hostname must be a non-empty string")
+    hostname = hostname.strip()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}", hostname):
         raise HTTPException(status_code=422, detail="hostname contains unsupported characters")
     db = get_db()
@@ -781,6 +788,7 @@ def enroll_agent(payload: dict, request: Request) -> dict:
             " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (str(uuid.uuid4()), row["tenant_id"], host, ip, os_name, site, "medium", j(tags), utcnow(), utcnow()),
         )
+    db.execute("UPDATE assets SET agent_id=? WHERE tenant_id=? AND hostname=?", (agent_id, row["tenant_id"], host))
     audit(row["tenant_id"], f"agent:{hostname}", "agent.enroll", target=agent_id,
           detail={"site": site, "client_mode": mode})
     from .onboarding import triage_host
@@ -839,6 +847,7 @@ def heartbeat(payload: dict, request: Request, x_api_key: str | None = Header(de
                    (agent["tenant_id"], agent["hostname"]))
     tags = unj(asset["tags_json"], []) if asset else []
     from .operations import passive, protected_target
+    policy["watch_paths"] = watch.heartbeat(agent["tenant_id"], agent["id"], payload)
     policy = {**policy, "state": ["isolated"] if isinstance(tags, list) and "isolated" in tags and not passive(tags) and not protected_target(agent["tenant_id"], agent["hostname"]) else []}
     return {"ok": True, "agent_id": agent["id"], "server_time": utcnow(), "policy": policy}
 
@@ -896,7 +905,7 @@ def _coverage_brief(tenant_id: str) -> dict:
 @router.post("/demo/seed")
 def seed_demo_endpoint(request: Request) -> dict:
     user = require("admin")(request)
-    if not settings.demo_mode:
+    if settings.deployment != "training" or not settings.demo_mode:
         raise HTTPException(status_code=403, detail="demo seeding is disabled; set NYX4R4_DEMO_MODE=1")
     return seed_demo(user["tenant_id"])
 
