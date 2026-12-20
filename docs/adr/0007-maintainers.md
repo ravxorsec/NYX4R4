@@ -29,3 +29,12 @@ $ gh api repos/ravxorsec/NYX4R4/collaborators/ravxorsec/permission --jq '[.permi
 ```
 
 The invitation was pending at verification. No authenticated Pranto-Sec session was available. GitHub can ignore the CODEOWNERS entry for that account until write access is effective. Acceptance enables collaborator permissions subject to branch rules. It cannot confer parity for settings, secrets or branch administration. Equal administrative control would require a separate organization migration and verified assignments. No account credentials were shared.
+
+GitHub validated the proposed joint review rule on the pull request as follows.
+
+```console
+$ gh api 'repos/ravxorsec/NYX4R4/codeowners/errors?ref=maintenance%2Fownership-install' --jq '.errors[]|[.kind,.message]'
+["Unknown owner","Unknown owner on line 2: make sure @Pranto-Sec exists and has write access to the repository\n\n  * @ravxorsec @Pranto-Sec\n               ^"]
+```
+
+To preserve review routing, the file records both maintainers and keeps the proposed joint rule commented until the permission endpoint reports write access. Once accepted, activate that rule and check for zero validation errors.

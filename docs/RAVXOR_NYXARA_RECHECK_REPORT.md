@@ -4,7 +4,7 @@
 
 ## Access decision
 
-Equal administrator access **could not be granted**. The personal repository has one owner. GitHub rejected the admin request with HTTP 422. The write invitation to @Pranto-Sec was pending at the last check before this report. Effective permission was read and @ravxorsec retained admin. Both maintainers are credited in the README, contributor guide, CODEOWNERS and site. Review routing depends on accepted write access. No second authenticated account was available to test pushes or administrative settings. See [exact commands, outputs and migration boundary](adr/0007-maintainers.md).
+Equal administrator access **could not be granted**. The personal repository has one owner. GitHub rejected the admin request with HTTP 422. The write invitation to @Pranto-Sec was pending at the last check before this report. Effective permission was read and @ravxorsec retained admin. Both maintainers are credited in the README, contributor guide, CODEOWNERS and site. The joint review rule is commented because GitHub rejected it until write access is accepted. Only @ravxorsec is active for review routing. No second authenticated account was available to test pushes or administrative settings. See [exact commands, outputs and migration boundary](adr/0007-maintainers.md).
 
 ## Findings and fixes
 
@@ -16,7 +16,7 @@ Equal administrator access **could not be granted**. The personal repository has
 
 ## Recheck scope
 
-A fresh public clone of 8b689a0 passed installer preflight. The published 1.3.0 checksum attestation verified, five files matched the checksum index, both CycloneDX inventories contained components and a fresh offline install passed on Debian with networking disabled. On the corrected private checkout, Alpine, Ubuntu and Fedora completed installation with both health endpoints returning 200. All 303 local tests passed across four groups (43, 85, 103 and 72). Use the linked GitHub Actions run for the final commit's pass or fail status.
+A fresh public clone of 8b689a0 passed installer preflight. The published 1.3.0 checksum attestation verified, five files matched the checksum index, both CycloneDX inventories contained components and a fresh offline install passed on Debian with networking disabled. The 1.3.1 offline candidate also passed installation and both health checks on network-disabled Debian. On the corrected private checkout, Alpine, Ubuntu and Fedora completed installation with both health endpoints returning 200. All 303 local tests passed across four groups (43, 85, 103 and 72). Use the linked GitHub Actions run for the final commit's pass or fail status.
 
 The isolated Chromium walkthrough opened 29 console views, completed a synthetic local exposure lookup and logged no console, HTTP or page errors. It used a temporary lab tenant with local AI disabled. A rendered page does not establish provider interoperability. The [feature checklist](FEATURE_VERIFICATION.md) identifies partial workflows. In particular, firewall policy fixtures do not establish successful changes on external appliances. No customer networks, employee identifiers, external AI models, live bank APIs, native fleets or offensive actions were used.
 
