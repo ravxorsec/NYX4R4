@@ -18,18 +18,20 @@ detection:
       - /etc/shadow
       - /etc/sudoers
       - /etc/ssh/sshd_config
-      - /etc/cron.d/
-      - /boot/
       - C:\Windows\System32\drivers\etc\hosts
   selection_contains:
     file.path:
-      contains:
+      startswith:
+        - /etc/cron.d/
+        - /boot/
         - /etc/sudoers.d/
         - /etc/systemd/system/
   condition: selection_type and (selection_path or selection_contains)
 attack:
   - T1565.001
   - T1543.002
+  - T1053.003
 falsepositives:
   - Approved package upgrades and configuration management runs.
 response: Compare the file hash with the baseline, identify the writing process, and restore if unapproved.
+quality: test

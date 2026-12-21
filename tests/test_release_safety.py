@@ -187,6 +187,12 @@ def test_site_metadata_and_content_match_distribution():
     assert "Apache-2.0" in html and "source-available" not in html.lower()
     count = len(list((ROOT / "detections").glob("*.yml")))
     assert f"{count} bundled rules" in html
+    books = len(list((ROOT / "playbooks").glob("*.yml")))
+    assert f"<b>{count}</b> detection rules" in html
+    assert f"<b>{books}</b> response playbooks" in html
+    for name in ("README.md", "docs/DETECTION_EXPANSION_REPORT.md"):
+        content = (ROOT / name).read_text(encoding="utf-8")
+        assert f"{count} bundled rules" in content and f"{books} playbooks" in content
     for anchor in re.findall(r'href="#([^"]+)"', html):
         assert f'id="{anchor}"' in html
 

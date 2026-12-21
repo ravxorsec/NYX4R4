@@ -1,0 +1,25 @@
+key: nyx-1128
+name: Internal workstation acting as an unexpected proxy
+level: medium
+confidence: 0.68
+description: Internal workstation acting as an unexpected proxy. Review the matched network_flow record and
+  its source before escalation.
+logsource:
+  category: network
+  product: flow
+detection:
+  selection:
+    event.type: network_flow
+    raw.service: socks
+    raw.peer_count:
+      gte: 10
+    raw.approved_proxy: false
+  condition: selection
+attack:
+- T1090.001
+falsepositives:
+- A load test, approved monitoring sweep or traffic from an upstream proxy.
+response: Check the aggregation window, destination and return traffic at the edge before escalating to the
+  network team.
+quality: test
+status: published

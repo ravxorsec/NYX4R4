@@ -1,0 +1,26 @@
+key: nyx-1120
+name: RouterOS packet filter disabled from remote management
+level: high
+confidence: 0.8
+description: RouterOS packet filter disabled from remote management. Review the matched firewall record and
+  its source before escalation.
+logsource:
+  category: network
+  product: firewall
+detection:
+  selection:
+    event.type: firewall
+    raw.topics:
+    - system
+    - system-info
+    raw.operation: firewall_filter_disable
+    raw.remote: true
+  condition: selection
+attack:
+- T1686.002
+falsepositives:
+- A documented temporary exception for remote support or legacy infrastructure.
+response: Confirm the matched policy, NAT direction and source zone in the device log. Verify with the service
+  owner.
+quality: test
+status: published

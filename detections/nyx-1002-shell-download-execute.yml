@@ -31,3 +31,4 @@ attack:
 falsepositives:
   - Provisioning scripts that install trusted packages from an internal mirror.
 response: Collect the full command line and the parent process, then check the downloaded URL against threat intel.
+quality: test

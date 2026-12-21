@@ -1,0 +1,26 @@
+key: nyx-1086
+name: DLL launcher invoked with a script protocol
+level: high
+confidence: 0.8
+description: DLL launcher invoked with a script protocol. Review the matched process_start record and its source
+  before escalation.
+logsource:
+  category: process
+  product: endpoint
+detection:
+  selection:
+    event.type: process_start
+    process.name: rundll32.exe
+    process.command_line:
+      contains:
+      - 'javascript:'
+      - 'vbscript:'
+  condition: selection
+attack:
+- T1218.011
+falsepositives:
+- Authorized maintenance, backup software or a supervised diagnostic session.
+response: Review process ancestry, signer, account, execution path and change window on the affected host before
+  any containment.
+quality: test
+status: published

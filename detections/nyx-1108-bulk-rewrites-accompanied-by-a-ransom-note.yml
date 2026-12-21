@@ -1,0 +1,24 @@
+key: nyx-1108
+name: Bulk rewrites accompanied by a ransom note
+level: high
+confidence: 0.8
+description: Bulk rewrites accompanied by a ransom note. Review the matched edr_alert record and its source
+  before escalation.
+logsource:
+  category: endpoint
+  product: edr
+detection:
+  selection:
+    event.type: edr_alert
+    raw.files_rewritten:
+      gte: 100
+    raw.ransom_note: true
+  condition: selection
+attack:
+- T1486
+falsepositives:
+- A sanctioned endpoint evaluation or a documented agent upgrade.
+response: Verify the sensor verdict and inspect the original process tree, affected files and management audit
+  trail.
+quality: test
+status: published

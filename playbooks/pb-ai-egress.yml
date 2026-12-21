@@ -1,0 +1,27 @@
+key: pb-ai-egress
+name: Unapproved model data route
+version: 1
+trigger: alert
+description: Compare model ownership and tool destinations with egress policy. Use redacted evidence
+  only.
+steps:
+- id: generate_report_1
+  action: generate_report
+  params:
+    kind: ai_security
+- id: request_approval_2
+  action: request_approval
+  params:
+    reason: Require data owner review before authorizing the destination.
+  approval: required
+- id: create_case_3
+  action: create_case
+  params:
+    title: Unapproved model data route - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Compare model ownership and tool destinations with egress policy. Use
+      redacted evidence only.

@@ -1,0 +1,22 @@
+key: nyx-1174
+name: Database audit capture disabled successfully
+level: high
+confidence: 0.8
+description: Database audit capture disabled successfully. Review the matched database_audit record and its
+  source before escalation.
+logsource:
+  category: data
+  product: database
+detection:
+  selection:
+    event.type: database_audit
+    raw.operation: disable_audit
+    raw.result: success
+  condition: selection
+attack:
+- T1685
+falsepositives:
+- Reviewed database administrator maintenance.
+response: Check the session principal, client address and SQL audit trail with the database owner.
+quality: test
+status: published

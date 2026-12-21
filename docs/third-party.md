@@ -34,3 +34,10 @@ NYXARA 1.3 behavior heuristics and synthetic observations are original project w
 ## Optional indicator sources in 1.5
 
 [Feodo Tracker](https://feodotracker.abuse.ch/), [Emerging Threats](https://rules.emergingthreats.net/) and [OpenPhish](https://openphish.com/) supply text feeds on operator request. Check each provider's terms before retrieval or redistribution. No feed data or provider code is bundled.
+
+## Detection expansion on main
+
+- [Nebulock macOS CoreSigma](https://github.com/Nebulock-Inc/macos-coresigma/tree/0ac1f7f9803be734ad0e17150f786bd70e967ea5), MIT. Six converted selections with local scopes, quality tags and test events. Three add file or command constraints. Retain the [full notice](../NOTICE).
+- [SigmaHQ](https://github.com/SigmaHQ/sigma/tree/5ba74f214919cf937f1f1c37ea0044940913eca0), DRL 1.1. Conversion audit only.
+- [Agent Threat Rules](https://github.com/Agent-Threat-Rule/agent-threat-rules/tree/b460396fb5960618cf94ab22fba7ec389f86f5f2), MIT repository. No compatible drafts or imported rules.
+- [Enterprise ATT&CK](https://github.com/mitre-attack/attack-stix-data), MITRE terms. Technique identifiers and tactic references only. No software or STIX corpus included.

@@ -1,0 +1,26 @@
+key: nyx-1133
+name: PBX accepts a registration from a denied zone
+level: medium
+confidence: 0.68
+description: PBX accepts a registration from a denied zone. Review the matched syslog record and its source
+  before escalation.
+logsource:
+  category: syslog
+  product: network
+detection:
+  selection:
+    event.type: syslog
+    raw.message:
+      contains|all:
+      - sip
+      - registration accepted
+      - restricted zone
+  condition: selection
+attack:
+- T1078
+falsepositives:
+- An authorized configuration session or scheduled device maintenance.
+response: Confirm the forwarding device and timestamp, then compare the change with the network operations
+  log.
+quality: test
+status: published

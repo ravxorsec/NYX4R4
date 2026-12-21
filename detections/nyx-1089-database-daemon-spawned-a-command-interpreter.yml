@@ -1,0 +1,33 @@
+key: nyx-1089
+name: Database daemon spawned a command interpreter
+level: high
+confidence: 0.8
+description: Database daemon spawned a command interpreter. Review the matched process_start record and its
+  source before escalation.
+logsource:
+  category: process
+  product: endpoint
+detection:
+  selection:
+    event.type: process_start
+    process.parent.name:
+    - postgres
+    - mysqld
+    - sqlservr.exe
+    - redis-server
+    process.name:
+    - cmd.exe
+    - powershell.exe
+    - bash
+    - dash
+    - sh
+  condition: selection
+attack:
+- T1059.004
+falsepositives:
+- Authorized maintenance, backup software or a supervised diagnostic session.
+response: Review process ancestry, signer, account, execution path and change window on the affected host before
+  any containment.
+quality: test
+status: published
+prefer_matches: [nyx-1002, nyx-1004]

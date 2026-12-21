@@ -1,0 +1,26 @@
+key: nyx-1084
+name: HTML application host receives a remote URL
+level: high
+confidence: 0.8
+description: HTML application host receives a remote URL. Review the matched process_start record and its source
+  before escalation.
+logsource:
+  category: process
+  product: endpoint
+detection:
+  selection:
+    event.type: process_start
+    process.name: mshta.exe
+    process.command_line:
+      contains:
+      - https://
+      - http://
+  condition: selection
+attack:
+- T1218.005
+falsepositives:
+- Authorized maintenance, backup software or a supervised diagnostic session.
+response: Review process ancestry, signer, account, execution path and change window on the affected host before
+  any containment.
+quality: test
+status: published

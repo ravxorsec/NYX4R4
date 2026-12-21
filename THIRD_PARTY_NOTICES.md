@@ -6,3 +6,5 @@ See [font files and licenses](frontend/brand/fonts/), [Python requirements](requ
 The Fusion Center section of ADR 0004 also credits Elastic ECS, IETF RFC 5424, Zeek, scikit-learn and WireGuard as design references.
 
 The offline wheel set includes defusedxml 0.7.1 (PSF License). See [the source register](docs/third-party.md) and retain each wheel's own license metadata.
+
+The main branch includes six MIT-licensed macOS rule adaptations. See [NOTICE](NOTICE) for copyright and permission text.

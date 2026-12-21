@@ -1,0 +1,25 @@
+key: nyx-1132
+name: PLC reports an unauthorized program change
+level: high
+confidence: 0.8
+description: PLC reports an unauthorized program change. Review the matched syslog record and its source before
+  escalation.
+logsource:
+  category: syslog
+  product: network
+detection:
+  selection:
+    event.type: syslog
+    raw.message:
+      contains|all:
+      - plc
+      - unauthorized program change
+  condition: selection
+attack:
+- T1565.001
+falsepositives:
+- An authorized configuration session or scheduled device maintenance.
+response: Confirm the forwarding device and timestamp, then compare the change with the network operations
+  log.
+quality: test
+status: published

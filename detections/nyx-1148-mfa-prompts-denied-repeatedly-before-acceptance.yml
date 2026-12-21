@@ -1,0 +1,24 @@
+key: nyx-1148
+name: MFA prompts denied repeatedly before acceptance
+level: high
+confidence: 0.8
+description: MFA prompts denied repeatedly before acceptance. Review the matched identity_summary record and
+  its source before escalation.
+logsource:
+  category: analytics
+  product: ueba
+detection:
+  selection:
+    event.type: identity_summary
+    raw.denied_prompts:
+      gte: 5
+    raw.final_result: accepted
+    raw.window_seconds: 300
+  condition: selection
+attack:
+- T1621
+falsepositives:
+- A reassignment, on-call shift or approved bulk data migration.
+response: Validate the baseline window and peer group, then check access purpose with the data owner.
+quality: test
+status: published

@@ -27,3 +27,4 @@ falsepositives:
 response: >-
   Confirm the source IP, check for a success after the failures, and reset the
   credential if a login succeeded from an untrusted network.
+quality: test

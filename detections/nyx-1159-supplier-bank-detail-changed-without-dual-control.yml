@@ -1,0 +1,23 @@
+key: nyx-1159
+name: Supplier bank detail changed without dual control
+level: high
+confidence: 0.8
+description: Supplier bank detail changed without dual control. Review the matched erp_event record and its
+  source before escalation.
+logsource:
+  category: business
+  product: erp
+detection:
+  selection:
+    event.type: erp_event
+    raw.event_type: vendor_bank_changed
+    raw.payload.approvals: 0
+    raw.payload.dual_control: true
+  condition: selection
+attack:
+- T1565.001
+falsepositives:
+- A time-limited segregation-of-duties exception.
+response: Ask the ERP control owner for approval evidence and review vendor and general ledger audit entries.
+quality: test
+status: published

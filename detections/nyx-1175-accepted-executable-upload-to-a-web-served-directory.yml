@@ -1,0 +1,25 @@
+key: nyx-1175
+name: Accepted executable upload to a web-served directory
+level: high
+confidence: 0.8
+description: Accepted executable upload to a web-served directory. Review the matched http_request record and
+  its source before escalation.
+logsource:
+  category: application
+  product: web
+detection:
+  selection:
+    event.type: http_request
+    raw.method: POST
+    raw.status: 201
+    raw.public_path: true
+    raw.executable_upload: true
+  condition: selection
+attack:
+- T1190
+falsepositives:
+- A verified integration test or documented security exception.
+response: Check edge and origin request IDs, authentication result and file change history without replaying
+  the request.
+quality: test
+status: published

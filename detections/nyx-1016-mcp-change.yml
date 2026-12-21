@@ -22,3 +22,4 @@ attack:
 falsepositives:
   - A planned upgrade by the platform team.
 response: Diff the manifest, verify the signing key, and block the server until the change is approved.
+quality: test

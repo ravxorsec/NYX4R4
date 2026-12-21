@@ -1,0 +1,23 @@
+key: nyx-1083
+name: Windows firewall service stopped
+level: high
+confidence: 0.8
+description: Windows firewall service stopped. Review the matched windows_security record and its source before
+  escalation.
+logsource:
+  category: identity
+  product: windows
+detection:
+  selection:
+    event.type: windows_security
+    raw.EventID: 5025
+    raw.Channel: Security
+  condition: selection
+attack:
+- T1686.003
+falsepositives:
+- Planned directory maintenance or approved domain recovery.
+response: Check the initiating SID and logon session against the change window. Confirm the target object on
+  the domain controller.
+quality: test
+status: published

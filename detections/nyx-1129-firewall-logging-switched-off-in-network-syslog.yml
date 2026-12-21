@@ -1,0 +1,25 @@
+key: nyx-1129
+name: Firewall logging switched off in network syslog
+level: high
+confidence: 0.8
+description: Firewall logging switched off in network syslog. Review the matched syslog record and its source
+  before escalation.
+logsource:
+  category: syslog
+  product: network
+detection:
+  selection:
+    event.type: syslog
+    raw.message:
+      contains|all:
+      - firewall
+      - logging disabled
+  condition: selection
+attack:
+- T1686.002
+falsepositives:
+- An authorized configuration session or scheduled device maintenance.
+response: Confirm the forwarding device and timestamp, then compare the change with the network operations
+  log.
+quality: test
+status: published

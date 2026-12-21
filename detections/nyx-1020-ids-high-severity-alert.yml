@@ -20,3 +20,4 @@ attack:
 falsepositives:
   - A signature that matches a known internal scanner.
 response: Check whether the flow was blocked, identify the internal host, and review the service the signature targets.
+quality: test

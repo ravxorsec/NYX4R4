@@ -1,0 +1,23 @@
+key: nyx-1056
+name: Okta administrator privileges granted
+level: high
+confidence: 0.8
+description: Okta administrator privileges granted. Review the matched okta_system_log record and its source
+  before escalation.
+logsource:
+  category: identity
+  product: okta
+detection:
+  selection:
+    event.type: okta_system_log
+    raw.eventType: user.account.privilege.grant
+    raw.outcome.result: SUCCESS
+  condition: selection
+attack:
+- T1098.003
+falsepositives:
+- An approved identity administration task.
+response: Inspect the actor, client zone and target account in the original identity event. Confirm the ticket
+  with a second administrator.
+quality: test
+status: published

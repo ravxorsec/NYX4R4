@@ -1,0 +1,22 @@
+key: nyx-1062
+name: Azure diagnostic settings removed
+level: high
+confidence: 0.8
+description: Azure diagnostic settings removed. Review the matched azure_activity record and its source before
+  escalation.
+logsource:
+  category: cloud
+  product: azure
+detection:
+  selection:
+    event.type: azure_activity
+    raw.operationName.value: Microsoft.Insights/diagnosticSettings/delete
+    raw.status.value: Succeeded
+  condition: selection
+attack:
+- T1685.002
+falsepositives:
+- An approved maintenance window or resource retirement.
+response: Compare the subscription and caller with the deployment pipeline. Verify remaining policy enforcement.
+quality: test
+status: published

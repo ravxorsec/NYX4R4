@@ -1,0 +1,28 @@
+key: nyx-1102
+name: Root interactive shell startup file modified
+level: medium
+confidence: 0.68
+description: Root interactive shell startup file modified. Review the matched file_change record and its source
+  before escalation.
+logsource:
+  category: file
+  product: linux
+detection:
+  selection:
+    event.type: file_change
+    event.action:
+    - modified
+    - created
+    file.path:
+    - /root/.bashrc
+    - /root/.profile
+    - /root/.zshrc
+  condition: selection
+attack:
+- T1546.004
+falsepositives:
+- Authorized provisioning, package installation or rotation of an approved key.
+response: Compare the old and new hash with the configuration baseline and investigate the writer and its login
+  session.
+quality: test
+status: published

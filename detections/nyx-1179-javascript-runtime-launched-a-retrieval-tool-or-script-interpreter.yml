@@ -1,0 +1,54 @@
+key: nyx-1179
+name: JavaScript runtime launched a retrieval tool or script interpreter
+level: medium
+status: published
+quality: test
+attack:
+- T1059.004
+- T1195.002
+origin:
+  sha256: 2216f38beb105bffa62e2539753f58713fd05d3ad68c5f74ad4849a3898cefd3
+  id: 3da590d3-6c09-4b25-992c-58dff3a069ec
+  status: experimental
+  path: rules/esf/macos_node_spawns_shell_or_downloader.yml
+logsource:
+  product: macos
+  category: process_creation
+detection:
+  nyx_scope:
+    event.type: process_start
+    host.os: macos
+  condition: nyx_scope and (selection_parent and (selection_child_tool or (selection_child_shell and selection_shell_fetch)))
+  selection_parent:
+    process.parent.name:
+      endswith:
+      - /node
+      - /bun
+      - /deno
+  selection_child_tool:
+    process.name:
+      endswith:
+      - /osascript
+      - /curl
+      - /wget
+  selection_child_shell:
+    process.name:
+    - /bin/sh
+    - /bin/bash
+    - /bin/zsh
+    - /bin/dash
+  selection_shell_fetch:
+    process.command_line:
+      contains:
+      - 'curl '
+      - 'wget '
+      - osascript
+      - base64 -d
+      - base64 -D
+      - base64 --decode
+confidence: 0.68
+description: JavaScript runtime launched a retrieval tool or script interpreter on macOS. Requires full paths
+  from the endpoint sensor.
+falsepositives:
+- Authorized developer tooling or managed provisioning.
+response: Verify the signing identity and initiating package against approved software inventory.

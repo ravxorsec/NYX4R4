@@ -1,0 +1,27 @@
+key: pb-erp
+name: ERP segregation of duties
+version: 1
+trigger: alert
+description: Compare the approver and initiator with delegated authority and the exception register.
+steps:
+- id: lookup_identity_1
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: generate_report_2
+  action: generate_report
+  params:
+    kind: compliance
+- id: create_case_3
+  action: create_case
+  params:
+    title: ERP segregation of duties - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Compare the approver and initiator with delegated authority and the
+      exception register.
+requires_entity:
+- user

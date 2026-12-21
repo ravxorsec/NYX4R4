@@ -1,0 +1,26 @@
+key: nyx-1121
+name: WAN telnet connection passed by pfSense
+level: high
+confidence: 0.8
+description: WAN telnet connection passed by pfSense. Review the matched firewall record and its source before
+  escalation.
+logsource:
+  category: network
+  product: firewall
+detection:
+  selection:
+    event.type: firewall
+    raw.interface: wan
+    raw.direction: in
+    raw.action: pass
+    raw.protocol: tcp
+    raw.dst_port: 23
+  condition: selection
+attack:
+- T1133
+falsepositives:
+- A documented temporary exception for remote support or legacy infrastructure.
+response: Confirm the matched policy, NAT direction and source zone in the device log. Verify with the service
+  owner.
+quality: test
+status: published

@@ -1,0 +1,22 @@
+key: nyx-1060
+name: Cloud Logging sink deletion requested
+level: high
+confidence: 0.8
+description: Cloud Logging sink deletion requested. Review the matched gcp_audit record and its source before
+  escalation.
+logsource:
+  category: cloud
+  product: gcp
+detection:
+  selection:
+    event.type: gcp_audit
+    raw.protoPayload.serviceName: logging.googleapis.com
+    raw.protoPayload.methodName: google.logging.v2.ConfigServiceV2.DeleteSink
+  condition: selection
+attack:
+- T1685.002
+falsepositives:
+- Approved infrastructure automation or disaster recovery.
+response: Review the caller, service account and affected resource in the project audit log.
+quality: test
+status: published

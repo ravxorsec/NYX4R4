@@ -1,0 +1,22 @@
+key: nyx-1061
+name: Google project deletion requested
+level: high
+confidence: 0.8
+description: Google project deletion requested. Review the matched gcp_audit record and its source before escalation.
+logsource:
+  category: cloud
+  product: gcp
+detection:
+  selection:
+    event.type: gcp_audit
+    raw.protoPayload.serviceName: cloudresourcemanager.googleapis.com
+    raw.protoPayload.methodName:
+      endswith: .DeleteProject
+  condition: selection
+attack:
+- T1485
+falsepositives:
+- Approved infrastructure automation or disaster recovery.
+response: Review the caller, service account and affected resource in the project audit log.
+quality: test
+status: published

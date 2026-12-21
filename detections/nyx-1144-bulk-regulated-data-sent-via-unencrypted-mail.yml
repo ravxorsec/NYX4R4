@@ -1,0 +1,26 @@
+key: nyx-1144
+name: Bulk regulated data sent via unencrypted mail
+level: high
+confidence: 0.8
+description: Bulk regulated data sent via unencrypted mail. Review the matched dlp_transfer record and its
+  source before escalation.
+logsource:
+  category: data
+  product: dlp
+detection:
+  selection:
+    event.type: dlp_transfer
+    raw.channel: email
+    raw.encrypted: false
+    raw.regulated_records:
+      gte: 100
+    raw.outcome: allowed
+  condition: selection
+attack:
+- T1048.003
+falsepositives:
+- A documented legal export or authorized business transfer.
+response: Check data classification, destination ownership and exception expiry. Record metadata only in the
+  case.
+quality: test
+status: published

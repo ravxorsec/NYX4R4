@@ -31,3 +31,4 @@ attack:
 falsepositives:
   - Approved clean-up scripts on disposable hosts.
 response: Stop the process if authorised, isolate the host, and verify backups are intact before anything else.
+quality: test

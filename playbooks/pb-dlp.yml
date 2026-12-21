@@ -1,0 +1,40 @@
+key: pb-dlp
+name: Restricted data transfer
+version: 1
+trigger: alert
+description: Use classification and destination metadata. Keep sensitive file contents outside the ticket.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: lookup_identity_2
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: request_approval_3
+  action: request_approval
+  params:
+    reason: Obtain data owner consent before requesting file metadata.
+  approval: required
+- id: collect_artifact_4
+  action: collect_artifact
+  params:
+    host: '{{entity.host}}'
+    artifact: transfer-metadata
+    reason: Use classification and destination metadata. Keep sensitive file contents outside the ticket.
+  approval: required
+- id: create_case_5
+  action: create_case
+  params:
+    title: Restricted data transfer - {{alert.title}}
+    severity: high
+- id: notify_6
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Use classification and destination metadata. Keep sensitive file contents
+      outside the ticket.
+requires_entity:
+- host
+- user

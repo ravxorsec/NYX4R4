@@ -19,3 +19,4 @@ attack:
 falsepositives:
   - A vulnerability scanner or backup job that crawls every URL on a host.
 response: Treat the source host as suspect, preserve evidence, and check which credentials were reachable from it.
+quality: test

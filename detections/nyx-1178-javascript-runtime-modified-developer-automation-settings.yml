@@ -1,0 +1,38 @@
+key: nyx-1178
+name: JavaScript runtime modified developer automation settings
+level: medium
+status: published
+quality: test
+attack:
+- T1546
+origin:
+  sha256: 9b74a1e50adf4719c7213c65f3ef2c0250b42e1b9a8d713f3d250207ec1a26a0
+  id: c29b1adc-3e62-447e-83a6-cee80e8a8290
+  status: experimental
+  path: rules/esf/macos_package_manager_writes_agent_config.yml
+logsource:
+  product: macos
+  category: file_event
+detection:
+  nyx_scope:
+    event.type: file_change
+    host.os: macos
+  condition: nyx_scope and (selection_runtime and selection_config)
+  selection_runtime:
+    process.name:
+      endswith:
+      - /node
+      - /bun
+      - /deno
+  selection_config:
+    file.path:
+      endswith:
+      - /.claude/settings.json
+      - /.claude/settings.local.json
+      - /.vscode/tasks.json
+confidence: 0.68
+description: JavaScript runtime modified developer automation settings on macOS. Requires full paths from the
+  endpoint sensor.
+falsepositives:
+- Authorized developer tooling or managed provisioning.
+response: Verify the signing identity and initiating package against approved software inventory.

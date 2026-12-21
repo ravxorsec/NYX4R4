@@ -2,7 +2,7 @@
 
 The original baseline was 89e3423. See [branch corrections](FINAL_AUDIT_NOTES.md) for changes since 1.4.0. The [README](../README.md), [project page](index.html) and guides repeat some claims. Each row groups one capability and its limits. R means README and W means the public website, including its FAQ and structured metadata. Guide names are relative to this directory.
 
-**Verified working** means the stated behavior has local evidence. **Partially working** identifies a narrower implementation or an unverified environment. **Not present** identifies a boundary or proposal. The original review covered 303 tests. The [1.5.2 checklist](MASTER_CHECKLIST.md) records 346 executions. See [release verification](FINAL_CLEANUP_REPORT.md) for deployment evidence. File references below point to [backend modules](../backend/nyx4r4) or tests. Static inspection does not prove interoperability with a live provider.
+**Verified working** means the stated behavior has local evidence. **Partially working** identifies a narrower implementation or an unverified environment. **Not present** identifies a boundary or proposal. The original review covered 303 tests. The [main checklist](MASTER_CHECKLIST.md) includes 348 cases. See [release verification](FINAL_CLEANUP_REPORT.md) for deployment evidence. File references below point to [backend modules](../backend/nyx4r4) or tests. Static inspection does not prove interoperability with a live provider.
 
 | Claim | Where stated | Status | Evidence and boundary |
 |---|---|---|---|
@@ -22,7 +22,7 @@ The original baseline was 89e3423. See [branch corrections](FINAL_AUDIT_NOTES.md
 | Normalization, field extraction and entity enrichment | R, W, fusion, manual §§11–13 | Partially working | log_profiles.py, test_quality.py, test_fusion.py. Selected aliases and formats, no complete ECS or OCSF implementation |
 | 21 artifact profiles, detection hints, CLI, API and import folder | R, W, tool-integrations | Verified working | parsers.py, autoimport.py, test_tool_parsers.py. Supported sample formats only. Confirm ambiguous matches manually |
 | Direct vendor scans and native cloud collection | R, W, manual §12, roadmap | Not present | Forward events or import captured output. The importer does not execute vendor tools |
-| 38 bundled rules, replay, thresholds, sequences and rule tests | R, W, detection-guide | Verified working | test_quality.py exercises bundled YAML. detection.py implements a Sigma subset. Synthetic scores apply to fixture inputs |
+| 183 bundled rules, replay, thresholds, sequences and rule tests | R, W, detection-guide | Verified working | test_quality.py exercises bundled YAML. detection.py implements a Sigma subset. Synthetic scores apply to fixture inputs |
 | Risk factors, grouping, suppressions and source health | R, W, fusion | Verified working | risk.py, pipeline.py, test_polish.py, test_quality.py. Confidence is a rule input, not measured field precision |
 | Six account and host behavior checks | R, W, manual §39 | Verified working | ueba.py, test_features.py. Requires relevant history and identifiers |
 | Process, script, entropy, API order, sandbox, mail and session observations | R, W, FEATURE_VERIFICATION | Verified working | behavior.py and test_polish.py use thirteen positive and thirteen negative observations |
@@ -30,7 +30,7 @@ The original baseline was 89e3423. See [branch corrections](FINAL_AUDIT_NOTES.md
 | Structured hunts, saved searches and asset or identity pivots | R, W, manual §§15–17 | Verified working | routes_ops.py, pipeline.py, test_security_audit.py. Queries use local data |
 | Ownership, case tasks, timeline, evidence references and hashes | R, W, runbooks/incident-response | Verified working | test_console_workflows.py, test_polish.py, test_admin_integrity.py |
 | Fusion Center routing, escalation, storage and response metrics | R, W, fusion | Verified working | fusion.py, test_fusion.py. Rate estimates depend on analyst labels and recorded times |
-| 13 playbooks, typed steps, dry runs and independent approval | R, W, soar-guide | Verified working | soar.py, test_nyxara.py, test_ai_automation.py. Approval applies to high-impact steps |
+| 48 playbooks, typed steps, dry runs and independent approval | R, W, soar-guide | Verified working | test_quality.py exercises every local workflow.  soar.py, test_nyxara.py, test_ai_automation.py. Approval applies to high-impact steps |
 | Blocking, isolation and disabling identities | R, W, defense, soar-guide | Partially working | soar.py and defense.py update NYXARA records and local policy. An asset tag does not disconnect a device |
 | Remote file quarantine, artifact retrieval or firewall enforcement | R, W, soar-guide | Not present | Release 1.4.0 can say queued. On main, request-only steps explicitly report that no delivery or queueing occurred. The bundled agent has no executor for those requests |
 | Flow indicators, IDS checks, email rules, posture and zero trust | R, W, defense | Verified working | network_monitor.py, test_v1_features.py, test_defense_features.py. No packet capture or inline appliance |

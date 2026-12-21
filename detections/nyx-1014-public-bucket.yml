@@ -14,17 +14,18 @@ detection:
       - azure
       - gcp
   selection_action:
-    event.action:
-      contains:
-        - PutBucketAcl
-        - put-bucket-acl
-        - setIamPolicy
-        - public-access
-        - set-public
-  condition: selection_provider and selection_action
+    event.action: [PutBucketAcl, put-bucket-acl, PutObjectAcl, setIamPolicy, public-access, set-public]
+  public_acl:
+    raw.acl: [public-read, public-read-write]
+  public_principal:
+    raw.member: [allUsers, allAuthenticatedUsers]
+  public_flag:
+    raw.public: true
+  condition: selection_provider and selection_action and (public_acl or public_principal or public_flag)
 attack:
   - T1567.002
   - T1530
 falsepositives:
   - A deliberate public website bucket with an approved change record.
 response: Check whether the bucket holds sensitive data, revert the ACL, and review access logs for reads.
+quality: test

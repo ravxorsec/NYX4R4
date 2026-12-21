@@ -1,0 +1,25 @@
+key: nyx-1039
+name: CloudTrail logging stopped or trail deleted
+level: high
+confidence: 0.8
+description: CloudTrail logging stopped or trail deleted. Review the matched cloudtrail record and its source
+  before escalation.
+logsource:
+  category: cloud
+  product: aws
+detection:
+  selection:
+    event.type: cloudtrail
+    raw.eventSource: cloudtrail.amazonaws.com
+    raw.eventName:
+    - StopLogging
+    - DeleteTrail
+  condition: selection
+attack:
+- T1685.002
+falsepositives:
+- A scheduled control-plane migration or break-glass operation.
+response: Compare the CloudTrail principal, region and request parameters with the change ticket. Review adjacent
+  API calls.
+quality: test
+status: published

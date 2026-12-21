@@ -1,0 +1,32 @@
+key: pb-fim
+name: Unexpected integrity change
+version: 1
+trigger: alert
+description: Compare recorded hashes with the signed package or configuration baseline. Confirm the
+  writer and deployment window.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: collect_artifact_2
+  action: collect_artifact
+  params:
+    host: '{{entity.host}}'
+    artifact: file-integrity-diff
+    reason: Compare recorded hashes with the signed package or configuration baseline. Confirm the writer
+      and deployment window.
+  approval: required
+- id: create_case_3
+  action: create_case
+  params:
+    title: Unexpected integrity change - {{alert.title}}
+    severity: medium
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Compare recorded hashes with the signed package or configuration baseline.
+      Confirm the writer and deployment window.
+requires_entity:
+- host

@@ -1,0 +1,48 @@
+key: nyx-1183
+name: Cloud copy client references a local keychain
+level: medium
+status: published
+quality: test
+attack:
+- T1537
+- T1567.002
+origin:
+  sha256: 99691cd825843d791176a6b21f35ac2bea20ea178d06e022c5729886e3372f77
+  id: 4a0366e3-01e0-4345-bf41-487b54871df7
+  status: experimental
+  path: rules/esf/macos_cloud_storage_access_tools.yml
+logsource:
+  product: macos
+  category: process_creation
+detection:
+  nyx_scope:
+    event.type: process_start
+    host.os: macos
+    process.command_line:
+      contains: /Library/Keychains/
+  condition: nyx_scope and (selection_process and selection_upload)
+  selection_process:
+    process.name:
+      endswith:
+      - /aws
+      - /gsutil
+      - /rclone
+      - /s3cmd
+      - /azcopy
+  selection_upload:
+    process.command_line:
+      contains:
+      - s3 cp
+      - s3 sync
+      - gsutil cp
+      - rclone copy
+      - rclone sync
+      - ' put '
+      - ' put-object'
+      - upload
+confidence: 0.68
+description: Cloud copy client references a local keychain on macOS. Requires full paths from the endpoint
+  sensor.
+falsepositives:
+- Authorized developer tooling or managed provisioning.
+response: Verify the signing identity and initiating package against approved software inventory.

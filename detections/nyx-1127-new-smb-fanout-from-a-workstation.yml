@@ -1,0 +1,26 @@
+key: nyx-1127
+name: New SMB fanout from a workstation
+level: high
+confidence: 0.8
+description: New SMB fanout from a workstation. Review the matched network_flow record and its source before
+  escalation.
+logsource:
+  category: network
+  product: flow
+detection:
+  selection:
+    event.type: network_flow
+    raw.window_seconds: 300
+    raw.dst_port: 445
+    raw.distinct_new_peers:
+      gte: 25
+    raw.asset_role: workstation
+  condition: selection
+attack:
+- T1021.002
+falsepositives:
+- A load test, approved monitoring sweep or traffic from an upstream proxy.
+response: Check the aggregation window, destination and return traffic at the edge before escalating to the
+  network team.
+quality: test
+status: published

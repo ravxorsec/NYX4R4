@@ -1,0 +1,23 @@
+key: nyx-1124
+name: VPN accepted a disabled directory account
+level: high
+confidence: 0.8
+description: VPN accepted a disabled directory account. Review the matched vpn_login record and its source
+  before escalation.
+logsource:
+  category: access
+  product: vpn
+detection:
+  selection:
+    event.type: vpn_login
+    raw.outcome: success
+    raw.directory_state: disabled
+  condition: selection
+attack:
+- T1078.003
+falsepositives:
+- Approved emergency access or recently replaced equipment.
+response: Validate the VPN gateway session, device posture and second-factor result with the user via a trusted
+  channel.
+quality: test
+status: published

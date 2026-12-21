@@ -1,0 +1,27 @@
+key: nyx-1116
+name: High volume outbound SSH transfer with little return traffic
+level: medium
+confidence: 0.68
+description: High volume outbound SSH transfer with little return traffic. Review the matched network_connection
+  record and its source before escalation.
+logsource:
+  category: network
+  product: zeek
+detection:
+  selection:
+    event.type: network_connection
+    raw.service: ssh
+    raw.bytes_out:
+      gte: 1073741824
+    raw.bytes_in:
+      lte: 1048576
+    raw.state: SF
+  condition: selection
+attack:
+- T1021.004
+falsepositives:
+- Approved diagnostics or scheduled bulk replication.
+response: Check the flow direction, connection state and byte ratio. Confirm the responsible service before
+  restricting traffic.
+quality: test
+status: published

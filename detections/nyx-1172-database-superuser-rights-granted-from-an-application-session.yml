@@ -1,0 +1,23 @@
+key: nyx-1172
+name: Database superuser rights granted from an application session
+level: high
+confidence: 0.8
+description: Database superuser rights granted from an application session. Review the matched database_audit
+  record and its source before escalation.
+logsource:
+  category: data
+  product: database
+detection:
+  selection:
+    event.type: database_audit
+    raw.client_role: application
+    raw.operation: grant_superuser
+    raw.result: success
+  condition: selection
+attack:
+- T1098
+falsepositives:
+- Reviewed database administrator maintenance.
+response: Check the session principal, client address and SQL audit trail with the database owner.
+quality: test
+status: published

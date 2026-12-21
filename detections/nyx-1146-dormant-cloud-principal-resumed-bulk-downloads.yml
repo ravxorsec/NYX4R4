@@ -1,0 +1,25 @@
+key: nyx-1146
+name: Dormant cloud principal resumed bulk downloads
+level: high
+confidence: 0.8
+description: Dormant cloud principal resumed bulk downloads. Review the matched identity_summary record and
+  its source before escalation.
+logsource:
+  category: analytics
+  product: ueba
+detection:
+  selection:
+    event.type: identity_summary
+    raw.dormant_days:
+      gte: 90
+    raw.cloud_downloads:
+      gte: 500
+    raw.window_seconds: 3600
+  condition: selection
+attack:
+- T1530
+falsepositives:
+- A reassignment, on-call shift or approved bulk data migration.
+response: Validate the baseline window and peer group, then check access purpose with the data owner.
+quality: test
+status: published

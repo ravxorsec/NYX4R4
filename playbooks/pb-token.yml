@@ -1,0 +1,27 @@
+key: pb-token
+name: Application token reuse
+version: 1
+trigger: alert
+description: Review the grant owner, audience, scope and consent log. Preserve token identifiers only.
+steps:
+- id: lookup_identity_1
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: generate_report_2
+  action: generate_report
+  params:
+    kind: ai_security
+- id: create_case_3
+  action: create_case
+  params:
+    title: Application token reuse - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Review the grant owner, audience, scope and consent log. Preserve token
+      identifiers only.
+requires_entity:
+- user

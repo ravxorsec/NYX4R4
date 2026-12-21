@@ -115,7 +115,7 @@ ALIASES = {
     "Computer": "host.name", "Image": "process.name", "CommandLine": "process.command_line",
     "ParentImage": "process.parent.name", "ProcessId": "process.pid", "User": "user.name",
     "SourceIp": "source.ip", "SourcePort": "source.port", "DestinationIp": "destination.ip", "DestinationPort": "destination.port",
-    "target_path": "file.path", "auid": "user.name", "comm": "process.name",
+    "TargetFilename": "file.path", "target_path": "file.path", "auid": "user.name", "comm": "process.name",
     "host": "host.name", "hostname": "host.name", "computer": "host.name",
     "user": "user.name", "username": "user.name", "account": "user.name",
     "process": "process.name", "image": "process.name", "exe": "process.name",

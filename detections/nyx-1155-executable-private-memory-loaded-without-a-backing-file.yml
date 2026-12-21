@@ -1,0 +1,23 @@
+key: nyx-1155
+name: Executable private memory loaded without a backing file
+level: high
+confidence: 0.8
+description: Executable private memory loaded without a backing file. Review the matched binary_observation
+  record and its source before escalation.
+logsource:
+  category: behavior
+  product: sandbox
+detection:
+  selection:
+    event.type: binary_observation
+    raw.private_executable: true
+    raw.file_backed: false
+    raw.thread_started: true
+  condition: selection
+attack:
+- T1620
+falsepositives:
+- A signed updater or an approved instrumentation tool.
+response: Review the sample hash, sandbox timeline and affected hosts. Keep analysis isolated from live endpoints.
+quality: test
+status: published

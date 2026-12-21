@@ -220,10 +220,10 @@ response: Check the parent process, then review what the process did.
       <p>Published rule categories absent by exact label · ${unseen.map(esc).join(', ') || 'None'}</p>
       <div class="table-wrap"><table><thead><tr><th>Source</th><th>Events</th><th>Last arrival</th><th>Invalid time</th><th>Offset over 5 min</th></tr></thead><tbody>
       ${sample.sources.map(s => `<tr><td>${esc(s.source)}</td><td>${s.count}</td><td>${esc(s.last)} ${s.stale ? '· silent over 1 h' : ''}</td><td>${s.invalid}</td><td>${s.skew}</td></tr>`).join('')}</tbody></table></div>` : 'Retry after checking service health.'}</details>
-      <div class="callout small">Synthetic replay · Precision / recall on one expected match, a near miss and a benign stream per bundled rule. Thresholds and sequences run with isolated state. Modified rules need new fixtures. These are regression checks, not field accuracy.</div>
-      <div class="card"><div class="table-wrap"><table><thead><tr><th>Key</th><th>Name</th><th>Severity</th><th>Status</th><th>ATT&amp;CK</th><th>Precision / recall</th><th>Updated</th><th></th></tr></thead><tbody>
+      <div class="callout small">${data.rules.length} rules in this view · Synthetic replay · Precision / recall on one expected match, near misses and a benign stream per bundled rule. Thresholds and sequences run with isolated state. Modified rules need new fixtures. These are regression checks, not field accuracy.</div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Key</th><th>Name</th><th>Severity</th><th>Status / quality</th><th>ATT&amp;CK</th><th>Precision / recall</th><th>Updated</th><th></th></tr></thead><tbody>
         ${data.rules.map((r) => `<tr><td class="mono small">${esc(r.key)}</td><td>${esc(r.name)}</td><td>${badge(r.level)}</td>
-          <td><span class="chip ${r.status === 'published' ? 'cyan' : ''}">${esc(r.status)}</span></td>
+          <td><span class="chip ${r.status === 'published' ? 'cyan' : ''}">${esc(r.status)}</span><div class="small muted">${esc(r.quality)}</div></td>
           <td>${r.attack.map((a) => `<span class="chip">${esc(a)}</span>`).join(' ') || '—'}</td>
           <td>${replay(r.replay)}</td><td class="small muted">${fmtAgo(r.updated_at)}</td>
           <td><button class="btn tiny" data-rule="${esc(r.key)}">Open</button>
@@ -287,9 +287,13 @@ response: Check the parent process, then review what the process did.
     root.innerHTML = N.pageHead('SOAR playbooks', 'Typed actions, dry-run previews, and second-person approval for high-impact steps. No shell, ever.',
       '<button class="btn tiny accent" id="pb-ai">✧ Generate playbook with AI</button>') + `
       <div class="grid cols-2">
-        <div class="card"><h3>Playbooks (${pbs.playbooks.length})</h3>
-          ${pbs.playbooks.map((p) => `<div class="tech" style="margin-top:8px"><div class="spread"><div><strong>${esc(p.name)}</strong> <span class="mono faint small">${esc(p.key)} v${p.version}</span></div>
+        <div class="card"><h3>Playbooks (<span id="pb-count" aria-live="polite">${pbs.playbooks.length}</span>)</h3>
+          <label for="pb-search">Filter by name, key or action</label>
+          <input id="pb-search" type="search" placeholder="e.g. identity or generate_report">
+          ${pbs.playbooks.map((p) => `<div data-book class="tech" style="margin-top:8px"><div class="spread"><div><strong>${esc(p.name)}</strong> <span class="mono faint small">${esc(p.key)} v${p.version}</span></div>
             <button class="btn tiny" data-pb="${esc(p.key)}">Run</button></div>
+            <p class="small muted">${esc(p.description || '')}</p>
+            ${p.requires_entity?.length ? `<p class="small">Required alert fields · ${esc(p.requires_entity.join(', '))}</p>` : ''}
             <div class="row" style="margin-top:6px">${p.steps.map((s) => `<span class="chip">${esc(s.action)}</span>`).join('')}</div></div>`).join('')}
           <details style="margin-top:12px"><summary class="small muted">Import playbook YAML</summary>
             <textarea id="pb-yaml" style="margin-top:8px" placeholder="key: pb-custom&#10;name: Custom&#10;steps:&#10;  - id: notify&#10;    action: notify&#10;    params: {channel: in_app, message: hello}"></textarea>
@@ -301,15 +305,26 @@ response: Check the parent process, then review what the process did.
               <td><button class="btn tiny" data-run="${esc(r.id)}">View</button></td></tr>`).join('')}</tbody></table></div>`
             : '<p class="small muted">No runs yet.</p>'}</div>
       </div>`;
+    root.querySelector('#pb-search').addEventListener('input', (event) => {
+      const query = event.target.value.trim().toLowerCase();
+      let count = 0;
+      root.querySelectorAll('[data-book]').forEach(card => {
+        card.hidden = !card.textContent.toLowerCase().includes(query);
+        if (!card.hidden) count++;
+      });
+      root.querySelector('#pb-count').textContent = String(count);
+    });
     on(root, '[data-pb]', (e) => {
       const key = e.currentTarget.dataset.pb;
+      const fields = pbs.playbooks.find(p => p.key === key).requires_entity || [];
       N.modal('Run ' + key, `<label>Mode</label><select id="run-dry"><option value="1" selected>Dry run — preview only, no changes</option><option value="0">Execute — high-impact steps wait for approval</option></select>
-        <label>Alert (optional — supplies entity values to the playbook)</label><select id="run-alert"><option value="">None</option>${alerts.alerts.map((a) => `<option value="${esc(a.id)}">${esc(a.title)} — ${esc(Object.values(a.entity || {}).join(' · ') || 'no entity')}</option>`).join('')}</select>
-        <p class="hint">Dry runs show the blast-radius preview for each step. Nothing is changed.</p>`, [
+        <label for="run-alert">Alert · ${fields.length ? 'Required for execution (' + esc(fields.join(', ')) + ')' : 'Supplies entity values'}</label><select id="run-alert"><option value="">None</option>${alerts.alerts.map((a) => `<option value="${esc(a.id)}">${esc(a.title)} — ${esc(Object.values(a.entity || {}).join(' · ') || 'no entity')}</option>`).join('')}</select>
+        ${key === 'pb-vuln-prioritization' ? '<label for="run-host">Host for the remediation case</label><input id="run-host">' : ''}
+        <p class="hint">Dry runs record a preview without applying response actions.</p>`, [
         { label: 'Cancel', kind: 'ghost' },
         { label: 'Run playbook', kind: 'primary', onClick: async () => {
           try {
-            const r = await api('/playbooks/' + encodeURIComponent(key) + '/run', { method: 'POST', body: { dry_run: document.getElementById('run-dry').value === '1', alert_id: document.getElementById('run-alert').value || null, params: {} } });
+            const r = await api('/playbooks/' + encodeURIComponent(key) + '/run', { method: 'POST', body: { dry_run: document.getElementById('run-dry').value === '1', alert_id: document.getElementById('run-alert').value || null, params: key === 'pb-vuln-prioritization' ? {host: document.getElementById('run-host').value.trim()} : {} } });
             showRun(r); N.reload();
           } catch (err) { N.toast(err.message, 'bad'); }
         } },

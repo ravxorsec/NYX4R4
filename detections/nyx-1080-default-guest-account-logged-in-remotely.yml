@@ -1,0 +1,27 @@
+key: nyx-1080
+name: Default Guest account logged in remotely
+level: high
+confidence: 0.8
+description: Default Guest account logged in remotely. Review the matched windows_security record and its source
+  before escalation.
+logsource:
+  category: identity
+  product: windows
+detection:
+  selection:
+    event.type: windows_security
+    raw.EventID: 4624
+    raw.LogonType:
+    - 3
+    - 10
+    raw.TargetUserSid:
+      endswith: '-501'
+  condition: selection
+attack:
+- T1078.001
+falsepositives:
+- Planned directory maintenance or approved domain recovery.
+response: Check the initiating SID and logon session against the change window. Confirm the target object on
+  the domain controller.
+quality: test
+status: published

@@ -21,3 +21,4 @@ falsepositives:
 response: >-
   Review the sender, the authentication headers, and the links. Keep the block if
   the message is malicious, and tell the recipient not to open attachments.
+quality: test

@@ -1,0 +1,23 @@
+key: nyx-1047
+name: IAM hardware or virtual MFA deactivation
+level: high
+confidence: 0.8
+description: IAM hardware or virtual MFA deactivation. Review the matched cloudtrail record and its source
+  before escalation.
+logsource:
+  category: cloud
+  product: aws
+detection:
+  selection:
+    event.type: cloudtrail
+    raw.eventSource: iam.amazonaws.com
+    raw.eventName: DeactivateMFADevice
+  condition: selection
+attack:
+- T1556
+falsepositives:
+- A scheduled control-plane migration or break-glass operation.
+response: Compare the CloudTrail principal, region and request parameters with the change ticket. Review adjacent
+  API calls.
+quality: test
+status: published

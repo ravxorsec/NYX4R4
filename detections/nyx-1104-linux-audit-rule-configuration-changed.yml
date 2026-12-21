@@ -1,0 +1,26 @@
+key: nyx-1104
+name: Linux audit rule configuration changed
+level: high
+confidence: 0.8
+description: Linux audit rule configuration changed. Review the matched file_change record and its source before
+  escalation.
+logsource:
+  category: file
+  product: linux
+detection:
+  selection:
+    event.type: file_change
+    event.action:
+    - modified
+    - created
+    file.path:
+      startswith: /etc/audit/rules.d/
+  condition: selection
+attack:
+- T1685.004
+falsepositives:
+- Authorized provisioning, package installation or rotation of an approved key.
+response: Compare the old and new hash with the configuration baseline and investigate the writer and its login
+  session.
+quality: test
+status: published

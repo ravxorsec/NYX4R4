@@ -1,0 +1,24 @@
+key: nyx-1109
+name: Image replacement in suspended child process
+level: high
+confidence: 0.8
+description: Image replacement in suspended child process. Review the matched edr_alert record and its source
+  before escalation.
+logsource:
+  category: endpoint
+  product: edr
+detection:
+  selection:
+    event.type: edr_alert
+    raw.suspended_child: true
+    raw.image_replaced: true
+    raw.thread_resumed: true
+  condition: selection
+attack:
+- T1055.012
+falsepositives:
+- A sanctioned endpoint evaluation or a documented agent upgrade.
+response: Verify the sensor verdict and inspect the original process tree, affected files and management audit
+  trail.
+quality: test
+status: published

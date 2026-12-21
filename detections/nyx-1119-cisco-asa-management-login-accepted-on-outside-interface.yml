@@ -1,0 +1,26 @@
+key: nyx-1119
+name: Cisco ASA management login accepted on outside interface
+level: high
+confidence: 0.8
+description: Cisco ASA management login accepted on outside interface. Review the matched firewall record and
+  its source before escalation.
+logsource:
+  category: network
+  product: firewall
+detection:
+  selection:
+    event.type: firewall
+    raw.message_id: 605005
+    raw.interface: outside
+    raw.protocol:
+    - https
+    - ssh
+  condition: selection
+attack:
+- T1071.001
+falsepositives:
+- A documented temporary exception for remote support or legacy infrastructure.
+response: Confirm the matched policy, NAT direction and source zone in the device log. Verify with the service
+  owner.
+quality: test
+status: published

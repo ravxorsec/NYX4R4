@@ -1,0 +1,25 @@
+key: nyx-1173
+name: Large sensitive table export from a new client
+level: high
+confidence: 0.8
+description: Large sensitive table export from a new client. Review the matched database_audit record and its
+  source before escalation.
+logsource:
+  category: data
+  product: database
+detection:
+  selection:
+    event.type: database_audit
+    raw.operation: export
+    raw.rows:
+      gte: 10000
+    raw.sensitive: true
+    raw.new_client: true
+  condition: selection
+attack:
+- T1213.006
+falsepositives:
+- Reviewed database administrator maintenance.
+response: Check the session principal, client address and SQL audit trail with the database owner.
+quality: test
+status: published

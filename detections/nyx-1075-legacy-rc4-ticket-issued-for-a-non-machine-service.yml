@@ -1,0 +1,26 @@
+key: nyx-1075
+name: Legacy RC4 ticket issued for a non-machine service
+level: high
+confidence: 0.8
+description: Legacy RC4 ticket issued for a non-machine service. Review the matched windows_security record
+  and its source before escalation.
+logsource:
+  category: identity
+  product: windows
+detection:
+  selection:
+    event.type: windows_security
+    raw.EventID: 4769
+    raw.TicketEncryptionType: '0x17'
+    raw.ServiceName:
+      startswith: svc_
+    raw.Status: '0x0'
+  condition: selection
+attack:
+- T1558.003
+falsepositives:
+- Planned directory maintenance or approved domain recovery.
+response: Check the initiating SID and logon session against the change window. Confirm the target object on
+  the domain controller.
+quality: test
+status: published

@@ -1,0 +1,24 @@
+key: nyx-1157
+name: Payout released before second approval
+level: high
+confidence: 0.8
+description: Payout released before second approval. Review the matched payment_event record and its source
+  before escalation.
+logsource:
+  category: business
+  product: payment
+detection:
+  selection:
+    event.type: payment_event
+    raw.event_type: payout_released
+    raw.payload.dual_control: true
+    raw.payload.approvals: 1
+  condition: selection
+attack:
+- T1657
+falsepositives:
+- An approved payment migration or documented compliance exception.
+response: Verify the transaction reference with finance. Preserve the approval trail without storing account
+  numbers.
+quality: test
+status: published

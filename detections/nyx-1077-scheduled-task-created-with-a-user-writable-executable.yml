@@ -1,0 +1,26 @@
+key: nyx-1077
+name: Scheduled task created with a user-writable executable
+level: high
+confidence: 0.8
+description: Scheduled task created with a user-writable executable. Review the matched windows_security record
+  and its source before escalation.
+logsource:
+  category: identity
+  product: windows
+detection:
+  selection:
+    event.type: windows_security
+    raw.EventID: 4698
+    raw.TaskContent:
+      contains:
+      - \AppData\
+      - \Users\Public\
+  condition: selection
+attack:
+- T1053.005
+falsepositives:
+- Planned directory maintenance or approved domain recovery.
+response: Check the initiating SID and logon session against the change window. Confirm the target object on
+  the domain controller.
+quality: test
+status: published

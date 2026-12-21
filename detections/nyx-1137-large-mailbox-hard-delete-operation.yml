@@ -1,0 +1,24 @@
+key: nyx-1137
+name: Large mailbox hard delete operation
+level: medium
+confidence: 0.68
+description: Large mailbox hard delete operation. Review the matched office_audit record and its source before
+  escalation.
+logsource:
+  category: mail
+  product: m365
+detection:
+  selection:
+    event.type: office_audit
+    raw.Operation: HardDelete
+    raw.ResultStatus: 'True'
+    raw.item_count:
+      gte: 500
+  condition: selection
+attack:
+- T1070.008
+falsepositives:
+- A sanctioned mailbox migration or approved legal delegation.
+response: Confirm the mailbox owner, target address, audit actor and delegation period with messaging administrators.
+quality: test
+status: published

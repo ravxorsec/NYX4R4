@@ -1,0 +1,27 @@
+key: nyx-1126
+name: Unsolicited large DNS response burst
+level: high
+confidence: 0.8
+description: Unsolicited large DNS response burst. Review the matched network_flow record and its source before
+  escalation.
+logsource:
+  category: network
+  product: flow
+detection:
+  selection:
+    event.type: network_flow
+    raw.window_seconds: 60
+    raw.udp_source_port: 53
+    raw.responses:
+      gte: 5000
+    raw.queries_sent:
+      lte: 5
+  condition: selection
+attack:
+- T1498.002
+falsepositives:
+- A load test, approved monitoring sweep or traffic from an upstream proxy.
+response: Check the aggregation window, destination and return traffic at the edge before escalating to the
+  network team.
+quality: test
+status: published

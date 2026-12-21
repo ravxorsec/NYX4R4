@@ -16,3 +16,4 @@ attack:
 falsepositives:
   - Automated provisioning of service accounts.
 response: Check the creating account, the group membership, and whether the account was used immediately.
+quality: test

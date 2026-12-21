@@ -1,0 +1,8707 @@
+{
+  "nyx-1039": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "eventSource": "cloudtrail.amazonaws.com",
+        "eventName": "StopLogging"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "StartLogging"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "StopLogging"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "StopLogging"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "cloudtrail.amazonaws.com"
+        }
+      }
+    ]
+  },
+  "nyx-1040": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "eventSource": "guardduty.amazonaws.com",
+        "eventName": "DeleteDetector"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "guardduty.amazonaws.com",
+          "eventName": "GetDetector"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventSource": "guardduty.amazonaws.com",
+          "eventName": "DeleteDetector"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "DeleteDetector"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "guardduty.amazonaws.com"
+        }
+      }
+    ]
+  },
+  "nyx-1041": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "eventSource": "iam.amazonaws.com",
+        "eventName": "AttachRolePolicy",
+        "requestParameters": {
+          "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "DetachRolePolicy",
+          "requestParameters": {
+            "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "AttachRolePolicy",
+          "requestParameters": {
+            "policyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "AttachRolePolicy",
+          "requestParameters": {
+            "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "AttachRolePolicy",
+          "requestParameters": {
+            "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "iam.amazonaws.com",
+          "requestParameters": {
+            "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "AttachRolePolicy"
+        }
+      }
+    ]
+  },
+  "nyx-1042": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "userIdentity": {
+          "type": "Root"
+        },
+        "eventName": "ConsoleLogin",
+        "responseElements": {
+          "ConsoleLogin": "Success"
+        },
+        "additionalEventData": {
+          "MFAUsed": "No"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "eventName": "ConsoleLogin",
+          "responseElements": {
+            "ConsoleLogin": "Failure"
+          },
+          "additionalEventData": {
+            "MFAUsed": "No"
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "eventName": "ConsoleLogin",
+          "responseElements": {
+            "ConsoleLogin": "Success"
+          },
+          "additionalEventData": {
+            "MFAUsed": "Yes"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "eventName": "ConsoleLogin",
+          "responseElements": {
+            "ConsoleLogin": "Success"
+          },
+          "additionalEventData": {
+            "MFAUsed": "No"
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "ConsoleLogin",
+          "responseElements": {
+            "ConsoleLogin": "Success"
+          },
+          "additionalEventData": {
+            "MFAUsed": "No"
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "responseElements": {
+            "ConsoleLogin": "Success"
+          },
+          "additionalEventData": {
+            "MFAUsed": "No"
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "eventName": "ConsoleLogin",
+          "additionalEventData": {
+            "MFAUsed": "No"
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "eventName": "ConsoleLogin",
+          "responseElements": {
+            "ConsoleLogin": "Success"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1043": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "userIdentity": {
+          "type": "Root"
+        },
+        "eventName": "CreateAccessKey"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "IAMUser"
+          },
+          "eventName": "CreateAccessKey"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "eventName": "ListAccessKeys"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "eventName": "CreateAccessKey"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "CreateAccessKey"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1044": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "eventSource": "kms.amazonaws.com",
+        "eventName": "ScheduleKeyDeletion"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "kms.amazonaws.com",
+          "eventName": "CancelKeyDeletion"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventSource": "kms.amazonaws.com",
+          "eventName": "ScheduleKeyDeletion"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "ScheduleKeyDeletion"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "kms.amazonaws.com"
+        }
+      }
+    ]
+  },
+  "nyx-1045": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "eventSource": "backup.amazonaws.com",
+        "eventName": "DeleteBackupVault"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "backup.amazonaws.com",
+          "eventName": "DescribeBackupVault"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventSource": "backup.amazonaws.com",
+          "eventName": "DeleteBackupVault"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "DeleteBackupVault"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "backup.amazonaws.com"
+        }
+      }
+    ]
+  },
+  "nyx-1046": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "eventName": "DeleteObject",
+        "requestParameters": {
+          "x-amz-bypass-governance-retention": true
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "DeleteObject",
+          "requestParameters": {
+            "x-amz-bypass-governance-retention": false
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventName": "DeleteObject",
+          "requestParameters": {
+            "x-amz-bypass-governance-retention": true
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "requestParameters": {
+            "x-amz-bypass-governance-retention": true
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "DeleteObject"
+        }
+      }
+    ]
+  },
+  "nyx-1047": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "eventSource": "iam.amazonaws.com",
+        "eventName": "DeactivateMFADevice"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "EnableMFADevice"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "DeactivateMFADevice"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "DeactivateMFADevice"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "iam.amazonaws.com"
+        }
+      }
+    ]
+  },
+  "nyx-1048": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "userIdentity": {
+          "type": "Root"
+        },
+        "eventName": "CreateImage"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "AssumedRole"
+          },
+          "eventName": "CreateImage"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "eventName": "DescribeImages"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          },
+          "eventName": "CreateImage"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "CreateImage"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "Root"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1049": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "eventName": "DeleteDBInstance",
+        "requestParameters": {
+          "skipFinalSnapshot": true
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "DeleteDBInstance",
+          "requestParameters": {
+            "skipFinalSnapshot": false
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventName": "DeleteDBInstance",
+          "requestParameters": {
+            "skipFinalSnapshot": true
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "requestParameters": {
+            "skipFinalSnapshot": true
+          }
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "DeleteDBInstance"
+        }
+      }
+    ]
+  },
+  "nyx-1050": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "userIdentity": {
+          "type": "AssumedRole"
+        },
+        "eventName": "CreateLoginProfile"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "IAMUser"
+          },
+          "eventName": "CreateLoginProfile"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "AssumedRole"
+          },
+          "eventName": "GetLoginProfile"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "userIdentity": {
+            "type": "AssumedRole"
+          },
+          "eventName": "CreateLoginProfile"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "CreateLoginProfile"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "userIdentity": {
+            "type": "AssumedRole"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1051": {
+    "positive": {
+      "event_type": "entra_audit",
+      "data": {
+        "activityDisplayName": "Delete conditional access policy",
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Update conditional access policy",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Delete conditional access policy",
+          "result": "failure"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "activityDisplayName": "Delete conditional access policy",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Delete conditional access policy"
+        }
+      }
+    ]
+  },
+  "nyx-1052": {
+    "positive": {
+      "event_type": "entra_audit",
+      "data": {
+        "activityDisplayName": "Add service principal credentials",
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Remove service principal credentials",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Add service principal credentials",
+          "result": "failure"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "activityDisplayName": "Add service principal credentials",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Add service principal credentials"
+        }
+      }
+    ]
+  },
+  "nyx-1053": {
+    "positive": {
+      "event_type": "entra_audit",
+      "data": {
+        "activityDisplayName": "Add member to role",
+        "result": "success",
+        "loggedByService": "Core Directory"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Add member to role",
+          "result": "success",
+          "loggedByService": "PIM"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "activityDisplayName": "Add member to role",
+          "result": "success",
+          "loggedByService": "Core Directory"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "result": "success",
+          "loggedByService": "Core Directory"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Add member to role",
+          "loggedByService": "Core Directory"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Add member to role",
+          "result": "success"
+        }
+      }
+    ]
+  },
+  "nyx-1054": {
+    "positive": {
+      "event_type": "entra_audit",
+      "data": {
+        "activityDisplayName": "Invite external user",
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Redeem external user invite",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Invite external user",
+          "result": "failure"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "activityDisplayName": "Invite external user",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Invite external user"
+        }
+      }
+    ]
+  },
+  "nyx-1055": {
+    "positive": {
+      "event_type": "okta_system_log",
+      "data": {
+        "eventType": "user.mfa.factor.reset_all",
+        "outcome": {
+          "result": "SUCCESS"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "user.mfa.factor.activate",
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "user.mfa.factor.reset_all",
+          "outcome": {
+            "result": "FAILURE"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventType": "user.mfa.factor.reset_all",
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "user.mfa.factor.reset_all"
+        }
+      }
+    ]
+  },
+  "nyx-1056": {
+    "positive": {
+      "event_type": "okta_system_log",
+      "data": {
+        "eventType": "user.account.privilege.grant",
+        "outcome": {
+          "result": "SUCCESS"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "user.account.privilege.revoke",
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "user.account.privilege.grant",
+          "outcome": {
+            "result": "FAILURE"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventType": "user.account.privilege.grant",
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "user.account.privilege.grant"
+        }
+      }
+    ]
+  },
+  "nyx-1057": {
+    "positive": {
+      "event_type": "okta_system_log",
+      "data": {
+        "eventType": "app.oauth2.as.token.detect_reuse",
+        "outcome": {
+          "result": "FAILURE"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "app.oauth2.token.grant",
+          "outcome": {
+            "result": "FAILURE"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "app.oauth2.as.token.detect_reuse",
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventType": "app.oauth2.as.token.detect_reuse",
+          "outcome": {
+            "result": "FAILURE"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "outcome": {
+            "result": "FAILURE"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "app.oauth2.as.token.detect_reuse"
+        }
+      }
+    ]
+  },
+  "nyx-1058": {
+    "positive": {
+      "event_type": "okta_system_log",
+      "data": {
+        "eventType": "system.log_stream.lifecycle.deactivate",
+        "outcome": {
+          "result": "SUCCESS"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "system.log_stream.lifecycle.activate",
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "system.log_stream.lifecycle.deactivate",
+          "outcome": {
+            "result": "FAILURE"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "eventType": "system.log_stream.lifecycle.deactivate",
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "outcome": {
+            "result": "SUCCESS"
+          }
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "system.log_stream.lifecycle.deactivate"
+        }
+      }
+    ]
+  },
+  "nyx-1059": {
+    "positive": {
+      "event_type": "gcp_audit",
+      "data": {
+        "protoPayload": {
+          "serviceName": "iam.googleapis.com",
+          "methodName": "google.iam.admin.v1.CreateServiceAccountKey"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "iam.googleapis.com",
+            "methodName": "google.iam.admin.v1.ListServiceAccountKeys"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "protoPayload": {
+            "serviceName": "iam.googleapis.com",
+            "methodName": "google.iam.admin.v1.CreateServiceAccountKey"
+          }
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "methodName": "google.iam.admin.v1.CreateServiceAccountKey"
+          }
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "iam.googleapis.com"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1060": {
+    "positive": {
+      "event_type": "gcp_audit",
+      "data": {
+        "protoPayload": {
+          "serviceName": "logging.googleapis.com",
+          "methodName": "google.logging.v2.ConfigServiceV2.DeleteSink"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "logging.googleapis.com",
+            "methodName": "google.logging.v2.ConfigServiceV2.GetSink"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "protoPayload": {
+            "serviceName": "logging.googleapis.com",
+            "methodName": "google.logging.v2.ConfigServiceV2.DeleteSink"
+          }
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "methodName": "google.logging.v2.ConfigServiceV2.DeleteSink"
+          }
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "logging.googleapis.com"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1061": {
+    "positive": {
+      "event_type": "gcp_audit",
+      "data": {
+        "protoPayload": {
+          "serviceName": "cloudresourcemanager.googleapis.com",
+          "methodName": "google.cloudresourcemanager.v3.Projects.DeleteProject"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "cloudresourcemanager.googleapis.com",
+            "methodName": "google.cloudresourcemanager.v3.Projects.GetProject"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "protoPayload": {
+            "serviceName": "cloudresourcemanager.googleapis.com",
+            "methodName": "google.cloudresourcemanager.v3.Projects.DeleteProject"
+          }
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "methodName": "google.cloudresourcemanager.v3.Projects.DeleteProject"
+          }
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "cloudresourcemanager.googleapis.com"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1062": {
+    "positive": {
+      "event_type": "azure_activity",
+      "data": {
+        "operationName": {
+          "value": "Microsoft.Insights/diagnosticSettings/delete"
+        },
+        "status": {
+          "value": "Succeeded"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Insights/diagnosticSettings/read"
+          },
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Insights/diagnosticSettings/delete"
+          },
+          "status": {
+            "value": "Failed"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Insights/diagnosticSettings/delete"
+          },
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Insights/diagnosticSettings/delete"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1063": {
+    "positive": {
+      "event_type": "azure_activity",
+      "data": {
+        "operationName": {
+          "value": "Microsoft.RecoveryServices/vaults/delete"
+        },
+        "status": {
+          "value": "Succeeded"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.RecoveryServices/vaults/read"
+          },
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.RecoveryServices/vaults/delete"
+          },
+          "status": {
+            "value": "Failed"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.RecoveryServices/vaults/delete"
+          },
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.RecoveryServices/vaults/delete"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1064": {
+    "positive": {
+      "event_type": "azure_activity",
+      "data": {
+        "operationName": {
+          "value": "Microsoft.Network/networkSecurityGroups/delete"
+        },
+        "status": {
+          "value": "Succeeded"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Network/networkSecurityGroups/read"
+          },
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Network/networkSecurityGroups/delete"
+          },
+          "status": {
+            "value": "Failed"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Network/networkSecurityGroups/delete"
+          },
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Network/networkSecurityGroups/delete"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1065": {
+    "positive": {
+      "event_type": "azure_activity",
+      "data": {
+        "operationName": {
+          "value": "Microsoft.Authorization/roleAssignments/write"
+        },
+        "status": {
+          "value": "Succeeded"
+        },
+        "caller": "guest#EXT#"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Authorization/roleAssignments/write"
+          },
+          "status": {
+            "value": "Succeeded"
+          },
+          "caller": "service-account"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Authorization/roleAssignments/write"
+          },
+          "status": {
+            "value": "Succeeded"
+          },
+          "caller": "guest#EXT#"
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "status": {
+            "value": "Succeeded"
+          },
+          "caller": "guest#EXT#"
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Authorization/roleAssignments/write"
+          },
+          "caller": "guest#EXT#"
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Authorization/roleAssignments/write"
+          },
+          "status": {
+            "value": "Succeeded"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1066": {
+    "positive": {
+      "event_type": "kubernetes_audit",
+      "data": {
+        "verb": "create",
+        "objectRef": {
+          "resource": "clusterrolebindings"
+        },
+        "requestObject": {
+          "roleRef": {
+            "name": "cluster-admin"
+          }
+        },
+        "responseStatus": {
+          "code": 201
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "clusterrolebindings"
+          },
+          "requestObject": {
+            "roleRef": {
+              "name": "view"
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "clusterrolebindings"
+          },
+          "requestObject": {
+            "roleRef": {
+              "name": "cluster-admin"
+            }
+          },
+          "responseStatus": {
+            "code": 403
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "clusterrolebindings"
+          },
+          "requestObject": {
+            "roleRef": {
+              "name": "cluster-admin"
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "clusterrolebindings"
+          },
+          "requestObject": {
+            "roleRef": {
+              "name": "cluster-admin"
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "requestObject": {
+            "roleRef": {
+              "name": "cluster-admin"
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "clusterrolebindings"
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "clusterrolebindings"
+          },
+          "requestObject": {
+            "roleRef": {
+              "name": "cluster-admin"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1067": {
+    "positive": {
+      "event_type": "kubernetes_audit",
+      "data": {
+        "verb": "create",
+        "objectRef": {
+          "resource": "pods",
+          "subresource": "exec"
+        },
+        "user": {
+          "username": "system:serviceaccount:lab:worker"
+        },
+        "responseStatus": {
+          "code": 101
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "log"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "exec"
+          },
+          "user": {
+            "username": "user"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "exec"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 403
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "exec"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "exec"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "subresource": "exec"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "exec"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "exec"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1068": {
+    "positive": {
+      "event_type": "kubernetes_audit",
+      "data": {
+        "verb": "list",
+        "objectRef": {
+          "resource": "secrets"
+        },
+        "user": {
+          "username": "system:anonymous"
+        },
+        "responseStatus": {
+          "code": 200
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "list",
+          "objectRef": {
+            "resource": "pods"
+          },
+          "user": {
+            "username": "system:anonymous"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "list",
+          "objectRef": {
+            "resource": "secrets"
+          },
+          "user": {
+            "username": "system:anonymous"
+          },
+          "responseStatus": {
+            "code": 403
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "verb": "list",
+          "objectRef": {
+            "resource": "secrets"
+          },
+          "user": {
+            "username": "system:anonymous"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "secrets"
+          },
+          "user": {
+            "username": "system:anonymous"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "list",
+          "user": {
+            "username": "system:anonymous"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "list",
+          "objectRef": {
+            "resource": "secrets"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "list",
+          "objectRef": {
+            "resource": "secrets"
+          },
+          "user": {
+            "username": "system:anonymous"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1069": {
+    "positive": {
+      "event_type": "kubernetes_audit",
+      "data": {
+        "verb": "create",
+        "objectRef": {
+          "resource": "pods"
+        },
+        "requestObject": {
+          "spec": {
+            "hostPID": true,
+            "hostNetwork": true
+          }
+        },
+        "responseStatus": {
+          "code": 201
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods"
+          },
+          "requestObject": {
+            "spec": {
+              "hostPID": false,
+              "hostNetwork": true
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods"
+          },
+          "requestObject": {
+            "spec": {
+              "hostPID": true,
+              "hostNetwork": false
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods"
+          },
+          "requestObject": {
+            "spec": {
+              "hostPID": true,
+              "hostNetwork": true
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "pods"
+          },
+          "requestObject": {
+            "spec": {
+              "hostPID": true,
+              "hostNetwork": true
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "requestObject": {
+            "spec": {
+              "hostPID": true,
+              "hostNetwork": true
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods"
+          },
+          "requestObject": {
+            "spec": {
+              "hostNetwork": true
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods"
+          },
+          "requestObject": {
+            "spec": {
+              "hostPID": true
+            }
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "pods"
+          },
+          "requestObject": {
+            "spec": {
+              "hostPID": true,
+              "hostNetwork": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1070": {
+    "positive": {
+      "event_type": "kubernetes_audit",
+      "data": {
+        "verb": "delete",
+        "objectRef": {
+          "resource": "validatingwebhookconfigurations"
+        },
+        "responseStatus": {
+          "code": 200
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "resource": "pods"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "resource": "validatingwebhookconfigurations"
+          },
+          "responseStatus": {
+            "code": 403
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "resource": "validatingwebhookconfigurations"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "validatingwebhookconfigurations"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "delete",
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "resource": "validatingwebhookconfigurations"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1071": {
+    "positive": {
+      "event_type": "kubernetes_audit",
+      "data": {
+        "objectRef": {
+          "resource": "pods",
+          "subresource": "portforward"
+        },
+        "user": {
+          "username": "system:serviceaccount:lab:worker"
+        },
+        "responseStatus": {
+          "code": 101
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "log"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "portforward"
+          },
+          "user": {
+            "username": "user"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "portforward"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 403
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "portforward"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "subresource": "portforward"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "pods"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "portforward"
+          },
+          "responseStatus": {
+            "code": 101
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "pods",
+            "subresource": "portforward"
+          },
+          "user": {
+            "username": "system:serviceaccount:lab:worker"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1072": {
+    "positive": {
+      "event_type": "kubernetes_audit",
+      "data": {
+        "verb": "delete",
+        "objectRef": {
+          "resource": "namespaces",
+          "name": "kube-system"
+        },
+        "responseStatus": {
+          "code": 200
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "resource": "namespaces",
+            "name": "test"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "resource": "namespaces",
+            "name": "kube-system"
+          },
+          "responseStatus": {
+            "code": 403
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "resource": "namespaces",
+            "name": "kube-system"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "namespaces",
+            "name": "kube-system"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "name": "kube-system"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "resource": "namespaces"
+          },
+          "responseStatus": {
+            "code": 200
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "delete",
+          "objectRef": {
+            "resource": "namespaces",
+            "name": "kube-system"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1073": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 1102,
+        "Channel": "Security"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 1101,
+          "Channel": "Security"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 1102,
+          "Channel": "Application"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 1102,
+          "Channel": "Security"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "Channel": "Security"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 1102
+        }
+      }
+    ]
+  },
+  "nyx-1074": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 4728,
+        "TargetSid": "S-1-5-32-544"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4729,
+          "TargetSid": "S-1-5-32-544"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4728,
+          "TargetSid": "S-1-5-32-545"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 4728,
+          "TargetSid": "S-1-5-32-544"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "TargetSid": "S-1-5-32-544"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4728
+        }
+      }
+    ]
+  },
+  "nyx-1075": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 4769,
+        "TicketEncryptionType": "0x17",
+        "ServiceName": "svc_reports",
+        "Status": "0x0"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4769,
+          "TicketEncryptionType": "0x12",
+          "ServiceName": "svc_reports",
+          "Status": "0x0"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4769,
+          "TicketEncryptionType": "0x17",
+          "ServiceName": "workstation$",
+          "Status": "0x0"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4769,
+          "TicketEncryptionType": "0x17",
+          "ServiceName": "svc_reports",
+          "Status": "0x1"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 4769,
+          "TicketEncryptionType": "0x17",
+          "ServiceName": "svc_reports",
+          "Status": "0x0"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "TicketEncryptionType": "0x17",
+          "ServiceName": "svc_reports",
+          "Status": "0x0"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4769,
+          "ServiceName": "svc_reports",
+          "Status": "0x0"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4769,
+          "TicketEncryptionType": "0x17",
+          "Status": "0x0"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4769,
+          "TicketEncryptionType": "0x17",
+          "ServiceName": "svc_reports"
+        }
+      }
+    ]
+  },
+  "nyx-1076": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 4697,
+        "ServiceFileName": "C:\\Users\\lab\\service.exe"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4697,
+          "ServiceFileName": "C:\\Windows\\service.exe"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 4697,
+          "ServiceFileName": "C:\\Users\\lab\\service.exe"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "ServiceFileName": "C:\\Users\\lab\\service.exe"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4697
+        }
+      }
+    ]
+  },
+  "nyx-1077": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 4698,
+        "TaskContent": "<Command>C:\\Users\\Public\\example.exe</Command>"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4698,
+          "TaskContent": "<Command>C:\\Windows\\task.exe</Command>"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 4698,
+          "TaskContent": "<Command>C:\\Users\\Public\\example.exe</Command>"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "TaskContent": "<Command>C:\\Users\\Public\\example.exe</Command>"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4698
+        }
+      }
+    ]
+  },
+  "nyx-1078": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 4706,
+        "Channel": "Security"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4707,
+          "Channel": "Security"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4706,
+          "Channel": "System"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 4706,
+          "Channel": "Security"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "Channel": "Security"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4706
+        }
+      }
+    ]
+  },
+  "nyx-1079": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 4741,
+        "SubjectUserName": "svc_build"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4742,
+          "SubjectUserName": "svc_build"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4741,
+          "SubjectUserName": "workstation$"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 4741,
+          "SubjectUserName": "svc_build"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "SubjectUserName": "svc_build"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4741
+        }
+      }
+    ]
+  },
+  "nyx-1080": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 4624,
+        "LogonType": 3,
+        "TargetUserSid": "S-1-5-21-11-501"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 2,
+          "TargetUserSid": "S-1-5-21-11-501"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 3,
+          "TargetUserSid": "S-1-5-21-11-513"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 3,
+          "TargetUserSid": "S-1-5-21-11-501"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "LogonType": 3,
+          "TargetUserSid": "S-1-5-21-11-501"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "TargetUserSid": "S-1-5-21-11-501"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 3
+        }
+      }
+    ]
+  },
+  "nyx-1081": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 4624,
+        "LogonType": 3,
+        "AuthenticationPackageName": "NTLM",
+        "TargetUserSid": "S-1-5-21-11-500"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 2,
+          "AuthenticationPackageName": "NTLM",
+          "TargetUserSid": "S-1-5-21-11-500"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 3,
+          "AuthenticationPackageName": "Kerberos",
+          "TargetUserSid": "S-1-5-21-11-500"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 3,
+          "AuthenticationPackageName": "NTLM",
+          "TargetUserSid": "S-1-5-21-11-513"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 3,
+          "AuthenticationPackageName": "NTLM",
+          "TargetUserSid": "S-1-5-21-11-500"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "LogonType": 3,
+          "AuthenticationPackageName": "NTLM",
+          "TargetUserSid": "S-1-5-21-11-500"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "AuthenticationPackageName": "NTLM",
+          "TargetUserSid": "S-1-5-21-11-500"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 3,
+          "TargetUserSid": "S-1-5-21-11-500"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4624,
+          "LogonType": 3,
+          "AuthenticationPackageName": "NTLM"
+        }
+      }
+    ]
+  },
+  "nyx-1082": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 4648,
+        "ProcessName": "C:\\Windows\\wscript.exe"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4648,
+          "ProcessName": "C:\\Windows\\explorer.exe"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 4648,
+          "ProcessName": "C:\\Windows\\wscript.exe"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "ProcessName": "C:\\Windows\\wscript.exe"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 4648
+        }
+      }
+    ]
+  },
+  "nyx-1083": {
+    "positive": {
+      "event_type": "windows_security",
+      "data": {
+        "EventID": 5025,
+        "Channel": "Security"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 5024,
+          "Channel": "Security"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 5025,
+          "Channel": "System"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "EventID": 5025,
+          "Channel": "Security"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "Channel": "Security"
+        }
+      },
+      {
+        "event_type": "windows_security",
+        "data": {
+          "EventID": 5025
+        }
+      }
+    ]
+  },
+  "nyx-1084": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "mshta.exe",
+          "command_line": "https://example.invalid/sample"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "mshta.exe",
+            "command_line": "local.hta"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "mshta.exe",
+            "command_line": "https://example.invalid/sample"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "https://example.invalid/sample"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "mshta.exe"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1085": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "regsvr32.exe",
+          "command_line": "scrobj.dll https://example.invalid/fixture"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "regsvr32.exe",
+            "command_line": "local.dll"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "regsvr32.exe",
+            "command_line": "scrobj.dll https://example.invalid/fixture"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "scrobj.dll https://example.invalid/fixture"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "regsvr32.exe"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1086": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "rundll32.exe",
+          "command_line": "javascript:sample"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "rundll32.exe",
+            "command_line": "shell32.dll"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "rundll32.exe",
+            "command_line": "javascript:sample"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "javascript:sample"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "rundll32.exe"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1087": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "parent": {
+            "name": "wmiprvse.exe"
+          },
+          "name": "cmd.exe"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "explorer.exe"
+            },
+            "name": "cmd.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "wmiprvse.exe"
+            },
+            "name": "notepad.exe"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "wmiprvse.exe"
+            },
+            "name": "cmd.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "cmd.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "wmiprvse.exe"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1088": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "parent": {
+            "name": "w3wp.exe"
+          },
+          "name": "cmd.exe"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "terminal"
+            },
+            "name": "cmd.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "w3wp.exe"
+            },
+            "name": "logger"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "w3wp.exe"
+            },
+            "name": "cmd.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "cmd.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "w3wp.exe"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1089": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "parent": {
+            "name": "postgres"
+          },
+          "name": "cmd.exe"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "terminal"
+            },
+            "name": "cmd.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "postgres"
+            },
+            "name": "logger"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "postgres"
+            },
+            "name": "cmd.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "cmd.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "postgres"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1090": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "cp",
+          "command_line": "fixture/Login Data"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "cp",
+            "command_line": "fixture/Bookmarks"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "cp",
+            "command_line": "fixture/Login Data"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "fixture/Login Data"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "cp"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1091": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "tar",
+          "command_line": "/home/demo/.ssh/"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "tar",
+            "command_line": " /home/demo/public/"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "tar",
+            "command_line": "/home/demo/.ssh/"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "/home/demo/.ssh/"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "tar"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1092": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "chmod",
+          "command_line": "u+s /tmp/example"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "chmod",
+            "command_line": "u+x /tmp/example"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "chmod",
+            "command_line": "u+s /tmp/example"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "u+s /tmp/example"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "chmod"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1093": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "insmod",
+          "command_line": "/tmp/fixture.ko"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "insmod",
+            "command_line": "/lib/modules/fixture.ko"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "insmod",
+            "command_line": "/tmp/fixture.ko"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "/tmp/fixture.ko"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "insmod"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1094": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "ssh",
+          "command_line": "ssh -R fixture"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "ssh",
+            "command_line": "ssh -V"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "ssh",
+            "command_line": "ssh -R fixture"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "ssh -R fixture"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "ssh"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1095": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "parent": {
+            "name": "winword.exe"
+          },
+          "name": "anydesk.exe"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "winword.exe"
+            },
+            "name": "excel.exe"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "winword.exe"
+            },
+            "name": "anydesk.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "anydesk.exe"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "parent": {
+              "name": "winword.exe"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1096": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "reg.exe",
+          "command_line": "save HKLM\\SAM"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "reg.exe",
+            "command_line": "query HKLM\\SAM"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "reg.exe",
+            "command_line": "save HKLM\\SAM"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "save HKLM\\SAM"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "reg.exe"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1097": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "rclone",
+          "command_line": "sync browser/User Data"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "rclone",
+            "command_line": "sync photos"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "rclone",
+            "command_line": "sync browser/User Data"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "sync browser/User Data"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "rclone"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1098": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "process": {
+          "name": "systemctl",
+          "command_line": "link /tmp/example.service"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "systemctl",
+            "command_line": "status example.service"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "process": {
+            "name": "systemctl",
+            "command_line": "link /tmp/example.service"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "command_line": "link /tmp/example.service"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "process": {
+            "name": "systemctl"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1099": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "event": {
+          "action": "modified"
+        },
+        "file": {
+          "path": "/home/lab/.ssh/authorized_keys"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "read"
+          },
+          "file": {
+            "path": "/home/lab/.ssh/authorized_keys"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/home/lab/.ssh/known_hosts"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/home/lab/.ssh/authorized_keys"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "file": {
+            "path": "/home/lab/.ssh/authorized_keys"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1100": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "event": {
+          "action": "modified"
+        },
+        "file": {
+          "path": "/etc/ld.so.preload"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "read"
+          },
+          "file": {
+            "path": "/etc/ld.so.preload"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/ld.so.conf"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/ld.so.preload"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "file": {
+            "path": "/etc/ld.so.preload"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1101": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "event": {
+          "action": "modified"
+        },
+        "file": {
+          "path": "/etc/pam.d/login"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "read"
+          },
+          "file": {
+            "path": "/etc/pam.d/login"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/security/limits.conf"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/pam.d/login"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "file": {
+            "path": "/etc/pam.d/login"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1102": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "event": {
+          "action": "modified"
+        },
+        "file": {
+          "path": "/root/.bashrc"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "read"
+          },
+          "file": {
+            "path": "/root/.bashrc"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/home/demo/.profile"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/root/.bashrc"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "file": {
+            "path": "/root/.bashrc"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1103": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "event": {
+          "action": "modified"
+        },
+        "file": {
+          "path": "/etc/sudo.conf"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "read"
+          },
+          "file": {
+            "path": "/etc/sudo.conf"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/issue"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/sudo.conf"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "file": {
+            "path": "/etc/sudo.conf"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1104": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "event": {
+          "action": "modified"
+        },
+        "file": {
+          "path": "/etc/audit/rules.d/controls.rules"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "read"
+          },
+          "file": {
+            "path": "/etc/audit/rules.d/controls.rules"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/audit/README"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/audit/rules.d/controls.rules"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "file": {
+            "path": "/etc/audit/rules.d/controls.rules"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1105": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "event": {
+          "action": "modified"
+        },
+        "file": {
+          "path": "/usr/local/share/ca-certificates/example.crt"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "read"
+          },
+          "file": {
+            "path": "/usr/local/share/ca-certificates/example.crt"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/tmp/example.crt"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/usr/local/share/ca-certificates/example.crt"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "file": {
+            "path": "/usr/local/share/ca-certificates/example.crt"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1106": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "event": {
+          "action": "modified"
+        },
+        "file": {
+          "path": "/etc/containers/oci/hooks.d/watch.json"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "read"
+          },
+          "file": {
+            "path": "/etc/containers/oci/hooks.d/watch.json"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/containers/policy.json"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event": {
+            "action": "modified"
+          },
+          "file": {
+            "path": "/etc/containers/oci/hooks.d/watch.json"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "file": {
+            "path": "/etc/containers/oci/hooks.d/watch.json"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "event": {
+            "action": "modified"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1107": {
+    "positive": {
+      "event_type": "edr_alert",
+      "data": {
+        "action": "tamper_protection_disabled",
+        "outcome": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "action": "tamper_protection_disabled",
+          "outcome": "blocked"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "action": "tamper_protection_disabled",
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "action": "tamper_protection_disabled"
+        }
+      }
+    ]
+  },
+  "nyx-1108": {
+    "positive": {
+      "event_type": "edr_alert",
+      "data": {
+        "files_rewritten": 100,
+        "ransom_note": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "files_rewritten": 99,
+          "ransom_note": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "files_rewritten": 100,
+          "ransom_note": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "files_rewritten": 100,
+          "ransom_note": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "ransom_note": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "files_rewritten": 100
+        }
+      }
+    ]
+  },
+  "nyx-1109": {
+    "positive": {
+      "event_type": "edr_alert",
+      "data": {
+        "suspended_child": true,
+        "image_replaced": true,
+        "thread_resumed": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "suspended_child": false,
+          "image_replaced": true,
+          "thread_resumed": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "suspended_child": true,
+          "image_replaced": false,
+          "thread_resumed": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "suspended_child": true,
+          "image_replaced": true,
+          "thread_resumed": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "suspended_child": true,
+          "image_replaced": true,
+          "thread_resumed": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "image_replaced": true,
+          "thread_resumed": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "suspended_child": true,
+          "thread_resumed": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "suspended_child": true,
+          "image_replaced": true
+        }
+      }
+    ]
+  },
+  "nyx-1110": {
+    "positive": {
+      "event_type": "edr_alert",
+      "data": {
+        "operation": "vault_read",
+        "signer": "unsigned",
+        "outcome": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "operation": "vault_read",
+          "signer": "trusted",
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "operation": "vault_read",
+          "signer": "unsigned",
+          "outcome": "denied"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "operation": "vault_read",
+          "signer": "unsigned",
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "signer": "unsigned",
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "operation": "vault_read",
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "operation": "vault_read",
+          "signer": "unsigned"
+        }
+      }
+    ]
+  },
+  "nyx-1111": {
+    "positive": {
+      "event_type": "edr_alert",
+      "data": {
+        "keyboard_hook": true,
+        "signer": "unsigned",
+        "capture_to_disk": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "keyboard_hook": true,
+          "signer": "trusted",
+          "capture_to_disk": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "keyboard_hook": true,
+          "signer": "unsigned",
+          "capture_to_disk": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "keyboard_hook": true,
+          "signer": "unsigned",
+          "capture_to_disk": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "signer": "unsigned",
+          "capture_to_disk": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "keyboard_hook": true,
+          "capture_to_disk": true
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "keyboard_hook": true,
+          "signer": "unsigned"
+        }
+      }
+    ]
+  },
+  "nyx-1112": {
+    "positive": {
+      "event_type": "edr_alert",
+      "data": {
+        "protocol": "doh",
+        "signer": "unsigned",
+        "resolver_approved": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "protocol": "doh",
+          "signer": "trusted",
+          "resolver_approved": false
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "protocol": "doh",
+          "signer": "unsigned",
+          "resolver_approved": true
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "protocol": "doh",
+          "signer": "unsigned",
+          "resolver_approved": false
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "signer": "unsigned",
+          "resolver_approved": false
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "protocol": "doh",
+          "resolver_approved": false
+        }
+      },
+      {
+        "event_type": "edr_alert",
+        "data": {
+          "protocol": "doh",
+          "signer": "unsigned"
+        }
+      }
+    ]
+  },
+  "nyx-1113": {
+    "positive": {
+      "event_type": "network_listen",
+      "data": {
+        "destination": {
+          "port": 2375
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "network_listen",
+        "data": {
+          "destination": {
+            "port": 2376
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "destination": {
+            "port": 2375
+          }
+        }
+      },
+      {
+        "event_type": "network_listen",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1114": {
+    "positive": {
+      "event_type": "network_connection",
+      "data": {
+        "service": "ftp-data",
+        "bytes_out": 52428800,
+        "state": "SF"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "https",
+          "bytes_out": 52428800,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "ftp-data",
+          "bytes_out": 52428799,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "ftp-data",
+          "bytes_out": 52428800,
+          "state": "REJ"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "service": "ftp-data",
+          "bytes_out": 52428800,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "bytes_out": 52428800,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "ftp-data",
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "ftp-data",
+          "bytes_out": 52428800
+        }
+      }
+    ]
+  },
+  "nyx-1115": {
+    "positive": {
+      "event_type": "network_connection",
+      "data": {
+        "service": "dns",
+        "bytes_out": 1048576,
+        "bytes_in": 4096,
+        "state": "SF"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "https",
+          "bytes_out": 1048576,
+          "bytes_in": 4096,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "dns",
+          "bytes_out": 1048575,
+          "bytes_in": 4096,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "dns",
+          "bytes_out": 1048576,
+          "bytes_in": 4097,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "service": "dns",
+          "bytes_out": 1048576,
+          "bytes_in": 4096,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "bytes_out": 1048576,
+          "bytes_in": 4096,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "dns",
+          "bytes_in": 4096,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "dns",
+          "bytes_out": 1048576,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "dns",
+          "bytes_out": 1048576,
+          "bytes_in": 4096
+        }
+      }
+    ]
+  },
+  "nyx-1116": {
+    "positive": {
+      "event_type": "network_connection",
+      "data": {
+        "service": "ssh",
+        "bytes_out": 1073741824,
+        "bytes_in": 1048576,
+        "state": "SF"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "https",
+          "bytes_out": 1073741824,
+          "bytes_in": 1048576,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "ssh",
+          "bytes_out": 1073741823,
+          "bytes_in": 1048576,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "ssh",
+          "bytes_out": 1073741824,
+          "bytes_in": 1048577,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "service": "ssh",
+          "bytes_out": 1073741824,
+          "bytes_in": 1048576,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "bytes_out": 1073741824,
+          "bytes_in": 1048576,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "ssh",
+          "bytes_in": 1048576,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "ssh",
+          "bytes_out": 1073741824,
+          "state": "SF"
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "ssh",
+          "bytes_out": 1073741824,
+          "bytes_in": 1048576
+        }
+      }
+    ]
+  },
+  "nyx-1117": {
+    "positive": {
+      "event_type": "firewall",
+      "data": {
+        "srcintfrole": "wan",
+        "dstintfrole": "lan",
+        "dstport": 3389,
+        "action": "accept",
+        "proto": 6
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "firewall",
+        "data": {
+          "srcintfrole": "lan",
+          "dstintfrole": "lan",
+          "dstport": 3389,
+          "action": "accept",
+          "proto": 6
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "srcintfrole": "wan",
+          "dstintfrole": "lan",
+          "dstport": 443,
+          "action": "accept",
+          "proto": 6
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "srcintfrole": "wan",
+          "dstintfrole": "lan",
+          "dstport": 3389,
+          "action": "deny",
+          "proto": 6
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "srcintfrole": "wan",
+          "dstintfrole": "lan",
+          "dstport": 3389,
+          "action": "accept",
+          "proto": 6
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "dstintfrole": "lan",
+          "dstport": 3389,
+          "action": "accept",
+          "proto": 6
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "srcintfrole": "wan",
+          "dstport": 3389,
+          "action": "accept",
+          "proto": 6
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "srcintfrole": "wan",
+          "dstintfrole": "lan",
+          "action": "accept",
+          "proto": 6
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "srcintfrole": "wan",
+          "dstintfrole": "lan",
+          "dstport": 3389,
+          "proto": 6
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "srcintfrole": "wan",
+          "dstintfrole": "lan",
+          "dstport": 3389,
+          "action": "accept"
+        }
+      }
+    ]
+  },
+  "nyx-1118": {
+    "positive": {
+      "event_type": "firewall",
+      "data": {
+        "from": "untrust",
+        "to": "trust",
+        "app": "ms-ds-smb",
+        "action": "allow"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "firewall",
+        "data": {
+          "from": "trust",
+          "to": "trust",
+          "app": "ms-ds-smb",
+          "action": "allow"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "from": "untrust",
+          "to": "trust",
+          "app": "ssl",
+          "action": "allow"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "from": "untrust",
+          "to": "trust",
+          "app": "ms-ds-smb",
+          "action": "deny"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "from": "untrust",
+          "to": "trust",
+          "app": "ms-ds-smb",
+          "action": "allow"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "to": "trust",
+          "app": "ms-ds-smb",
+          "action": "allow"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "from": "untrust",
+          "app": "ms-ds-smb",
+          "action": "allow"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "from": "untrust",
+          "to": "trust",
+          "action": "allow"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "from": "untrust",
+          "to": "trust",
+          "app": "ms-ds-smb"
+        }
+      }
+    ]
+  },
+  "nyx-1119": {
+    "positive": {
+      "event_type": "firewall",
+      "data": {
+        "message_id": 605005,
+        "interface": "outside",
+        "protocol": "https"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "firewall",
+        "data": {
+          "message_id": 605004,
+          "interface": "outside",
+          "protocol": "https"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "message_id": 605005,
+          "interface": "inside",
+          "protocol": "https"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "message_id": 605005,
+          "interface": "outside",
+          "protocol": "https"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "interface": "outside",
+          "protocol": "https"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "message_id": 605005,
+          "protocol": "https"
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "message_id": 605005,
+          "interface": "outside"
+        }
+      }
+    ]
+  },
+  "nyx-1120": {
+    "positive": {
+      "event_type": "firewall",
+      "data": {
+        "topics": "system",
+        "operation": "firewall_filter_disable",
+        "remote": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "firewall",
+        "data": {
+          "topics": "system",
+          "operation": "firewall_filter_enable",
+          "remote": true
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "topics": "system",
+          "operation": "firewall_filter_disable",
+          "remote": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "topics": "system",
+          "operation": "firewall_filter_disable",
+          "remote": true
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "operation": "firewall_filter_disable",
+          "remote": true
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "topics": "system",
+          "remote": true
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "topics": "system",
+          "operation": "firewall_filter_disable"
+        }
+      }
+    ]
+  },
+  "nyx-1121": {
+    "positive": {
+      "event_type": "firewall",
+      "data": {
+        "interface": "wan",
+        "direction": "in",
+        "action": "pass",
+        "protocol": "tcp",
+        "dst_port": 23
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "firewall",
+        "data": {
+          "interface": "lan",
+          "direction": "in",
+          "action": "pass",
+          "protocol": "tcp",
+          "dst_port": 23
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "interface": "wan",
+          "direction": "out",
+          "action": "pass",
+          "protocol": "tcp",
+          "dst_port": 23
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "interface": "wan",
+          "direction": "in",
+          "action": "block",
+          "protocol": "tcp",
+          "dst_port": 23
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "interface": "wan",
+          "direction": "in",
+          "action": "pass",
+          "protocol": "tcp",
+          "dst_port": 23
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "direction": "in",
+          "action": "pass",
+          "protocol": "tcp",
+          "dst_port": 23
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "interface": "wan",
+          "action": "pass",
+          "protocol": "tcp",
+          "dst_port": 23
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "interface": "wan",
+          "direction": "in",
+          "protocol": "tcp",
+          "dst_port": 23
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "interface": "wan",
+          "direction": "in",
+          "action": "pass",
+          "dst_port": 23
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "interface": "wan",
+          "direction": "in",
+          "action": "pass",
+          "protocol": "tcp"
+        }
+      }
+    ]
+  },
+  "nyx-1122": {
+    "positive": {
+      "event_type": "vpn_login",
+      "data": {
+        "outcome": "success",
+        "device_compliant": false,
+        "policy_requires_compliance": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "failure",
+          "device_compliant": false,
+          "policy_requires_compliance": true
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "success",
+          "device_compliant": true,
+          "policy_requires_compliance": true
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "outcome": "success",
+          "device_compliant": false,
+          "policy_requires_compliance": true
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "device_compliant": false,
+          "policy_requires_compliance": true
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "success",
+          "policy_requires_compliance": true
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "success",
+          "device_compliant": false
+        }
+      }
+    ]
+  },
+  "nyx-1123": {
+    "positive": {
+      "event_type": "vpn_login",
+      "data": {
+        "outcome": "success",
+        "mfa": "bypassed",
+        "role": "admin"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "failure",
+          "mfa": "bypassed",
+          "role": "admin"
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "success",
+          "mfa": "verified",
+          "role": "admin"
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "success",
+          "mfa": "bypassed",
+          "role": "employee"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "outcome": "success",
+          "mfa": "bypassed",
+          "role": "admin"
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "mfa": "bypassed",
+          "role": "admin"
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "success",
+          "role": "admin"
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "success",
+          "mfa": "bypassed"
+        }
+      }
+    ]
+  },
+  "nyx-1124": {
+    "positive": {
+      "event_type": "vpn_login",
+      "data": {
+        "outcome": "success",
+        "directory_state": "disabled"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "failure",
+          "directory_state": "disabled"
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "success",
+          "directory_state": "active"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "outcome": "success",
+          "directory_state": "disabled"
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "directory_state": "disabled"
+        }
+      },
+      {
+        "event_type": "vpn_login",
+        "data": {
+          "outcome": "success"
+        }
+      }
+    ]
+  },
+  "nyx-1125": {
+    "positive": {
+      "event_type": "network_flow",
+      "data": {
+        "window_seconds": 60,
+        "syn_count": 10000,
+        "completed_handshakes": 50,
+        "distinct_sources": 100
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "syn_count": 9999,
+          "completed_handshakes": 50,
+          "distinct_sources": 100
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "syn_count": 10000,
+          "completed_handshakes": 51,
+          "distinct_sources": 100
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "syn_count": 10000,
+          "completed_handshakes": 50,
+          "distinct_sources": 99
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "window_seconds": 60,
+          "syn_count": 10000,
+          "completed_handshakes": 50,
+          "distinct_sources": 100
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "syn_count": 10000,
+          "completed_handshakes": 50,
+          "distinct_sources": 100
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "completed_handshakes": 50,
+          "distinct_sources": 100
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "syn_count": 10000,
+          "distinct_sources": 100
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "syn_count": 10000,
+          "completed_handshakes": 50
+        }
+      }
+    ]
+  },
+  "nyx-1126": {
+    "positive": {
+      "event_type": "network_flow",
+      "data": {
+        "window_seconds": 60,
+        "udp_source_port": 53,
+        "responses": 5000,
+        "queries_sent": 5
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "udp_source_port": 443,
+          "responses": 5000,
+          "queries_sent": 5
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "udp_source_port": 53,
+          "responses": 4999,
+          "queries_sent": 5
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "udp_source_port": 53,
+          "responses": 5000,
+          "queries_sent": 6
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "window_seconds": 60,
+          "udp_source_port": 53,
+          "responses": 5000,
+          "queries_sent": 5
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "udp_source_port": 53,
+          "responses": 5000,
+          "queries_sent": 5
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "responses": 5000,
+          "queries_sent": 5
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "udp_source_port": 53,
+          "queries_sent": 5
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 60,
+          "udp_source_port": 53,
+          "responses": 5000
+        }
+      }
+    ]
+  },
+  "nyx-1127": {
+    "positive": {
+      "event_type": "network_flow",
+      "data": {
+        "window_seconds": 300,
+        "dst_port": 445,
+        "distinct_new_peers": 25,
+        "asset_role": "workstation"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 300,
+          "dst_port": 445,
+          "distinct_new_peers": 24,
+          "asset_role": "workstation"
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 300,
+          "dst_port": 445,
+          "distinct_new_peers": 25,
+          "asset_role": "scanner"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "window_seconds": 300,
+          "dst_port": 445,
+          "distinct_new_peers": 25,
+          "asset_role": "workstation"
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "dst_port": 445,
+          "distinct_new_peers": 25,
+          "asset_role": "workstation"
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 300,
+          "distinct_new_peers": 25,
+          "asset_role": "workstation"
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 300,
+          "dst_port": 445,
+          "asset_role": "workstation"
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "window_seconds": 300,
+          "dst_port": 445,
+          "distinct_new_peers": 25
+        }
+      }
+    ]
+  },
+  "nyx-1128": {
+    "positive": {
+      "event_type": "network_flow",
+      "data": {
+        "service": "socks",
+        "peer_count": 10,
+        "approved_proxy": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "network_flow",
+        "data": {
+          "service": "https",
+          "peer_count": 10,
+          "approved_proxy": false
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "service": "socks",
+          "peer_count": 9,
+          "approved_proxy": false
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "service": "socks",
+          "peer_count": 10,
+          "approved_proxy": true
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "service": "socks",
+          "peer_count": 10,
+          "approved_proxy": false
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "peer_count": 10,
+          "approved_proxy": false
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "service": "socks",
+          "approved_proxy": false
+        }
+      },
+      {
+        "event_type": "network_flow",
+        "data": {
+          "service": "socks",
+          "peer_count": 10
+        }
+      }
+    ]
+  },
+  "nyx-1129": {
+    "positive": {
+      "event_type": "syslog",
+      "data": {
+        "message": "firewall policy logging disabled"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "syslog",
+        "data": {
+          "message": "firewall policy logging enabled"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "message": "firewall policy logging disabled"
+        }
+      },
+      {
+        "event_type": "syslog",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1130": {
+    "positive": {
+      "event_type": "syslog",
+      "data": {
+        "message": "wlan rogue dhcp server detected"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "syslog",
+        "data": {
+          "message": "wlan rogue dhcp server cleared"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "message": "wlan rogue dhcp server detected"
+        }
+      },
+      {
+        "event_type": "syslog",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1131": {
+    "positive": {
+      "event_type": "syslog",
+      "data": {
+        "message": "satcom modem encryption disabled"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "syslog",
+        "data": {
+          "message": "satcom modem encryption enabled"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "message": "satcom modem encryption disabled"
+        }
+      },
+      {
+        "event_type": "syslog",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1132": {
+    "positive": {
+      "event_type": "syslog",
+      "data": {
+        "message": "plc unauthorized program change detected"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "syslog",
+        "data": {
+          "message": "plc program change approved"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "message": "plc unauthorized program change detected"
+        }
+      },
+      {
+        "event_type": "syslog",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1133": {
+    "positive": {
+      "event_type": "syslog",
+      "data": {
+        "message": "sip registration accepted restricted zone"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "syslog",
+        "data": {
+          "message": "sip registration denied restricted zone"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "message": "sip registration accepted restricted zone"
+        }
+      },
+      {
+        "event_type": "syslog",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1134": {
+    "positive": {
+      "event_type": "ot_observation",
+      "data": {
+        "ot_protocol": "modbus",
+        "unit": "0",
+        "function": "WRITE_MULTIPLE_REGISTERS"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "ot_observation",
+        "data": {
+          "ot_protocol": "dnp3",
+          "unit": "0",
+          "function": "WRITE_MULTIPLE_REGISTERS"
+        }
+      },
+      {
+        "event_type": "ot_observation",
+        "data": {
+          "ot_protocol": "modbus",
+          "unit": "1",
+          "function": "WRITE_MULTIPLE_REGISTERS"
+        }
+      },
+      {
+        "event_type": "ot_observation",
+        "data": {
+          "ot_protocol": "modbus",
+          "unit": "0",
+          "function": "READ_HOLDING_REGISTERS"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "ot_protocol": "modbus",
+          "unit": "0",
+          "function": "WRITE_MULTIPLE_REGISTERS"
+        }
+      },
+      {
+        "event_type": "ot_observation",
+        "data": {
+          "unit": "0",
+          "function": "WRITE_MULTIPLE_REGISTERS"
+        }
+      },
+      {
+        "event_type": "ot_observation",
+        "data": {
+          "ot_protocol": "modbus",
+          "function": "WRITE_MULTIPLE_REGISTERS"
+        }
+      },
+      {
+        "event_type": "ot_observation",
+        "data": {
+          "ot_protocol": "modbus",
+          "unit": "0"
+        }
+      }
+    ]
+  },
+  "nyx-1135": {
+    "positive": {
+      "event_type": "office_audit",
+      "data": {
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "forward_external": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "Remove-InboxRule",
+          "ResultStatus": "True",
+          "forward_external": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "New-InboxRule",
+          "ResultStatus": "False",
+          "forward_external": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "New-InboxRule",
+          "ResultStatus": "True",
+          "forward_external": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "Operation": "New-InboxRule",
+          "ResultStatus": "True",
+          "forward_external": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "ResultStatus": "True",
+          "forward_external": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "New-InboxRule",
+          "forward_external": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "New-InboxRule",
+          "ResultStatus": "True"
+        }
+      }
+    ]
+  },
+  "nyx-1136": {
+    "positive": {
+      "event_type": "office_audit",
+      "data": {
+        "Operation": "Add-MailboxPermission",
+        "ResultStatus": "True",
+        "AccessRights": "FullAccess"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "Remove-MailboxPermission",
+          "ResultStatus": "True",
+          "AccessRights": "FullAccess"
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "Add-MailboxPermission",
+          "ResultStatus": "False",
+          "AccessRights": "FullAccess"
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "Add-MailboxPermission",
+          "ResultStatus": "True",
+          "AccessRights": "ReadPermission"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "Operation": "Add-MailboxPermission",
+          "ResultStatus": "True",
+          "AccessRights": "FullAccess"
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "ResultStatus": "True",
+          "AccessRights": "FullAccess"
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "Add-MailboxPermission",
+          "AccessRights": "FullAccess"
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "Add-MailboxPermission",
+          "ResultStatus": "True"
+        }
+      }
+    ]
+  },
+  "nyx-1137": {
+    "positive": {
+      "event_type": "office_audit",
+      "data": {
+        "Operation": "HardDelete",
+        "ResultStatus": "True",
+        "item_count": 500
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "SoftDelete",
+          "ResultStatus": "True",
+          "item_count": 500
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "HardDelete",
+          "ResultStatus": "True",
+          "item_count": 499
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "Operation": "HardDelete",
+          "ResultStatus": "True",
+          "item_count": 500
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "ResultStatus": "True",
+          "item_count": 500
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "HardDelete",
+          "item_count": 500
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "HardDelete",
+          "ResultStatus": "True"
+        }
+      }
+    ]
+  },
+  "nyx-1138": {
+    "positive": {
+      "event_type": "office_audit",
+      "data": {
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "subject_contains": "Security alert",
+        "delete_message": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "New-InboxRule",
+          "ResultStatus": "True",
+          "subject_contains": "newsletter",
+          "delete_message": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "New-InboxRule",
+          "ResultStatus": "True",
+          "subject_contains": "Security alert",
+          "delete_message": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "Operation": "New-InboxRule",
+          "ResultStatus": "True",
+          "subject_contains": "Security alert",
+          "delete_message": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "ResultStatus": "True",
+          "subject_contains": "Security alert",
+          "delete_message": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "New-InboxRule",
+          "subject_contains": "Security alert",
+          "delete_message": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "New-InboxRule",
+          "ResultStatus": "True",
+          "delete_message": true
+        }
+      },
+      {
+        "event_type": "office_audit",
+        "data": {
+          "Operation": "New-InboxRule",
+          "ResultStatus": "True",
+          "subject_contains": "Security alert"
+        }
+      }
+    ]
+  },
+  "nyx-1139": {
+    "positive": {
+      "event_type": "email_observation",
+      "data": {
+        "lookalike_domain": true,
+        "login_form": true,
+        "sender_verified": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "email_observation",
+        "data": {
+          "lookalike_domain": false,
+          "login_form": true,
+          "sender_verified": false
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "lookalike_domain": true,
+          "login_form": false,
+          "sender_verified": false
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "lookalike_domain": true,
+          "login_form": true,
+          "sender_verified": true
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "lookalike_domain": true,
+          "login_form": true,
+          "sender_verified": false
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "login_form": true,
+          "sender_verified": false
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "lookalike_domain": true,
+          "sender_verified": false
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "lookalike_domain": true,
+          "login_form": true
+        }
+      }
+    ]
+  },
+  "nyx-1140": {
+    "positive": {
+      "event_type": "email_observation",
+      "data": {
+        "beneficiary_change": true,
+        "reply_to_mismatch": true,
+        "sender_verified": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "email_observation",
+        "data": {
+          "beneficiary_change": true,
+          "reply_to_mismatch": false,
+          "sender_verified": false
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "beneficiary_change": true,
+          "reply_to_mismatch": true,
+          "sender_verified": true
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "beneficiary_change": true,
+          "reply_to_mismatch": true,
+          "sender_verified": false
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "reply_to_mismatch": true,
+          "sender_verified": false
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "beneficiary_change": true,
+          "sender_verified": false
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "beneficiary_change": true,
+          "reply_to_mismatch": true
+        }
+      }
+    ]
+  },
+  "nyx-1141": {
+    "positive": {
+      "event_type": "email_observation",
+      "data": {
+        "attachment_macro": true,
+        "attachment_signed": false,
+        "dmarc": "fail"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "email_observation",
+        "data": {
+          "attachment_macro": false,
+          "attachment_signed": false,
+          "dmarc": "fail"
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "attachment_macro": true,
+          "attachment_signed": true,
+          "dmarc": "fail"
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "attachment_macro": true,
+          "attachment_signed": false,
+          "dmarc": "pass"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "attachment_macro": true,
+          "attachment_signed": false,
+          "dmarc": "fail"
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "attachment_signed": false,
+          "dmarc": "fail"
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "attachment_macro": true,
+          "dmarc": "fail"
+        }
+      },
+      {
+        "event_type": "email_observation",
+        "data": {
+          "attachment_macro": true,
+          "attachment_signed": false
+        }
+      }
+    ]
+  },
+  "nyx-1142": {
+    "positive": {
+      "event_type": "dlp_transfer",
+      "data": {
+        "channel": "usb",
+        "managed": false,
+        "classification": "restricted",
+        "outcome": "allowed"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "usb",
+          "managed": true,
+          "classification": "restricted",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "usb",
+          "managed": false,
+          "classification": "public",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "usb",
+          "managed": false,
+          "classification": "restricted",
+          "outcome": "blocked"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "channel": "usb",
+          "managed": false,
+          "classification": "restricted",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "managed": false,
+          "classification": "restricted",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "usb",
+          "classification": "restricted",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "usb",
+          "managed": false,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "usb",
+          "managed": false,
+          "classification": "restricted"
+        }
+      }
+    ]
+  },
+  "nyx-1143": {
+    "positive": {
+      "event_type": "dlp_transfer",
+      "data": {
+        "channel": "cloud",
+        "destination_tenant": "personal",
+        "classification": "restricted",
+        "outcome": "allowed"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "cloud",
+          "destination_tenant": "corporate",
+          "classification": "restricted",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "cloud",
+          "destination_tenant": "personal",
+          "classification": "restricted",
+          "outcome": "blocked"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "channel": "cloud",
+          "destination_tenant": "personal",
+          "classification": "restricted",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "destination_tenant": "personal",
+          "classification": "restricted",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "cloud",
+          "classification": "restricted",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "cloud",
+          "destination_tenant": "personal",
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "cloud",
+          "destination_tenant": "personal",
+          "classification": "restricted"
+        }
+      }
+    ]
+  },
+  "nyx-1144": {
+    "positive": {
+      "event_type": "dlp_transfer",
+      "data": {
+        "channel": "email",
+        "encrypted": false,
+        "regulated_records": 100,
+        "outcome": "allowed"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "email",
+          "encrypted": true,
+          "regulated_records": 100,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "email",
+          "encrypted": false,
+          "regulated_records": 99,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "email",
+          "encrypted": false,
+          "regulated_records": 100,
+          "outcome": "blocked"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "channel": "email",
+          "encrypted": false,
+          "regulated_records": 100,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "encrypted": false,
+          "regulated_records": 100,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "email",
+          "regulated_records": 100,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "email",
+          "encrypted": false,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "email",
+          "encrypted": false,
+          "regulated_records": 100
+        }
+      }
+    ]
+  },
+  "nyx-1145": {
+    "positive": {
+      "event_type": "dlp_transfer",
+      "data": {
+        "channel": "ai",
+        "secret_count": 1,
+        "approved_destination": false,
+        "outcome": "allowed"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "ai",
+          "secret_count": 0,
+          "approved_destination": false,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "ai",
+          "secret_count": 1,
+          "approved_destination": true,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "ai",
+          "secret_count": 1,
+          "approved_destination": false,
+          "outcome": "blocked"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "channel": "ai",
+          "secret_count": 1,
+          "approved_destination": false,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "secret_count": 1,
+          "approved_destination": false,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "ai",
+          "approved_destination": false,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "ai",
+          "secret_count": 1,
+          "outcome": "allowed"
+        }
+      },
+      {
+        "event_type": "dlp_transfer",
+        "data": {
+          "channel": "ai",
+          "secret_count": 1,
+          "approved_destination": false
+        }
+      }
+    ]
+  },
+  "nyx-1146": {
+    "positive": {
+      "event_type": "identity_summary",
+      "data": {
+        "dormant_days": 90,
+        "cloud_downloads": 500,
+        "window_seconds": 3600
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "dormant_days": 89,
+          "cloud_downloads": 500,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "dormant_days": 90,
+          "cloud_downloads": 499,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "dormant_days": 90,
+          "cloud_downloads": 500,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "cloud_downloads": 500,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "dormant_days": 90,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "dormant_days": 90,
+          "cloud_downloads": 500
+        }
+      }
+    ]
+  },
+  "nyx-1147": {
+    "positive": {
+      "event_type": "identity_summary",
+      "data": {
+        "offboarding": true,
+        "repository_exports": 10,
+        "baseline_exports": 1,
+        "window_seconds": 3600
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "offboarding": false,
+          "repository_exports": 10,
+          "baseline_exports": 1,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "offboarding": true,
+          "repository_exports": 9,
+          "baseline_exports": 1,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "offboarding": true,
+          "repository_exports": 10,
+          "baseline_exports": 2,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "offboarding": true,
+          "repository_exports": 10,
+          "baseline_exports": 1,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "repository_exports": 10,
+          "baseline_exports": 1,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "offboarding": true,
+          "baseline_exports": 1,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "offboarding": true,
+          "repository_exports": 10,
+          "window_seconds": 3600
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "offboarding": true,
+          "repository_exports": 10,
+          "baseline_exports": 1
+        }
+      }
+    ]
+  },
+  "nyx-1148": {
+    "positive": {
+      "event_type": "identity_summary",
+      "data": {
+        "denied_prompts": 5,
+        "final_result": "accepted",
+        "window_seconds": 300
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "denied_prompts": 4,
+          "final_result": "accepted",
+          "window_seconds": 300
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "denied_prompts": 5,
+          "final_result": "denied",
+          "window_seconds": 300
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "denied_prompts": 5,
+          "final_result": "accepted",
+          "window_seconds": 300
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "final_result": "accepted",
+          "window_seconds": 300
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "denied_prompts": 5,
+          "window_seconds": 300
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "denied_prompts": 5,
+          "final_result": "accepted"
+        }
+      }
+    ]
+  },
+  "nyx-1149": {
+    "positive": {
+      "event_type": "identity_summary",
+      "data": {
+        "distinct_accounts": 20,
+        "headless": true,
+        "window_seconds": 60,
+        "successes": 1
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "distinct_accounts": 19,
+          "headless": true,
+          "window_seconds": 60,
+          "successes": 1
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "distinct_accounts": 20,
+          "headless": false,
+          "window_seconds": 60,
+          "successes": 1
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "distinct_accounts": 20,
+          "headless": true,
+          "window_seconds": 60,
+          "successes": 0
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "distinct_accounts": 20,
+          "headless": true,
+          "window_seconds": 60,
+          "successes": 1
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "headless": true,
+          "window_seconds": 60,
+          "successes": 1
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "distinct_accounts": 20,
+          "window_seconds": 60,
+          "successes": 1
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "distinct_accounts": 20,
+          "headless": true,
+          "successes": 1
+        }
+      },
+      {
+        "event_type": "identity_summary",
+        "data": {
+          "distinct_accounts": 20,
+          "headless": true,
+          "window_seconds": 60
+        }
+      }
+    ]
+  },
+  "nyx-1150": {
+    "positive": {
+      "event_type": "mcp_audit",
+      "data": {
+        "manifest_status": "mismatch",
+        "result": "allowed"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "manifest_status": "verified",
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "manifest_status": "mismatch",
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "manifest_status": "mismatch",
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "manifest_status": "mismatch"
+        }
+      }
+    ]
+  },
+  "nyx-1151": {
+    "positive": {
+      "event_type": "mcp_audit",
+      "data": {
+        "resource_class": "credential_file",
+        "in_scope": false,
+        "operation": "read",
+        "result": "allowed"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "resource_class": "credential_file",
+          "in_scope": true,
+          "operation": "read",
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "resource_class": "credential_file",
+          "in_scope": false,
+          "operation": "read",
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "resource_class": "credential_file",
+          "in_scope": false,
+          "operation": "read",
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "in_scope": false,
+          "operation": "read",
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "resource_class": "credential_file",
+          "operation": "read",
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "resource_class": "credential_file",
+          "in_scope": false,
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "resource_class": "credential_file",
+          "in_scope": false,
+          "operation": "read"
+        }
+      }
+    ]
+  },
+  "nyx-1152": {
+    "positive": {
+      "event_type": "mcp_audit",
+      "data": {
+        "operation": "forward_result",
+        "destination_allowed": false,
+        "result": "allowed"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "operation": "forward_result",
+          "destination_allowed": true,
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "operation": "forward_result",
+          "destination_allowed": false,
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "operation": "forward_result",
+          "destination_allowed": false,
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "destination_allowed": false,
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "operation": "forward_result",
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "operation": "forward_result",
+          "destination_allowed": false
+        }
+      }
+    ]
+  },
+  "nyx-1153": {
+    "positive": {
+      "event_type": "mcp_audit",
+      "data": {
+        "operation": "script_execution",
+        "approval_required": true,
+        "approval_present": false,
+        "result": "allowed"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "operation": "script_execution",
+          "approval_required": true,
+          "approval_present": true,
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "operation": "script_execution",
+          "approval_required": true,
+          "approval_present": false,
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "operation": "script_execution",
+          "approval_required": true,
+          "approval_present": false,
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "approval_required": true,
+          "approval_present": false,
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "operation": "script_execution",
+          "approval_present": false,
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "operation": "script_execution",
+          "approval_required": true,
+          "result": "allowed"
+        }
+      },
+      {
+        "event_type": "mcp_audit",
+        "data": {
+          "operation": "script_execution",
+          "approval_required": true,
+          "approval_present": false
+        }
+      }
+    ]
+  },
+  "nyx-1154": {
+    "positive": {
+      "event_type": "binary_observation",
+      "data": {
+        "distinct_hashes": 4,
+        "same_behavior_cluster": true,
+        "memory_execution": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "distinct_hashes": 3,
+          "same_behavior_cluster": true,
+          "memory_execution": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "distinct_hashes": 4,
+          "same_behavior_cluster": false,
+          "memory_execution": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "distinct_hashes": 4,
+          "same_behavior_cluster": true,
+          "memory_execution": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "distinct_hashes": 4,
+          "same_behavior_cluster": true,
+          "memory_execution": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "same_behavior_cluster": true,
+          "memory_execution": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "distinct_hashes": 4,
+          "memory_execution": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "distinct_hashes": 4,
+          "same_behavior_cluster": true
+        }
+      }
+    ]
+  },
+  "nyx-1155": {
+    "positive": {
+      "event_type": "binary_observation",
+      "data": {
+        "private_executable": true,
+        "file_backed": false,
+        "thread_started": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "private_executable": true,
+          "file_backed": true,
+          "thread_started": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "private_executable": true,
+          "file_backed": false,
+          "thread_started": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "private_executable": true,
+          "file_backed": false,
+          "thread_started": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "file_backed": false,
+          "thread_started": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "private_executable": true,
+          "thread_started": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "private_executable": true,
+          "file_backed": false
+        }
+      }
+    ]
+  },
+  "nyx-1156": {
+    "positive": {
+      "event_type": "binary_observation",
+      "data": {
+        "sleep_seconds": 600,
+        "behavior_after_time_skip": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "sleep_seconds": 599,
+          "behavior_after_time_skip": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "sleep_seconds": 600,
+          "behavior_after_time_skip": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "sleep_seconds": 600,
+          "behavior_after_time_skip": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "behavior_after_time_skip": true
+        }
+      },
+      {
+        "event_type": "binary_observation",
+        "data": {
+          "sleep_seconds": 600
+        }
+      }
+    ]
+  },
+  "nyx-1157": {
+    "positive": {
+      "event_type": "payment_event",
+      "data": {
+        "event_type": "payout_released",
+        "payload": {
+          "dual_control": true,
+          "approvals": 1
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "payment_event",
+        "data": {
+          "event_type": "payout_released",
+          "payload": {
+            "dual_control": true,
+            "approvals": 2
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event_type": "payout_released",
+          "payload": {
+            "dual_control": true,
+            "approvals": 1
+          }
+        }
+      },
+      {
+        "event_type": "payment_event",
+        "data": {
+          "payload": {
+            "dual_control": true,
+            "approvals": 1
+          }
+        }
+      },
+      {
+        "event_type": "payment_event",
+        "data": {
+          "event_type": "payout_released",
+          "payload": {
+            "approvals": 1
+          }
+        }
+      },
+      {
+        "event_type": "payment_event",
+        "data": {
+          "event_type": "payout_released",
+          "payload": {
+            "dual_control": true
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1158": {
+    "positive": {
+      "event_type": "payment_event",
+      "data": {
+        "event_type": "refund_settled",
+        "payload": {
+          "original_instrument": false,
+          "exception_approved": false
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "payment_event",
+        "data": {
+          "event_type": "refund_settled",
+          "payload": {
+            "original_instrument": true,
+            "exception_approved": false
+          }
+        }
+      },
+      {
+        "event_type": "payment_event",
+        "data": {
+          "event_type": "refund_settled",
+          "payload": {
+            "original_instrument": false,
+            "exception_approved": true
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event_type": "refund_settled",
+          "payload": {
+            "original_instrument": false,
+            "exception_approved": false
+          }
+        }
+      },
+      {
+        "event_type": "payment_event",
+        "data": {
+          "payload": {
+            "original_instrument": false,
+            "exception_approved": false
+          }
+        }
+      },
+      {
+        "event_type": "payment_event",
+        "data": {
+          "event_type": "refund_settled",
+          "payload": {
+            "exception_approved": false
+          }
+        }
+      },
+      {
+        "event_type": "payment_event",
+        "data": {
+          "event_type": "refund_settled",
+          "payload": {
+            "original_instrument": false
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1159": {
+    "positive": {
+      "event_type": "erp_event",
+      "data": {
+        "event_type": "vendor_bank_changed",
+        "payload": {
+          "approvals": 0,
+          "dual_control": true
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "erp_event",
+        "data": {
+          "event_type": "vendor_bank_changed",
+          "payload": {
+            "approvals": 2,
+            "dual_control": true
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event_type": "vendor_bank_changed",
+          "payload": {
+            "approvals": 0,
+            "dual_control": true
+          }
+        }
+      },
+      {
+        "event_type": "erp_event",
+        "data": {
+          "payload": {
+            "approvals": 0,
+            "dual_control": true
+          }
+        }
+      },
+      {
+        "event_type": "erp_event",
+        "data": {
+          "event_type": "vendor_bank_changed",
+          "payload": {
+            "dual_control": true
+          }
+        }
+      },
+      {
+        "event_type": "erp_event",
+        "data": {
+          "event_type": "vendor_bank_changed",
+          "payload": {
+            "approvals": 0
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1160": {
+    "positive": {
+      "event_type": "erp_event",
+      "data": {
+        "event_type": "disbursement_approved",
+        "payload": {
+          "same_approver": true,
+          "exception_approved": false
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "erp_event",
+        "data": {
+          "event_type": "disbursement_approved",
+          "payload": {
+            "same_approver": false,
+            "exception_approved": false
+          }
+        }
+      },
+      {
+        "event_type": "erp_event",
+        "data": {
+          "event_type": "disbursement_approved",
+          "payload": {
+            "same_approver": true,
+            "exception_approved": true
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "event_type": "disbursement_approved",
+          "payload": {
+            "same_approver": true,
+            "exception_approved": false
+          }
+        }
+      },
+      {
+        "event_type": "erp_event",
+        "data": {
+          "payload": {
+            "same_approver": true,
+            "exception_approved": false
+          }
+        }
+      },
+      {
+        "event_type": "erp_event",
+        "data": {
+          "event_type": "disbursement_approved",
+          "payload": {
+            "exception_approved": false
+          }
+        }
+      },
+      {
+        "event_type": "erp_event",
+        "data": {
+          "event_type": "disbursement_approved",
+          "payload": {
+            "same_approver": true
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1161": {
+    "positive": {
+      "event_type": "registry_set",
+      "data": {
+        "TargetObject": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Sample",
+        "Details": "C:\\Users\\lab\\demo.vbs"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKCU\\Software\\Sample",
+          "Details": "C:\\Users\\lab\\demo.vbs"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Sample",
+          "Details": "C:\\Program Files\\demo.exe"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "TargetObject": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Sample",
+          "Details": "C:\\Users\\lab\\demo.vbs"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "Details": "C:\\Users\\lab\\demo.vbs"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Sample"
+        }
+      }
+    ]
+  },
+  "nyx-1162": {
+    "positive": {
+      "event_type": "registry_set",
+      "data": {
+        "TargetObject": "HKLM\\Image File Execution Options\\utilman.exe\\Debugger",
+        "Details": "lab.exe"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Software\\Debugger",
+          "Details": "lab.exe"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Image File Execution Options\\utilman.exe\\Debugger",
+          "Details": "(empty)"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "TargetObject": "HKLM\\Image File Execution Options\\utilman.exe\\Debugger",
+          "Details": "lab.exe"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "Details": "lab.exe"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Image File Execution Options\\utilman.exe\\Debugger"
+        }
+      }
+    ]
+  },
+  "nyx-1163": {
+    "positive": {
+      "event_type": "registry_set",
+      "data": {
+        "TargetObject": "HKLM\\WDigest\\UseLogonCredential",
+        "Details": "DWORD (0x00000001)"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Other",
+          "Details": "DWORD (0x00000001)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\WDigest\\UseLogonCredential",
+          "Details": "DWORD (0x00000000)"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "TargetObject": "HKLM\\WDigest\\UseLogonCredential",
+          "Details": "DWORD (0x00000001)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "Details": "DWORD (0x00000001)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\WDigest\\UseLogonCredential"
+        }
+      }
+    ]
+  },
+  "nyx-1164": {
+    "positive": {
+      "event_type": "registry_set",
+      "data": {
+        "TargetObject": "HKLM\\Windows Defender\\Real-Time Protection\\DisableRealtimeMonitoring",
+        "Details": "DWORD (0x00000001)"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Other",
+          "Details": "DWORD (0x00000001)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Windows Defender\\Real-Time Protection\\DisableRealtimeMonitoring",
+          "Details": "DWORD (0x00000000)"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "TargetObject": "HKLM\\Windows Defender\\Real-Time Protection\\DisableRealtimeMonitoring",
+          "Details": "DWORD (0x00000001)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "Details": "DWORD (0x00000001)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Windows Defender\\Real-Time Protection\\DisableRealtimeMonitoring"
+        }
+      }
+    ]
+  },
+  "nyx-1165": {
+    "positive": {
+      "event_type": "registry_set",
+      "data": {
+        "TargetObject": "HKLM\\Policies\\System\\EnableLUA",
+        "Details": "DWORD (0x00000000)"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Other",
+          "Details": "DWORD (0x00000000)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Policies\\System\\EnableLUA",
+          "Details": "DWORD (0x00000001)"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "TargetObject": "HKLM\\Policies\\System\\EnableLUA",
+          "Details": "DWORD (0x00000000)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "Details": "DWORD (0x00000000)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Policies\\System\\EnableLUA"
+        }
+      }
+    ]
+  },
+  "nyx-1166": {
+    "positive": {
+      "event_type": "registry_set",
+      "data": {
+        "TargetObject": "HKLM\\Terminal Server\\fDenyTSConnections",
+        "Details": "DWORD (0x00000000)"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Other",
+          "Details": "DWORD (0x00000000)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Terminal Server\\fDenyTSConnections",
+          "Details": "DWORD (0x00000001)"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "TargetObject": "HKLM\\Terminal Server\\fDenyTSConnections",
+          "Details": "DWORD (0x00000000)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "Details": "DWORD (0x00000000)"
+        }
+      },
+      {
+        "event_type": "registry_set",
+        "data": {
+          "TargetObject": "HKLM\\Terminal Server\\fDenyTSConnections"
+        }
+      }
+    ]
+  },
+  "nyx-1167": {
+    "positive": {
+      "event_type": "docker_event",
+      "data": {
+        "Type": "container",
+        "Action": "start",
+        "privileged": true,
+        "approved": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "Action": "stop",
+          "privileged": true,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "Action": "start",
+          "privileged": false,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "Type": "container",
+          "Action": "start",
+          "privileged": true,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Action": "start",
+          "privileged": true,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "privileged": true,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "Action": "start",
+          "approved": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "Action": "start",
+          "privileged": true
+        }
+      }
+    ]
+  },
+  "nyx-1168": {
+    "positive": {
+      "event_type": "docker_event",
+      "data": {
+        "Type": "container",
+        "Action": "start",
+        "docker_socket": true,
+        "trusted_image": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "Action": "stop",
+          "docker_socket": true,
+          "trusted_image": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "Action": "start",
+          "docker_socket": true,
+          "trusted_image": true
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "Type": "container",
+          "Action": "start",
+          "docker_socket": true,
+          "trusted_image": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Action": "start",
+          "docker_socket": true,
+          "trusted_image": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "docker_socket": true,
+          "trusted_image": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "Action": "start",
+          "trusted_image": false
+        }
+      },
+      {
+        "event_type": "docker_event",
+        "data": {
+          "Type": "container",
+          "Action": "start",
+          "docker_socket": true
+        }
+      }
+    ]
+  },
+  "nyx-1169": {
+    "positive": {
+      "event_type": "workspace_audit",
+      "data": {
+        "applicationName": "admin",
+        "name": "GRANT_ADMIN_PRIVILEGE",
+        "role": "SUPER_ADMIN"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "admin",
+          "name": "REVOKE_ADMIN_PRIVILEGE",
+          "role": "SUPER_ADMIN"
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "admin",
+          "name": "GRANT_ADMIN_PRIVILEGE",
+          "role": "HELPDESK"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "applicationName": "admin",
+          "name": "GRANT_ADMIN_PRIVILEGE",
+          "role": "SUPER_ADMIN"
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "name": "GRANT_ADMIN_PRIVILEGE",
+          "role": "SUPER_ADMIN"
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "admin",
+          "role": "SUPER_ADMIN"
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "admin",
+          "name": "GRANT_ADMIN_PRIVILEGE"
+        }
+      }
+    ]
+  },
+  "nyx-1170": {
+    "positive": {
+      "event_type": "workspace_audit",
+      "data": {
+        "applicationName": "drive",
+        "name": "change_document_visibility",
+        "visibility": "public_on_the_web",
+        "classification": "confidential"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "drive",
+          "name": "change_document_visibility",
+          "visibility": "private",
+          "classification": "confidential"
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "drive",
+          "name": "change_document_visibility",
+          "visibility": "public_on_the_web",
+          "classification": "public"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "applicationName": "drive",
+          "name": "change_document_visibility",
+          "visibility": "public_on_the_web",
+          "classification": "confidential"
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "name": "change_document_visibility",
+          "visibility": "public_on_the_web",
+          "classification": "confidential"
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "drive",
+          "visibility": "public_on_the_web",
+          "classification": "confidential"
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "drive",
+          "name": "change_document_visibility",
+          "classification": "confidential"
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "drive",
+          "name": "change_document_visibility",
+          "visibility": "public_on_the_web"
+        }
+      }
+    ]
+  },
+  "nyx-1171": {
+    "positive": {
+      "event_type": "workspace_audit",
+      "data": {
+        "applicationName": "login",
+        "name": "2sv_disable",
+        "managed": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "login",
+          "name": "2sv_enroll",
+          "managed": true
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "login",
+          "name": "2sv_disable",
+          "managed": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "applicationName": "login",
+          "name": "2sv_disable",
+          "managed": true
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "name": "2sv_disable",
+          "managed": true
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "login",
+          "managed": true
+        }
+      },
+      {
+        "event_type": "workspace_audit",
+        "data": {
+          "applicationName": "login",
+          "name": "2sv_disable"
+        }
+      }
+    ]
+  },
+  "nyx-1172": {
+    "positive": {
+      "event_type": "database_audit",
+      "data": {
+        "client_role": "application",
+        "operation": "grant_superuser",
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "database_audit",
+        "data": {
+          "client_role": "admin",
+          "operation": "grant_superuser",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "client_role": "application",
+          "operation": "grant_superuser",
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "client_role": "application",
+          "operation": "grant_superuser",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "operation": "grant_superuser",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "client_role": "application",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "client_role": "application",
+          "operation": "grant_superuser"
+        }
+      }
+    ]
+  },
+  "nyx-1173": {
+    "positive": {
+      "event_type": "database_audit",
+      "data": {
+        "operation": "export",
+        "rows": 10000,
+        "sensitive": true,
+        "new_client": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "database_audit",
+        "data": {
+          "operation": "export",
+          "rows": 9999,
+          "sensitive": true,
+          "new_client": true
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "operation": "export",
+          "rows": 10000,
+          "sensitive": true,
+          "new_client": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "operation": "export",
+          "rows": 10000,
+          "sensitive": true,
+          "new_client": true
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "rows": 10000,
+          "sensitive": true,
+          "new_client": true
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "operation": "export",
+          "sensitive": true,
+          "new_client": true
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "operation": "export",
+          "rows": 10000,
+          "new_client": true
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "operation": "export",
+          "rows": 10000,
+          "sensitive": true
+        }
+      }
+    ]
+  },
+  "nyx-1174": {
+    "positive": {
+      "event_type": "database_audit",
+      "data": {
+        "operation": "disable_audit",
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "database_audit",
+        "data": {
+          "operation": "enable_audit",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "operation": "disable_audit",
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "operation": "disable_audit",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "database_audit",
+        "data": {
+          "operation": "disable_audit"
+        }
+      }
+    ]
+  },
+  "nyx-1175": {
+    "positive": {
+      "event_type": "http_request",
+      "data": {
+        "method": "POST",
+        "status": 201,
+        "public_path": true,
+        "executable_upload": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "http_request",
+        "data": {
+          "method": "POST",
+          "status": 403,
+          "public_path": true,
+          "executable_upload": true
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "method": "POST",
+          "status": 201,
+          "public_path": true,
+          "executable_upload": false
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "method": "POST",
+          "status": 201,
+          "public_path": true,
+          "executable_upload": true
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "status": 201,
+          "public_path": true,
+          "executable_upload": true
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "method": "POST",
+          "public_path": true,
+          "executable_upload": true
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "method": "POST",
+          "status": 201,
+          "executable_upload": true
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "method": "POST",
+          "status": 201,
+          "public_path": true
+        }
+      }
+    ]
+  },
+  "nyx-1176": {
+    "positive": {
+      "event_type": "http_request",
+      "data": {
+        "destination": "169.254.169.254",
+        "path": "/latest/meta-data/iam/security-credentials/demo",
+        "status": 200
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "http_request",
+        "data": {
+          "destination": "169.254.169.254",
+          "path": "/latest/meta-data/instance-id",
+          "status": 200
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "destination": "169.254.169.254",
+          "path": "/latest/meta-data/iam/security-credentials/demo",
+          "status": 403
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "destination": "169.254.169.254",
+          "path": "/latest/meta-data/iam/security-credentials/demo",
+          "status": 200
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "path": "/latest/meta-data/iam/security-credentials/demo",
+          "status": 200
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "destination": "169.254.169.254",
+          "status": 200
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "destination": "169.254.169.254",
+          "path": "/latest/meta-data/iam/security-credentials/demo"
+        }
+      }
+    ]
+  },
+  "nyx-1177": {
+    "positive": {
+      "event_type": "http_request",
+      "data": {
+        "path": "/.git/config",
+        "status": 200,
+        "response_signature": "git_config"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "http_request",
+        "data": {
+          "path": "/.gitignore",
+          "status": 200,
+          "response_signature": "git_config"
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "path": "/.git/config",
+          "status": 404,
+          "response_signature": "git_config"
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "path": "/.git/config",
+          "status": 200,
+          "response_signature": "html"
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "path": "/.git/config",
+          "status": 200,
+          "response_signature": "git_config"
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "status": 200,
+          "response_signature": "git_config"
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "path": "/.git/config",
+          "response_signature": "git_config"
+        }
+      },
+      {
+        "event_type": "http_request",
+        "data": {
+          "path": "/.git/config",
+          "status": 200
+        }
+      }
+    ]
+  },
+  "nyx-1178": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "Image": "/usr/bin/node",
+        "TargetFilename": "/Users/lab/.vscode/tasks.json",
+        "host": {
+          "os": "macos"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "Image": "/usr/bin/editor",
+          "TargetFilename": "/Users/lab/.vscode/tasks.json",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "Image": "/usr/bin/node",
+          "TargetFilename": "/Users/lab/.vscode/tasks.json",
+          "host": {
+            "os": "linux"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "Image": "/usr/bin/node",
+          "TargetFilename": "/Users/lab/.vscode/tasks.json",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1179": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "ParentImage": "/usr/local/bin/node",
+        "Image": "/usr/bin/curl",
+        "host": {
+          "os": "macos"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "ParentImage": "/usr/local/bin/node",
+          "Image": "/usr/bin/printf",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "ParentImage": "/usr/local/bin/node",
+          "Image": "/usr/bin/curl",
+          "host": {
+            "os": "linux"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "ParentImage": "/usr/local/bin/node",
+          "Image": "/usr/bin/curl",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1180": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "ParentImage": "/System/Applications/Utilities/Script Editor.app/Contents/MacOS/Script Editor",
+        "Image": "/bin/zsh",
+        "host": {
+          "os": "macos"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "ParentImage": "/System/Applications/Utilities/Script Editor.app/Contents/MacOS/Script Editor",
+          "Image": "/bin/ls",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "ParentImage": "/System/Applications/Utilities/Script Editor.app/Contents/MacOS/Script Editor",
+          "Image": "/bin/zsh",
+          "host": {
+            "os": "linux"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "ParentImage": "/System/Applications/Utilities/Script Editor.app/Contents/MacOS/Script Editor",
+          "Image": "/bin/zsh",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1181": {
+    "positive": {
+      "event_type": "file_change",
+      "data": {
+        "TargetFilename": "/Library/LaunchAgents/lab.plist",
+        "host": {
+          "os": "macos"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "file_change",
+        "data": {
+          "TargetFilename": "/Library/LaunchAgents/lab.txt",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {
+          "TargetFilename": "/Library/LaunchAgents/lab.plist",
+          "host": {
+            "os": "linux"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "TargetFilename": "/Library/LaunchAgents/lab.plist",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "file_change",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1182": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "Image": "/usr/bin/curl",
+        "CommandLine": "--upload-file /Users/lab/.ssh/id_ed25519",
+        "host": {
+          "os": "macos"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "Image": "/usr/bin/curl",
+          "CommandLine": "--upload-file notes.txt",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "Image": "/usr/bin/curl",
+          "CommandLine": "--upload-file /Users/lab/.ssh/id_ed25519",
+          "host": {
+            "os": "linux"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "Image": "/usr/bin/curl",
+          "CommandLine": "--upload-file /Users/lab/.ssh/id_ed25519",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {}
+      }
+    ]
+  },
+  "nyx-1183": {
+    "positive": {
+      "event_type": "process_start",
+      "data": {
+        "Image": "/usr/bin/rclone",
+        "CommandLine": "rclone copy /Users/lab/Library/Keychains/",
+        "host": {
+          "os": "macos"
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "process_start",
+        "data": {
+          "Image": "/usr/bin/rclone",
+          "CommandLine": "rclone copy /Users/lab/public/",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {
+          "Image": "/usr/bin/rclone",
+          "CommandLine": "rclone copy /Users/lab/Library/Keychains/",
+          "host": {
+            "os": "linux"
+          }
+        }
+      },
+      {
+        "event_type": "unrelated",
+        "data": {
+          "Image": "/usr/bin/rclone",
+          "CommandLine": "rclone copy /Users/lab/Library/Keychains/",
+          "host": {
+            "os": "macos"
+          }
+        }
+      },
+      {
+        "event_type": "process_start",
+        "data": {}
+      }
+    ]
+  }
+}

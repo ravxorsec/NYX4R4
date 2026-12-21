@@ -25,7 +25,10 @@ detection:
         - shell_exec
   condition: selection_type and selection_tool
 attack:
-  - T1656
+  - T1059
+  - T1485
+  - T1657
 falsepositives:
   - An approved batch job that uses the same tool.
 response: Check the approval record, the agent owner, and the destination of the data.
+quality: test

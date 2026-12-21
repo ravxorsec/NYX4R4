@@ -1,0 +1,26 @@
+key: nyx-1081
+name: Network logon using built-in administrator and NTLM
+level: high
+confidence: 0.8
+description: Network logon using built-in administrator and NTLM. Review the matched windows_security record
+  and its source before escalation.
+logsource:
+  category: identity
+  product: windows
+detection:
+  selection:
+    event.type: windows_security
+    raw.EventID: 4624
+    raw.LogonType: 3
+    raw.AuthenticationPackageName: NTLM
+    raw.TargetUserSid:
+      endswith: '-500'
+  condition: selection
+attack:
+- T1078
+falsepositives:
+- Planned directory maintenance or approved domain recovery.
+response: Check the initiating SID and logon session against the change window. Confirm the target object on
+  the domain controller.
+quality: test
+status: published

@@ -1,0 +1,30 @@
+key: nyx-1090
+name: Non-browser file copy mentions a browser login database
+level: high
+confidence: 0.8
+description: Non-browser file copy mentions a browser login database. Review the matched process_start record
+  and its source before escalation.
+logsource:
+  category: process
+  product: endpoint
+detection:
+  selection:
+    event.type: process_start
+    process.name:
+    - cp
+    - rsync
+    - robocopy.exe
+    - xcopy.exe
+    process.command_line:
+      contains:
+      - Login Data
+      - logins.json
+  condition: selection
+attack:
+- T1555.003
+falsepositives:
+- Authorized maintenance, backup software or a supervised diagnostic session.
+response: Review process ancestry, signer, account, execution path and change window on the affected host before
+  any containment.
+quality: test
+status: published

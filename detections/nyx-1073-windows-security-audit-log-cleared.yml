@@ -1,0 +1,23 @@
+key: nyx-1073
+name: Windows security audit log cleared
+level: high
+confidence: 0.8
+description: Windows security audit log cleared. Review the matched windows_security record and its source
+  before escalation.
+logsource:
+  category: identity
+  product: windows
+detection:
+  selection:
+    event.type: windows_security
+    raw.EventID: 1102
+    raw.Channel: Security
+  condition: selection
+attack:
+- T1685.005
+falsepositives:
+- Planned directory maintenance or approved domain recovery.
+response: Check the initiating SID and logon session against the change window. Confirm the target object on
+  the domain controller.
+quality: test
+status: published

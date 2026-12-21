@@ -1,0 +1,24 @@
+key: nyx-1177
+name: Web server returned repository configuration
+level: high
+confidence: 0.8
+description: Web server returned repository configuration. Review the matched http_request record and its source
+  before escalation.
+logsource:
+  category: application
+  product: web
+detection:
+  selection:
+    event.type: http_request
+    raw.path: /.git/config
+    raw.status: 200
+    raw.response_signature: git_config
+  condition: selection
+attack:
+- T1005
+falsepositives:
+- A verified integration test or documented security exception.
+response: Check edge and origin request IDs, authentication result and file change history without replaying
+  the request.
+quality: test
+status: published

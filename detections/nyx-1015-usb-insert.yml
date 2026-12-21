@@ -18,3 +18,4 @@ attack:
 falsepositives:
   - Approved removable media use.
 response: Confirm the device owner and scan the media before use.
+quality: test

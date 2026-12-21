@@ -14,12 +14,14 @@ Download the complete report from **Reports** or **History**. The **SOC shift ha
 
 [Requirements and evidence](docs/MASTER_CHECKLIST.md) · [Release verification](docs/FINAL_CLEANUP_REPORT.md) · [Operator hub](docs/README.md)
 
+**Library on main** · 183 bundled rules and 48 playbooks. See the [tested coverage and input contracts](docs/DETECTION_EXPANSION_REPORT.md). The tagged 1.5.2 downloads predate this expansion. Review the selected source revision before installing. Existing tenant edits are preserved.
+
 ## Quick start on Linux
 
 Use a private evaluation host. The minimum profile targets 4 CPU cores, 8 GB of RAM and 50 GB of disk. Check disk use against your own retention period with the [storage calculator](https://ravxorsec.github.io/NYX4R4/#planner).
 
 ```bash
-git clone --branch v1.5.2 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+git clone --branch main --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
 ./install.sh --check --training --loopback --no-ai
 sudo ./install.sh --training --loopback --no-ai
@@ -46,7 +48,7 @@ For a restricted network, use the [offline installation instructions](docs/insta
 
 ![Detection studio comparing bundled rules with synthetic replay cases](docs/assets/replay.png)
 
-**Detection studio** includes 38 bundled rules. Test positive and negative examples, thresholds and ordered sequences. Compare the tested rule revision with the active one. A passing replay tells you how the matcher handled the examples. Check source activity separately to learn whether the required events are arriving.
+**Detection studio** includes 183 bundled rules. Test positive and negative examples, thresholds and ordered sequences. Compare the tested rule revision with the active one. A passing replay tells you how the matcher handled the examples. Check source activity separately to learn whether the required events are arriving.
 
 **Behavior** checks for new source addresses, off-hours activity, dormant accounts, multi-host activity, rare processes and event spikes. **Network monitor** analyzes submitted flows for patterns such as regular connections and large transfers. Email and IDS checks use supplied observations. Import indicators from JSON or CSV and review provider matches in context.
 
@@ -54,7 +56,7 @@ The **Alerts** view groups related matches and shows contributing risk factors. 
 
 ### Preview and respond
 
-Use the 13 bundled SOAR playbooks to look up context, create cases, record notifications and preview targets. High-impact steps require a second authorized reviewer. Inspect the action result and verify the outcome separately.
+Use the 48 bundled SOAR playbooks to look up context, create cases, record notifications and preview targets. High-impact steps require a second authorized reviewer. Inspect the action result and verify the outcome separately.
 
 - **Local controls.** Posture checks, block indicators and isolation tags affect NYXARA policy. The HTTP honeypot uses synthetic content. Eligible hits can trigger a local block and case under the configured policy. Canary links and tokens record observed access.
 - **Sensitive data.** DLP classifies submitted text and supports filename policies. Exposure checks compare authorized identifiers with local records. Public profile reads and Have I Been Pwned lookups require [explicit scope and authorization](docs/osint.md).

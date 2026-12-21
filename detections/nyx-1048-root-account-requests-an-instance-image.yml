@@ -1,0 +1,23 @@
+key: nyx-1048
+name: Root account requests an instance image
+level: medium
+confidence: 0.68
+description: Root account requests an instance image. Review the matched cloudtrail record and its source before
+  escalation.
+logsource:
+  category: cloud
+  product: aws
+detection:
+  selection:
+    event.type: cloudtrail
+    raw.userIdentity.type: Root
+    raw.eventName: CreateImage
+  condition: selection
+attack:
+- T1578
+falsepositives:
+- A scheduled control-plane migration or break-glass operation.
+response: Compare the CloudTrail principal, region and request parameters with the change ticket. Review adjacent
+  API calls.
+quality: test
+status: published

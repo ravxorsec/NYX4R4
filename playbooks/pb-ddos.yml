@@ -1,0 +1,29 @@
+key: pb-ddos
+name: Distributed flood escalation
+version: 1
+trigger: alert
+description: Validate completed sessions and packet loss with the upstream provider. Exclude shared
+  NAT before proposing a block.
+steps:
+- id: enrich_indicator_1
+  action: enrich_indicator
+  params:
+    type: ip
+    value: '{{entity.ip}}'
+- id: generate_report_2
+  action: generate_report
+  params:
+    kind: network
+- id: create_case_3
+  action: create_case
+  params:
+    title: Distributed flood escalation - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Validate completed sessions and packet loss with the upstream provider.
+      Exclude shared NAT before proposing a block.
+requires_entity:
+- ip

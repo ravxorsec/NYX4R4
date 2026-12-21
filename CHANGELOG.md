@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · main
+
+- Expand the [detection and response library](docs/DETECTION_EXPANSION_REPORT.md) to 183 replayed rules and 48 tested playbooks.
+- Require matching replay evidence for covered techniques. Preserve edited tenant policies and flag missing playbook inputs.
+- Normalize TargetFilename and sender domains. Distinguish private ACL updates from public access and match monitored directory children.
+
 ## 1.5.2
 
 - Download the original report from the console or History. The server checks tenant access and logs a digest for each download.

@@ -1,0 +1,27 @@
+key: nyx-1162
+name: Debugger registered for an accessibility binary
+level: high
+confidence: 0.8
+description: Debugger registered for an accessibility binary. Review the matched registry_set record and its
+  source before escalation.
+logsource:
+  category: endpoint
+  product: windows
+detection:
+  selection:
+    event.type: registry_set
+    raw.TargetObject:
+      endswith:
+      - \Image File Execution Options\sethc.exe\Debugger
+      - \Image File Execution Options\utilman.exe\Debugger
+    raw.Details:
+      contains: .exe
+  condition: selection
+attack:
+- T1546.012
+falsepositives:
+- Controlled policy rollout or signed installer.
+response: Check the writer image, registry view and policy baseline. Verify the desired value with endpoint
+  administration.
+quality: test
+status: published

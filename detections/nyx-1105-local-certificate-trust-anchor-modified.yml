@@ -1,0 +1,28 @@
+key: nyx-1105
+name: Local certificate trust anchor modified
+level: medium
+confidence: 0.68
+description: Local certificate trust anchor modified. Review the matched file_change record and its source
+  before escalation.
+logsource:
+  category: file
+  product: linux
+detection:
+  selection:
+    event.type: file_change
+    event.action:
+    - modified
+    - created
+    file.path:
+      startswith:
+      - /usr/local/share/ca-certificates/
+      - /etc/pki/ca-trust/source/anchors/
+  condition: selection
+attack:
+- T1553.004
+falsepositives:
+- Authorized provisioning, package installation or rotation of an approved key.
+response: Compare the old and new hash with the configuration baseline and investigate the writer and its login
+  session.
+quality: test
+status: published

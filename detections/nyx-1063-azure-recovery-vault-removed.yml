@@ -1,0 +1,21 @@
+key: nyx-1063
+name: Azure recovery vault removed
+level: high
+confidence: 0.8
+description: Azure recovery vault removed. Review the matched azure_activity record and its source before escalation.
+logsource:
+  category: cloud
+  product: azure
+detection:
+  selection:
+    event.type: azure_activity
+    raw.operationName.value: Microsoft.RecoveryServices/vaults/delete
+    raw.status.value: Succeeded
+  condition: selection
+attack:
+- T1490
+falsepositives:
+- An approved maintenance window or resource retirement.
+response: Compare the subscription and caller with the deployment pipeline. Verify remaining policy enforcement.
+quality: test
+status: published

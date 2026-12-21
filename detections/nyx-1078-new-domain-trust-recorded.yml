@@ -1,0 +1,22 @@
+key: nyx-1078
+name: New domain trust recorded
+level: high
+confidence: 0.8
+description: New domain trust recorded. Review the matched windows_security record and its source before escalation.
+logsource:
+  category: identity
+  product: windows
+detection:
+  selection:
+    event.type: windows_security
+    raw.EventID: 4706
+    raw.Channel: Security
+  condition: selection
+attack:
+- T1484.002
+falsepositives:
+- Planned directory maintenance or approved domain recovery.
+response: Check the initiating SID and logon session against the change window. Confirm the target object on
+  the domain controller.
+quality: test
+status: published

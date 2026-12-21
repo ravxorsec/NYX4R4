@@ -1,0 +1,26 @@
+key: nyx-1098
+name: System service manager linked a unit from temporary storage
+level: medium
+confidence: 0.68
+description: System service manager linked a unit from temporary storage. Review the matched process_start
+  record and its source before escalation.
+logsource:
+  category: process
+  product: endpoint
+detection:
+  selection:
+    event.type: process_start
+    process.name: systemctl
+    process.command_line:
+      contains|all:
+      - 'link '
+      - /tmp/
+  condition: selection
+attack:
+- T1543.002
+falsepositives:
+- Authorized maintenance, backup software or a supervised diagnostic session.
+response: Review process ancestry, signer, account, execution path and change window on the affected host before
+  any containment.
+quality: test
+status: published

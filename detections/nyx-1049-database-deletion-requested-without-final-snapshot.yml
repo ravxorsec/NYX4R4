@@ -1,0 +1,23 @@
+key: nyx-1049
+name: Database deletion requested without final snapshot
+level: high
+confidence: 0.8
+description: Database deletion requested without final snapshot. Review the matched cloudtrail record and its
+  source before escalation.
+logsource:
+  category: cloud
+  product: aws
+detection:
+  selection:
+    event.type: cloudtrail
+    raw.eventName: DeleteDBInstance
+    raw.requestParameters.skipFinalSnapshot: true
+  condition: selection
+attack:
+- T1489
+falsepositives:
+- A scheduled control-plane migration or break-glass operation.
+response: Compare the CloudTrail principal, region and request parameters with the change ticket. Review adjacent
+  API calls.
+quality: test
+status: published

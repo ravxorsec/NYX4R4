@@ -21,3 +21,4 @@ falsepositives:
 response: >-
   Confirm whether an approved scanner ran, then check the source host for
   malicious processes and other alerts.
+quality: test

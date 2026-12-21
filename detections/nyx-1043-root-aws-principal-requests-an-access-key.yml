@@ -1,0 +1,23 @@
+key: nyx-1043
+name: Root AWS principal requests an access key
+level: high
+confidence: 0.8
+description: Root AWS principal requests an access key. Review the matched cloudtrail record and its source
+  before escalation.
+logsource:
+  category: cloud
+  product: aws
+detection:
+  selection:
+    event.type: cloudtrail
+    raw.userIdentity.type: Root
+    raw.eventName: CreateAccessKey
+  condition: selection
+attack:
+- T1098.001
+falsepositives:
+- A scheduled control-plane migration or break-glass operation.
+response: Compare the CloudTrail principal, region and request parameters with the change ticket. Review adjacent
+  API calls.
+quality: test
+status: published

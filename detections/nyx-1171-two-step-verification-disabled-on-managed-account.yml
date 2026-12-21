@@ -1,0 +1,23 @@
+key: nyx-1171
+name: Two-step verification disabled on managed account
+level: high
+confidence: 0.8
+description: Two-step verification disabled on managed account. Review the matched workspace_audit record and
+  its source before escalation.
+logsource:
+  category: identity
+  product: workspace
+detection:
+  selection:
+    event.type: workspace_audit
+    raw.applicationName: login
+    raw.name: 2sv_disable
+    raw.managed: true
+  condition: selection
+attack:
+- T1556.006
+falsepositives:
+- Approved tenant administration or a sanctioned data-sharing project.
+response: Check the Workspace audit actor, organizational unit, recipient domain and approved sharing policy.
+quality: test
+status: published

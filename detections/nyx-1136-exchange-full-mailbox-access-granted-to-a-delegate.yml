@@ -1,0 +1,23 @@
+key: nyx-1136
+name: Exchange full mailbox access granted to a delegate
+level: high
+confidence: 0.8
+description: Exchange full mailbox access granted to a delegate. Review the matched office_audit record and
+  its source before escalation.
+logsource:
+  category: mail
+  product: m365
+detection:
+  selection:
+    event.type: office_audit
+    raw.Operation: Add-MailboxPermission
+    raw.ResultStatus: 'True'
+    raw.AccessRights: FullAccess
+  condition: selection
+attack:
+- T1098.002
+falsepositives:
+- A sanctioned mailbox migration or approved legal delegation.
+response: Confirm the mailbox owner, target address, audit actor and delegation period with messaging administrators.
+quality: test
+status: published

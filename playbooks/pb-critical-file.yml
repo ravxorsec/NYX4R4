@@ -1,0 +1,31 @@
+key: pb-critical-file
+name: Suspicious file quarantine request
+version: 1
+trigger: alert
+description: Check the file owner and path with endpoint operations. Verify quarantine separately because
+  the local run only records a request.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: quarantine_file_2
+  action: quarantine_file
+  params:
+    host: '{{entity.host}}'
+    path: '{{entity.file}}'
+  approval: required
+- id: create_case_3
+  action: create_case
+  params:
+    title: Suspicious file quarantine request - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Check the file owner and path with endpoint operations. Verify quarantine
+      separately because the local run only records a request.
+requires_entity:
+- file
+- host

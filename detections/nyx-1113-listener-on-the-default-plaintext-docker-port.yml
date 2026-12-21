@@ -1,0 +1,22 @@
+key: nyx-1113
+name: Listener on the default plaintext Docker port
+level: medium
+confidence: 0.68
+description: Listener on the default plaintext Docker port. Review the matched network_listen record and its
+  source before escalation.
+logsource:
+  category: network
+  product: agent
+detection:
+  selection:
+    event.type: network_listen
+    destination.port: 2375
+  condition: selection
+attack:
+- T1610
+falsepositives:
+- An approved legacy service or temporary engineering listener.
+response: Confirm the listening process and interface in host inventory. Check whether network policy permits
+  exposure.
+quality: test
+status: published

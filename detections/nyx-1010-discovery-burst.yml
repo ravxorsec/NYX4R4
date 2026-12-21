@@ -33,3 +33,4 @@ attack:
 falsepositives:
   - Configuration management and monitoring scripts.
 response: Check the parent process and the user, then look for lateral movement from the same host.
+quality: test

@@ -1,0 +1,28 @@
+key: nyx-1134
+name: Modbus broadcast register or coil write
+level: high
+confidence: 0.8
+description: Modbus broadcast register or coil write. Review the matched ot_observation record and its source
+  before escalation.
+logsource:
+  category: industrial
+  product: zeek
+detection:
+  selection:
+    event.type: ot_observation
+    raw.ot_protocol: modbus
+    raw.unit: '0'
+    raw.function:
+    - WRITE_MULTIPLE_REGISTERS
+    - WRITE_MULTIPLE_COILS
+    - WRITE_SINGLE_COIL
+    - WRITE_SINGLE_REGISTER
+  condition: selection
+attack:
+- T1565.001
+falsepositives:
+- A plant engineer performing scheduled control changes.
+response: Use passive logs only. Ask the site operator to compare the Modbus unit and write request with the
+  maintenance window.
+quality: test
+status: published

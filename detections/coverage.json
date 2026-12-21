@@ -1,0 +1,657 @@
+{
+  "T1003.001": {
+    "example": "nyx-1003",
+    "name": "Credential dumping tool or LSASS access",
+    "tactic": "Credential Access"
+  },
+  "T1003.002": {
+    "example": "nyx-1096",
+    "name": "Registry utility attempted to save a credential hive",
+    "tactic": "Credential Access"
+  },
+  "T1005": {
+    "example": "nyx-1177",
+    "name": "Web server returned repository configuration",
+    "tactic": "Collection"
+  },
+  "T1018": {
+    "example": "nyx-1010",
+    "name": "Discovery commands run in a burst",
+    "tactic": "Discovery"
+  },
+  "T1021": {
+    "example": "nyx-1019",
+    "name": "Remote-access service exposed on a host",
+    "tactic": "Lateral Movement"
+  },
+  "T1021.001": {
+    "example": "nyx-1117",
+    "name": "Internet to internal RDP accepted on FortiGate",
+    "tactic": "Lateral Movement"
+  },
+  "T1021.002": {
+    "example": "nyx-1118",
+    "name": "Outside SMB session permitted by zone policy",
+    "tactic": "Lateral Movement"
+  },
+  "T1021.004": {
+    "example": "nyx-1116",
+    "name": "High volume outbound SSH transfer with little return traffic",
+    "tactic": "Lateral Movement"
+  },
+  "T1027": {
+    "example": "nyx-1004",
+    "name": "PowerShell with encoded or hidden arguments",
+    "tactic": "Stealth"
+  },
+  "T1027.014": {
+    "example": "nyx-1154",
+    "name": "Changing binary hashes with repeated memory behavior",
+    "tactic": "Stealth"
+  },
+  "T1037.005": {
+    "example": "nyx-1181",
+    "name": "Launch service property list modified",
+    "tactic": "Persistence"
+  },
+  "T1041": {
+    "example": "nyx-1032",
+    "name": "Large outbound data transfer detected",
+    "tactic": "Exfiltration"
+  },
+  "T1046": {
+    "example": "nyx-1010",
+    "name": "Discovery commands run in a burst",
+    "tactic": "Discovery"
+  },
+  "T1047": {
+    "example": "nyx-1087",
+    "name": "WMI provider started an interactive shell",
+    "tactic": "Execution"
+  },
+  "T1048": {
+    "example": "nyx-1028",
+    "name": "AI guardrail blocked a call or output",
+    "tactic": "Exfiltration"
+  },
+  "T1048.003": {
+    "example": "nyx-1114",
+    "name": "Large outbound transfer over plaintext FTP data",
+    "tactic": "Exfiltration"
+  },
+  "T1052.001": {
+    "example": "nyx-1015",
+    "name": "Removable media connected",
+    "tactic": "Exfiltration"
+  },
+  "T1053.003": {
+    "example": "nyx-1008",
+    "name": "Critical system file changed",
+    "tactic": "Execution"
+  },
+  "T1053.005": {
+    "example": "nyx-1077",
+    "name": "Scheduled task created with a user-writable executable",
+    "tactic": "Execution"
+  },
+  "T1055": {
+    "example": "nyx-1021",
+    "name": "Binary imports injection or download APIs",
+    "tactic": "Stealth"
+  },
+  "T1055.012": {
+    "example": "nyx-1109",
+    "name": "Image replacement in suspended child process",
+    "tactic": "Stealth"
+  },
+  "T1056.001": {
+    "example": "nyx-1111",
+    "name": "Unsigned keyboard hook writing a local capture",
+    "tactic": "Collection"
+  },
+  "T1057": {
+    "example": "nyx-1010",
+    "name": "Discovery commands run in a burst",
+    "tactic": "Discovery"
+  },
+  "T1059": {
+    "example": "nyx-1012",
+    "name": "AI agent called a sensitive tool",
+    "tactic": "Execution"
+  },
+  "T1059.001": {
+    "example": "nyx-1004",
+    "name": "PowerShell with encoded or hidden arguments",
+    "tactic": "Execution"
+  },
+  "T1059.002": {
+    "example": "nyx-1180",
+    "name": "Script Editor launched a shell or scripting utility",
+    "tactic": "Execution"
+  },
+  "T1059.004": {
+    "example": "nyx-1002",
+    "name": "Shell downloads and executes remote content",
+    "tactic": "Execution"
+  },
+  "T1070.008": {
+    "example": "nyx-1137",
+    "name": "Large mailbox hard delete operation",
+    "tactic": "Stealth"
+  },
+  "T1071": {
+    "example": "nyx-1029",
+    "name": "Possible C2 beaconing detected",
+    "tactic": "Command And Control"
+  },
+  "T1071.001": {
+    "example": "nyx-1119",
+    "name": "Cisco ASA management login accepted on outside interface",
+    "tactic": "Command And Control"
+  },
+  "T1071.004": {
+    "example": "nyx-1031",
+    "name": "Possible DNS tunneling or DGA domain",
+    "tactic": "Command And Control"
+  },
+  "T1078": {
+    "example": "nyx-1007",
+    "name": "Honeytoken or canary was accessed",
+    "tactic": "Stealth"
+  },
+  "T1078.001": {
+    "example": "nyx-1080",
+    "name": "Default Guest account logged in remotely",
+    "tactic": "Stealth"
+  },
+  "T1078.003": {
+    "example": "nyx-1124",
+    "name": "VPN accepted a disabled directory account",
+    "tactic": "Stealth"
+  },
+  "T1078.004": {
+    "example": "nyx-1042",
+    "name": "Root console login without MFA",
+    "tactic": "Stealth"
+  },
+  "T1090.001": {
+    "example": "nyx-1128",
+    "name": "Internal workstation acting as an unexpected proxy",
+    "tactic": "Command And Control"
+  },
+  "T1098": {
+    "example": "nyx-1026",
+    "name": "Host intrusion detection raised a high-level alert",
+    "tactic": "Persistence"
+  },
+  "T1098.001": {
+    "example": "nyx-1043",
+    "name": "Root AWS principal requests an access key",
+    "tactic": "Persistence"
+  },
+  "T1098.002": {
+    "example": "nyx-1136",
+    "name": "Exchange full mailbox access granted to a delegate",
+    "tactic": "Persistence"
+  },
+  "T1098.003": {
+    "example": "nyx-1041",
+    "name": "Administrator policy attached to an IAM principal",
+    "tactic": "Persistence"
+  },
+  "T1098.004": {
+    "example": "nyx-1099",
+    "name": "Authorized SSH key file modified",
+    "tactic": "Persistence"
+  },
+  "T1098.006": {
+    "example": "nyx-1066",
+    "name": "Cluster admin binding created",
+    "tactic": "Persistence"
+  },
+  "T1105": {
+    "example": "nyx-1002",
+    "name": "Shell downloads and executes remote content",
+    "tactic": "Command And Control"
+  },
+  "T1110": {
+    "example": "nyx-1026",
+    "name": "Host intrusion detection raised a high-level alert",
+    "tactic": "Credential Access"
+  },
+  "T1110.001": {
+    "example": "nyx-1001",
+    "name": "Repeated authentication failures for one account",
+    "tactic": "Credential Access"
+  },
+  "T1110.003": {
+    "example": "nyx-1005",
+    "name": "Repeated authentication failures from one source address",
+    "tactic": "Credential Access"
+  },
+  "T1110.004": {
+    "example": "nyx-1005",
+    "name": "Repeated authentication failures from one source address",
+    "tactic": "Credential Access"
+  },
+  "T1112": {
+    "example": "nyx-1166",
+    "name": "Remote desktop access enabled by registry write",
+    "tactic": "Defense Impairment"
+  },
+  "T1114.003": {
+    "example": "nyx-1135",
+    "name": "Successful creation of an external forwarding rule",
+    "tactic": "Collection"
+  },
+  "T1119": {
+    "example": "nyx-1097",
+    "name": "Recursive cloud sync includes browser profile data",
+    "tactic": "Collection"
+  },
+  "T1133": {
+    "example": "nyx-1019",
+    "name": "Remote-access service exposed on a host",
+    "tactic": "Persistence"
+  },
+  "T1136.001": {
+    "example": "nyx-1006",
+    "name": "Local account created",
+    "tactic": "Persistence"
+  },
+  "T1136.002": {
+    "example": "nyx-1079",
+    "name": "Machine account created by a service identity",
+    "tactic": "Persistence"
+  },
+  "T1136.003": {
+    "example": "nyx-1054",
+    "name": "External guest invitation accepted by directory",
+    "tactic": "Persistence"
+  },
+  "T1190": {
+    "example": "nyx-1020",
+    "name": "IDS reported a high-severity signature",
+    "tactic": "Initial Access"
+  },
+  "T1195.002": {
+    "example": "nyx-1016",
+    "name": "MCP server or tool definition changed",
+    "tactic": "Initial Access"
+  },
+  "T1203": {
+    "example": "nyx-1022",
+    "name": "Exploitation framework activity in a log",
+    "tactic": "Execution"
+  },
+  "T1204": {
+    "example": "nyx-1023",
+    "name": "Sandbox marked a sample as malicious or suspicious",
+    "tactic": "Execution"
+  },
+  "T1213": {
+    "example": "nyx-1147",
+    "name": "Unusual repository export by a departing employee",
+    "tactic": "Collection"
+  },
+  "T1213.006": {
+    "example": "nyx-1173",
+    "name": "Large sensitive table export from a new client",
+    "tactic": "Collection"
+  },
+  "T1218.005": {
+    "example": "nyx-1084",
+    "name": "HTML application host receives a remote URL",
+    "tactic": "Stealth"
+  },
+  "T1218.010": {
+    "example": "nyx-1085",
+    "name": "Registration utility references remote scriptlet",
+    "tactic": "Stealth"
+  },
+  "T1218.011": {
+    "example": "nyx-1086",
+    "name": "DLL launcher invoked with a script protocol",
+    "tactic": "Stealth"
+  },
+  "T1219": {
+    "example": "nyx-1095",
+    "name": "Remote support tool started by an office application",
+    "tactic": "Command And Control"
+  },
+  "T1484.002": {
+    "example": "nyx-1078",
+    "name": "New domain trust recorded",
+    "tactic": "Defense Impairment"
+  },
+  "T1485": {
+    "example": "nyx-1012",
+    "name": "AI agent called a sensitive tool",
+    "tactic": "Impact"
+  },
+  "T1486": {
+    "example": "nyx-1011",
+    "name": "Rapid file modification burst",
+    "tactic": "Impact"
+  },
+  "T1489": {
+    "example": "nyx-1049",
+    "name": "Database deletion requested without final snapshot",
+    "tactic": "Impact"
+  },
+  "T1490": {
+    "example": "nyx-1017",
+    "name": "Mass deletion or backup removal",
+    "tactic": "Impact"
+  },
+  "T1497.003": {
+    "example": "nyx-1156",
+    "name": "Long sleep followed by behavior only after time acceleration",
+    "tactic": "Stealth"
+  },
+  "T1498.001": {
+    "example": "nyx-1125",
+    "name": "Concentrated SYN flood with few completed connections",
+    "tactic": "Impact"
+  },
+  "T1498.002": {
+    "example": "nyx-1126",
+    "name": "Unsolicited large DNS response burst",
+    "tactic": "Impact"
+  },
+  "T1505.003": {
+    "example": "nyx-1088",
+    "name": "Web worker spawned a command interpreter",
+    "tactic": "Persistence"
+  },
+  "T1530": {
+    "example": "nyx-1014",
+    "name": "Cloud storage ACL made public",
+    "tactic": "Collection"
+  },
+  "T1537": {
+    "example": "nyx-1183",
+    "name": "Cloud copy client references a local keychain",
+    "tactic": "Exfiltration"
+  },
+  "T1543.001": {
+    "example": "nyx-1181",
+    "name": "Launch service property list modified",
+    "tactic": "Persistence"
+  },
+  "T1543.002": {
+    "example": "nyx-1008",
+    "name": "Critical system file changed",
+    "tactic": "Persistence"
+  },
+  "T1543.003": {
+    "example": "nyx-1076",
+    "name": "Service installed from a user profile",
+    "tactic": "Persistence"
+  },
+  "T1543.004": {
+    "example": "nyx-1181",
+    "name": "Launch service property list modified",
+    "tactic": "Persistence"
+  },
+  "T1546": {
+    "example": "nyx-1016",
+    "name": "MCP server or tool definition changed",
+    "tactic": "Privilege Escalation"
+  },
+  "T1546.004": {
+    "example": "nyx-1102",
+    "name": "Root interactive shell startup file modified",
+    "tactic": "Privilege Escalation"
+  },
+  "T1546.012": {
+    "example": "nyx-1162",
+    "name": "Debugger registered for an accessibility binary",
+    "tactic": "Privilege Escalation"
+  },
+  "T1547.001": {
+    "example": "nyx-1161",
+    "name": "Run key starts a script from a user profile",
+    "tactic": "Persistence"
+  },
+  "T1547.006": {
+    "example": "nyx-1093",
+    "name": "Kernel module loaded from temporary storage",
+    "tactic": "Persistence"
+  },
+  "T1548.001": {
+    "example": "nyx-1092",
+    "name": "Setuid permission added to temporary executable",
+    "tactic": "Privilege Escalation"
+  },
+  "T1548.002": {
+    "example": "nyx-1165",
+    "name": "Windows elevation prompts disabled",
+    "tactic": "Privilege Escalation"
+  },
+  "T1548.003": {
+    "example": "nyx-1103",
+    "name": "Privileged policy plugin configuration changed",
+    "tactic": "Privilege Escalation"
+  },
+  "T1550.001": {
+    "example": "nyx-1057",
+    "name": "Okta refresh token reuse detected",
+    "tactic": "Lateral Movement"
+  },
+  "T1552.001": {
+    "example": "nyx-1007",
+    "name": "Honeytoken or canary was accessed",
+    "tactic": "Credential Access"
+  },
+  "T1552.005": {
+    "example": "nyx-1176",
+    "name": "Web proxy allowed a request to instance credentials",
+    "tactic": "Credential Access"
+  },
+  "T1552.007": {
+    "example": "nyx-1068",
+    "name": "Anonymous Kubernetes secret list succeeded",
+    "tactic": "Credential Access"
+  },
+  "T1553.004": {
+    "example": "nyx-1105",
+    "name": "Local certificate trust anchor modified",
+    "tactic": "Defense Impairment"
+  },
+  "T1555.003": {
+    "example": "nyx-1090",
+    "name": "Non-browser file copy mentions a browser login database",
+    "tactic": "Credential Access"
+  },
+  "T1555.004": {
+    "example": "nyx-1110",
+    "name": "Credential vault read from an unsigned executable",
+    "tactic": "Credential Access"
+  },
+  "T1556": {
+    "example": "nyx-1047",
+    "name": "IAM hardware or virtual MFA deactivation",
+    "tactic": "Defense Impairment"
+  },
+  "T1556.003": {
+    "example": "nyx-1101",
+    "name": "Authentication module configuration modified",
+    "tactic": "Defense Impairment"
+  },
+  "T1556.006": {
+    "example": "nyx-1055",
+    "name": "All Okta factors reset for a user",
+    "tactic": "Defense Impairment"
+  },
+  "T1556.009": {
+    "example": "nyx-1051",
+    "name": "Conditional Access policy deleted",
+    "tactic": "Defense Impairment"
+  },
+  "T1557.003": {
+    "example": "nyx-1130",
+    "name": "Access point reports a rogue DHCP server",
+    "tactic": "Credential Access"
+  },
+  "T1558.003": {
+    "example": "nyx-1075",
+    "name": "Legacy RC4 ticket issued for a non-machine service",
+    "tactic": "Credential Access"
+  },
+  "T1560.001": {
+    "example": "nyx-1091",
+    "name": "Archive utility packages a private SSH directory",
+    "tactic": "Collection"
+  },
+  "T1564.008": {
+    "example": "nyx-1138",
+    "name": "Mailbox rule hides security notifications",
+    "tactic": "Stealth"
+  },
+  "T1565.001": {
+    "example": "nyx-1008",
+    "name": "Critical system file changed",
+    "tactic": "Impact"
+  },
+  "T1566": {
+    "example": "nyx-1028",
+    "name": "AI guardrail blocked a call or output",
+    "tactic": "Initial Access"
+  },
+  "T1566.001": {
+    "example": "nyx-1141",
+    "name": "Unsigned macro attachment from a spoofed sender",
+    "tactic": "Initial Access"
+  },
+  "T1566.002": {
+    "example": "nyx-1139",
+    "name": "Authentication link on a lookalike domain",
+    "tactic": "Initial Access"
+  },
+  "T1567": {
+    "example": "nyx-1036",
+    "name": "Suspicious ERP activity",
+    "tactic": "Exfiltration"
+  },
+  "T1567.002": {
+    "example": "nyx-1009",
+    "name": "Endpoint contacted an unapproved AI service",
+    "tactic": "Exfiltration"
+  },
+  "T1568": {
+    "example": "nyx-1031",
+    "name": "Possible DNS tunneling or DGA domain",
+    "tactic": "Command And Control"
+  },
+  "T1571": {
+    "example": "nyx-1029",
+    "name": "Possible C2 beaconing detected",
+    "tactic": "Command And Control"
+  },
+  "T1572": {
+    "example": "nyx-1071",
+    "name": "Service account established a pod port forward",
+    "tactic": "Command And Control"
+  },
+  "T1574.006": {
+    "example": "nyx-1100",
+    "name": "System dynamic loader preload list modified",
+    "tactic": "Stealth"
+  },
+  "T1578": {
+    "example": "nyx-1048",
+    "name": "Root account requests an instance image",
+    "tactic": "Defense Impairment"
+  },
+  "T1585": {
+    "example": "nyx-1033",
+    "name": "Email security check found a threat",
+    "tactic": "Resource Development"
+  },
+  "T1589": {
+    "example": "nyx-1037",
+    "name": "Employee or asset exposure found",
+    "tactic": "Reconnaissance"
+  },
+  "T1590": {
+    "example": "nyx-1037",
+    "name": "Employee or asset exposure found",
+    "tactic": "Reconnaissance"
+  },
+  "T1595": {
+    "example": "nyx-1027",
+    "name": "Built-in honeypot was touched",
+    "tactic": "Reconnaissance"
+  },
+  "T1600": {
+    "example": "nyx-1131",
+    "name": "Satellite modem reports encryption disabled",
+    "tactic": "Defense Impairment"
+  },
+  "T1609": {
+    "example": "nyx-1067",
+    "name": "Service account opened pod exec channel",
+    "tactic": "Execution"
+  },
+  "T1610": {
+    "example": "nyx-1113",
+    "name": "Listener on the default plaintext Docker port",
+    "tactic": "Execution"
+  },
+  "T1611": {
+    "example": "nyx-1069",
+    "name": "Host PID and network namespaces enabled together",
+    "tactic": "Privilege Escalation"
+  },
+  "T1620": {
+    "example": "nyx-1155",
+    "name": "Executable private memory loaded without a backing file",
+    "tactic": "Stealth"
+  },
+  "T1621": {
+    "example": "nyx-1148",
+    "name": "MFA prompts denied repeatedly before acceptance",
+    "tactic": "Credential Access"
+  },
+  "T1657": {
+    "example": "nyx-1012",
+    "name": "AI agent called a sensitive tool",
+    "tactic": "Impact"
+  },
+  "T1685": {
+    "example": "nyx-1040",
+    "name": "GuardDuty detector removal requested",
+    "tactic": "Defense Impairment"
+  },
+  "T1685.002": {
+    "example": "nyx-1039",
+    "name": "CloudTrail logging stopped or trail deleted",
+    "tactic": "Defense Impairment"
+  },
+  "T1685.004": {
+    "example": "nyx-1104",
+    "name": "Linux audit rule configuration changed",
+    "tactic": "Defense Impairment"
+  },
+  "T1685.005": {
+    "example": "nyx-1073",
+    "name": "Windows security audit log cleared",
+    "tactic": "Defense Impairment"
+  },
+  "T1686.001": {
+    "example": "nyx-1064",
+    "name": "Azure network security group deleted",
+    "tactic": "Defense Impairment"
+  },
+  "T1686.002": {
+    "example": "nyx-1120",
+    "name": "RouterOS packet filter disabled from remote management",
+    "tactic": "Defense Impairment"
+  },
+  "T1686.003": {
+    "example": "nyx-1083",
+    "name": "Windows firewall service stopped",
+    "tactic": "Defense Impairment"
+  }
+}

@@ -1,0 +1,26 @@
+key: nyx-1094
+name: SSH command contains a forwarding option
+level: medium
+confidence: 0.68
+description: SSH command contains a forwarding option. Review the matched process_start record and its source
+  before escalation.
+logsource:
+  category: process
+  product: endpoint
+detection:
+  selection:
+    event.type: process_start
+    process.name:
+    - ssh
+    - ssh.exe
+    process.command_line:
+      contains: ' -R '
+  condition: selection
+attack:
+- T1572
+falsepositives:
+- Authorized maintenance, backup software or a supervised diagnostic session.
+response: Review process ancestry, signer, account, execution path and change window on the affected host before
+  any containment.
+quality: test
+status: published

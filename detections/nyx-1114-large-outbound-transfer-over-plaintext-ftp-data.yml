@@ -1,0 +1,25 @@
+key: nyx-1114
+name: Large outbound transfer over plaintext FTP data
+level: high
+confidence: 0.8
+description: Large outbound transfer over plaintext FTP data. Review the matched network_connection record
+  and its source before escalation.
+logsource:
+  category: network
+  product: zeek
+detection:
+  selection:
+    event.type: network_connection
+    raw.service: ftp-data
+    raw.bytes_out:
+      gte: 52428800
+    raw.state: SF
+  condition: selection
+attack:
+- T1048.003
+falsepositives:
+- Approved diagnostics or scheduled bulk replication.
+response: Check the flow direction, connection state and byte ratio. Confirm the responsible service before
+  restricting traffic.
+quality: test
+status: published

@@ -1,0 +1,26 @@
+key: nyx-1147
+name: Unusual repository export by a departing employee
+level: medium
+confidence: 0.68
+description: Unusual repository export by a departing employee. Review the matched identity_summary record
+  and its source before escalation.
+logsource:
+  category: analytics
+  product: ueba
+detection:
+  selection:
+    event.type: identity_summary
+    raw.offboarding: true
+    raw.repository_exports:
+      gte: 10
+    raw.baseline_exports:
+      lte: 1
+    raw.window_seconds: 3600
+  condition: selection
+attack:
+- T1213
+falsepositives:
+- A reassignment, on-call shift or approved bulk data migration.
+response: Validate the baseline window and peer group, then check access purpose with the data owner.
+quality: test
+status: published

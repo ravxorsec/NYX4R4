@@ -1,0 +1,25 @@
+key: nyx-1168
+name: Untrusted container started with Docker socket mounted
+level: high
+confidence: 0.8
+description: Untrusted container started with Docker socket mounted. Review the matched docker_event record
+  and its source before escalation.
+logsource:
+  category: cloud
+  product: docker
+detection:
+  selection:
+    event.type: docker_event
+    raw.Type: container
+    raw.Action: start
+    raw.docker_socket: true
+    raw.trusted_image: false
+  condition: selection
+attack:
+- T1610
+falsepositives:
+- An approved maintenance container or host inventory tool.
+response: Check the initiating workload identity, image provenance and container host. Review the deployment
+  definition.
+quality: test
+status: published
