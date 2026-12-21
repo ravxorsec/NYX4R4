@@ -62,6 +62,10 @@ Use the 48 bundled SOAR playbooks to look up context, create cases, record notif
 - **Sensitive data.** DLP classifies submitted text and supports filename policies. Exposure checks compare authorized identifiers with local records. Public profile reads and Have I Been Pwned lookups require [explicit scope and authorization](docs/osint.md).
 - **Detection validation.** Map published rules to ATT&CK, generate a scoped checklist and replay examples on your instance.
 
+### Authoring on main
+
+Open **Detection studio → New rule** or **SOAR → New playbook**. Write YAML or ask a loopback model for an editable draft. Test a rule with matching and nonmatching event streams. Preview a playbook on a sample alert and inspect its typed actions. An administrator must approve the tested revision. High-impact runs still require a separate reviewer. See the [authoring guide](docs/user-manual.md#18-writing-and-testing-a-detection).
+
 ### AI and MCP
 
 The console tracks declared AI assets, registered servers and recorded tool calls. Guardrails flag patterns in submitted text. The MCP endpoint exposes eight scoped tools over HTTP with an optional stdio bridge. Read access and artifact import use different scopes.

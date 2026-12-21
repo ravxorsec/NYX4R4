@@ -946,23 +946,15 @@ def generate_playbook(payload: dict, request: Request) -> dict:
         pb = parse_playbook(content)
     except (PlaybookError, _yaml.YAMLError) as exc:
         raise HTTPException(status_code=422, detail=f"generated playbook is not valid: {exc}")
-    save = bool(payload.get("save", False))
-    if save:
-        existing = db.one("SELECT id FROM playbooks WHERE tenant_id=? AND playbook_key=?",
-                          (tenant_id, pb["key"]))
-        if existing:
-            db.execute("UPDATE playbooks SET name=?, yaml=?, version=version+1, updated_at=? WHERE id=?",
-                       (pb["name"], content, utcnow(), existing["id"]))
-        else:
-            db.execute(
-                "INSERT INTO playbooks (id, tenant_id, playbook_key, name, yaml, version, status, created_by,"
-                " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (str(uuid.uuid4()), tenant_id, pb["key"], pb["name"], content, int(pb.get("version", 1)),
-                 "active", user["email"], utcnow(), utcnow()))
-        audit(tenant_id, user["email"], "playbook.import", target=pb["key"],
-              detail={"source": "ai_generated", "saved": True})
-    return {"ok": True, "key": pb["key"], "name": pb["name"], "yaml": content,
-            "saved": save, "fallback": bool(result.get("fallback")), "model": result.get("model"),
+    # Legacy alert-based suggestions also enter the isolated review queue.
+    from .authoring import SAMPLE, stage
+    try:
+        revision = stage(user, "playbook", {"yaml": content, "samples": {"positive": SAMPLE},
+                         "model": result.get("model")}, ai=True, prompt=j(pattern))
+    except (ValueError, _yaml.YAMLError) as exc:
+        raise HTTPException(422, str(exc)[:250])
+    return {**revision, "ok": True, "key": pb["key"], "name": pb["name"], "saved": False,
+            "fallback": bool(result.get("fallback")), "model": result.get("model"),
             "guardrail": guardrail.analyze(content)}
 
 

@@ -137,7 +137,9 @@ cd backend && ../.venv/bin/python -m nyx4r4 verify     # checks every rule in de
 .venv/bin/python -m pytest tests -q                    # platform tests
 ```
 
-In the console: Detections → Open → edit YAML → Test with an event → Save draft → Publish with positive and negative tests.
+For new rules use **Detection studio → New rule** and follow [the manual](user-manual.md). Test the YAML and samples before approval. Existing rules retain their separate edit and publish controls.
+
+For a threshold, `vary_by: raw.country` requires at least two different known countries among the last count qualifying events inside the window for the group. Values are compared case-insensitively. Empty and missing values do not count. A successful variation match clears that group. Time windows use arrival time.
 
 
 ## Artifact rules 1019–1026

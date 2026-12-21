@@ -442,6 +442,21 @@ def ai_assist(payload: dict, request: Request) -> dict:
                    "question": str(payload.get("question", ""))[:600]}
     model = str(payload.get("model", "")) or _tenant_model(tenant_id)
     result = ai_runtime.run_task(task, context, model=model or None)
+    if result.get("ok") and task in ("draft_rule", "generate_playbook"):
+        from .authoring import SAMPLE, stage
+        import re as regex
+        import yaml as parser
+        kind = "rule" if task == "draft_rule" else "playbook"
+        content = regex.sub(r"^\s*```(?:yaml)?\s*|\s*```\s*$", "", str(result["content"]))
+        example = payload.get("example_event") or {"event_type": "process_start", "data": {}}
+        tests = ({"positive": example, "negative": {"event_type": "generic", "data": {}}}
+                 if kind == "rule" else {"positive": SAMPLE})
+        try:
+            staged = stage(user, kind, {"yaml": content, "samples": tests, "model": result.get("model")},
+                           ai=True, prompt=str(context))
+            result.update(revision=staged["id"], status="test", tests=staged["result"])
+        except (ValueError, TypeError, parser.YAMLError, RecursionError, OverflowError, KeyError, AttributeError):
+            result.update(ok=False, content="Draft invalid. Continue in the manual editor.")
     audit(tenant_id, user["email"], "ai.assist", target=task,
           outcome="withheld" if not result.get("ok") and result.get("guardrail") else "success",
           detail={"model": result.get("model"), "ok": result.get("ok"), "fallback": result.get("fallback")})

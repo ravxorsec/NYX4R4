@@ -4,7 +4,7 @@ See [library checks on main](DETECTION_EXPANSION_REPORT.md) and [tagged release 
 
 This is the current claims register. Earlier reviews describe earlier builds. Use a single Linux node for evaluation. Validate workload, retention and access boundaries before trusting live data.
 
-The inventory contains 183 detections, 48 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The [scenario checklist](MASTER_CHECKLIST.md) lists 348 test cases on main, including the three reporting regressions added in 1.5.2.
+The inventory contains 183 detections, 48 playbooks, 21 artifact parsers, 13 roles, 8 MCP tools and 39 manual chapters. Run `python tools/validate_content.py` and `python -m pytest -q tests` from the checkout. The [scenario checklist](MASTER_CHECKLIST.md) lists 356 test cases on main, including the three reporting regressions added in 1.5.2.
 
 See [feature checks](FEATURE_VERIFICATION.md) and [security review](SECURITY_REVIEW.md) for 1.3 changes. The distribution matrix below records historical 1.2 runs.
 
