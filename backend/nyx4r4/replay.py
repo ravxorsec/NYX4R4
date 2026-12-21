@@ -1,5 +1,6 @@
 """Synthetic acceptance tests. Never write events or read tenant telemetry."""
 
+import json
 from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
@@ -15,6 +16,7 @@ def examples() -> dict[int, tuple[list[dict], list[dict]]]:
 
     failed = event("auth_failure", username="fixture", source_ip="192.0.2.4")
     success = event("auth_success", username="fixture")
+    spray = [event("auth_failure", username=f"account-{i}", source_ip="192.0.2.5") for i in range(10)]
     discovery = event(process="whoami", host="lab")
     file = event("file_modified", category="file", host="lab")
     cases = {
@@ -28,7 +30,7 @@ def examples() -> dict[int, tuple[list[dict], list[dict]]]:
             [event(process="pwsh.exe", command="sample -nop")],
             [event(process="pwsh.exe", command="sample")],
         ),
-        5: ([failed] * 10, [failed] * 9),
+        5: (spray, spray[:-1]),
         8: (
             [event("file_change", path="/etc/passwd")],
             [event("file_change", path="/tmp/passwd")],
@@ -45,8 +47,10 @@ def examples() -> dict[int, tuple[list[dict], list[dict]]]:
         ),
         13: ([failed, success], [success, failed]),
         14: (
-            [event(provider="aws", action="PutBucketAcl")],
-            [event(provider="aws", action="GetBucketAcl")],
+            [event(provider="aws", action="PutBucketAcl", acl="public-read")],
+            [event(provider="aws", action="GetBucketAcl", acl="public-read"),
+             event(provider="aws", action="PutBucketAcl", acl="private"),
+             event(provider="aws", action="PutBucketAcl")],
         ),
         17: ([event(command="DROP TABLE fixture")], [event(command="SELECT fixture")]),
         18: ([event(command="AKIA" + "0" * 16)], [event(command="AKIA" + "0" * 15)]),
@@ -94,6 +98,17 @@ def examples() -> dict[int, tuple[list[dict], list[dict]]]:
     }
     for number, kind in kinds.items():
         cases[number] = ([event(kind)], [event(kind + "_test")])
+    # These are ingest envelopes, kept separate from the selectors under test.
+    path = Path(__file__).resolve().parents[2] / "detections" / "replay.json"
+    if path.is_file():
+        def sample(row):
+            return normalize(row["data"], "synthetic", row["event_type"], "2026-01-01T00:00:00Z")
+
+        for key, pair in json.loads(path.read_text(encoding="utf-8")).items():
+            number = int(key.removeprefix("nyx-")) - 1000
+            if number in cases:
+                raise ValueError(f"duplicate replay key {key}")
+            cases[number] = ([sample(pair["positive"])], [sample(row) for row in pair["negatives"]])
     return cases
 
 

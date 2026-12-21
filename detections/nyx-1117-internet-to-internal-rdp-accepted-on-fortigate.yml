@@ -1,0 +1,26 @@
+key: nyx-1117
+name: Internet to internal RDP accepted on FortiGate
+level: high
+confidence: 0.8
+description: Internet to internal RDP accepted on FortiGate. Review the matched firewall record and its source
+  before escalation.
+logsource:
+  category: network
+  product: firewall
+detection:
+  selection:
+    event.type: firewall
+    raw.srcintfrole: wan
+    raw.dstintfrole: lan
+    raw.dstport: 3389
+    raw.action: accept
+    raw.proto: 6
+  condition: selection
+attack:
+- T1021.001
+falsepositives:
+- A documented temporary exception for remote support or legacy infrastructure.
+response: Confirm the matched policy, NAT direction and source zone in the device log. Verify with the service
+  owner.
+quality: test
+status: published

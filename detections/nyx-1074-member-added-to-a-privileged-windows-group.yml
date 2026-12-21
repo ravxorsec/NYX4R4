@@ -1,0 +1,30 @@
+key: nyx-1074
+name: Member added to a privileged Windows group
+level: high
+confidence: 0.8
+description: Member added to a privileged Windows group. Review the matched windows_security record and its
+  source before escalation.
+logsource:
+  category: identity
+  product: windows
+detection:
+  selection:
+    event.type: windows_security
+    raw.EventID:
+    - 4728
+    - 4732
+    - 4756
+    raw.TargetSid:
+      endswith:
+      - '-512'
+      - '-519'
+      - '-544'
+  condition: selection
+attack:
+- T1098
+falsepositives:
+- Planned directory maintenance or approved domain recovery.
+response: Check the initiating SID and logon session against the change window. Confirm the target object on
+  the domain controller.
+quality: test
+status: published

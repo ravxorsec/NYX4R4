@@ -1,0 +1,23 @@
+key: nyx-1160
+name: ERP initiator approved their own disbursement
+level: high
+confidence: 0.8
+description: ERP initiator approved their own disbursement. Review the matched erp_event record and its source
+  before escalation.
+logsource:
+  category: business
+  product: erp
+detection:
+  selection:
+    event.type: erp_event
+    raw.event_type: disbursement_approved
+    raw.payload.same_approver: true
+    raw.payload.exception_approved: false
+  condition: selection
+attack:
+- T1657
+falsepositives:
+- A time-limited segregation-of-duties exception.
+response: Ask the ERP control owner for approval evidence and review vendor and general ledger audit entries.
+quality: test
+status: published

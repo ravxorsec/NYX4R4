@@ -1,0 +1,25 @@
+key: nyx-1153
+name: AI tool invocation bypassed required human review
+level: high
+confidence: 0.8
+description: AI tool invocation bypassed required human review. Review the matched mcp_audit record and its
+  source before escalation.
+logsource:
+  category: ai
+  product: mcp
+detection:
+  selection:
+    event.type: mcp_audit
+    raw.operation: script_execution
+    raw.approval_required: true
+    raw.approval_present: false
+    raw.result: allowed
+  condition: selection
+attack:
+- T1059
+falsepositives:
+- An approved change to tool registration or controlled model evaluation.
+response: Pause the affected workflow for review. Check the agent identity, tool digest, scoped key and human
+  approval record.
+quality: test
+status: published

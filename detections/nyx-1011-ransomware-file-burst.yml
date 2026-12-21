@@ -23,3 +23,4 @@ attack:
 falsepositives:
   - Build servers, log rotation, and bulk deployments.
 response: Check for known ransomware extensions, delete-volume or shadow-copy commands, and isolate the host if confirmed.
+quality: test

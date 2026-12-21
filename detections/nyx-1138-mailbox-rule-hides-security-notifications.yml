@@ -1,0 +1,27 @@
+key: nyx-1138
+name: Mailbox rule hides security notifications
+level: high
+confidence: 0.8
+description: Mailbox rule hides security notifications. Review the matched office_audit record and its source
+  before escalation.
+logsource:
+  category: mail
+  product: m365
+detection:
+  selection:
+    event.type: office_audit
+    raw.Operation:
+    - New-InboxRule
+    - Set-InboxRule
+    raw.ResultStatus: 'True'
+    raw.subject_contains:
+      contains: security alert
+    raw.delete_message: true
+  condition: selection
+attack:
+- T1564.008
+falsepositives:
+- A sanctioned mailbox migration or approved legal delegation.
+response: Confirm the mailbox owner, target address, audit actor and delegation period with messaging administrators.
+quality: test
+status: published

@@ -1,0 +1,28 @@
+key: pb-heartbeat
+name: Critical host heartbeat gap
+version: 1
+trigger: alert
+description: Check collector health and expected connectivity through the management plane. Distinguish
+  sensor loss from host outage.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: generate_report_2
+  action: generate_report
+  params:
+    kind: host_onboarding
+- id: create_case_3
+  action: create_case
+  params:
+    title: Critical host heartbeat gap - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Check collector health and expected connectivity through the management
+      plane. Distinguish sensor loss from host outage.
+requires_entity:
+- host

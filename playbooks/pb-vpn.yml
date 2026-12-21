@@ -1,0 +1,34 @@
+key: pb-vpn
+name: VPN trust exception
+version: 1
+trigger: alert
+description: Confirm the session with the employee on a trusted channel and check device trust and factor
+  history.
+steps:
+- id: lookup_identity_1
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: enrich_indicator_2
+  action: enrich_indicator
+  params:
+    type: ip
+    value: '{{entity.ip}}'
+- id: generate_report_3
+  action: generate_report
+  params:
+    kind: audit
+- id: create_case_4
+  action: create_case
+  params:
+    title: VPN trust exception - {{alert.title}}
+    severity: high
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Confirm the session with the employee on a trusted channel and check
+      device trust and factor history.
+requires_entity:
+- ip
+- user

@@ -21,3 +21,4 @@ falsepositives:
 response: >-
   Compare the destination with threat intelligence, inspect the process that
   opened the connection, and isolate the host if the destination is unknown.
+quality: test

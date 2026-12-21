@@ -111,6 +111,11 @@ def parse_playbook(text: str) -> dict[str, Any]:
                 raise PlaybookError(f"step '{step_id}' {field} must be a mapping")
         if step["action"] == "request_approval" and len(steps) == 1:
             raise PlaybookError("approval step alone does nothing")
+    required = pb.get("requires_entity", [])
+    if not isinstance(required, list) or any(
+        field not in ("host", "user", "ip", "domain", "file", "process") for field in required
+    ):
+        raise PlaybookError("requires_entity must be a list of supported alert entity fields")
     if pb.get("version") is None:
         pb["version"] = 1
     if not isinstance(pb["version"], int) or isinstance(pb["version"], bool) or pb["version"] < 1:
@@ -327,6 +332,10 @@ def run_playbook(tenant_id: str, playbook_key: str, *, actor: str, dry_run: bool
         ctx["entity"] = unj(alert["entity_json"], {})
         ctx["host"] = ctx["entity"].get("host", "")
         ctx["user"] = ctx["entity"].get("user", "")
+    missing = [field for field in pb.get("requires_entity", []) if not ctx.get("entity", {}).get(field)]
+    warning = "Missing alert entity fields: " + ", ".join(missing)
+    if missing and not dry_run:
+        raise PlaybookError(warning)
     steps_ctx = list(pb.get("steps", []))
     results: list[dict[str, Any]] = []
     status = "completed"
@@ -342,9 +351,11 @@ def run_playbook(tenant_id: str, playbook_key: str, *, actor: str, dry_run: bool
             "index": idx, "id": step["id"], "action": action, "impact": meta["impact"],
             "params": step_params, "preview": preview, "status": "planned" if dry_run else "pending",
         }
+        if missing:
+            preview["warnings"].append(warning)
         needs_approval = preview["requires_approval"]
         if dry_run:
-            entry["would_execute"] = True
+            entry["would_execute"] = not missing
             entry["requires_approval"] = needs_approval
             results.append(entry)
             continue

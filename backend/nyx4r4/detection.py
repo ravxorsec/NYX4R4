@@ -333,6 +333,15 @@ def _extract_entity(event: dict[str, Any]) -> dict[str, str]:
         value = get_field(event, path)
         if value is not MISSING and value not in (None, ""):
             entity[key] = _as_text(value)
+    if get_field(event, "event.type") in ("email_threat", "email_observation"):
+        sender = get_field(event, "raw.email.sender")
+        if isinstance(sender, str):
+            domain = sender.rpartition("@")[2].rstrip(">").lower()
+            if "@" in sender and re.fullmatch(r"[a-z0-9.-]{1,253}", domain):
+                entity["domain"] = domain
+    question = get_field(event, "dns.question.name")
+    if isinstance(question, str) and question.strip():
+        entity.setdefault("domain", question.strip().lower().rstrip("."))
     return entity
 
 
@@ -426,6 +435,11 @@ class DetectionEngine:
             except (KeyError, ValueError, re.error):
                 continue
             if not hit:
+                continue
+            # Rows are ordered by key. Only yield to an actual match for this
+            # event, never to a disabled rule or an unmet threshold.
+            preferred = rule.get("prefer_matches")
+            if preferred and any(m["rule_key"] in preferred for m in matches):
                 continue
             threshold = rule.get("threshold")
             if threshold:

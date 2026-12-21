@@ -22,3 +22,4 @@ falsepositives:
 response: >-
   Review the flagged AI call, confirm whether the prompt or output was
   adversarial, and disable the affected AI asset or MCP server if needed.
+quality: test

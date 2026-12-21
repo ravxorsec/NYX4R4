@@ -1,0 +1,24 @@
+key: nyx-1112
+name: Unsigned process uses an unapproved encrypted resolver
+level: high
+confidence: 0.8
+description: Unsigned process uses an unapproved encrypted resolver. Review the matched edr_alert record and
+  its source before escalation.
+logsource:
+  category: endpoint
+  product: edr
+detection:
+  selection:
+    event.type: edr_alert
+    raw.protocol: doh
+    raw.signer: unsigned
+    raw.resolver_approved: false
+  condition: selection
+attack:
+- T1071.004
+falsepositives:
+- A sanctioned endpoint evaluation or a documented agent upgrade.
+response: Verify the sensor verdict and inspect the original process tree, affected files and management audit
+  trail.
+quality: test
+status: published

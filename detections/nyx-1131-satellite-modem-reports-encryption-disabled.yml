@@ -1,0 +1,25 @@
+key: nyx-1131
+name: Satellite modem reports encryption disabled
+level: high
+confidence: 0.8
+description: Satellite modem reports encryption disabled. Review the matched syslog record and its source before
+  escalation.
+logsource:
+  category: syslog
+  product: network
+detection:
+  selection:
+    event.type: syslog
+    raw.message:
+      contains|all:
+      - satcom
+      - encryption disabled
+  condition: selection
+attack:
+- T1600
+falsepositives:
+- An authorized configuration session or scheduled device maintenance.
+response: Confirm the forwarding device and timestamp, then compare the change with the network operations
+  log.
+quality: test
+status: published

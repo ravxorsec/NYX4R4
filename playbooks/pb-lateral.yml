@@ -1,0 +1,37 @@
+key: pb-lateral
+name: Lateral movement review
+version: 1
+trigger: alert
+description: Compare the first remote logon with the source workstation and the destination share audit
+  trail.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: lookup_identity_2
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: collect_artifact_3
+  action: collect_artifact
+  params:
+    host: '{{entity.host}}'
+    artifact: smb-session-summary
+    reason: Compare the first remote logon with the source workstation and the destination share audit
+      trail.
+  approval: required
+- id: create_case_4
+  action: create_case
+  params:
+    title: Lateral movement review - {{alert.title}}
+    severity: high
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Compare the first remote logon with the source workstation and the
+      destination share audit trail.
+requires_entity:
+- host
+- user

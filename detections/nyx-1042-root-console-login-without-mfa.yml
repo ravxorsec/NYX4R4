@@ -1,0 +1,24 @@
+key: nyx-1042
+name: Root console login without MFA
+level: high
+confidence: 0.8
+description: Root console login without MFA. Review the matched cloudtrail record and its source before escalation.
+logsource:
+  category: cloud
+  product: aws
+detection:
+  selection:
+    event.type: cloudtrail
+    raw.userIdentity.type: Root
+    raw.eventName: ConsoleLogin
+    raw.responseElements.ConsoleLogin: Success
+    raw.additionalEventData.MFAUsed: 'No'
+  condition: selection
+attack:
+- T1078.004
+falsepositives:
+- A scheduled control-plane migration or break-glass operation.
+response: Compare the CloudTrail principal, region and request parameters with the change ticket. Review adjacent
+  API calls.
+quality: test
+status: published

@@ -1,0 +1,25 @@
+key: nyx-1143
+name: Restricted data synchronized to a personal tenant
+level: high
+confidence: 0.8
+description: Restricted data synchronized to a personal tenant. Review the matched dlp_transfer record and
+  its source before escalation.
+logsource:
+  category: data
+  product: dlp
+detection:
+  selection:
+    event.type: dlp_transfer
+    raw.channel: cloud
+    raw.destination_tenant: personal
+    raw.classification: restricted
+    raw.outcome: allowed
+  condition: selection
+attack:
+- T1567.002
+falsepositives:
+- A documented legal export or authorized business transfer.
+response: Check data classification, destination ownership and exception expiry. Record metadata only in the
+  case.
+quality: test
+status: published

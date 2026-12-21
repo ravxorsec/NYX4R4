@@ -74,23 +74,60 @@ Warnings are informational; approval still applies. Review them before approving
 - A failed step marks the run failed and stops. The error is stored in the step record.
 - If a step's target is an unknown host, the action returns a "not found" result instead of guessing.
 
-## 6. Starter playbooks
+## 6. Bundled playbooks
 
-| Key | Trigger | Steps | Approval |
-|---|---|---|---|
-| `pb-ai-policy-violation` | alert | create_case → generate_report → notify | none |
-| `pb-bruteforce-response` | alert | lookup_identity → block_indicator → disable_user → notify | block_indicator, disable_user |
-| `pb-cloud` | alert | create_case → notify | none |
-| `pb-credential` | alert | create_case → notify | none |
-| `pb-exfiltration` | alert | create_case → notify | none |
-| `pb-honeytoken` | alert | lookup_asset → create_case → collect_artifact | collect_artifact |
-| `pb-malware-containment` | alert | lookup_asset → isolate_host → collect_artifact → create_case | isolate_host |
-| `pb-mcp` | alert | create_case → notify | none |
-| `pb-phishing-triage` | alert | enrich_indicator → create_case → notify | none |
-| `pb-ransomware` | alert | create_case → notify | none |
-| `pb-shadow-ai` | alert | create_case → notify | none |
-| `pb-travel` | alert | create_case → notify | none |
-| `pb-vuln-prioritization` | schedule | lookup_asset → create_case → notify | none |
+All 48 playbooks were previewed and executed against synthetic local records. Inspect the preview before execution. New workflows with required entity fields warn in preview and reject execution if context is incomplete. Earlier playbooks may accept missing context. For phishing use an email alert with a sender domain. Use the SOAR filter to find a name, key or action. For vulnerability prioritization enter the host in the run dialog or supply params.host through the run API.
+
+| Key | Trigger | Steps | Independent approvals | Required entity fields |
+|---|---|---|---|---|
+| `pb-ai-egress` | alert | generate_report → request_approval → create_case → notify | request_approval | — |
+| `pb-ai-policy-violation` | alert | create_case → generate_report → notify | none | — |
+| `pb-backup` | alert | lookup_asset → request_approval → generate_report → create_case → notify | request_approval | host |
+| `pb-beacon` | alert | lookup_asset → enrich_indicator → generate_report → create_case → notify | none | host, ip |
+| `pb-bec` | alert | lookup_identity → request_approval → generate_report → create_case → notify | request_approval | user |
+| `pb-bruteforce-response` | alert | lookup_identity → block_indicator → disable_user → notify | block_indicator, disable_user | — |
+| `pb-cloud-audit` | alert | lookup_identity → generate_report → create_case → notify | none | user |
+| `pb-cloud` | alert | create_case → notify | none | — |
+| `pb-compliance` | alert | generate_report → generate_report → create_case → notify | none | — |
+| `pb-container` | alert | lookup_asset → collect_artifact → create_case → notify | collect_artifact | host |
+| `pb-credential-recovery` | alert | lookup_identity → disable_user → create_case → notify | disable_user | user |
+| `pb-credential` | alert | create_case → notify | none | — |
+| `pb-critical-file` | alert | lookup_asset → quarantine_file → create_case → notify | quarantine_file | file, host |
+| `pb-database` | alert | lookup_identity → lookup_asset → collect_artifact → create_case → notify | collect_artifact | host, user |
+| `pb-ddos` | alert | enrich_indicator → generate_report → create_case → notify | none | ip |
+| `pb-deception` | alert | enrich_indicator → generate_report → create_case → notify | none | ip |
+| `pb-dlp` | alert | lookup_asset → lookup_identity → request_approval → collect_artifact → create_case → notify | request_approval, collect_artifact | host, user |
+| `pb-dns` | alert | lookup_asset → collect_artifact → create_case → notify | collect_artifact | host |
+| `pb-edge` | alert | lookup_asset → collect_artifact → create_case → notify | collect_artifact | host |
+| `pb-erp` | alert | lookup_identity → generate_report → create_case → notify | none | user |
+| `pb-exfiltration` | alert | create_case → notify | none | — |
+| `pb-exposure` | alert | lookup_identity → request_approval → generate_report → create_case → notify | request_approval | user |
+| `pb-fim` | alert | lookup_asset → collect_artifact → create_case → notify | collect_artifact | host |
+| `pb-heartbeat` | alert | lookup_asset → generate_report → create_case → notify | none | host |
+| `pb-honeytoken` | alert | lookup_asset → create_case → collect_artifact | collect_artifact | — |
+| `pb-iam` | alert | lookup_identity → request_approval → generate_report → create_case → notify | request_approval | user |
+| `pb-insider` | alert | lookup_identity → request_approval → generate_report → create_case → notify | request_approval | user |
+| `pb-kubernetes` | alert | generate_report → request_approval → create_case → notify | request_approval | — |
+| `pb-lateral` | alert | lookup_asset → lookup_identity → collect_artifact → create_case → notify | collect_artifact | host, user |
+| `pb-malware-containment` | alert | lookup_asset → isolate_host → collect_artifact → create_case | isolate_host | — |
+| `pb-mcp` | alert | create_case → notify | none | — |
+| `pb-mfa` | alert | lookup_identity → enrich_indicator → request_approval → create_case → notify | request_approval | ip, user |
+| `pb-ot` | alert | lookup_asset → request_approval → generate_report → create_case → notify | request_approval | host |
+| `pb-payout` | alert | request_approval → generate_report → create_case → notify | request_approval | — |
+| `pb-persistence` | alert | lookup_asset → lookup_identity → collect_artifact → create_case → notify | collect_artifact | host, user |
+| `pb-phishing-triage` | alert | enrich_indicator → create_case → notify | none | — |
+| `pb-ransomware` | alert | create_case → notify | none | — |
+| `pb-remote-access` | alert | lookup_asset → generate_report → create_case → notify | none | host |
+| `pb-resolver` | alert | enrich_indicator → block_indicator → create_case → notify | block_indicator | domain |
+| `pb-sandbox` | alert | lookup_asset → collect_artifact → create_case → notify | collect_artifact | host |
+| `pb-service` | alert | lookup_asset → collect_artifact → create_case → notify | collect_artifact | host |
+| `pb-shadow-ai` | alert | create_case → notify | none | — |
+| `pb-token` | alert | lookup_identity → generate_report → create_case → notify | none | user |
+| `pb-travel` | alert | create_case → notify | none | — |
+| `pb-vpn` | alert | lookup_identity → enrich_indicator → generate_report → create_case → notify | none | ip, user |
+| `pb-vuln-prioritization` | schedule | lookup_asset → create_case → notify | none | — |
+| `pb-web` | alert | lookup_asset → enrich_indicator → collect_artifact → create_case → notify | collect_artifact | host, ip |
+| `pb-zero-trust` | alert | lookup_asset → lookup_identity → generate_report → create_case → notify | none | host, user |
 
 Trigger labels describe intended use. They do not schedule a run by themselves. On the 1.4.0 tag set `approval: required` explicitly for a standalone review step in a multi-step playbook. The branch enforces the pause automatically.
 

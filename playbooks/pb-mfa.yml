@@ -1,0 +1,35 @@
+key: pb-mfa
+name: Factor reset or prompt abuse
+version: 1
+trigger: alert
+description: Check recovery channel changes and sessions created after the reset. Route revocation to
+  the identity administrator.
+steps:
+- id: lookup_identity_1
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: enrich_indicator_2
+  action: enrich_indicator
+  params:
+    type: ip
+    value: '{{entity.ip}}'
+- id: request_approval_3
+  action: request_approval
+  params:
+    reason: Confirm identity with an independent recovery contact.
+  approval: required
+- id: create_case_4
+  action: create_case
+  params:
+    title: Factor reset or prompt abuse - {{alert.title}}
+    severity: high
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Check recovery channel changes and sessions created after the reset.
+      Route revocation to the identity administrator.
+requires_entity:
+- ip
+- user

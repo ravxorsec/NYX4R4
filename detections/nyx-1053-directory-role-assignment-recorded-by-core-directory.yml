@@ -1,0 +1,23 @@
+key: nyx-1053
+name: Directory role assignment recorded by Core Directory
+level: high
+confidence: 0.8
+description: Directory role assignment recorded by Core Directory. Review the matched entra_audit record and
+  its source before escalation.
+logsource:
+  category: identity
+  product: entra
+detection:
+  selection:
+    event.type: entra_audit
+    raw.activityDisplayName: Add member to role
+    raw.result: success
+    raw.loggedByService: Core Directory
+  condition: selection
+attack:
+- T1098.003
+falsepositives:
+- Approved directory administration or emergency recovery.
+response: Verify the initiating object ID, target tenant and approval record in directory audit history.
+quality: test
+status: published

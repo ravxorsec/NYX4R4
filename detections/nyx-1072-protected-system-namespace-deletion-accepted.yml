@@ -1,0 +1,27 @@
+key: nyx-1072
+name: Protected system namespace deletion accepted
+level: high
+confidence: 0.8
+description: Protected system namespace deletion accepted. Review the matched kubernetes_audit record and its
+  source before escalation.
+logsource:
+  category: cloud
+  product: kubernetes
+detection:
+  selection:
+    event.type: kubernetes_audit
+    raw.verb: delete
+    raw.objectRef.resource: namespaces
+    raw.objectRef.name: kube-system
+    raw.responseStatus.code:
+    - 200
+    - 202
+  condition: selection
+attack:
+- T1485
+falsepositives:
+- Approved cluster debugging, deployment or control-plane automation.
+response: Review the Kubernetes audit ID, namespace and service account. Compare the object diff with the approved
+  workload manifest.
+quality: test
+status: published

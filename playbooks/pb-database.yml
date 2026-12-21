@@ -1,0 +1,35 @@
+key: pb-database
+name: Database audit or export incident
+version: 1
+trigger: alert
+description: Review grants, exported row counts and client provenance without collecting row contents.
+steps:
+- id: lookup_identity_1
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: lookup_asset_2
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: collect_artifact_3
+  action: collect_artifact
+  params:
+    host: '{{entity.host}}'
+    artifact: database-session-metadata
+    reason: Review grants, exported row counts and client provenance without collecting row contents.
+  approval: required
+- id: create_case_4
+  action: create_case
+  params:
+    title: Database audit or export incident - {{alert.title}}
+    severity: high
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Review grants, exported row counts and client provenance without collecting
+      row contents.
+requires_entity:
+- host
+- user

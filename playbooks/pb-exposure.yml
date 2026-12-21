@@ -1,0 +1,33 @@
+key: pb-exposure
+name: External exposure verification
+version: 1
+trigger: alert
+description: Validate the provider timestamp and account ownership. Do not include raw personal identifiers
+  in exported notes.
+steps:
+- id: lookup_identity_1
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: request_approval_2
+  action: request_approval
+  params:
+    reason: Confirm written scope and the retention deadline.
+  approval: required
+- id: generate_report_3
+  action: generate_report
+  params:
+    kind: compliance
+- id: create_case_4
+  action: create_case
+  params:
+    title: External exposure verification - {{alert.title}}
+    severity: medium
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Validate the provider timestamp and account ownership. Do not include
+      raw personal identifiers in exported notes.
+requires_entity:
+- user

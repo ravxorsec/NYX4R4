@@ -293,7 +293,7 @@ Imported events go through the same pipeline as agent events:
    `destination.ip`, `user.name`, `file.hash.sha256`, `url.full`, `dns.question.name`).
 2. **Enrichment**: asset created or updated (host, IP, criticality); identity
    created or updated; asset exposure rating from open ports and services.
-3. **Detection**: 38 bundled rules. Artifact rules: `nyx-1019` to `nyx-1026`; honeypot, AI guardrail, and network rules: `nyx-1027` to `nyx-1032`.
+3. **Detection**: 183 bundled rules. Artifact rules: `nyx-1019` to `nyx-1026`; honeypot, AI guardrail, and network rules: `nyx-1027` to `nyx-1032`.
 4. **UEBA-lite**: new source IP per user, off-hours login, dormant account,
    multi-host fan-out, first-seen process per host, event-rate spike per host,
    plus rare process per host. Imported network and endpoint events can trigger

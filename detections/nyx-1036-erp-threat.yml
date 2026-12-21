@@ -21,3 +21,4 @@ falsepositives:
 response: >-
   Confirm the change with the application owner, check the account that made it,
   and revert it if it was not approved.
+quality: test

@@ -21,3 +21,4 @@ falsepositives:
 response: >-
   Check the factors, add the asset to the inventory if it is legitimate, and
   keep the host isolated if the posture is compromised.
+quality: test

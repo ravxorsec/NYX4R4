@@ -1,0 +1,25 @@
+key: nyx-1103
+name: Privileged policy plugin configuration changed
+level: high
+confidence: 0.8
+description: Privileged policy plugin configuration changed. Review the matched file_change record and its
+  source before escalation.
+logsource:
+  category: file
+  product: linux
+detection:
+  selection:
+    event.type: file_change
+    event.action:
+    - modified
+    - created
+    file.path: /etc/sudo.conf
+  condition: selection
+attack:
+- T1548.003
+falsepositives:
+- Authorized provisioning, package installation or rotation of an approved key.
+response: Compare the old and new hash with the configuration baseline and investigate the writer and its login
+  session.
+quality: test
+status: published

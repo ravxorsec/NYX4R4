@@ -1,0 +1,24 @@
+key: nyx-1165
+name: Windows elevation prompts disabled
+level: high
+confidence: 0.8
+description: Windows elevation prompts disabled. Review the matched registry_set record and its source before
+  escalation.
+logsource:
+  category: endpoint
+  product: windows
+detection:
+  selection:
+    event.type: registry_set
+    raw.TargetObject:
+      endswith: \Policies\System\EnableLUA
+    raw.Details: DWORD (0x00000000)
+  condition: selection
+attack:
+- T1548.002
+falsepositives:
+- Controlled policy rollout or signed installer.
+response: Check the writer image, registry view and policy baseline. Verify the desired value with endpoint
+  administration.
+quality: test
+status: published

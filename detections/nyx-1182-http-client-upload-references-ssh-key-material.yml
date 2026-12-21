@@ -1,0 +1,43 @@
+key: nyx-1182
+name: HTTP client upload references SSH key material
+level: medium
+status: published
+quality: test
+attack:
+- T1041
+- T1567
+origin:
+  sha256: 55fe5f51c166fd51a5e94a6b048b71e0e55016310e1a8386c3d108e6d4709d51
+  id: 379ef2f6-75a0-4ca8-8f2f-63eaa470489f
+  status: experimental
+  path: rules/esf/macos_network_upload_activity.yml
+logsource:
+  product: macos
+  category: process_creation
+detection:
+  nyx_scope:
+    event.type: process_start
+    host.os: macos
+    process.command_line:
+      contains: /.ssh/id_
+  condition: nyx_scope and (selection_process and selection_upload)
+  selection_process:
+    process.name:
+      endswith:
+      - /curl
+      - /wget
+  selection_upload:
+    process.command_line:
+      contains:
+      - --upload-file
+      - '-T '
+      - -X PUT
+      - -X POST
+      - --data
+      - --data-binary
+confidence: 0.68
+description: HTTP client upload references SSH key material on macOS. Requires full paths from the endpoint
+  sensor.
+falsepositives:
+- Authorized developer tooling or managed provisioning.
+response: Verify the signing identity and initiating package against approved software inventory.

@@ -1,0 +1,22 @@
+key: nyx-1064
+name: Azure network security group deleted
+level: high
+confidence: 0.8
+description: Azure network security group deleted. Review the matched azure_activity record and its source
+  before escalation.
+logsource:
+  category: cloud
+  product: azure
+detection:
+  selection:
+    event.type: azure_activity
+    raw.operationName.value: Microsoft.Network/networkSecurityGroups/delete
+    raw.status.value: Succeeded
+  condition: selection
+attack:
+- T1686.001
+falsepositives:
+- An approved maintenance window or resource retirement.
+response: Compare the subscription and caller with the deployment pipeline. Verify remaining policy enforcement.
+quality: test
+status: published

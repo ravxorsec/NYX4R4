@@ -26,3 +26,4 @@ attack:
 falsepositives:
   - An approved jump host or management network that needs the service.
 response: Confirm the service is needed and patched, restrict it to management networks, and check authentication logs.
+quality: test

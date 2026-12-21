@@ -21,3 +21,4 @@ falsepositives:
 response: >-
   Tell the employee to make the account private or remove the exposed data, then
   reset credentials if a breach match is confirmed.
+quality: test

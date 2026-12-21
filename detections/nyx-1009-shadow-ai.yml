@@ -27,3 +27,4 @@ attack:
 falsepositives:
   - A sanctioned browser extension or approved integration.
 response: Identify the user and process, compare with the AI-BOM, and either approve the tool or block the destination.
+quality: test

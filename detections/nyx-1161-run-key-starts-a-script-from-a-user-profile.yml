@@ -1,0 +1,27 @@
+key: nyx-1161
+name: Run key starts a script from a user profile
+level: high
+confidence: 0.8
+description: Run key starts a script from a user profile. Review the matched registry_set record and its source
+  before escalation.
+logsource:
+  category: endpoint
+  product: windows
+detection:
+  selection:
+    event.type: registry_set
+    raw.TargetObject:
+      contains: \CurrentVersion\Run\
+    raw.Details:
+      contains|all:
+      - \Users\
+      - .vbs
+  condition: selection
+attack:
+- T1547.001
+falsepositives:
+- Controlled policy rollout or signed installer.
+response: Check the writer image, registry view and policy baseline. Verify the desired value with endpoint
+  administration.
+quality: test
+status: published

@@ -1,0 +1,27 @@
+key: nyx-1115
+name: Large outbound DNS session with tiny reply
+level: medium
+confidence: 0.68
+description: Large outbound DNS session with tiny reply. Review the matched network_connection record and its
+  source before escalation.
+logsource:
+  category: network
+  product: zeek
+detection:
+  selection:
+    event.type: network_connection
+    raw.service: dns
+    raw.bytes_out:
+      gte: 1048576
+    raw.bytes_in:
+      lte: 4096
+    raw.state: SF
+  condition: selection
+attack:
+- T1048.003
+falsepositives:
+- Approved diagnostics or scheduled bulk replication.
+response: Check the flow direction, connection state and byte ratio. Confirm the responsible service before
+  restricting traffic.
+quality: test
+status: published

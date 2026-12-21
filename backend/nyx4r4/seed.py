@@ -1,6 +1,7 @@
 """Bootstrap, content import, and optional synthetic demo data."""
 from __future__ import annotations
 
+from functools import lru_cache
 import os
 import uuid
 from pathlib import Path
@@ -87,6 +88,18 @@ def _write_initial_password(password: str) -> None:
     os.chmod(path, 0o600)
 
 
+# Only cache read-only baseline metadata. Loading the same files for multiple
+# tenants must not retain tenant IDs, database state or editable rule objects.
+@lru_cache(maxsize=256)
+def _baseline_rule(text: str) -> dict[str, Any]:
+    return parse_rule(text)
+
+
+@lru_cache(maxsize=64)
+def _baseline_book(text: str) -> dict[str, Any]:
+    return parse_playbook(text)
+
+
 def load_content(tenant_id: str, *, overwrite: bool = False) -> int:
     """Import detection and playbook YAML into the tenant if absent."""
     db = get_db()
@@ -96,7 +109,7 @@ def load_content(tenant_id: str, *, overwrite: bool = False) -> int:
         for path in sorted(det_dir.glob("*.yml")):
             text = path.read_text(encoding="utf-8")
             try:
-                rule = parse_rule(text)
+                rule = _baseline_rule(text)
             except (ValueError, yaml.YAMLError) as exc:
                 print(f"[content] skip {path.name}: {exc}")
                 continue
@@ -120,7 +133,7 @@ def load_content(tenant_id: str, *, overwrite: bool = False) -> int:
         for path in sorted(pb_dir.glob("*.yml")):
             text = path.read_text(encoding="utf-8")
             try:
-                pb = parse_playbook(text)
+                pb = _baseline_book(text)
             except ValueError as exc:
                 print(f"[content] skip {path.name}: {exc}")
                 continue

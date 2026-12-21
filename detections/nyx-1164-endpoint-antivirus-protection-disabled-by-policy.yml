@@ -1,0 +1,24 @@
+key: nyx-1164
+name: Endpoint antivirus protection disabled by policy
+level: high
+confidence: 0.8
+description: Endpoint antivirus protection disabled by policy. Review the matched registry_set record and its
+  source before escalation.
+logsource:
+  category: endpoint
+  product: windows
+detection:
+  selection:
+    event.type: registry_set
+    raw.TargetObject:
+      endswith: \Windows Defender\Real-Time Protection\DisableRealtimeMonitoring
+    raw.Details: DWORD (0x00000001)
+  condition: selection
+attack:
+- T1685
+falsepositives:
+- Controlled policy rollout or signed installer.
+response: Check the writer image, registry view and policy baseline. Verify the desired value with endpoint
+  administration.
+quality: test
+status: published

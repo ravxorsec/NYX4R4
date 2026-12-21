@@ -1,0 +1,39 @@
+key: nyx-1180
+name: Script Editor launched a shell or scripting utility
+level: high
+status: published
+quality: test
+attack:
+- T1059.002
+origin:
+  sha256: 4f470a128014428086f1ce173ed2ee1d908b08f39f1c0b7961b831f4ad3ec8d5
+  id: f57b5d60-d671-443a-84fb-9c566cec599a
+  status: experimental
+  path: rules/esf/macos_script_editor_spawns_shell.yml
+logsource:
+  product: macos
+  category: process_creation
+detection:
+  nyx_scope:
+    event.type: process_start
+    host.os: macos
+  condition: nyx_scope and (selection_parent and selection_child)
+  selection_parent:
+    process.parent.name: /System/Applications/Utilities/Script Editor.app/Contents/MacOS/Script Editor
+  selection_child:
+    process.name:
+    - /bin/sh
+    - /bin/bash
+    - /bin/zsh
+    - /bin/dash
+    - /bin/ksh
+    - /bin/csh
+    - /bin/tcsh
+    - /usr/bin/curl
+    - /usr/bin/osascript
+confidence: 0.68
+description: Script Editor launched a shell or scripting utility on macOS. Requires full paths from the endpoint
+  sensor.
+falsepositives:
+- Authorized developer tooling or managed provisioning.
+response: Verify the signing identity and initiating package against approved software inventory.

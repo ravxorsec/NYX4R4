@@ -1,0 +1,22 @@
+key: nyx-1054
+name: External guest invitation accepted by directory
+level: medium
+confidence: 0.68
+description: External guest invitation accepted by directory. Review the matched entra_audit record and its
+  source before escalation.
+logsource:
+  category: identity
+  product: entra
+detection:
+  selection:
+    event.type: entra_audit
+    raw.activityDisplayName: Invite external user
+    raw.result: success
+  condition: selection
+attack:
+- T1136.003
+falsepositives:
+- Approved directory administration or emergency recovery.
+response: Verify the initiating object ID, target tenant and approval record in directory audit history.
+quality: test
+status: published

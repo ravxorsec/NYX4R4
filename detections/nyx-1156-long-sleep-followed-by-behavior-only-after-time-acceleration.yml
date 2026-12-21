@@ -1,0 +1,23 @@
+key: nyx-1156
+name: Long sleep followed by behavior only after time acceleration
+level: high
+confidence: 0.8
+description: Long sleep followed by behavior only after time acceleration. Review the matched binary_observation
+  record and its source before escalation.
+logsource:
+  category: behavior
+  product: sandbox
+detection:
+  selection:
+    event.type: binary_observation
+    raw.sleep_seconds:
+      gte: 600
+    raw.behavior_after_time_skip: true
+  condition: selection
+attack:
+- T1497.003
+falsepositives:
+- A signed updater or an approved instrumentation tool.
+response: Review the sample hash, sandbox timeline and affected hosts. Keep analysis isolated from live endpoints.
+quality: test
+status: published

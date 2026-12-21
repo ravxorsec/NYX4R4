@@ -1,0 +1,32 @@
+key: pb-backup
+name: Recovery control loss
+version: 1
+trigger: alert
+description: Verify the last immutable copy and arrange an isolated restore test before remediation.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: request_approval_2
+  action: request_approval
+  params:
+    reason: Confirm independent backup ownership and preservation requirements.
+  approval: required
+- id: generate_report_3
+  action: generate_report
+  params:
+    kind: posture
+- id: create_case_4
+  action: create_case
+  params:
+    title: Recovery control loss - {{alert.title}}
+    severity: critical
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Verify the last immutable copy and arrange an isolated restore test
+      before remediation.
+requires_entity:
+- host

@@ -1,0 +1,27 @@
+key: nyx-1118
+name: Outside SMB session permitted by zone policy
+level: high
+confidence: 0.8
+description: Outside SMB session permitted by zone policy. Review the matched firewall record and its source
+  before escalation.
+logsource:
+  category: network
+  product: firewall
+detection:
+  selection:
+    event.type: firewall
+    raw.from: untrust
+    raw.to: trust
+    raw.app:
+    - ms-ds-smb
+    - ms-ds-smbv3
+    raw.action: allow
+  condition: selection
+attack:
+- T1021.002
+falsepositives:
+- A documented temporary exception for remote support or legacy infrastructure.
+response: Confirm the matched policy, NAT direction and source zone in the device log. Verify with the service
+  owner.
+quality: test
+status: published

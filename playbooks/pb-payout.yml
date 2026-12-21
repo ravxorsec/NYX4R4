@@ -1,0 +1,26 @@
+key: pb-payout
+name: Payout exception review
+version: 1
+trigger: alert
+description: Match the transaction reference against the settlement ledger and original refund destination.
+steps:
+- id: request_approval_1
+  action: request_approval
+  params:
+    reason: Confirm dual control with a second finance approver.
+  approval: required
+- id: generate_report_2
+  action: generate_report
+  params:
+    kind: incident
+- id: create_case_3
+  action: create_case
+  params:
+    title: Payout exception review - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Match the transaction reference against the settlement ledger and original
+      refund destination.

@@ -7,6 +7,9 @@ test window using their own tooling.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+from hashlib import sha256
 from typing import Any
 
 from .db import get_db, unj
@@ -71,25 +74,44 @@ CATALOG: list[dict[str, Any]] = [
      "expect": "Identity profile changes near privilege operations.", "tactic": "Defense Evasion"},
 ]
 
+# Preserve historical checklist IDs. Additional entries describe a local
+# example, without importing external procedures or assuming sensor coverage.
+_examples = Path(__file__).resolve().parents[2] / "detections" / "coverage.json"
+if _examples.is_file():
+    _existing = {row["id"] for row in CATALOG}
+    for _tid, _item in json.loads(_examples.read_text(encoding="utf-8")).items():
+        if _tid not in _existing:
+            CATALOG.append({
+                "id": _tid, "name": _item["name"], "tactic": _item["tactic"],
+                "safe": f"Review the synthetic replay for {_item['example']} in Detection studio.",
+                "expect": "Confirm the positive example matches and the negative controls remain quiet.",
+            })
+
 CATALOG_INDEX = {t["id"]: t for t in CATALOG}
 
 
 def coverage(tenant_id: str) -> dict[str, Any]:
     db = get_db()
-    rules = db.query("SELECT rule_key, name, attack_json, status FROM rules WHERE tenant_id=? AND status='published'",
+    rules = db.query("SELECT rule_key, yaml, attack_json, status FROM rules WHERE tenant_id=? AND status='published'",
                      (tenant_id,))
     by_technique: dict[str, list[str]] = {}
     for rule in rules:
         for technique in unj(rule["attack_json"], []):
             by_technique.setdefault(str(technique), []).append(rule["rule_key"])
-    # Only count coverage for techniques that have a published, tested rule marker.
-    tested = {r["rule_key"] for r in rules}
+    from .replay import bundled
+    evidence = bundled()
+    tested = set()
+    for row in rules:
+        result = evidence.get(row["rule_key"])
+        if (result and result["digest"] == sha256(row["yaml"].encode()).hexdigest()
+                and result["precision"] == result["recall"] == 1):
+            tested.add(row["rule_key"])
     techniques = []
     for item in CATALOG:
         mapped = sorted(set(by_technique.get(item["id"], [])))
         if not mapped:
             status = "gap"
-        elif tested:
+        elif tested.intersection(mapped):
             status = "covered"
         else:
             status = "partial"
@@ -102,7 +124,7 @@ def coverage(tenant_id: str) -> dict[str, Any]:
     }
     summary["coverage_percent"] = round(100.0 * summary["covered"] / max(1, summary["total"]), 1)
     return {"techniques": techniques, "summary": summary,
-            "note": "Coverage means a published detection maps to the technique. It is not a guarantee of detection."}
+            "note": "Covered requires a published rule with a matching synthetic replay. Partial means mapped without matching evidence. This catalog is a subset of ATT&CK."}
 
 
 def plan(tenant_id: str, technique_ids: list[str], *, authorized_scope: str | None) -> dict[str, Any]:

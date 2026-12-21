@@ -1,0 +1,36 @@
+key: pb-web
+name: Unexpected web application write
+version: 1
+trigger: alert
+description: Correlate origin and proxy request IDs with deployment records and file changes.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: enrich_indicator_2
+  action: enrich_indicator
+  params:
+    type: ip
+    value: '{{entity.ip}}'
+- id: collect_artifact_3
+  action: collect_artifact
+  params:
+    host: '{{entity.host}}'
+    artifact: web-request-identifiers
+    reason: Correlate origin and proxy request IDs with deployment records and file changes.
+  approval: required
+- id: create_case_4
+  action: create_case
+  params:
+    title: Unexpected web application write - {{alert.title}}
+    severity: high
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Correlate origin and proxy request IDs with deployment records and
+      file changes.
+requires_entity:
+- host
+- ip

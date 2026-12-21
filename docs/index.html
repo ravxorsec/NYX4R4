@@ -301,7 +301,7 @@
   </header>
   <section class="hero" aria-labelledby="product">
     <div class="intro">
-    <div class="tag">Self-hosted · Apache-2.0 · v1.5.2 evaluation</div>
+    <div class="tag">Self-hosted · Apache-2.0 · Main branch</div>
     <h1 id="product"><small>RAVXOR</small>NYXARA</h1>
     <p class="lead"><strong>Which log triggered this alert?</strong> Follow the event through its rule, risk score and case on one Linux server. Preview the response before asking a colleague to approve it.</p>
     <div class="actions">
@@ -321,17 +321,18 @@
     </figure>
   </section>
   <div class="inventory" aria-label="Included tools">
-    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/detections"><b>38</b> detection rules</a>
-    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/playbooks"><b>13</b> response playbooks</a>
+    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/detections"><b>183</b> detection rules</a>
+    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/playbooks"><b>48</b> response playbooks</a>
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/syslog.md"><b>UDP / TCP</b> syslog ingestion</a>
   </div>
+  <p>Counts apply to a fresh install from main. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/DETECTION_EXPANSION_REPORT.md">Review synthetic results, required inputs and license exclusions</a>. The tagged 1.5.2 downloads predate this expansion.</p>
   <h2 id="features">Investigate a burst of failed logins</h2>
   <p>Example investigation · Repeated login failures trigger an alert. Compare the affected accounts and source IPs, then preview the response and request approval.</p>
   <div class="grid">
     <div class="card"><h3>Collect</h3><p>Connect an agent, map a syslog relay to a tenant or import saved output from 21 tools. Check which fields survived parsing.</p></div>
-    <div class="card"><h3>Test a rule</h3><p>Replay a known match and a near miss. Compare 38 bundled rules with the ATT&amp;CK techniques that matter to your team.</p></div>
+    <div class="card"><h3>Test a rule</h3><p>Replay a known match and a near miss. Compare 183 bundled rules with the ATT&amp;CK techniques that matter to your team.</p></div>
     <div class="card"><h3>Investigate</h3><p>Inspect the risk factors. Hunt for the same source across accounts, compare behavior and attach evidence to a case.</p></div>
-    <div class="card"><h3>Review a response</h3><p>Preview one of 13 playbooks. Check the local case or asset tag after approval. Notification, quarantine and collection steps record requests only. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FINAL_AUDIT_NOTES.md">Review the request-only steps</a> before relying on a run.</p></div>
+    <div class="card"><h3>Review a response</h3><p>Preview one of 48 playbooks. Check the local case or asset tag after approval. Notification, quarantine and collection steps record requests only. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FINAL_AUDIT_NOTES.md">Review the request-only steps</a> before relying on a run.</p></div>
     <div class="card"><h3>Review AI activity</h3><p>Inspect recorded tool calls and guardrail matches. Scope MCP keys separately. A local model can explain alerts or draft a hunt.</p></div>
     <div class="card"><h3>Preserve evidence</h3><p>Export reports, check the audit chain and test a backup restore. Compliance mappings organize evidence for your own assessment.</p></div>
   </div>
@@ -364,7 +365,7 @@
   <h2>What a shift handover can establish</h2>
   <div class="grid">
     <div class="card"><h3>Collection</h3><p>Review source counts over 24 hours, invalid timestamps and clock differences over an hour. Delayed imports also cause skew. Shared servers require tenant-scoped artifact import.</p></div>
-    <div class="card"><h3>Detection</h3><p>Check 38 bundled rules and 26 synthetic behavior observations. Missing grouping fields prevent account correlation. Synthetic replay cannot establish production error rates or malware authorship.</p></div>
+    <div class="card"><h3>Detection</h3><p>Check 183 bundled rules and 26 synthetic behavior observations. Missing grouping fields prevent account correlation. Synthetic replay cannot establish production error rates or malware authorship.</p></div>
     <div class="card"><h3>Response</h3><p>Review unassigned alerts, case deadlines, failed runs and pending approvals. A request for quarantine does not prove a file moved.</p></div>
     <div class="card"><h3>Governance</h3><p>Review AI decisions, tool outcomes, expiring indicators and selected framework gaps. An inventory record cannot establish certification.</p></div>
   </div>
@@ -413,13 +414,13 @@
   </section>
   <h2 id="install">Evaluate on Linux</h2>
   <p>Start on a private test host with 4 CPU cores, 8 GB of RAM and 50 GB of disk space. This single-node build uses SQLite. Review the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/VERIFICATION.md">deployment limits</a> and the installer before granting root access.</p>
-  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch v1.5.2 --depth 1 https://github.com/ravxorsec/NYX4R4.git
+  <pre tabindex="0" aria-label="Linux installation commands">git clone --branch main --depth 1 https://github.com/ravxorsec/NYX4R4.git
 cd NYX4R4
 ./install.sh --check --training --loopback --no-ai
 sudo ./install.sh --training --loopback --no-ai</pre>
   <p>Verify the certificate fingerprint before signing in at <code>https://127.0.0.1:9999</code>. Change the temporary password and enroll MFA. This training example skips AI. Deployment listens on all IPv4 interfaces by default. Restrict inbound access first or choose <code>--loopback</code>.</p>
 
-  <p>For isolated networks, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.2">v1.5.2 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
+  <p>For the expanded library, build an offline bundle from main. For the earlier release, download the <a href="https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.2">v1.5.2 offline bundle</a> and follow the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/enterprise.md">checksum and attestation steps</a> before transferring it.</p>
   <h2 id="docs">Guides and references</h2>
   <p>Start with the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/README.md">operator hub</a> for installation, agent prerequisites, monitoring and recovery. Use Training for sample events.</p>
   <div class="grid guides">

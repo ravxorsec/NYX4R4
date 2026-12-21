@@ -1,0 +1,28 @@
+key: pb-cloud-audit
+name: Cloud logging interruption
+version: 1
+trigger: alert
+description: Verify the last trusted event in each region and compare policy changes with the independent
+  audit destination.
+steps:
+- id: lookup_identity_1
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: generate_report_2
+  action: generate_report
+  params:
+    kind: audit
+- id: create_case_3
+  action: create_case
+  params:
+    title: Cloud logging interruption - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Verify the last trusted event in each region and compare policy changes
+      with the independent audit destination.
+requires_entity:
+- user

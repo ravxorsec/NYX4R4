@@ -1,0 +1,26 @@
+key: nyx-1099
+name: Authorized SSH key file modified
+level: high
+confidence: 0.8
+description: Authorized SSH key file modified. Review the matched file_change record and its source before
+  escalation.
+logsource:
+  category: file
+  product: linux
+detection:
+  selection:
+    event.type: file_change
+    event.action:
+    - modified
+    - created
+    file.path:
+      endswith: /.ssh/authorized_keys
+  condition: selection
+attack:
+- T1098.004
+falsepositives:
+- Authorized provisioning, package installation or rotation of an approved key.
+response: Compare the old and new hash with the configuration baseline and investigate the writer and its login
+  session.
+quality: test
+status: published

@@ -1,0 +1,25 @@
+key: nyx-1100
+name: System dynamic loader preload list modified
+level: high
+confidence: 0.8
+description: System dynamic loader preload list modified. Review the matched file_change record and its source
+  before escalation.
+logsource:
+  category: file
+  product: linux
+detection:
+  selection:
+    event.type: file_change
+    event.action:
+    - modified
+    - created
+    file.path: /etc/ld.so.preload
+  condition: selection
+attack:
+- T1574.006
+falsepositives:
+- Authorized provisioning, package installation or rotation of an approved key.
+response: Compare the old and new hash with the configuration baseline and investigate the writer and its login
+  session.
+quality: test
+status: published

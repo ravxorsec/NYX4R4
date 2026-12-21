@@ -1,0 +1,22 @@
+key: nyx-1051
+name: Conditional Access policy deleted
+level: high
+confidence: 0.8
+description: Conditional Access policy deleted. Review the matched entra_audit record and its source before
+  escalation.
+logsource:
+  category: identity
+  product: entra
+detection:
+  selection:
+    event.type: entra_audit
+    raw.activityDisplayName: Delete conditional access policy
+    raw.result: success
+  condition: selection
+attack:
+- T1556.009
+falsepositives:
+- Approved directory administration or emergency recovery.
+response: Verify the initiating object ID, target tenant and approval record in directory audit history.
+quality: test
+status: published

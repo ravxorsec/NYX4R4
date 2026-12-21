@@ -21,3 +21,4 @@ falsepositives:
 response: >-
   Check the destination and the process, verify whether the transfer is
   approved, and block the destination if it is not.
+quality: test

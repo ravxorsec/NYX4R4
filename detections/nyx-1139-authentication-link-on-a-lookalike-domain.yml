@@ -1,0 +1,24 @@
+key: nyx-1139
+name: Authentication link on a lookalike domain
+level: high
+confidence: 0.8
+description: Authentication link on a lookalike domain. Review the matched email_observation record and its
+  source before escalation.
+logsource:
+  category: mail
+  product: gateway
+detection:
+  selection:
+    event.type: email_observation
+    raw.lookalike_domain: true
+    raw.login_form: true
+    raw.sender_verified: false
+  condition: selection
+attack:
+- T1566.002
+falsepositives:
+- An authorized third-party sender or a finance workflow test.
+response: Check sender authentication and original headers. Verify payment requests by calling the contact
+  already on file.
+quality: test
+status: published

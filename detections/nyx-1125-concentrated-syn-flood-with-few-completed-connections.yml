@@ -1,0 +1,28 @@
+key: nyx-1125
+name: Concentrated SYN flood with few completed connections
+level: high
+confidence: 0.8
+description: Concentrated SYN flood with few completed connections. Review the matched network_flow record
+  and its source before escalation.
+logsource:
+  category: network
+  product: flow
+detection:
+  selection:
+    event.type: network_flow
+    raw.window_seconds: 60
+    raw.syn_count:
+      gte: 10000
+    raw.completed_handshakes:
+      lte: 50
+    raw.distinct_sources:
+      gte: 100
+  condition: selection
+attack:
+- T1498.001
+falsepositives:
+- A load test, approved monitoring sweep or traffic from an upstream proxy.
+response: Check the aggregation window, destination and return traffic at the edge before escalating to the
+  network team.
+quality: test
+status: published

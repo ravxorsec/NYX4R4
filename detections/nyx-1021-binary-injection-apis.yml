@@ -27,3 +27,4 @@ attack:
 falsepositives:
   - Security products, debuggers, and installers that legitimately use these APIs.
 response: Confirm the cross-references in Ghidra, check the file hash against intel, and detonate only in an isolated lab.
+quality: test

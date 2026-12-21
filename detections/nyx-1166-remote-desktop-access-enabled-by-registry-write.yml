@@ -1,0 +1,24 @@
+key: nyx-1166
+name: Remote desktop access enabled by registry write
+level: high
+confidence: 0.8
+description: Remote desktop access enabled by registry write. Review the matched registry_set record and its
+  source before escalation.
+logsource:
+  category: endpoint
+  product: windows
+detection:
+  selection:
+    event.type: registry_set
+    raw.TargetObject:
+      endswith: \Terminal Server\fDenyTSConnections
+    raw.Details: DWORD (0x00000000)
+  condition: selection
+attack:
+- T1112
+falsepositives:
+- Controlled policy rollout or signed installer.
+response: Check the writer image, registry view and policy baseline. Verify the desired value with endpoint
+  administration.
+quality: test
+status: published

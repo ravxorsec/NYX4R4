@@ -21,3 +21,4 @@ falsepositives:
 response: >-
   Resolve the domain in an isolated sandbox, review the querying host, and add
   confirmed indicators to threat intelligence.
+quality: test

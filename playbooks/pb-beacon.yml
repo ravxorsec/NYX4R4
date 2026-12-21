@@ -1,0 +1,33 @@
+key: pb-beacon
+name: Periodic connection review
+version: 1
+trigger: alert
+description: Compare interval variance with scheduled monitoring and software updates before escalation.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: enrich_indicator_2
+  action: enrich_indicator
+  params:
+    type: ip
+    value: '{{entity.ip}}'
+- id: generate_report_3
+  action: generate_report
+  params:
+    kind: network
+- id: create_case_4
+  action: create_case
+  params:
+    title: Periodic connection review - {{alert.title}}
+    severity: medium
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Compare interval variance with scheduled monitoring and software updates
+      before escalation.
+requires_entity:
+- host
+- ip

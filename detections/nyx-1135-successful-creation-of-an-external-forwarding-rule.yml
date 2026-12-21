@@ -1,0 +1,25 @@
+key: nyx-1135
+name: Successful creation of an external forwarding rule
+level: high
+confidence: 0.8
+description: Successful creation of an external forwarding rule. Review the matched office_audit record and
+  its source before escalation.
+logsource:
+  category: mail
+  product: m365
+detection:
+  selection:
+    event.type: office_audit
+    raw.Operation:
+    - New-InboxRule
+    - Set-InboxRule
+    raw.ResultStatus: 'True'
+    raw.forward_external: true
+  condition: selection
+attack:
+- T1114.003
+falsepositives:
+- A sanctioned mailbox migration or approved legal delegation.
+response: Confirm the mailbox owner, target address, audit actor and delegation period with messaging administrators.
+quality: test
+status: published

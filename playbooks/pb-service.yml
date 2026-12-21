@@ -1,0 +1,32 @@
+key: pb-service
+name: Unexpected service transition
+version: 1
+trigger: alert
+description: Confirm the service owner and maintenance window. Check dependency health before requesting
+  recovery.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: collect_artifact_2
+  action: collect_artifact
+  params:
+    host: '{{entity.host}}'
+    artifact: service-transition-log
+    reason: Confirm the service owner and maintenance window. Check dependency health before requesting
+      recovery.
+  approval: required
+- id: create_case_3
+  action: create_case
+  params:
+    title: Unexpected service transition - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Confirm the service owner and maintenance window. Check dependency
+      health before requesting recovery.
+requires_entity:
+- host

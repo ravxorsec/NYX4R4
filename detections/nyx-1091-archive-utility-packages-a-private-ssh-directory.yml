@@ -1,0 +1,31 @@
+key: nyx-1091
+name: Archive utility packages a private SSH directory
+level: medium
+confidence: 0.68
+description: Archive utility packages a private SSH directory. Review the matched process_start record and
+  its source before escalation.
+logsource:
+  category: process
+  product: endpoint
+detection:
+  selection:
+    event.type: process_start
+    process.name:
+    - tar
+    - zip
+    - 7z
+    - 7z.exe
+    - rar.exe
+    process.command_line:
+      contains:
+      - /.ssh/
+      - \.ssh\
+  condition: selection
+attack:
+- T1560.001
+falsepositives:
+- Authorized maintenance, backup software or a supervised diagnostic session.
+response: Review process ancestry, signer, account, execution path and change window on the affected host before
+  any containment.
+quality: test
+status: published

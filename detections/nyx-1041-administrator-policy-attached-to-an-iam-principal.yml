@@ -1,0 +1,27 @@
+key: nyx-1041
+name: Administrator policy attached to an IAM principal
+level: high
+confidence: 0.8
+description: Administrator policy attached to an IAM principal. Review the matched cloudtrail record and its
+  source before escalation.
+logsource:
+  category: cloud
+  product: aws
+detection:
+  selection:
+    event.type: cloudtrail
+    raw.eventSource: iam.amazonaws.com
+    raw.eventName:
+    - AttachRolePolicy
+    - AttachUserPolicy
+    - AttachGroupPolicy
+    raw.requestParameters.policyArn: arn:aws:iam::aws:policy/AdministratorAccess
+  condition: selection
+attack:
+- T1098.003
+falsepositives:
+- A scheduled control-plane migration or break-glass operation.
+response: Compare the CloudTrail principal, region and request parameters with the change ticket. Review adjacent
+  API calls.
+quality: test
+status: published

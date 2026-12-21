@@ -1,0 +1,25 @@
+key: nyx-1130
+name: Access point reports a rogue DHCP server
+level: medium
+confidence: 0.68
+description: Access point reports a rogue DHCP server. Review the matched syslog record and its source before
+  escalation.
+logsource:
+  category: syslog
+  product: network
+detection:
+  selection:
+    event.type: syslog
+    raw.message:
+      contains|all:
+      - rogue dhcp
+      - detected
+  condition: selection
+attack:
+- T1557.003
+falsepositives:
+- An authorized configuration session or scheduled device maintenance.
+response: Confirm the forwarding device and timestamp, then compare the change with the network operations
+  log.
+quality: test
+status: published

@@ -1,0 +1,22 @@
+key: nyx-1044
+name: KMS key deletion scheduled
+level: high
+confidence: 0.8
+description: KMS key deletion scheduled. Review the matched cloudtrail record and its source before escalation.
+logsource:
+  category: cloud
+  product: aws
+detection:
+  selection:
+    event.type: cloudtrail
+    raw.eventSource: kms.amazonaws.com
+    raw.eventName: ScheduleKeyDeletion
+  condition: selection
+attack:
+- T1485
+falsepositives:
+- A scheduled control-plane migration or break-glass operation.
+response: Compare the CloudTrail principal, region and request parameters with the change ticket. Review adjacent
+  API calls.
+quality: test
+status: published

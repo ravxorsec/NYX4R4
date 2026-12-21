@@ -53,8 +53,8 @@
     });
     root.innerHTML = N.pageHead('Detection coverage', 'Compare published rules with ATT&CK techniques. A mapping alone cannot prove a match.') + `
       <div class="grid cols-4">
-        <div class="card kpi"><div class="label">Coverage</div><div class="value">${s.coverage_percent}%</div><div class="sub">${s.covered} of ${s.total} techniques</div></div>
-        <div class="card kpi"><div class="label">Covered</div><div class="value">${s.covered}</div><div class="sub">published rule mapped</div></div>
+        <div class="card kpi"><div class="label">Coverage</div><div class="value">${s.coverage_percent}%</div><div class="sub">${s.covered} of ${s.total} catalog entries</div></div>
+        <div class="card kpi"><div class="label">Covered</div><div class="value">${s.covered}</div><div class="sub">mapped and replayed</div></div>
         <div class="card kpi amber"><div class="label">Partial</div><div class="value">${s.partial}</div><div class="sub">needs review</div></div>
         <div class="card kpi red"><div class="label">Gaps</div><div class="value">${s.gap}</div><div class="sub">no detection mapped</div></div>
       </div>

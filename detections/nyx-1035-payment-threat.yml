@@ -21,3 +21,4 @@ falsepositives:
 response: >-
   Verify the transaction with the finance team. Keep the block if the event is
   not approved.
+quality: test

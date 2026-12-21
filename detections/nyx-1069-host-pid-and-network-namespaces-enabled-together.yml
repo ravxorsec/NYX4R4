@@ -1,0 +1,26 @@
+key: nyx-1069
+name: Host PID and network namespaces enabled together
+level: high
+confidence: 0.8
+description: Host PID and network namespaces enabled together. Review the matched kubernetes_audit record and
+  its source before escalation.
+logsource:
+  category: cloud
+  product: kubernetes
+detection:
+  selection:
+    event.type: kubernetes_audit
+    raw.verb: create
+    raw.objectRef.resource: pods
+    raw.requestObject.spec.hostPID: true
+    raw.requestObject.spec.hostNetwork: true
+    raw.responseStatus.code: 201
+  condition: selection
+attack:
+- T1611
+falsepositives:
+- Approved cluster debugging, deployment or control-plane automation.
+response: Review the Kubernetes audit ID, namespace and service account. Compare the object diff with the approved
+  workload manifest.
+quality: test
+status: published

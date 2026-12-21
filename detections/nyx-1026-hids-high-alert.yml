@@ -22,3 +22,4 @@ attack:
 falsepositives:
   - A tuning rule that is noisy on this host, or an approved administrative action.
 response: Read the full alert on the host, check the user and source IP, and tune the rule if it is a known false positive.
+quality: test

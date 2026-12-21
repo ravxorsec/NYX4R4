@@ -70,7 +70,7 @@ def list_rules(request: Request) -> dict:
         if result and result["digest"] != sha256(row["yaml"].encode()).hexdigest():
             result = None
         rules.append({
-            "replay": result,
+            "replay": result, "quality": rule.get("quality", "unrated"),
             "key": row["rule_key"], "name": row["name"], "level": row["level"], "status": row["status"],
             "attack": unj(row["attack_json"], []), "updated_at": row["updated_at"],
             "logsource": (rule.get("logsource") or {}), "description": rule.get("description", ""),
@@ -326,6 +326,8 @@ def list_playbooks(request: Request) -> dict:
         parsed = yaml.safe_load(row["yaml"]) or {}
         items.append({"key": row["playbook_key"], "name": row["name"], "version": row["version"],
                       "status": row["status"], "trigger": parsed.get("trigger", "manual"),
+                      "requires_entity": parsed.get("requires_entity", []),
+                      "description": parsed.get("description", ""),
                       "steps": [{"id": s.get("id"), "action": s.get("action")}
                                 for s in parsed.get("steps", [])],
                       "yaml": row["yaml"]})

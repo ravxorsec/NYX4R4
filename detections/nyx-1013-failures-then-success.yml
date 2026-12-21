@@ -29,3 +29,4 @@ attack:
 falsepositives:
   - A user mistyping a password once and then succeeding.
 response: Verify the source address, force a password reset, and review what the session did.
+quality: test

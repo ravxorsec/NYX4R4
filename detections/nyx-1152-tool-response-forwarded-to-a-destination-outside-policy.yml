@@ -1,0 +1,24 @@
+key: nyx-1152
+name: Tool response forwarded to a destination outside policy
+level: high
+confidence: 0.8
+description: Tool response forwarded to a destination outside policy. Review the matched mcp_audit record and
+  its source before escalation.
+logsource:
+  category: ai
+  product: mcp
+detection:
+  selection:
+    event.type: mcp_audit
+    raw.operation: forward_result
+    raw.destination_allowed: false
+    raw.result: allowed
+  condition: selection
+attack:
+- T1567
+falsepositives:
+- An approved change to tool registration or controlled model evaluation.
+response: Pause the affected workflow for review. Check the agent identity, tool digest, scoped key and human
+  approval record.
+quality: test
+status: published

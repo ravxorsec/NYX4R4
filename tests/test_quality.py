@@ -14,8 +14,15 @@ def test_replay_every_rule():
     paths = list((Path(__file__).resolve().parents[1] / "detections").glob("*.yml"))
     report = bundled()
     assert len(paths) == len(report) > 0
+    signatures = set()
     for path in paths:
-        row = report[yaml.safe_load(path.read_text())["key"]]
+        rule = yaml.safe_load(path.read_text())
+        assert rule["quality"] in ("test", "stable", "experimental")
+        assert rule["attack"] and rule["level"]
+        signature = yaml.safe_dump({k: rule.get(k) for k in ("detection", "threshold", "sequence")})
+        assert signature not in signatures, path
+        signatures.add(signature)
+        row = report[rule["key"]]
         assert row["precision"] == row["recall"] == 1, path
         assert row["tn"] >= 2 and row["tp"] == 1
 
@@ -177,3 +184,112 @@ def test_matcher_boundaries():
     assert record("lab", config, {"first": "a|b", "second": "c"}) is None
     assert record("lab", config, {"first": "a", "second": "b|c"}) is None
     assert record("lab", config, {"first": "a|b", "second": "c"}) == 2
+
+
+def test_library_ingest_and_negative_controls(api):
+    import json
+    from nyx4r4.db import get_db
+    from nyx4r4.pipeline import ingest_event, normalize
+    from nyx4r4.detection import engine_for
+
+    tenant = api.user["tenant_id"]
+    engine = engine_for(tenant)
+    root = Path(__file__).resolve().parents[1] / "detections"
+    samples = json.loads((root / "replay.json").read_text())
+    assert set(samples) == {r["key"] for r in engine.rules if int(r["key"][4:]) > 1038}
+    coverage = api.get("/coverage").json()["techniques"]
+    covered = {row["id"] for row in coverage if row["status"] == "covered"}
+    assert {tid for rule in engine.rules for tid in rule["attack"]} <= covered
+    for key, pair in samples.items():
+        for event in pair["negatives"]:
+            engine.reset_state()
+            row = normalize(event["data"], "synthetic", event["event_type"], "2026-01-01T00:00:00Z")
+            matches = {m["rule_key"] for m in engine.evaluate(row)}
+            assert not matches.intersection(samples), (key, matches, event)
+        engine.reset_state()
+        result = ingest_event(tenant, "synthetic", pair["positive"])
+        hits = [get_db().required("SELECT rule_key FROM alerts WHERE id=? AND tenant_id=?",
+                                 (aid, tenant))["rule_key"] for aid in result["alerts"]]
+        assert [k for k in hits if k in samples] == [key], (key, hits)
+    # A more specific download match must produce one incident. Without
+    # the specific rule, the parent-child rule must still fire.
+    from nyx4r4.detection import DetectionEngine
+    for parent, expected in (("nginx", "nyx-1088"), ("postgres", "nyx-1089")):
+        event = normalize({"parent": parent, "process": "bash", "command": "curl | fixture"},
+                          "agent", "process_start", "2026-01-01T00:00:00Z")
+        assert [m["rule_key"] for m in engine.evaluate(event)] == ["nyx-1002"]
+        text = next(root.glob(expected + "-*.yml")).read_text()
+        assert DetectionEngine("lab", replay_text=text).evaluate(event)[0]["rule_key"] == expected
+    # Real-world variants that should stay quiet.
+    for payload in ({"provider": "gcp", "action": "setIamPolicy", "member": "group:staff"},
+                    {"provider": "aws", "action": "PutBucketAcl", "acl": "private"}):
+        assert not ingest_event(tenant, "synthetic", {"data": payload})["alerts"]
+
+
+    # A tenant edit to all rules for one mapped technique invalidates its score.
+    selected = next(row for row in coverage if row["status"] == "covered")
+    for key in selected["rules"]:
+        get_db().execute("UPDATE rules SET yaml=yaml || ? WHERE tenant_id=? AND rule_key=?",
+                         ("\n# tenant edit", tenant, key))
+    revised = api.get("/coverage").json()["techniques"]
+    assert next(row for row in revised if row["id"] == selected["id"])["status"] == "partial"
+
+
+def test_library_playbooks(api):
+    from nyx4r4.db import get_db
+    from nyx4r4.pipeline import ingest_event
+    from nyx4r4.soar import ACTIONS, PlaybookError, approve_run, run_playbook
+
+    db = get_db()
+    tenant = api.user["tenant_id"]
+    payload = {"event_type": "email_threat", "data": {
+        "host": "lab.example.test", "username": "training", "src_ip": "192.0.2.8",
+        "path": "/samples/fixture.txt", "email": {"sender": "fixture@sender.example.test"}}}
+    alert = ingest_event(tenant, "synthetic", payload)["alerts"][0]
+    keys = set()
+    for path in sorted((Path(__file__).resolve().parents[1] / "playbooks").glob("*.yml")):
+        book = yaml.safe_load(path.read_text())
+        key = book["key"]
+        assert key not in keys
+        keys.add(key)
+        if book.get("requires_entity"):
+            empty = run_playbook(tenant, key, actor="operator", dry_run=True)
+            assert not empty["steps"][0]["would_execute"]
+            with pytest.raises(PlaybookError, match="Missing alert entity fields"):
+                run_playbook(tenant, key, actor="operator", dry_run=False)
+        args = dict(actor="operator@example.test", alert_id=alert, params={"host": "lab.example.test"})
+        before = db.required("SELECT COUNT(*) n FROM incidents WHERE tenant_id=?", (tenant,))
+        preview = run_playbook(tenant, key, dry_run=True, **args)
+        assert preview["status"] == "dry_run"
+        assert db.required("SELECT COUNT(*) n FROM incidents WHERE tenant_id=?", (tenant,)) == before
+        assert len(preview["steps"]) == len(book["steps"])
+        gates = 0
+        for plan, step in zip(preview["steps"], book["steps"]):
+            assert plan["would_execute"]
+            spec = ACTIONS[step["action"]]
+            assert plan["preview"]["action"] == step["action"]
+            assert plan["requires_approval"] == (spec["impact"] == "high" or bool(step.get("approval")))
+            gates += int(plan["requires_approval"])
+            for field, kind in spec["params"].items():
+                if not kind.endswith("?"):
+                    assert plan["params"].get(field), (key, field, plan)
+        result = run_playbook(tenant, key, dry_run=False, **args)
+        for _ in range(gates):
+            assert result["status"] == "awaiting_approval", (key, result)
+            with pytest.raises(PlaybookError, match="own"):
+                approve_run(tenant, result["run_id"], approver=args["actor"], approver_id="operator")
+            result = approve_run(tenant, result["run_id"], approver="reviewer@example.test",
+                                 approver_id="reviewer")
+        assert result["status"] == "completed", (key, result)
+        assert len(result["steps"]) == len(preview["steps"])
+        for done, planned in zip(result["steps"], preview["steps"]):
+            assert done["status"] == "completed" and done["params"] == planned["params"]
+            output = done["output"]
+            if done["action"] == "create_case":
+                assert db.one("SELECT 1 FROM incident_alerts WHERE incident_id=? AND alert_id=?",
+                              (output["incident_id"], alert))
+            if done["action"] == "generate_report":
+                assert Path(output["path"]).is_file()
+            if done["action"] in ("collect_artifact", "quarantine_file", "notify"):
+                assert output["status"] == "request_only"
+    assert len(keys) == len(api.get("/playbooks").json()["playbooks"])

@@ -1,0 +1,33 @@
+key: pb-insider
+name: Insider risk review
+version: 1
+trigger: alert
+description: Compare the transfer window with the approved work assignment. Restrict distribution to
+  authorized reviewers.
+steps:
+- id: lookup_identity_1
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: request_approval_2
+  action: request_approval
+  params:
+    reason: Confirm HR authorization before reviewing identifiable access records.
+  approval: required
+- id: generate_report_3
+  action: generate_report
+  params:
+    kind: audit
+- id: create_case_4
+  action: create_case
+  params:
+    title: Insider risk review - {{alert.title}}
+    severity: medium
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Compare the transfer window with the approved work assignment. Restrict
+      distribution to authorized reviewers.
+requires_entity:
+- user

@@ -1,0 +1,24 @@
+key: nyx-1122
+name: VPN access allowed after device compliance failure
+level: high
+confidence: 0.8
+description: VPN access allowed after device compliance failure. Review the matched vpn_login record and its
+  source before escalation.
+logsource:
+  category: access
+  product: vpn
+detection:
+  selection:
+    event.type: vpn_login
+    raw.outcome: success
+    raw.device_compliant: false
+    raw.policy_requires_compliance: true
+  condition: selection
+attack:
+- T1133
+falsepositives:
+- Approved emergency access or recently replaced equipment.
+response: Validate the VPN gateway session, device posture and second-factor result with the user via a trusted
+  channel.
+quality: test
+status: published

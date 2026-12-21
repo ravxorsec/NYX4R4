@@ -26,3 +26,4 @@ attack:
 falsepositives:
   - Management tooling that uses encoded commands for quoting.
 response: Decode the command, check the parent process, and review outbound connections from the host.
+quality: test

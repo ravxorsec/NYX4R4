@@ -1,9 +1,9 @@
 key: nyx-1005
-name: Many accounts fail from one source address
+name: Repeated authentication failures from one source address
 level: high
 confidence: 0.8
 status: published
-description: Ten failed logins from one source inside a minute suggests spraying or credential stuffing.
+description: Ten failures from one source in a minute. Check distinct account counts before classifying this as spraying.
 logsource:
   category: authentication
   product: any
@@ -22,3 +22,4 @@ attack:
 falsepositives:
   - A broken client or monitor with an old password.
 response: Block the source at the edge if it is not authorised, and review successful logins from the same address.
+quality: test

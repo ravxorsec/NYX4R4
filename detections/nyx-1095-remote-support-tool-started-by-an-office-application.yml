@@ -1,0 +1,28 @@
+key: nyx-1095
+name: Remote support tool started by an office application
+level: high
+confidence: 0.8
+description: Remote support tool started by an office application. Review the matched process_start record
+  and its source before escalation.
+logsource:
+  category: process
+  product: endpoint
+detection:
+  selection:
+    event.type: process_start
+    process.parent.name:
+    - winword.exe
+    - excel.exe
+    - outlook.exe
+    process.name:
+    - anydesk.exe
+    - teamviewer.exe
+  condition: selection
+attack:
+- T1219
+falsepositives:
+- Authorized maintenance, backup software or a supervised diagnostic session.
+response: Review process ancestry, signer, account, execution path and change window on the affected host before
+  any containment.
+quality: test
+status: published

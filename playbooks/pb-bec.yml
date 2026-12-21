@@ -1,0 +1,33 @@
+key: pb-bec
+name: Beneficiary change verification
+version: 1
+trigger: alert
+description: Contact the supplier using the previously registered number. Preserve the original request
+  and callback result.
+steps:
+- id: lookup_identity_1
+  action: lookup_identity
+  params:
+    username: '{{entity.user}}'
+- id: request_approval_2
+  action: request_approval
+  params:
+    reason: Require independent finance verification before payment disposition.
+  approval: required
+- id: generate_report_3
+  action: generate_report
+  params:
+    kind: audit
+- id: create_case_4
+  action: create_case
+  params:
+    title: Beneficiary change verification - {{alert.title}}
+    severity: high
+- id: notify_5
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Contact the supplier using the previously registered number. Preserve
+      the original request and callback result.
+requires_entity:
+- user

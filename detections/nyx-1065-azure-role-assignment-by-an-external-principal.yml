@@ -1,0 +1,24 @@
+key: nyx-1065
+name: Azure role assignment by an external principal
+level: high
+confidence: 0.8
+description: Azure role assignment by an external principal. Review the matched azure_activity record and its
+  source before escalation.
+logsource:
+  category: cloud
+  product: azure
+detection:
+  selection:
+    event.type: azure_activity
+    raw.operationName.value: Microsoft.Authorization/roleAssignments/write
+    raw.status.value: Succeeded
+    raw.caller:
+      contains: '#EXT#'
+  condition: selection
+attack:
+- T1098.003
+falsepositives:
+- An approved maintenance window or resource retirement.
+response: Compare the subscription and caller with the deployment pipeline. Verify remaining policy enforcement.
+quality: test
+status: published

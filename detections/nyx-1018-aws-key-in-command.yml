@@ -17,3 +17,4 @@ attack:
 falsepositives:
   - Example text in documentation builds.
 response: Rotate the key, find every use of it in cloud audit logs, and check for new IAM principals.
+quality: test

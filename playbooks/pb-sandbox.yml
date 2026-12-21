@@ -1,0 +1,32 @@
+key: pb-sandbox
+name: Suspicious sandbox behavior
+version: 1
+trigger: alert
+description: Compare memory and process behavior across hashes. Keep samples in the authorized analysis
+  environment.
+steps:
+- id: lookup_asset_1
+  action: lookup_asset
+  params:
+    host: '{{entity.host}}'
+- id: collect_artifact_2
+  action: collect_artifact
+  params:
+    host: '{{entity.host}}'
+    artifact: sandbox-report-reference
+    reason: Compare memory and process behavior across hashes. Keep samples in the authorized analysis
+      environment.
+  approval: required
+- id: create_case_3
+  action: create_case
+  params:
+    title: Suspicious sandbox behavior - {{alert.title}}
+    severity: high
+- id: notify_4
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Compare memory and process behavior across hashes. Keep samples in
+      the authorized analysis environment.
+requires_entity:
+- host
