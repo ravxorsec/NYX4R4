@@ -12,6 +12,7 @@ from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import Response
 
 from .auth import require
+from . import authoring
 from .compliance import summary_by_framework
 from .config import settings
 from .db import get_db, j, unj
@@ -25,6 +26,7 @@ from .soar import PlaybookError, approve_run, parse_playbook, run_playbook
 from . import reports as reports_mod
 
 router = APIRouter(prefix="/api", tags=["content"])
+router.include_router(authoring.router)
 
 
 def _optional_expiry(value: Any) -> str | None:

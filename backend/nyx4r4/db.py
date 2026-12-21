@@ -108,6 +108,13 @@ CREATE INDEX IF NOT EXISTS idx_events_tenant_type ON events(tenant_id, event_typ
 CREATE INDEX IF NOT EXISTS idx_events_time ON events(tenant_id,lower(cast(event_type AS TEXT)),ts DESC);
 CREATE INDEX IF NOT EXISTS idx_events_asset ON events(tenant_id, asset_id);
 
+CREATE TABLE IF NOT EXISTS author_drafts (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, kind TEXT NOT NULL, content_key TEXT NOT NULL,
+  source TEXT NOT NULL, author TEXT NOT NULL, yaml TEXT NOT NULL, samples TEXT NOT NULL,
+  status TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_author_queue ON author_drafts(tenant_id,kind,status,created_at);
+
 CREATE TABLE IF NOT EXISTS rules (
   id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, rule_key TEXT NOT NULL, name TEXT NOT NULL,
   level TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', yaml TEXT NOT NULL,

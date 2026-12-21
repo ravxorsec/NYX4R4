@@ -17,7 +17,7 @@ steps:
       host: "{{entity.host}}"
   - id: isolate
     action: isolate_host
-    approval: required
+    approval: true
     params:
       host: "{{entity.host}}"
   - id: case
@@ -133,7 +133,7 @@ Trigger labels describe intended use. They do not schedule a run by themselves. 
 
 ## 7. Importing a playbook
 
-Console: SOAR → Import playbook YAML. The server validates structure and the action catalog on import; unknown actions are refused with the action name.
+Open **SOAR → New playbook** for the [tested authoring workflow](user-manual.md#19-building-a-soar-playbook). The editor accepts YAML or a local model suggestion. The separate administrative import API below writes directly to the active library. Keep that API restricted to trusted administrators.
 
 API: `POST /api/playbooks` with `{"yaml": "..."}` (admin).
 

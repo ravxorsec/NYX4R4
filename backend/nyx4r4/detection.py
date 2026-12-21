@@ -301,6 +301,9 @@ def parse_rule(text: str) -> dict[str, Any]:
     if threshold is not None:
         if not isinstance(threshold, dict):
             raise ValueError("threshold must be a mapping")
+        if "vary_by" in threshold:
+            if not isinstance(threshold["vary_by"], str) or not threshold["vary_by"].strip():
+                raise ValueError("threshold.vary_by needs a field name")
         try:
             count = threshold.get("count", 5)
             if isinstance(count, bool) or not isinstance(count, (str, int)) or int(count) < 1:
@@ -369,6 +372,7 @@ class DetectionEngine:
     def __init__(self, tenant_id: str, *, replay_text: str | None = None) -> None:
         self.tenant_id = tenant_id
         self._lock = threading.Lock()
+        self._varying: dict[str, dict[str, list[tuple[float, str]]]] = {}
         self._thresholds: dict[str, dict[str, list[float]]] = {}
         self._sequences: dict[str, dict[str, dict[str, Any]]] = {}
         self._rules: list[dict[str, Any]] = []
@@ -486,6 +490,22 @@ class DetectionEngine:
             return None
         now = time.time()
         with self._lock:
+            if threshold.get("vary_by"):
+                # Require at least two known values within the window. Preserve
+                # homogeneous windows so a later change can trigger immediately.
+                value = get_field(event, threshold["vary_by"])
+                if not isinstance(value, (str, int)) or not str(value).strip():
+                    return None
+                groups = self._varying.setdefault(key, {})
+                if len(groups) > MAX_STATE:
+                    groups.clear()
+                recent = [(t, v) for t, v in groups.get(group, []) if t > now - window]
+                recent.append((now, str(value).strip().casefold()[:128]))
+                groups[group] = recent[-count_limit:]
+                if len(recent) >= count_limit and len({v for _, v in recent}) >= 2:
+                    groups.pop(group)
+                    return len(recent)
+                return None
             buckets = self._thresholds.setdefault(key, {})
             if len(buckets) > MAX_STATE:
                 buckets.clear()
@@ -532,6 +552,7 @@ class DetectionEngine:
 
     def reset_state(self) -> None:
         with self._lock:
+            self._varying.clear()
             self._thresholds.clear()
             self._sequences.clear()
 

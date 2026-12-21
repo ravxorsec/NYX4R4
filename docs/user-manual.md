@@ -230,11 +230,16 @@ Use an approval-gated playbook for containment. Verify the target and request a 
 ## 18. Writing and testing a detection
 
 **Purpose:** Create a rule, test it, and publish it safely.
-**Audience:** Detection engineers and admins.
-1. **Detections → New rule**. Edit the YAML (see `docs/detection-guide.md`).
-2. **Save draft**.
-3. Open the rule, edit the test event JSON, choose **Test**. Each selection result is shown.
-4. Choose **Publish…**, provide a positive event (must match) and a negative event (must not match). Both run; failure refuses publish.
+**Audience:** Analysts and administrators using the main branch. The tagged 1.5.2 installers predate this workflow.
+
+1. Open **Detection studio → New rule**. Use the field picker to insert a path at the cursor. Paste YAML or describe a rule and choose **Draft with local AI**. Generation replaces the editor. Copy any unsaved work first.
+2. For example, ask for “the same user fails login more than 5 times in 2 minutes from different countries”. Check for count 6, timeframe 120, grouping on `user.name` and `vary_by: raw.country`. Your source must supply a country value. The rule does no geolocation.
+3. Edit the YAML and the **Test data** JSON. Use synthetic data only. The tenant stores these examples and revisions. Each of `positive` and `negative` accepts a single event or up to 100 events such as `{"event_type":"auth_failure","data":{"username":"sample","country":"CA"}}`. Only the last positive should fire. Replay runs immediately in order, without simulating historical timing.
+4. **Test and save revision** checks the real matcher, including a benign login control. AI drafts automatically enter this test queue. Change either input and repeat the test. Check the examples yourself because a model can misunderstand the request and generate matching tests for the wrong behavior.
+5. An administrator opens the same editor, selects the revision in **Test queue**, checks the YAML and results, confirms review and chooses **Approve and publish**. Approval reruns the tests. Existing keys cannot be replaced. The queue shows the newest 100 pending revisions.
+
+For both editors, generation needs a configured loopback model. A blocked, unavailable or invalid model response leaves manual entry available. A failed test cannot activate a draft. Use the database status in the console to check activation. The stored YAML preserves the tested text.
+
 **Expected result:** The rule shows `published` and is loaded by the engine immediately.
 **Common mistakes:** Wrong field path; forgetting `event.type`; threshold group field not present.
 **Safety:** Include false positives and response guidance. Never test against production data you are not allowed to use.
@@ -244,7 +249,7 @@ Use an approval-gated playbook for containment. Verify the target and request a 
 
 **Purpose:** Automate response safely.
 **Audience:** Responders and admins.
-1. **SOAR → Import playbook YAML** with `key`, `name`, `steps` using only catalog actions.
+1. Open **SOAR → New playbook**. Paste YAML or try **Draft with local AI** with “Isolate the alert host and notify the SOC channel”. Review the catalog inputs, edit the sample alert, and choose **Test and save revision**. Inspect each target and approval requirement. The negative check rejects an unknown action. An administrator selects the revision, confirms review and chooses **Approve and activate**. Activation makes the playbook available for manual runs. It does not start a run or attach a trigger.
 2. Run with an alert in **dry run**. Read the blast radius preview and warnings.
 3. Run with **Execute**. High-impact steps pause for approval.
 4. A different authorised user approves or rejects.

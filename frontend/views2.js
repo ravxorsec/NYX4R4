@@ -184,6 +184,107 @@
   } };
 
   // ---------------- detections ----------------
+  async function author(kind) {
+    const rule = kind === 'rule';
+    const call = (op, body = {}) => api('/author/' + kind + '/' + op, {method:'POST', body});
+    let queue;
+    try { queue = await call('queue'); } catch (e) { N.toast(e.message, 'bad'); return; }
+    const template = rule ? 'key: custom-process\nname: Review process\nlevel: medium\nlogsource:\n  category: process\n  product: any\ndetection:\n  selection:\n    event.type: process_start\n    process.name: sample-tool\n  condition: selection\n'
+      : 'key: custom-case\nname: Open a case\nsteps:\n  - id: open\n    action: create_case\n    params:\n      title: "Review {{alert.title}}"\n      severity: medium\n';
+    const samples = rule ? {positive:{event_type:'process_start',data:{process:'sample-tool'}}, negative:{event_type:'process_start',data:{process:'other'}}}
+      : {positive:{title:'Sample alert',id:'sample',severity:'medium',entity:{host:'sample-host',user:'sample',ip:'192.0.2.5',file:'example.txt',domain:'example.org'}}};
+    const terms = rule ? ['event.type','event.category','host.name','user.name','process.name','process.command_line','source.ip','destination.ip','file.path','raw.','raw.country','vary_by','logsource','category','product','authentication','process','network','cloud'] : Object.keys(queue.actions);
+    N.modal('Create or review a ' + kind, `
+      <label for="au-queue">Test queue · latest 100</label>
+      <select id="au-queue"><option value="">Start a new draft</option>${queue.items.map(d=>`<option value="${esc(d.id)}">${esc(d.content_key)} · ${esc(d.source)} · ${esc(d.author)}</option>`).join('')}</select>
+      <p class="small muted">Write YAML below or describe a draft. Use synthetic examples only. Generating or opening a draft replaces the editor.</p>
+      <label for="au-prompt">Describe the ${kind} to local AI</label>
+      <textarea id="au-prompt" maxlength="1200" placeholder="${rule?'Same user fails login more than 5 times in 2 minutes from different countries':'Isolate the alert host and notify the SOC channel'}"></textarea>
+      <button class="btn accent" id="au-ai">Draft with local AI</button>
+      <p id="au-status" role="status" class="small"></p>
+      <label for="au-term">${rule?'Field or log source':'Typed action'}</label>
+      <div class="row"><input id="au-term" list="au-terms" placeholder="Start typing…"><datalist id="au-terms">${terms.map(t=>'<option value="'+esc(t)+'"></option>').join('')}</datalist><button class="btn tiny" id="au-insert">Insert at cursor</button></div>
+      ${rule?'':'<details><summary>Action inputs and impact</summary>'+pre(queue.actions)+'</details>'}
+      <label for="au-yaml">Definition · YAML</label>
+      <textarea spellcheck="false" id="au-yaml" style="min-height:220px" class="mono"></textarea>
+      <p class="hint" id="au-valid" aria-live="polite"></p>
+      <label for="au-samples">Test data · JSON</label>
+      <p class="small muted">${rule?'Use an event or list for each outcome. Only the last positive event should fire.':'Preview on a sample alert. We also test rejection of an unknown action. No steps execute.'}</p>
+      <textarea id="au-samples" class="mono" style="min-height:150px"></textarea>
+      <button class="btn" id="au-test">Test and save revision</button>
+      <pre id="au-result" class="pre" aria-live="polite"></pre>
+      ${queue.admin?'<label><input type="checkbox" style="width:auto" id="au-review"> I reviewed this definition, its targets and test results.</label><button class="btn primary" disabled id="au-approve">Approve and '+(rule?'publish':'activate')+'</button>':'<p>Ask an administrator to review the saved revision in this queue.</p>'}`);
+    const root = document.querySelector('#modal-body');
+    const el = id => root.querySelector('#au-'+id);
+    const yaml = el('yaml'), data = el('samples'), status = el('status'), output = el('result');
+    const approve = el('approve'), review = el('review'), select = el('queue'), valid = el('valid');
+    let current, timer, passed = false;
+    const reset = () => {
+      passed = false;
+      if (approve) { approve.disabled = true; review.checked = false; review.disabled = true; }
+      output.textContent = '';
+    };
+    function validate() {
+      reset(); clearTimeout(timer);
+      valid.textContent = 'Checking YAML…';
+      const text = yaml.value;
+      timer = setTimeout(async () => {
+        if (!yaml.isConnected) return;
+        try {
+          const r = await call('validate', {yaml:text});
+          if (yaml.value === text) valid.textContent = r.valid ? 'Valid structure · ' + r.key : r.error;
+        } catch (e) { valid.textContent = e.message; }
+      }, 400);
+    }
+    function show(r) {
+      if (r && current && current.id !== r.id && select.value === current.id) {
+        const old = Array.from(select.options).find(o => o.value === current.id);
+        if (old && r.source === current.source && old.textContent.startsWith('Saved · ')) old.remove();
+      }
+      current = r;
+      yaml.value = r?.yaml || template;
+      data.value = JSON.stringify(r?.samples || samples, null, 2);
+      validate();
+      if (!r) { status.textContent = ''; return; }
+      passed = r.result.passed;
+      if (review) review.disabled = !passed;
+      status.textContent = (r.source === 'ai' ? 'AI-assisted' : 'Manual') + ' · test only · ' + (passed?'passed':'needs correction');
+      output.textContent = status.textContent + '\n' + JSON.stringify(r.result, null, 2);
+      if (!Array.from(select.options).some(o => o.value === r.id)) select.add(new Option('Saved · '+r.id.slice(0,8), r.id));
+      select.value = r.id;
+    }
+    async function run(op, body) {
+      const controls = [yaml,data,select,el('ai'),el('test'),el('insert'),el('prompt')];
+      controls.forEach(c=>c.disabled=true);
+      reset();
+      status.textContent = op === 'ai'?'Waiting for the local model…':'Checking revision…';
+      try {
+        const r = await call(op, body);
+        if (!yaml.isConnected) return;
+        if (r.fallback) { status.textContent = r.message; return; }
+        if (op === 'approve') { N.closeModal(); N.toast(r.key+' · '+r.status,'ok'); N.reload(); return; }
+        show(r);
+      } catch (e) { status.textContent = output.textContent = e.message; }
+      finally { controls.forEach(c=>c.disabled=false); }
+    }
+    select.onchange = () => select.value ? run('open',{id:select.value}) : show(null);
+    yaml.oninput = data.oninput = () => { status.textContent = 'Edited · test again'; validate(); };
+    el('insert').onclick = () => {
+      yaml.setRangeText(el('term').value,yaml.selectionStart,yaml.selectionEnd,'end');
+      yaml.focus(); yaml.oninput();
+    };
+    el('ai').onclick = () => run('ai',{prompt:el('prompt').value});
+    el('test').onclick = () => {
+      try { run('test',{parent:current?.id,yaml:yaml.value,samples:JSON.parse(data.value)}); }
+      catch (e) { output.textContent = 'Check sample JSON · '+e.message; }
+    };
+    if (review) {
+      review.onchange = () => { approve.disabled = !passed || !review.checked; };
+      approve.onclick = () => run('approve',{id:current.id,sha256:current.sha256,reviewed:review.checked});
+    }
+    show(null);
+  }
+
   V.detections = { title: 'Detection studio', async render(root) {
     const data = await api('/rules?' + N.filterParams());
     const sample = await api('/visibility').catch(() => null);
@@ -262,7 +363,7 @@ response: Check the parent process, then review what the process did.
         } },
       ]);
     }
-    document.getElementById('new-rule').addEventListener('click', () => openEditor(null));
+    document.getElementById('new-rule').addEventListener('click', () => author('rule'));
     on(root, '[data-rule]', (e) => openEditor(data.rules.find((r) => r.key === e.currentTarget.dataset.rule)));
     on(root, '[data-pub]', (e) => {
       const key = e.currentTarget.dataset.pub;
@@ -285,7 +386,7 @@ response: Check the parent process, then review what the process did.
   V.soar = { title: 'SOAR', async render(root) {
     const [pbs, runs, alerts] = await Promise.all([api('/playbooks'), api('/runs'), api('/alerts?limit=100')]);
     root.innerHTML = N.pageHead('SOAR playbooks', 'Typed actions, dry-run previews, and second-person approval for high-impact steps. No shell, ever.',
-      '<button class="btn tiny accent" id="pb-ai">✧ Generate playbook with AI</button>') + `
+      '<button class="btn tiny accent" id="pb-ai">New playbook · manual or AI</button>') + `
       <div class="grid cols-2">
         <div class="card"><h3>Playbooks (<span id="pb-count" aria-live="polite">${pbs.playbooks.length}</span>)</h3>
           <label for="pb-search">Filter by name, key or action</label>
@@ -295,9 +396,7 @@ response: Check the parent process, then review what the process did.
             <p class="small muted">${esc(p.description || '')}</p>
             ${p.requires_entity?.length ? `<p class="small">Required alert fields · ${esc(p.requires_entity.join(', '))}</p>` : ''}
             <div class="row" style="margin-top:6px">${p.steps.map((s) => `<span class="chip">${esc(s.action)}</span>`).join('')}</div></div>`).join('')}
-          <details style="margin-top:12px"><summary class="small muted">Import playbook YAML</summary>
-            <textarea id="pb-yaml" style="margin-top:8px" placeholder="key: pb-custom&#10;name: Custom&#10;steps:&#10;  - id: notify&#10;    action: notify&#10;    params: {channel: in_app, message: hello}"></textarea>
-            <button class="btn tiny primary" id="pb-import" style="margin-top:8px">Validate &amp; import</button></details></div>
+        </div>
         <div class="card"><h3>Run history</h3>
           ${runs.runs.length ? `<div class="table-wrap"><table><thead><tr><th>Playbook</th><th>Status</th><th>Dry run</th><th>By</th><th>When</th><th></th></tr></thead><tbody>
             ${runs.runs.map((r) => `<tr><td class="small">${esc(r.playbook_key)}</td><td>${badge(r.status.includes('approval') ? 'high' : r.status === 'completed' ? 'ok' : r.status)}<span class="small"> ${esc(r.status)}</span></td>
@@ -347,28 +446,7 @@ response: Check the parent process, then review what the process did.
       ]);
     }
     on(root, '[data-run]', async (e) => { try { showRun(await api('/runs/' + e.currentTarget.dataset.run)); } catch (err) { N.toast(err.message, 'bad'); } });
-    document.getElementById('pb-import').addEventListener('click', async () => {
-      try { await api('/playbooks', { method: 'POST', body: { yaml: document.getElementById('pb-yaml').value } }); N.toast('Playbook imported', 'ok'); N.reload(); }
-      catch (e) { N.toast(e.message, 'bad'); }
-    });
-    document.getElementById('pb-ai').addEventListener('click', () => {
-      N.modal('Generate playbook with AI', `<p class="small muted">The local model drafts a typed-action playbook for the selected alert. It cannot use shell steps. Review every step before saving.</p>
-        <label>Alert</label><select id="pba-alert"><option value="">Select an alert…</option>${alerts.alerts.map((a) => `<option value="${esc(a.id)}">${esc(a.title)} — ${esc(a.rule_key)}</option>`).join('')}</select>
-        <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="pba-save" style="width:auto"> Save after validation</label>
-        <div id="pba-out"></div>`, [
-        { label: 'Close', kind: 'ghost' },
-        { label: 'Generate', kind: 'primary', onClick: async () => {
-          const aid = document.getElementById('pba-alert').value; if (!aid) { N.toast('Select an alert first', 'bad'); return true; }
-          const out = document.getElementById('pba-out'); out.innerHTML = '<span class="muted small">Generating…</span>';
-          try {
-            const r = await api('/playbooks/generate', { method: 'POST', body: { alert_id: aid, save: document.getElementById('pba-save').checked } });
-            out.innerHTML = `<div class="callout" style="margin-top:10px">${r.saved ? 'Saved' : 'Draft'} · key <span class="mono">${esc(r.key)}</span>${r.fallback ? ' · deterministic fallback (model offline)' : ''}</div><pre class="pre" style="max-height:220px;overflow:auto">${esc(r.yaml)}</pre>`;
-            if (r.saved) N.reload();
-          } catch (err) { out.innerHTML = `<div class="callout bad">${esc(err.message)}</div>`; }
-          return true;
-        } },
-      ]);
-    });
+    document.getElementById('pb-ai').addEventListener('click', () => author('playbook'));
   } };
 
   // ---------------- AI & MCP ----------------
