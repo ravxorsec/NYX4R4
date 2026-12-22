@@ -98,42 +98,146 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What can I run offline?",
+          "name": "Can I try NYXARA without installing anything?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "With matching wheels and OS prerequisites, ingest events, replay detections and manage cases on a disconnected node. Bring models separately and enforce egress restrictions on the network."
+            "text": "Yes. The four-step Demo follows a synthetic alert from the dashboard through a response decision and a case. You can click through it without signing in, connecting a device or sending a command to a real host."
           }
         },
         {
           "@type": "Question",
-          "name": "How do I compare SIEM and SOAR workflows?",
+          "name": "What do I need for a first installation?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Replay a known match and a near miss. Compare scripted response with the approval workflow, built-in decoy events and optional local hunt drafts."
+            "text": "Start with a private Linux host. The minimum profile targets 4 CPU cores, 8 GB of RAM and 50 GB of disk. The core requires no paid subscription. For a first run, choose Training, loopback access and no AI. You can test detection rules before connecting any production systems."
           }
         },
         {
           "@type": "Question",
-          "name": "Which agents can I install?",
+          "name": "Why can I open the console on the server but not on my laptop?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Sign in with agent management permission to generate signed shell or PowerShell scripts from Agents. Verify the key independently. Collection is Linux-first. There is no signed Windows executable."
+            "text": "Training defaults to loopback. Open https://127.0.0.1:9999 on the server itself and compare the certificate fingerprint with the installer summary. On your laptop, that same address points back to the laptop. For remote access, restrict inbound traffic to trusted clients before enabling a network listener."
           }
         },
         {
           "@type": "Question",
-          "name": "Can I use this for a large SOC?",
+          "name": "What should I do after my first sign-in?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Measure traffic and restore time on your hardware first. The event store is single-node SQLite. Cluster failover and independent security certification are unavailable."
+            "text": "Change the one-time password and enroll an authenticator for time-based codes. Open Detection studio and review a replay result. Then connect one source and check its hostname and timestamp against the original log before onboarding the rest of the fleet."
           }
         },
         {
           "@type": "Question",
-          "name": "How do I report a security issue?",
+          "name": "Can I collect logs from a firewall or router without an agent?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Use private vulnerability reporting on GitHub. Keep credentials and customer logs out of public issues."
+            "text": "Yes. The optional syslog listener accepts RFC 3164 and RFC 5424 over UDP or TCP. Map the sender’s IP address to the correct tenant. Unknown senders are dropped and counted. If you cannot trust the sender address, use authenticated JSON ingestion instead."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which endpoint agent do I use for Windows, macOS or Linux?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In Agents, choose the destination platform and generate a signed script with an account that can manage agents. Use elevated PowerShell on Windows and the shell installer on Linux or macOS. Windows uses Python. Install it first on disconnected machines. Collection is most extensive on Linux."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I reuse one installer for several computers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Generate a fresh script for each computer. It contains a single-use enrollment credential. Leave the hostname blank to use the destination machine’s name, transfer the script privately and verify its signing key independently. Check that each machine appears in Agents and sends a recent event."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did a log arrive without triggering an alert?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open the event and compare its normalized fields with the rule. A failed sign-in may match the event type but fall below a threshold for repeated failures. Check the grouping field, time window, publication status and active suppressions. Replay a matching event and a near miss before changing the threshold."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I compare detection and response workflows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use the same sample incident twice. First, inspect which events triggered the alert and why the rule assigned that severity. Then preview a playbook against the alert. Compare the proposed targets, actions and approval requirements before deciding what to automate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will detection stop if the local AI model is unavailable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Event ingestion, rule evaluation and risk scoring run independently of the language model. You can still investigate alerts and write rules or playbooks in YAML. Model-assisted explanations and drafts depend on an available model."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can AI publish a rule or isolate a host on its own?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Model text cannot execute a playbook. Review the editable draft, test the rule or preview the typed playbook actions, then submit that revision for administrator approval. Publishing a playbook and approving a high-impact run are separate decisions. The run still needs a second reviewer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What can I run offline, and what needs internet access?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With the operating system prerequisites and matching Python packages staged locally, a disconnected node can ingest events, replay detections and manage cases. Bring model files and intelligence updates separately. Live provider lookups and online update checks require connectivity."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the server send my logs to Ravxor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Core logs stay local by default. Online installations check GitHub weekly for releases. To disable scheduled checks, set NYX4R4_CHECK_UPDATES=0 and restart the service. Review external providers and notification destinations separately. Enforce any strict outbound restrictions at the network boundary."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much disk space will my logs need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Measure events per second and average event size during a busy period. For example, 100 events per second at 1,000 bytes each produce 8.64 GB of raw events per day. Allow extra space for indexes, database overhead and backups. Compare the estimate with actual disk growth before choosing retention."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a large security team use one server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Test your busiest ingest period alongside analyst searches and scheduled jobs. Measure the delay from event arrival to alert and time a restore on separate hardware. The event store uses SQLite on a single node. If you require automatic cluster failover, this deployment cannot provide it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is a feature in the tour missing from my installation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The tour follows the main branch. The 1.5.2 downloads predate the newer Fusion Center fingerprint history, scoped anomaly baselines and inventory review. Compare your installed version with the release notes and back up your data before upgrading."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What should I back up before an update?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Preserve the database and the supporting files listed in the backup runbook. Copying only the main SQLite file while the service is running can miss recent writes. Restore a backup on an isolated host and verify that you can sign in and find a known case."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I report a security issue privately?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use GitHub’s private vulnerability report form. Include the affected version, a minimal reproduction with synthetic data and the impact you observed. Remove passwords, enrollment tokens, private keys and customer logs from screenshots and attachments."
           }
         }
       ]
@@ -510,11 +614,83 @@ sudo ./install.sh --training --loopback --no-ai</pre>
   </div>
 
   <h2 id="faq">Frequently asked questions</h2>
-  <details><summary>What can I run offline?</summary><p>With matching wheels and OS prerequisites, ingest events, replay detections and manage cases on a disconnected node. Bring models separately and enforce egress restrictions on the network.</p></details>
-  <details><summary>How do I compare SIEM and SOAR workflows?</summary><p>Replay a known match and a near miss. Compare scripted response with the approval workflow, built-in decoy events and optional local hunt drafts.</p></details>
-  <details><summary>Which agents can I install?</summary><p>Sign in with agent management permission to generate signed shell or PowerShell scripts from Agents. Verify the key independently. Collection is Linux-first. There is no signed Windows executable.</p></details>
-  <details><summary>Can I use this for a large SOC?</summary><p>Measure traffic and restore time on your hardware first. The event store is single-node SQLite. Cluster failover and independent security certification are unavailable.</p></details>
-  <details><summary>How do I report a security issue?</summary><p>Use private vulnerability reporting on GitHub. Keep credentials and customer logs out of public issues.</p></details>
+  <p><a href="#faq-start">Getting started</a> · <a href="#faq-sources">Connecting devices and investigating alerts</a> · <a href="#faq-safety">AI, automation and privacy</a> · <a href="#faq-operations">Capacity, recovery and support</a></p>
+  <h3 id="faq-start">Getting started</h3>
+  <details><summary>Can I try NYXARA without installing anything?</summary>
+    <p>Yes. The four-step Demo follows a synthetic alert from the dashboard through a response decision and a case. You can click through it without signing in, connecting a device or sending a command to a real host.</p>
+    <a href="demo.html">Open the Demo</a>
+  </details>
+  <details><summary>What do I need for a first installation?</summary>
+    <p>Start with a private Linux host. The minimum profile targets 4 CPU cores, 8 GB of RAM and 50 GB of disk. The core requires no paid subscription. For a first run, choose Training, loopback access and no AI. You can test detection rules before connecting any production systems.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/installation.md">Read the installation guide</a>
+  </details>
+  <details><summary>Why can I open the console on the server but not on my laptop?</summary>
+    <p>Training defaults to loopback. Open https://127.0.0.1:9999 on the server itself and compare the certificate fingerprint with the installer summary. On your laptop, that same address points back to the laptop. For remote access, restrict inbound traffic to trusted clients before enabling a network listener.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/installation.md">Review network settings</a>
+  </details>
+  <details><summary>What should I do after my first sign-in?</summary>
+    <p>Change the one-time password and enroll an authenticator for time-based codes. Open Detection studio and review a replay result. Then connect one source and check its hostname and timestamp against the original log before onboarding the rest of the fleet.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/user-manual.md">Follow the administrator walkthrough</a>
+  </details>
+  <h3 id="faq-sources">Connecting devices and investigating alerts</h3>
+  <details><summary>Can I collect logs from a firewall or router without an agent?</summary>
+    <p>Yes. The optional syslog listener accepts RFC 3164 and RFC 5424 over UDP or TCP. Map the sender’s IP address to the correct tenant. Unknown senders are dropped and counted. If you cannot trust the sender address, use authenticated JSON ingestion instead.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/syslog.md">Configure a syslog sender</a>
+  </details>
+  <details><summary>Which endpoint agent do I use for Windows, macOS or Linux?</summary>
+    <p>In Agents, choose the destination platform and generate a signed script with an account that can manage agents. Use elevated PowerShell on Windows and the shell installer on Linux or macOS. Windows uses Python. Install it first on disconnected machines. Collection is most extensive on Linux.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/installation.md">Check platform prerequisites</a>
+  </details>
+  <details><summary>Can I reuse one installer for several computers?</summary>
+    <p>Generate a fresh script for each computer. It contains a single-use enrollment credential. Leave the hostname blank to use the destination machine’s name, transfer the script privately and verify its signing key independently. Check that each machine appears in Agents and sends a recent event.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/installation.md">Review enrollment and verification</a>
+  </details>
+  <details><summary>Why did a log arrive without triggering an alert?</summary>
+    <p>Open the event and compare its normalized fields with the rule. A failed sign-in may match the event type but fall below a threshold for repeated failures. Check the grouping field, time window, publication status and active suppressions. Replay a matching event and a near miss before changing the threshold.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/detection-validation.md">Test a detection</a>
+  </details>
+  <details><summary>How do I compare detection and response workflows?</summary>
+    <p>Use the same sample incident twice. First, inspect which events triggered the alert and why the rule assigned that severity. Then preview a playbook against the alert. Compare the proposed targets, actions and approval requirements before deciding what to automate.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/user-manual.md">Review detection and response steps</a>
+  </details>
+  <h3 id="faq-safety">AI, automation and privacy</h3>
+  <details><summary>Will detection stop if the local AI model is unavailable?</summary>
+    <p>No. Event ingestion, rule evaluation and risk scoring run independently of the language model. You can still investigate alerts and write rules or playbooks in YAML. Model-assisted explanations and drafts depend on an available model.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/user-manual.md">Explore analyst workflows</a>
+  </details>
+  <details><summary>Can AI publish a rule or isolate a host on its own?</summary>
+    <p>Model text cannot execute a playbook. Review the editable draft, test the rule or preview the typed playbook actions, then submit that revision for administrator approval. Publishing a playbook and approving a high-impact run are separate decisions. The run still needs a second reviewer.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/user-manual.md">Read the approval workflow</a>
+  </details>
+  <details><summary>What can I run offline, and what needs internet access?</summary>
+    <p>With the operating system prerequisites and matching Python packages staged locally, a disconnected node can ingest events, replay detections and manage cases. Bring model files and intelligence updates separately. Live provider lookups and online update checks require connectivity.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/installation.md">Prepare a disconnected installation</a>
+  </details>
+  <details><summary>Does the server send my logs to Ravxor?</summary>
+    <p>Core logs stay local by default. Online installations check GitHub weekly for releases. To disable scheduled checks, set NYX4R4_CHECK_UPDATES=0 and restart the service. Review external providers and notification destinations separately. Enforce any strict outbound restrictions at the network boundary.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/user-manual.md">Review privacy and update settings</a>
+  </details>
+  <h3 id="faq-operations">Capacity, recovery and support</h3>
+  <details><summary>How much disk space will my logs need?</summary>
+    <p>Measure events per second and average event size during a busy period. For example, 100 events per second at 1,000 bytes each produce 8.64 GB of raw events per day. Allow extra space for indexes, database overhead and backups. Compare the estimate with actual disk growth before choosing retention.</p>
+    <a href="#planner">Estimate storage and retention</a>
+  </details>
+  <details><summary>Can a large security team use one server?</summary>
+    <p>Test your busiest ingest period alongside analyst searches and scheduled jobs. Measure the delay from event arrival to alert and time a restore on separate hardware. The event store uses SQLite on a single node. If you require automatic cluster failover, this deployment cannot provide it.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/runbooks/backup-restore.md">Plan a recovery drill</a>
+  </details>
+  <details><summary>Why is a feature in the tour missing from my installation?</summary>
+    <p>The tour follows the main branch. The 1.5.2 downloads predate the newer Fusion Center fingerprint history, scoped anomaly baselines and inventory review. Compare your installed version with the release notes and back up your data before upgrading.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/runbooks/upgrade.md">Review the upgrade procedure</a>
+  </details>
+  <details><summary>What should I back up before an update?</summary>
+    <p>Preserve the database and the supporting files listed in the backup runbook. Copying only the main SQLite file while the service is running can miss recent writes. Restore a backup on an isolated host and verify that you can sign in and find a known case.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/runbooks/backup-restore.md">Follow the backup and restore runbook</a>
+  </details>
+  <details><summary>How do I report a security issue privately?</summary>
+    <p>Use GitHub’s private vulnerability report form. Include the affected version, a minimal reproduction with synthetic data and the impact you observed. Remove passwords, enrollment tokens, private keys and customer logs from screenshots and attachments.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/SECURITY.md">Read the private reporting policy</a>
+  </details>
 
   <script>(()=>{
     document.addEventListener('DOMContentLoaded',()=>{
