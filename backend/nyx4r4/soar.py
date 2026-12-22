@@ -197,6 +197,19 @@ def blast_radius(tenant_id: str, action: str, params: dict[str, Any]) -> dict[st
     }
 
 
+def _fence(tenant_id,alert_id,params,preview):
+    from .guardrail import analyze
+    if not alert_id:
+        return
+    flagged=get_db().one("SELECT 1 FROM alert_events ae JOIN events e ON e.id=CAST(ae.event_id AS INTEGER) "
+                         "WHERE ae.alert_id=? AND e.tenant_id=? AND coalesce(json_extract(e.normalized_json,'$.provenance.verdict'),'review') != 'allow' LIMIT 1",
+                         (alert_id,tenant_id))
+    preview["provenance"]="untrusted"
+    if flagged or analyze(j(params))["verdict"]!="allow":
+        preview["requires_approval"]=True
+        preview["warnings"].append("Untrusted instructions or unclassified evidence. Independent approval required.")
+
+
 def _step_preview(tenant_id: str, step: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
     """Use the same target and approval rules before and after a run pauses."""
     preview = blast_radius(tenant_id, step["action"], params)
@@ -345,6 +358,7 @@ def run_playbook(tenant_id: str, playbook_key: str, *, actor: str, dry_run: bool
         step_params = _step_params(step, ctx)
         meta = ACTIONS[action]
         preview = _step_preview(tenant_id, step, step_params)
+        _fence(tenant_id,alert_id,step_params,preview)
         context_update = {"alert": ctx.get("alert"), "entity": ctx.get("entity"), "host": ctx.get("host"),
                           "user": ctx.get("user"), "params": ctx.get("params"), "actor": actor}
         entry = {
@@ -496,6 +510,7 @@ def approve_run(tenant_id: str, run_id: str, *, approver: str, approver_id: str,
         entry = {"index": offset, "id": step["id"], "action": step["action"],
                  "impact": meta["impact"], "params": params, "status": "pending"}
         preview = _step_preview(tenant_id, step, params)
+        _fence(tenant_id,run.get("alert_id"),params,preview)
         entry["preview"] = preview
         if preview["requires_approval"]:
             entry["requires_approval"] = True

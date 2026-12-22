@@ -40,7 +40,7 @@ EXFIL_PATTERNS: list[tuple[str, str, float]] = [
 SENSITIVE_DATA = [
     (r"\b\d{3}-\d{2}-\d{4}\b", "possible national ID"),
     (r"\b(?:\d[ -]*?){13,19}\b", "possible payment card number"),
-    (r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "email address"),
+    (r"\b[A-Za-z0-9._%+-]{1,128}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,}\b", "email address"),
 ]
 
 
@@ -69,9 +69,28 @@ def decode_blobs(text: str) -> list[str]:
 
 def analyze(text: str) -> dict[str, Any]:
     text = text or ""
+    if len(text)>65536:
+        return {"verdict":"block","risk":1.0,"reasons":["input limit"],"explanation":"Text exceeds review limit.","redacted":"[WITHHELD]"}
     normalized = unicodedata.normalize("NFKC", unquote(text))
     normalized = "".join(c for c in normalized if unicodedata.category(c) != "Cf")
     reasons = _matches(INJECTION_PATTERNS, normalized) + _matches(EXFIL_PATTERNS, normalized)
+    # Decode hidden tag-plane text before stripping format characters.
+    table=str.maketrans("аеіорсхуѕԁΑΕΙΟΡΧ","aeiopcxysdAEIOPX")
+    def visible(value):
+        value="".join(chr(ord(c)-0xE0000) if 0xE0020<=ord(c)<=0xE007E else c for c in value)
+        return "".join(c for c in unicodedata.normalize("NFKC",unquote(value)).translate(table)
+                       if unicodedata.category(c)!="Cf")
+    pending=[text[:32768]]
+    for _ in range(4):
+        next_round=[]
+        for part in pending:
+            clean=visible(part)
+            if clean!=normalized:
+                reasons.extend(_matches(INJECTION_PATTERNS,clean)+_matches(EXFIL_PATTERNS,clean))
+            if clean!=part:next_round.append(clean)
+            next_round.extend(decode_blobs(clean)[:12])
+        pending=next_round[:16]
+        if not pending:break
     for blob in decode_blobs(normalized):
         blob = unicodedata.normalize("NFKC", unquote(blob))
         blob = "".join(c for c in blob if unicodedata.category(c) != "Cf")

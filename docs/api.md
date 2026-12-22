@@ -291,3 +291,7 @@ Alerts and detection rules accept src_ip, dst_ip, host, asset (ID), event_type, 
 ## Reviewed creation on main
 
 Use authenticated, CSRF-protected `POST /api/author/{kind}/{operation}` with kind `rule` or `playbook`. The investigate capability allows `queue` (empty object), `open` (revision id), `validate` (yaml), `ai` (prompt), and `test` (yaml, samples, optional parent id). Only the author or an administrator may supersede a revision. AI failures return `fallback: true`. A test result can fail even on HTTP 200. Inspect `result.passed`. Only administrators may call `approve` with id, sha256 and boolean reviewed set to true. The server reads the stored revision, rechecks it and rejects stale revisions or key collisions. Approval does not run a playbook. The older alert-based generator no longer activates output with `save: true`.
+
+## Passive signals
+
+See [the input contracts](defensive-signals.md) for GET /api/signals and the authenticated POST operations under /api/signals/. They use the same active tenant, session, CSRF and role checks as Fusion Center. No route accepts executable models or caller-selected feed URLs.

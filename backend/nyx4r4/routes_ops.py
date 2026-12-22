@@ -293,7 +293,7 @@ def update_alert(alert_id: str, payload: dict, request: Request) -> dict:
         raise HTTPException(status_code=422, detail="no changes requested")
     with get_db().tx() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        row = conn.execute("SELECT assignee, status FROM alerts WHERE tenant_id=? AND id=?",
+        row = conn.execute("SELECT assignee, status,rule_key FROM alerts WHERE tenant_id=? AND id=?",
                            (tenant, alert_id)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail="alert not found")
@@ -319,6 +319,12 @@ def update_alert(alert_id: str, payload: dict, request: Request) -> dict:
             detail["note"] = note
         audit(tenant, user["email"], "alert.note" if note else "alert.update", target=alert_id,
               detail=detail, transaction=conn)
+    if row["rule_key"]=="signal-novel" and status in ("false_positive","resolved"):
+        from .signals import drift
+        stats=drift(tenant)
+        if stats["warning"]:
+            from .pipeline import ingest_event
+            ingest_event(tenant,"baseline-monitor",{"event_type":"model_drift","data":stats},actor=user["email"])
     return {"ok": True}
 
 
@@ -669,6 +675,11 @@ def entity_graph(request: Request, entity: str) -> dict:
         if asset:
             nodes.append({"id": f"host:{asset['hostname']}", "kind": "host", "label": asset["hostname"]})
             edges.append({"source": entity, "target": f"host:{asset['hostname']}", "label": "belongs to"})
+    if kind in ("host","ip"):
+        for fp in db.query("SELECT DISTINCT kind,value FROM fingerprint_history WHERE tenant_id=? AND ((?='host' AND host=?) OR (?='ip' AND ip=?)) LIMIT 50",(user["tenant_id"],kind,value,kind,value)):
+            label=fp["kind"]+":"+fp["value"]
+            nodes.append({"id":label,"kind":fp["kind"],"label":fp["value"]})
+            edges.append({"source":entity,"target":label,"label":"observed"})
     return {"entity": entity, "nodes": nodes, "edges": edges}
 
 

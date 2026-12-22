@@ -60,7 +60,7 @@ def test_suggest_only_override(api, monkeypatch):
     monkeypatch.setattr(settings, "deployment", "hybrid")
     assert api.get("/ai/automation").json()["config"]["mode"] == "protect"
     assert api.patch("/ai/automation", {"suggest_only_rules": "bad"}).status_code == 422
-    assert api.patch("/ai/automation", {"suggest_only_rules": ["nyx-1002"]}).status_code == 200
+    assert api.patch("/ai/automation", {"suggest_only_rules": ["nyx-1003"]}).status_code == 200
     ingest(api, make_key(api), [_high_alert_event()])
     assert api.get("/ai/automation/decisions").json()["decisions"][0]["mode"] == "detect"
     assert not api.get("/incidents").json()["incidents"]

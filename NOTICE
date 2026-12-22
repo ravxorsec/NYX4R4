@@ -40,3 +40,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Passive defensive signals (2026). Original NYXARA implementation.
+Protocol references include the published JA3 description (Salesforce),
+JA4 client fingerprint specification (FoxIO), Pwned Passwords range format
+(Have I Been Pwned), SARIF 2.1.0, CycloneDX 1.5 and SPDX 2.3.
+No upstream implementation or feed content is redistributed by this feature.
+See docs/third-party.md and docs/adr/defensive-signals.md.

@@ -49,3 +49,7 @@ Use [the cleanup report](FINAL_CLEANUP_REPORT.md) for the current patch. Compare
 - [1.4.0 verification](RAVXOR_NYXARA_FINAL_PASS_REPORT.md), [presentation](PRESENTATION_UPDATE_NOTES.md) and [follow-up](FINAL_AUDIT_NOTES.md)
 - [1.3 feature checks](FEATURE_VERIFICATION.md), [security review](SECURITY_REVIEW.md) and [repository access](RAVXOR_NYXARA_RECHECK_REPORT.md)
 - [Claim evidence](CLAIM_VERIFICATION.md), [file inventory](FILE_AUDIT.md), [architecture decisions](adr/) and [third-party notices](third-party.md)
+
+## Defensive signals
+
+[Follow a ClientHello, inspect earlier matches and train a site baseline](defensive-signals.md). The guide covers offline secret checks, host inventories, resolver policy and feed formats. [Presentation and validation notes](CAPABILITY_AND_PRESENTATION_REPORT.md) identify the tested scope.

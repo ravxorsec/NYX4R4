@@ -501,3 +501,7 @@ outbound HTTPS.
 After sign-in open **Workspace preferences** in the header or **Choose deployment** during setup. Select the lab or direct implementation guide and save. This changes the checklist only. Administrators still control networking and access. Choose a theme and accent in the same dialog. High contrast fixes the focus color. Press Ctrl+K or Command+K, type part of a view name and press Enter to open the first result.
 
 In **Detection studio**, expand **Source visibility**. Check the most recent arrival time before investigating a sudden drop in alerts. Compare absent categories with the labels your devices actually emit. A busy sender may displace quiet senders from the sample. A missing sender requires a separate heartbeat check. See the [replay guide](detection-guide.md) before interpreting the adjacent synthetic scores.
+
+### Fusion Center signal review on main
+
+Select a TLS fingerprint for the hosts and addresses behind its count. Expand **Correlation and score evidence** for the alert explanation and linked case. Check the advisory import date and coverage before treating zero CVEs as meaningful. In **Baseline training and software inventory**, verify the site and device type before replacing a model. See [the defensive signals guide](defensive-signals.md) for worked examples, decoy placements, offline DLP checks, DNS policy and inventory export.

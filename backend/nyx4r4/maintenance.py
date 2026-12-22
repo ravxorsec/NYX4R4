@@ -37,6 +37,12 @@ def run_maintenance(now: datetime | None = None, check_updates: bool = False) ->
         retention_days = int(t.get("retention_days", settings.retention_days) or settings.retention_days)
         cutoff = _iso(now - timedelta(days=retention_days))
 
+        db.execute("DELETE FROM fingerprint_history WHERE tenant_id=? AND last_seen<?",(tenant_id,cutoff))
+        from .signals import drain
+        try:
+            drain(tenant_id)
+        except Exception:
+            audit(tenant_id,"scheduler","signals.replay.error",outcome="error")
         from .archive import rotate
         events_deleted = rotate(db, tenant_id, cutoff, now)
         cur = db.execute(

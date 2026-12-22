@@ -239,6 +239,15 @@ def ingest_event(tenant_id: str, source: str, payload: dict[str, Any], *, actor:
     raw = dict(raw)
     event_id = _event_id(source, raw, str(ts))
     normalized = normalize(raw, source, event_type, str(ts))
+    from . import signals
+    from .fingerprints import identify
+    from .guardrail import analyze
+    evidence = j(raw)
+    verdict = analyze(evidence)["verdict"] if len(evidence)<=32768 else "review"
+    normalized["provenance"] = {"trust":"untrusted","origin":"ingest","source":source,"verdict":verdict}
+    tls = identify(raw)
+    if tls:
+        normalized["tls"] = tls
 
     with db.tx() as conn:
         asset_id = _enrich_asset(tenant_id, normalized, conn)
@@ -248,6 +257,7 @@ def ingest_event(tenant_id: str, source: str, payload: dict[str, Any], *, actor:
         identity_id = _enrich_identity(tenant_id, normalized, conn)
         if asset_id:
             normalized.setdefault("asset", {})["id"] = asset_id
+        signals.enrich(tenant_id, normalized, conn, severity)
         cur = conn.execute(
             "INSERT INTO events (tenant_id, event_id, ts, ingest_at, source, event_type, category, severity,"
             " raw_json, normalized_json, asset_id, identity_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -286,6 +296,15 @@ def _detect(tenant_id: str, event: dict[str, Any], row_id: int, event_id: str) -
         metrics.bump("detection_errors")
     from .behavior import match as review_behavior
     signal = review_behavior(event)
+    from .signals import assess
+    try:
+        for finding in assess(tenant_id,event,row_id):
+            if signal and finding["rule_key"]=="signal-novel":
+                signal["description"] += " Ensemble corroboration: " + finding["description"]
+            else:
+                matches.append(finding)
+    except Exception:
+        metrics.bump("detection_errors")
     if signal:
         matches.append(signal)
     from .watch import signal as watch_signal
@@ -369,7 +388,7 @@ def _suppressed(tenant_id: str, rule_key: str, entity: dict[str, str]) -> bool:
 
 def _ti_match(tenant_id: str, event: dict[str, Any]) -> bool:
     db = get_db()
-    fields = {"source.ip": "ip", "destination.ip": "ip", "file.hash.sha256": "sha256",
+    fields = {"tls.ja3":"ja3","tls.ja4":"ja4","source.ip": "ip", "destination.ip": "ip", "file.hash.sha256": "sha256",
               "process.hash.sha256": "sha256", "dns.question.name": "domain",
               "url.full": "url", "file.name": "filename"}
     now = utcnow()
@@ -449,6 +468,11 @@ def fuse_alert(tenant_id: str, match: dict[str, Any], event: dict[str, Any], row
     explanation = (f"{description} {risk['explanation']}" if description else risk["explanation"])
     risk["explanation"] = explanation
     risk["description"] = description
+    risk["provenance"] = event.get("provenance", {"trust":"untrusted"})
+    if event.get("tls"):
+        risk["tls"] = event["tls"]
+    if event.get("ensemble"):
+        risk["ensemble"] = event["ensemble"]
     now = utcnow()
     # Deduplicate under one lock: concurrent events for the same rule and entity
     # must share one open alert and must not lose count updates.

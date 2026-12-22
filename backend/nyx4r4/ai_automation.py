@@ -457,8 +457,10 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
     if not alert:
         raise ValueError("alert not found")
     db = get_db()
+    if db.one("SELECT 1 FROM alert_events ae JOIN events e ON e.id=CAST(ae.event_id AS INTEGER) WHERE ae.alert_id=? AND e.tenant_id=? AND json_extract(e.normalized_json,'$.provenance.verdict') IN ('block','review') LIMIT 1",(alert_id,tenant_id)):
+        config={**config,"mode":"detect","use_model":False}
     deployed = settings.deployment in ("in-house", "hybrid", "cloud", "managed-soc")
-    if (alert.get("rule_key") in config.get("suggest_only_rules", [])
+    if (str(alert.get("rule_key","")).startswith("signal-") or alert.get("rule_key") in config.get("suggest_only_rules", [])
             or (deployed and not 0.8 <= (alert.get("confidence") or 0) <= 1)):
         config = {**config, "mode": "detect"}
     existing = db.one("SELECT * FROM ai_decisions WHERE tenant_id=? AND alert_id=? ORDER BY ts DESC, rowid DESC LIMIT 1",

@@ -21,6 +21,16 @@ CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, appli
 CREATE TABLE IF NOT EXISTS api_usage (
   tenant_id TEXT PRIMARY KEY, minute TEXT NOT NULL, used INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS fingerprint_history (
+ tenant_id TEXT NOT NULL, kind TEXT NOT NULL, value TEXT NOT NULL, host TEXT NOT NULL, ip TEXT NOT NULL,
+ first_seen TEXT NOT NULL,last_seen TEXT NOT NULL,hits INTEGER NOT NULL,
+ PRIMARY KEY(tenant_id,kind,value,host,ip)
+);
+CREATE INDEX IF NOT EXISTS idx_fingerprint_host ON fingerprint_history(tenant_id,host);
+CREATE INDEX IF NOT EXISTS idx_retro_history ON fingerprint_history(tenant_id,value);
+CREATE TABLE IF NOT EXISTS canary_placement (
+ id TEXT PRIMARY KEY REFERENCES canaries(id) ON DELETE CASCADE, host TEXT NOT NULL, location TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS canaries (
   id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL,
   token TEXT NOT NULL UNIQUE, hits INTEGER NOT NULL DEFAULT 0, last_hit TEXT,
@@ -263,6 +273,15 @@ CREATE TABLE IF NOT EXISTS mode_state (
   tenant_id TEXT PRIMARY KEY, mode TEXT NOT NULL DEFAULT 'blue', changed_at TEXT NOT NULL, changed_by TEXT
 );
 
+CREATE TABLE IF NOT EXISTS indicator_replay (
+ id TEXT PRIMARY KEY REFERENCES indicators(id) ON DELETE CASCADE,tenant_id TEXT NOT NULL, before_id INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_replay_tenant ON indicator_replay(tenant_id);
+CREATE TRIGGER IF NOT EXISTS queue_indicator AFTER INSERT ON indicators BEGIN
+ INSERT OR IGNORE INTO indicator_replay(id,tenant_id,before_id)
+ SELECT NEW.id,NEW.tenant_id,max(id)+1 FROM events WHERE tenant_id=NEW.tenant_id HAVING max(id) IS NOT NULL;
+END;
+CREATE INDEX IF NOT EXISTS idx_alert_event_reference ON alert_events(event_id);
 CREATE TABLE IF NOT EXISTS settings (
   tenant_id TEXT NOT NULL, key TEXT NOT NULL, value_json TEXT NOT NULL,
   updated_at TEXT NOT NULL, PRIMARY KEY (tenant_id, key)

@@ -27,6 +27,8 @@ from . import reports as reports_mod
 
 router = APIRouter(prefix="/api", tags=["content"])
 router.include_router(authoring.router)
+from . import signals
+router.include_router(signals.router)
 
 
 def _optional_expiry(value: Any) -> str | None:
@@ -247,7 +249,12 @@ def add_indicator(payload: dict, request: Request) -> dict:
     user = require("investigate")(request)
     kind = payload.get("ioc_type")
     value = str(payload.get("value", "")).strip()[:512]
-    if kind not in ("ip", "domain", "url", "sha256", "md5", "email", "filename") or not value:
+    from .fingerprints import PATTERNS
+    if kind in ("ja3","ja4"):
+        value=value.lower()
+        if not re.fullmatch(PATTERNS[kind],value):
+            raise HTTPException(422,"Invalid TLS fingerprint")
+    if kind not in ("ip", "domain", "url", "sha256", "md5", "email", "filename","ja3","ja4") or not value:
         raise HTTPException(status_code=422, detail="valid ioc_type and value are required")
     try:
         confidence = max(0.0, min(1.0, float(payload.get("confidence", 0.5))))
@@ -268,7 +275,8 @@ def add_indicator(payload: dict, request: Request) -> dict:
         (ioc_id, user["tenant_id"], kind, value, confidence,
          str(payload.get("source", "manual"))[:80], j(tags), expires_at, utcnow()))
     audit(user["tenant_id"], user["email"], "intel.add", target=ioc_id, detail={"type": kind, "value": value})
-    return {"ok": True, "id": ioc_id}
+    prior = signals.drain(user["tenant_id"],ioc_id)
+    return {"ok": True, "id": ioc_id,"prior_matches":prior}
 
 
 @router.delete("/indicators/{indicator_id}")
@@ -380,6 +388,11 @@ def execute_playbook(key: str, payload: dict, request: Request) -> dict:
     if alert_id is not None and not isinstance(alert_id, str):
         raise HTTPException(status_code=422, detail="alert_id must be a string")
     try:
+        if not dry_run and alert_id:
+            linked=get_db().one("SELECT id FROM alerts WHERE tenant_id=? AND id=?",(user["tenant_id"],alert_id))
+            if not linked:raise HTTPException(404,"Alert not found")
+            audit(user["tenant_id"],user["email"],"soar.authorize",key,
+                  detail={"alert":alert_id,"trust":"untrusted","authorization":"explicit run"})
         result = run_playbook(user["tenant_id"], key, actor=user["email"], dry_run=bool(dry_run),
                               alert_id=alert_id or None, params=params)
     except PlaybookError as exc:
@@ -629,6 +642,11 @@ def dlp_scan(payload: dict, request: Request) -> dict:
     text = str(payload.get("text", ""))
     host = str(payload.get("host") or "").strip()[:120]
     filename = str(payload.get("filename") or "").strip()[:300]
+    from .privacy import scan
+    try:
+        preview,sarif=scan(text,payload.get("offline_range",""))
+    except ValueError as exc:
+        raise HTTPException(422,str(exc))
     result = analyze(text)
     policy = None
     matched_type = None
@@ -644,10 +662,14 @@ def dlp_scan(payload: dict, request: Request) -> dict:
         types = [str(t).lower() for t in (policy.get("file_types") or [])]
         matched_type = next((t for t in types if t == "*" or lower.endswith(t.replace("*", ""))), None)
     findings = list(result["reasons"])
+    findings.extend(sorted({item["ruleId"] for item in sarif["runs"][0]["results"]}))
     if matched_type and policy:
         findings.append(f"file type {matched_type} is monitored by host DLP policy {policy.get('name', '')}")
-    return {"data_class": data_classification(text), "findings": findings,
-            "redacted_preview": result["redacted"][:500],
+    sensitive = bool(sarif["runs"][0]["results"])
+    if sensitive and result["verdict"]=="allow":
+        result["verdict"]="review"
+    return {"data_class": "restricted" if sensitive else data_classification(text), "findings": findings,
+            "redacted_preview": analyze(preview)["redacted"][:500], "sarif":sarif,
             "verdict": result["verdict"],
             "host_policy": ({"host": policy.get("host"), "name": policy.get("name"),
                              "action": policy.get("action"), "file_types": policy.get("file_types"),
@@ -818,6 +840,7 @@ def list_tokens(request: Request) -> dict:
     tokens = get_db().query("SELECT * FROM canaries WHERE tenant_id=? ORDER BY created_at DESC",
                             (user["tenant_id"],))
     for token in tokens:
+        token.update(get_db().one("SELECT host,location FROM canary_placement WHERE id=?",(token["id"],)) or {})
         if manage:
             token["url"] = f"{str(request.base_url).rstrip('/')}/deception/{token['token']}"
         else:
@@ -833,6 +856,8 @@ def add_token(payload: dict, request: Request) -> dict:
     kind = payload.get("kind", "canary_url")
     if kind not in ("canary_url", "canary_file", "fake_credential", "decoy_service", "dns"):
         raise HTTPException(422, "unsupported canary kind")
+    host=str(payload.get("host") or "")[:120]
+    location=str(payload.get("location") or "")[:240]
     label = str(payload.get("label") or "canary")[:80]
     token = {"id": str(uuid.uuid4()), "kind": kind, "label": label, "token": secrets.token_hex(20),
              "hits": 0, "created_at": utcnow(), "created_by": user["email"]}
@@ -843,6 +868,11 @@ def add_token(payload: dict, request: Request) -> dict:
             raise HTTPException(409, "tenant canary limit reached")
         conn.execute("INSERT INTO canaries(id,tenant_id,kind,label,token,created_at,created_by) VALUES(?,?,?,?,?,?,?)",
                      (token["id"], tenant, kind, label, token["token"], token["created_at"], user["email"]))
+        conn.execute("INSERT INTO canary_placement VALUES(?,?,?)",(token["id"],host,location))
+        token.update(host=host,location=location)
+        token["embed"]={"canary_id":token["id"],"placement":location,"asset":host,
+                        "credential":token["token"] if kind=="fake_credential" else None,
+                        "link":f"/deception/{token['token']}"}
         audit(tenant, user["email"], "deception.token.create", target=token["id"], transaction=conn)
     return token
 

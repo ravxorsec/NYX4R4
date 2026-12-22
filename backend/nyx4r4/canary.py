@@ -45,6 +45,9 @@ def record(item, peer, fields, actor="deception-sensor"):
     tenant, stamp = item["tenant_id"], utcnow()
     data = {"hostname": "deception-sensor", "src_ip": peer, "path": item["label"],
             "kind": item["kind"], "canary_id": item["id"], **fields, **_context(peer)}
+    placement=get_db().one("SELECT host,location FROM canary_placement WHERE id=?",(item["id"],))
+    if placement:
+        data.update(placement_host=placement["host"],location=placement["location"])
     result = ingest_event(tenant, "deception", {"event_type": "honeytoken_access", "ts": stamp,
                           "severity": 9, "data": data}, actor=actor)
     get_db().execute("UPDATE canaries SET hits=hits+1,last_hit=? WHERE id=? AND tenant_id=?",
