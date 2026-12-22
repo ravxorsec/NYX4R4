@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-TVyDL2iU5APUGJ4W9QC1HjP/1lycT91kJNM2kJLxDEA='; script-src 'sha256-ZiXMQ4toNpcvB2QL64wSR0lZPxkMstRCK9/Gl1c7suo='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-ezVQnWrXqU3Ag9UKS5MNhWeNnZSEfbhFoGkf+6LV4WI='; script-src 'sha256-9cmSZTVT2Ok1ERbO1yk5py4Sk//QSaXkvFN2x3+y/cU='; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAVXOR NYXARA — Self-Hosted SIEM, SOAR &amp; Security Operations Platform</title>
@@ -404,30 +404,195 @@
     .chapter:target .capture img {border-color:var(--signal)}
     @media(min-width:1050px) and (min-height:650px){.jump{position:sticky;top:0}}
     @media(max-width:800px){.chapter{grid-template-columns:1fr;scroll-margin-top:8px;padding:26px 0}}
-    </style>
+    /* Page frame and controls */
+    :root {--line:#27374b;--muted:#adbed3;--panel:#0c1625}
+    html.day {--line:#c5d5e5;--muted:#39546c;--panel:#fff}
+    body {background:#060c15;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    main {max-width:1280px;padding-top:18px}
+    .mast {padding-bottom:17px;margin:0;gap:14px;border-color:var(--line)}
+    .mast nav {gap:clamp(14px,2.1vw,32px)}
+    .mast nav a,.utilities a {font-size:14px;font-weight:550;text-decoration:none;color:#cedaea}
+    .utilities {display:flex;align-items:center;gap:6px}
+    .mast :is(button,select),.utilities a {background:transparent;border:1px solid var(--line);border-radius:9px;padding:0 10px;font:550 13px/1 system-ui;height:38px;cursor:pointer}
+    .utilities :is(button,a) {display:inline-flex;align-items:center}
+    .utilities a {margin-left:6px}
+    .mast :is(a,button,select):hover {color:var(--signal);border-color:var(--signal);text-decoration:none}
+    .day .mast img {background:transparent;filter:brightness(.42)}
+    .day main :is(h2,a,button) {text-decoration:none}
+    .day main a:hover {text-decoration:underline}
+    .skip:focus {z-index:10}
+    /* Product introduction */
+    .hero {padding-block:clamp(40px,5vw,80px);overflow:visible}
+    .hero::before {inset:0;background:radial-gradient(circle,#8bc5ee30 1px,transparent 1.2px) 0 0/20px 20px;mask-image:linear-gradient(90deg,transparent 20%,black 70%);opacity:.75}
+    .trace {position:absolute;inset:0;width:100%;height:100%;color:var(--signal);opacity:.22;mask-image:linear-gradient(90deg,transparent 17%,black 53%,transparent);z-index:-1}
+    .tag {display:flex;align-items:center;gap:10px;padding:0;border:none;color:var(--signal);font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.11em;margin:0 0 22px}
+    .tag::before {content:"";width:23px;height:2px;background:currentColor}
+    h1 {margin:0;color:#f4f8ff}
+    h1 svg {width:100%;max-width:470px;display:block}
+    .lead {font-size:clamp(16px,1.25vw,18px);margin:27px 0 0;max-width:45ch;line-height:1.65;color:var(--muted)}
+    .lead strong {font-size:clamp(21px,1.88vw,28px);letter-spacing:-.038em;line-height:1.3;font-weight:610;margin-bottom:12px;text-wrap:balance}
+    a.btn {display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:50px;font-size:15px;border-radius:9px}
+    a.primary,.day main .hero a.primary {background:var(--signal)!important;border-color:var(--signal)!important;color:#071321!important}
+    .day main .hero a.primary,.day main .hero a.primary span {color:white!important}
+    .btn.primary span {font-size:21px;line-height:1}
+    .license {font-size:13px;color:var(--muted);margin:18px 0 0}
+    .preview {background:#0d1725;border-radius:18px;border-color:#354862;box-shadow:0 28px 64px #0005,0 0 0 6px #96d5ff08,0 0 85px #137bb222}
+    .preview figcaption {align-items:center;font:500 13px system-ui;gap:10px}
+    .preview figcaption::before {content:"";width:7px;height:7px;border-radius:50%;background:var(--signal);box-shadow:0 0 12px var(--signal)}
+    .preview figcaption span {margin-left:auto;color:var(--muted);font-size:12px}
+    .preview button {background:transparent;font-size:13px}
+    .preview [aria-pressed=true],.day main .preview [aria-pressed=true] {border-color:var(--signal)!important;color:var(--signal)!important;background:color-mix(in srgb,var(--signal) 9%,transparent)!important}
+    .inventory {margin:0;border-color:var(--line)}
+    .inventory a {justify-content:center;padding:24px 0;gap:16px;font-size:15px}
+    .inventory b,.inventory a:nth-child(2) b {font:620 clamp(21px,2vw,30px) system-ui;letter-spacing:-.04em;color:var(--signal)}
+    .inventory+p {text-align:center;font-size:13px;color:var(--muted);margin-top:16px}
+    /* Console tour and workflow library */
+    main h2,#tour h2,main>h2 {font-size:clamp(28px,3vw,42px);letter-spacing:-.045em;line-height:1.15;text-wrap:balance;border:0;padding:0;margin-bottom:16px;scroll-margin-top:24px}
+    main h3 {letter-spacing:-.025em}
+    .jump,.paths,#faq+p {display:flex;gap:6px;flex-wrap:wrap;background:transparent;position:static;border:none}
+    .jump a,.paths a,#faq+p a {color:#c6d7eb;font:550 14px/1.5 system-ui;text-decoration:none;padding:9px 13px;border:1px solid var(--line);border-radius:8px}
+    .jump a[aria-current=location],.paths a:hover,#faq+p a:hover,.jump a:hover {color:var(--signal);border-color:var(--signal);background:var(--panel)}
+    .expand {display:none}
+    @supports selector(:has(*)) {
+      .expand {display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;cursor:pointer}
+      .expand input {accent-color:var(--signal);width:17px;height:17px}
+      #tour:not(:has(input:checked)) .chapter:not(:target) {display:none}
+      #tour:not(:has(input:checked,.chapter:target)) .chapter:first-of-type {display:grid}
+    }
+    .chapter {scroll-margin-top:134px;border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:clamp(16px,2.5vw,36px);margin-block:12px 24px;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr)}
+    .chapter h3 {letter-spacing:-.04em;text-wrap:balance}
+    .chapter p,.card p {color:#b9cadf}
+    .card,details,#planner,#signals {border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+    .card {padding:24px}
+    .card h3 {line-height:1.3}
+    .card p:last-child {margin-bottom:0}
+    .grid:has(>.card:nth-child(4):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+    details {padding:0 20px;margin:8px 0}
+    summary {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 0;list-style:none}
+    summary::-webkit-details-marker {display:none}
+    summary::after {content:"+";color:var(--signal);font:22px monospace}
+    details[open] summary::after {content:"−"}
+    details[open] {padding-bottom:20px;border-color:var(--signal)}
+    details p {max-width:82ch;margin-top:0;color:#c6d7eb}
+    [id^=faq-] {margin:38px 0 14px;font-size:23px;scroll-margin-top:20px}
+    .top {float:right;margin-left:15px}
+    @media(prefers-reduced-motion:no-preference){
+      .btn,.card,.jump a,details {transition:border-color .2s,transform .2s}
+      .btn:hover {transform:translateY(-2px)}
+      .card:hover {border-color:var(--signal)}
+    }
+    @media(max-width:960px){
+      .mast nav {order:3;width:100%;justify-content:flex-start}
+      .intro {max-width:660px;margin:auto;text-align:center}
+      .tag,.actions {justify-content:center}
+      h1 svg,.lead {margin-inline:auto}
+      .hero {gap:36px}
+      .trace {mask-image:linear-gradient(transparent 38%,black 70%,transparent)}
+      .hero::before {mask-image:linear-gradient(transparent 28%,black 75%)}
+    }
+    @media(max-width:800px){
+      .chapter {grid-template-columns:1fr;scroll-margin-top:12px}
+      .inventory {grid-template-columns:repeat(3,minmax(0,1fr))}
+      .inventory a {flex-direction:column;gap:3px;text-align:center;font-size:13px;padding-block:14px}
+      .inventory b {min-width:0;font-size:clamp(15px,3vw,21px)}
+    }
+    @media(max-width:560px){
+      .mast {gap:10px;padding:0 0 10px}
+      .mast img {width:32%;height:auto}
+      .mast nav {gap:4px;justify-content:space-between}
+      .mast nav a {font-size:clamp(11px,3.35vw,14px);padding-block:7px}
+      .mast :is(button,select),.utilities a {font-size:12px;padding:0 6px;height:34px}
+      .utilities {gap:4px}
+      .utilities a {margin:0}
+      .tag {font-size:10px}
+      .lead {margin-top:20px}
+      .actions a.btn {font-size:13px;gap:6px;padding:10px 7px;min-height:46px}
+      .license,.inventory+p {font-size:12px}
+      .grid:has(>.card:nth-child(4):last-child) {grid-template-columns:1fr}
+      .jump a,.paths a,#faq+p a {padding:8px;font-size:13px}
+      .preview {box-shadow:0 10px 25px #0003}
+      .inventory a {font-size:12px}
+      .chapter .tag {justify-content:flex-start}
+    }
+    @media print {#tour .chapter[id] {display:grid!important}}
+    .jump {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+    .jump a {text-align:center;padding-inline:4px;display:grid;place-items:center}
+    .jump [aria-current=location] {font-weight:750;box-shadow:inset 0 -2px var(--signal)}
+    .day main .jump [aria-current=location] {border-color:var(--signal)!important}
+    #signals {padding:clamp(16px,3vw,36px);margin-top:48px}
+    #signals h2 {margin-top:0}
+    #faq+p {font-size:0}
+    footer {line-height:2}
+    @media(max-width:800px){.jump {grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:560px){.jump {grid-template-columns:repeat(3,minmax(0,1fr))}.jump a {font-size:12px}}
+    @media(max-width:360px){.jump {grid-template-columns:repeat(2,minmax(0,1fr))}.mast img {width:29%}}
+    .day main :is(h2,.mast a,.btn,.jump a,.paths a,.inventory a,#faq+p a,button[aria-pressed]) {text-decoration:none}
+    .day main .preview {box-shadow:0 18px 45px #142d4b26}
+    .day main :is(.mast a,.btn,.jump a,.paths a,.inventory a):hover {text-decoration:underline}
+    @media(forced-colors:active){.jump [aria-current=location]{outline:2px solid Highlight}}
+  </style>
 </head>
 <body>
 <a class="skip" href="#features">Skip to features</a>
 <main>
   <header class="mast">
-    <img src="assets/wordmark.svg" alt="RAVXOR" width="166" height="27">
+    <img src="assets/wordmark.svg" alt="RAVXOR" width="136" height="22">
     <nav aria-label="Page navigation">
-      <a href="#tour">Capabilities</a><a href="demo.html">Demo</a><a href="#features">Workflow</a><a href="#operations">Handover</a>
-      <a href="#signals">Threat review</a><a href="#planner">Capacity</a><a href="#install">Install</a>
-      <a href="#docs">Guides</a><a href="#faq">FAQ</a><a href="https://github.com/ravxorsec/NYX4R4">GitHub ↗</a>
-      <button type="button" id="light" aria-pressed="false">Light theme</button>
-      <label>Accent <select id="accent"><option>Cyan</option><option>Violet</option><option>Amber</option></select></label>
+      <a href="#tour">Console</a><a href="demo.html">Demo</a><a href="#planner">Capacity</a><a href="#install">Install</a><a href="#docs">Guides</a><a href="#faq">FAQ</a>
     </nav>
+    <div class="utilities">
+      <button type="button" id="light" aria-label="Light theme" title="Light theme" aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>
+      </button>
+      <select aria-label="Accent color" title="Accent color" id="accent"><option>Cyan</option><option>Violet</option><option>Amber</option></select>
+      <a href="https://github.com/ravxorsec/NYX4R4">GitHub ↗</a>
+    </div>
   </header>
   <section class="hero" aria-labelledby="product">
+    <svg class="trace" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".85">
+      <defs><path id="wave" d="M0 380 C320 310 400 570 630 310 S990 145 1200 0"/></defs>
+      <use href="#wave" transform="translate(0 0) scale(1 1.000)"/>
+      <use href="#wave" transform="translate(0 7) scale(1 0.994)"/>
+      <use href="#wave" transform="translate(0 14) scale(1 0.988)"/>
+      <use href="#wave" transform="translate(0 21) scale(1 0.982)"/>
+      <use href="#wave" transform="translate(0 28) scale(1 0.976)"/>
+      <use href="#wave" transform="translate(0 35) scale(1 0.970)"/>
+      <use href="#wave" transform="translate(0 42) scale(1 0.964)"/>
+      <use href="#wave" transform="translate(0 49) scale(1 0.958)"/>
+      <use href="#wave" transform="translate(0 56) scale(1 0.952)"/>
+      <use href="#wave" transform="translate(0 63) scale(1 0.946)"/>
+      <use href="#wave" transform="translate(0 70) scale(1 0.940)"/>
+      <use href="#wave" transform="translate(0 77) scale(1 0.934)"/>
+      <use href="#wave" transform="translate(0 84) scale(1 0.928)"/>
+      <use href="#wave" transform="translate(0 91) scale(1 0.922)"/>
+      <use href="#wave" transform="translate(0 98) scale(1 0.916)"/>
+      <use href="#wave" transform="translate(0 105) scale(1 0.910)"/>
+      <use href="#wave" transform="translate(0 112) scale(1 0.904)"/>
+      <use href="#wave" transform="translate(0 119) scale(1 0.898)"/>
+      <use href="#wave" transform="translate(0 126) scale(1 0.892)"/>
+      <use href="#wave" transform="translate(0 133) scale(1 0.886)"/>
+      <use href="#wave" transform="translate(0 140) scale(1 0.880)"/>
+      <use href="#wave" transform="translate(0 147) scale(1 0.874)"/>
+      <use href="#wave" transform="translate(0 154) scale(1 0.868)"/>
+      <use href="#wave" transform="translate(0 161) scale(1 0.862)"/>
+      <use href="#wave" transform="translate(0 168) scale(1 0.856)"/>
+      <use href="#wave" transform="translate(0 175) scale(1 0.850)"/>
+    </svg>
     <div class="intro">
-    <div class="tag">Self-hosted · Apache-2.0 · Main branch</div>
-    <h1 id="product"><small>RAVXOR</small>NYXARA</h1>
-    <p class="lead"><strong>Security operations on your own Linux server.</strong>For analysts who need to trace an alert from log to decision. Test detection rules, compare unusual hosts and preview response actions in one browser console.</p>
-    <div class="actions">
-      <a class="btn primary" href="demo.html">Start the guided demo →</a>
-      <a class="btn secondary" href="#tour">Explore the console</a>
-    </div>
+      <div class="tag">Self-hosted security operations</div>
+      <h1 id="product" aria-label="NYXARA">
+        <svg viewBox="0 0 490 78" role="img" aria-label="NYXARA" fill="currentColor">
+          <path d="M0 76V2h14l44 49V2h15v74H59L15 27v49zM79 2h19l22 30 22-30h19l-33 44v30h-16V46z"/>
+          <path d="M154 76l59-74h20l-59 74zM154 2h20l17 21-10 13zm42 53 10-13 27 34h-20z" fill="var(--signal)"/>
+          <path d="M230 76l36-74h17l36 74h-18l-26-56-27 56zm35-13 6-13h12l6 13zM325 76V2h55l13 13v24l-13 13h-5l23 24h-21l-33-37h29l5-5V21l-5-5h-33v60zM401 76l36-74h17l36 74h-18l-26-56-27 56zm35-13 6-13h12l6 13z"/>
+        </svg>
+      </h1>
+      <p class="lead"><strong>Trace an alert from log to response.</strong>Collect events, test detections and review what a playbook will do before it runs. Work from one browser console on your own Linux server.</p>
+      <div class="actions">
+        <a class="btn primary" href="demo.html">Start the demo <span aria-hidden="true">→</span></a>
+        <a class="btn secondary" href="#tour">Explore the console</a>
+      </div>
+      <p class="license">Apache 2.0 &nbsp; / &nbsp; Single node &nbsp; / &nbsp; Optional local AI</p>
     </div>
     <figure class="preview">
       <figcaption>Console preview <span>Synthetic data</span></figcaption>
@@ -448,6 +613,7 @@
   <section id="tour" aria-labelledby="tour-title">
   <h2 id="tour-title">Inside the analyst console</h2>
   <p>Captured from a running training instance with synthetic events. Select a topic, or open a screen at full resolution.</p>
+  <label class="expand"><input type="checkbox" id="expand-tour"> Show all screens</label>
   <nav class="jump" aria-label="Presentation topics"><a href="#view-alerts">Triage</a><a href="#view-replay">Detection</a><a href="#view-soar">Response</a><a href="#view-intel">Intelligence</a><a href="#view-network">Network</a><a href="#view-assets">Endpoints</a><a href="#view-ai">AI governance</a><a href="#view-deception">Deception</a><a href="#view-dlp">Data protection</a><a href="#view-compliance">Compliance</a><a href="#view-fusion">Organizations</a><a href="demo.html">Demo ↗</a></nav>
     <article class="chapter" id="view-alerts" aria-labelledby="title-alerts">
       <div><span class="tag">01 / 11 · Triage</span>
@@ -516,6 +682,7 @@
       <a class="capture" href="assets/fusion.png"><img src="assets/fusion.png" loading="lazy" width="1440" height="920" alt="Organization hierarchy, fleet health and threat signals for a training tenant"></a>
     </article>
   </section>
+  <nav class="paths" aria-label="Operational workflows"><a href="#features">Investigation workflow</a><a href="#operations">Shift handover</a><a href="#signals">Threat review</a></nav>
   <h2 id="features">Investigate a burst of failed logins</h2>
   <p>Example investigation · Repeated login failures trigger an alert. Compare the affected accounts and source IPs, then preview the response and request approval.</p>
   <div class="grid">
@@ -527,13 +694,13 @@
     <div class="card"><h3>Preserve evidence</h3><p>Export reports, check the audit chain and test a backup restore. Compliance mappings organize evidence for your own assessment.</p></div>
   </div>
 
-  <h2 id="operations">From a missing signal to a host</h2>
+  <h2 id="operations">Find gaps before shift handover</h2>
   <div class="grid">
     <div class="card"><h3>Find the source</h3><p>Browse sites and device types in Fusion Center. Check the last heartbeat before deciding a critical host is down. A stopped collector can cause the same warning.</p></div>
     <div class="card"><h3>Share an investigation</h3><p>Combine IP, host, status and time filters. Share the filtered URL with another analyst. Their permissions still apply. Claiming an alert stops its repeat reminder.</p></div>
     <div class="card"><h3>Check host evidence</h3><p>Pick files authorized on the endpoint for a bounded local scan. Review inventory and log coverage by framework. Organization-wide controls still require human review.</p></div>
   </div>
-  <h2>What a shift handover can establish</h2>
+  <h2>What to check in the shift report</h2>
   <div class="grid">
     <div class="card"><h3>Collection</h3><p>Review source counts over 24 hours, invalid timestamps and clock differences over an hour. Delayed imports also cause skew. Shared servers require tenant-scoped artifact import.</p></div>
     <div class="card"><h3>Detection</h3><p>Check 183 bundled rules and 26 synthetic behavior observations. Missing grouping fields prevent account correlation. Synthetic replay cannot establish production error rates or malware authorship.</p></div>
@@ -558,7 +725,7 @@
   <p>NYXARA has not undergone an independent security audit. Read the <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/MASTER_CHECKLIST.md">requirements checklist</a> for test evidence and gaps. Validate detections with synthetic events in a private training instance.</p>
 
   <section id="planner" aria-labelledby="plan-title">
-    <h2 id="plan-title">Plan your ingest</h2>
+    <h2 id="plan-title">Estimate storage for your event volume</h2>
     <p>Estimate event volume and disk demand locally. No device or network is contacted.</p>
     <div class="grid"><label>Sources<input id="nodes" type="number" required min="1" max="1000000" step="1" value="100"></label>
 <label>EPS per source<input id="rate" type="number" required min="0.001" max="1000000" step="0.001" value="2"></label>
@@ -696,6 +863,13 @@ sudo ./install.sh --training --loopback --no-ai</pre>
     document.addEventListener('DOMContentLoaded',()=>{
       const pick=id=>document.getElementById(id), root=document.documentElement;
       const light=pick('light'), accent=pick('accent'), sample=pick('scenario');
+      const topics=[...document.querySelectorAll('.jump a')];
+      function markTopic(){
+        const active=topics.find(link=>link.hash&&link.hash===location.hash)||topics[0];
+        topics.forEach(link=>link.setAttribute('aria-current',link===active?'location':'false'));
+      }
+      addEventListener('hashchange',markTopic);
+      markTopic();
       function paint(day){
         root.classList.toggle('day',day);
         root.dataset.tone=accent.value;
@@ -736,6 +910,7 @@ function plan(){
 el('planner').addEventListener('input',plan);el('compat').addEventListener('change',plan);plan();
 })();</script>
   <footer>
+    <a class="top" href="#product">Back to top ↑</a>
     NYXARA by Eftekhar Alam Pranto · Maintainers <a href="https://github.com/ravxorsec">@ravxorsec</a> · <a href="https://github.com/Pranto-Sec">@Pranto-Sec</a> · <a href="https://github.com/ravxorsec/NYX4R4">github.com/ravxorsec/NYX4R4</a> · <a href="https://github.com/ravxorsec/NYX4R4/blob/main/LICENSE">Apache-2.0 License</a>
   </footer>
 </main>
