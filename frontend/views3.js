@@ -93,7 +93,7 @@
     const [data, modes] = await Promise.all([api('/deception/tokens'), api('/modes')]);
     root.innerHTML = N.pageHead('Deception', 'Honeytokens, canary files, and canary URLs. Any touch raises a high-confidence alert through the detection pipeline.', data.can_manage ? `<button class="btn primary" id="tkn-add">New token</button>` : "") + `
       <div class="card"><div class="table-wrap"><table><thead><tr><th>Label</th><th>Kind</th><th>Access marker</th><th>Hits</th><th>Created</th><th></th></tr></thead><tbody>
-        ${data.tokens.length ? data.tokens.map((t) => `<tr><td>${esc(t.label)}</td><td class="mono small">${esc(t.kind)}</td>
+        ${data.tokens.length ? data.tokens.map((t) => `<tr><td>${esc(t.label)}<br><small>${esc(t.host || "")} ${esc(t.location || "")}</small></td><td class="mono small">${esc(t.kind)}</td>
           <td class="mono small">${t.url ? `<button class="link" data-copy="${esc(t.kind === 'dns' || t.kind === 'fake_credential' ? t.token : t.url)}">Copy ${t.kind === 'dns' ? 'DNS label' : t.kind === 'fake_credential' ? 'decoy key' : 'URL'}</button>` : 'Restricted'}</td><td class="mono">${t.hits}</td>
           <td class="small muted">${fmtTime(t.created_at)}</td><td>${data.can_manage ? `<button class="btn tiny danger" data-del-token="${esc(t.id)}">Remove</button>` : ''}</td></tr>`).join('')
         : `<tr><td colspan="6">${empty('No deception assets', 'Create a canary URL and place it in a file, document, or vault that only an intruder would touch.')}</td></tr>`}
@@ -101,10 +101,10 @@
       <div class="callout" style="margin-top:12px">Use synthetic data only. Link previews can count as hits. DNS observations require an authorized log import. When anyone opens it, NYXARA records a <span class="mono">honeytoken_access</span> event and raises the honeytoken rule.</div>`;
     document.getElementById('tkn-add')?.addEventListener('click', () => {
       N.modal('New deception token', `<label>Label</label><input id="tk-label" placeholder="finance-share-vault">
-        <label>Kind</label><select id="tk-kind"><option value="canary_url">Canary URL</option><option value="canary_file">Document link</option><option value="fake_credential">Fake API key</option><option value="decoy_service">Decoy link</option><option value="dns">DNS log marker</option></select>`, [
+        <label>Placement host<input id="tk-host" maxlength="120"></label><label>File or record location<input id="tk-location" maxlength="240"></label><label>Kind</label><select id="tk-kind"><option value="canary_url">Canary URL</option><option value="canary_file">Document link</option><option value="fake_credential">Fake API key</option><option value="decoy_service">Decoy link</option><option value="dns">DNS log marker</option></select>`, [
         { label: 'Cancel', kind: 'ghost' },
         { label: 'Create', kind: 'primary', onClick: async () => {
-          try { await api('/deception/tokens', { method: 'POST', body: { label: document.getElementById('tk-label').value, kind: document.getElementById('tk-kind').value } }); N.toast('Token created', 'ok'); N.reload(); }
+          try { await api('/deception/tokens', { method: 'POST', body: { host: document.getElementById('tk-host').value,location:document.getElementById('tk-location').value,label: document.getElementById('tk-label').value, kind: document.getElementById('tk-kind').value } }); N.toast('Token created', 'ok'); N.reload(); }
           catch (e) { N.toast(e.message, 'bad'); return true; }
         } },
       ]);
@@ -384,6 +384,11 @@
   // ---------------- help ----------------
   V.help = { title: 'Manual', async render(root) {
     const sections = [
+      ['Defensive signals', [
+        ['Fusion Center','Select a fingerprint to see reported hosts and IPs. Correlation links show incident numbers and score inputs. CVE and EPSS values come from local imports.'],
+        ['Baseline','Review recent traffic before training by site and device type. A rise in false-positive share warrants investigation before retraining.'],
+        ['Canaries and DLP','Record where a decoy was placed. Only observed callbacks are visible. DLP accepts an offline suffix range and produces SARIF. See docs/defensive-signals.md for API examples.']
+      ]],
       ['Start', [
         ['First run', 'Sign in with the one-time password from data/initial-admin.txt, set a strong password, enrol TOTP MFA, confirm your organization, and install the first agent with the Agent Install button on the sign-in screen.'],
         ['Agent setup', 'Open Agents, choose Build installer and select a platform. Verify the signature using the trusted server key. Windows uses PowerShell.'],
@@ -435,10 +440,34 @@
   'use strict';
   const {api, esc} = N;
   N.views.fusion = {title:'Fusion Center', async render(root) {
-    const d = await api('/fusion');
+    const [d,s] = await Promise.all([api('/fusion'),api('/signals')]);
     const members = (d.members || []).map(u=>`<option value="${esc(u.id)}">${esc(u.team || 'Unassigned')} · ${esc(u.email)} · ${esc(u.role)}</option>`).join('');
     const media = v => esc(v.media)+' · '+(v.free===null?'capacity unavailable':(v.free/1e9).toFixed(1)+' GB free');
     root.innerHTML = N.pageHead('Fusion Center','Review response times, route overdue work and check incoming log formats.', '<a class="btn" href="#/alerts">Alert queue</a>')+`
+      <div class="card" id="signal-desk">
+        <div class="spread"><h3>Threat signals</h3><span class="chip">Tenant · local sources</span></div>
+        <div class="grid cols-3">
+          <div><span class="small muted">Published CVEs · 7 days</span><h2>${s.velocity[0]}</h2><small>Prior week · ${s.velocity[1]}</small></div>
+          <div><span class="small muted">Known exploited · imported</span><h2>${s.kev}</h2><small>${s.advisories.length ? 'Top EPSS · '+esc(s.advisories[0].epss ?? 'unknown'):'No feed imported'}</small></div>
+          <div><span class="small muted">Baseline review</span><h2>${s.drift.reviewed}</h2><small>${s.drift.warning?'Review drift now':s.drift.current===undefined?'Need 10 reviewed alerts':'Recent false-positive share · '+Math.round(100*s.drift.current)+'%'}</small></div>
+        </div>
+        <p class="small">Active indicators · ${s.intel.map(i=>esc(i.ioc_type)+' '+i.n).join(' · ')||'None yet'}</p>
+        <div class="table-wrap"><table><caption>Passive TLS history · select a fingerprint for host observations</caption>
+        <thead><tr><th>Client fingerprint</th><th>First seen</th><th>Hosts</th><th>IPs</th><th>Hits</th></tr></thead>
+        <tbody>${s.fingerprints.map(f=>`<tr><td><button class="link" data-fp="${esc(f.value)}">${esc(f.kind)} · ${esc(f.value)}</button></td><td>${esc(f.first_seen.slice(0,10))}</td><td>${f.hosts}</td><td>${f.ips}</td><td>${f.hits}</td></tr>`).join('')||'<tr><td colspan="5">Waiting for decoded ClientHello or sensor hashes.</td></tr>'}</tbody></table></div>
+        <p class="small muted">Shared TLS clients can be benign. Compare device roles and observed IPs before escalating.</p>
+        <details><summary>Correlation and score evidence · ${s.signals.length} recent alerts</summary>
+        ${s.signals.map(a=>`<p><strong>${esc(a.title)} · ${esc(a.case_no || 'No linked case')} · risk ${esc(a.risk_score)}</strong></p><p class="small">${esc(a.entity_json)}<br>${esc(a.explanation)}</p>`).join('')||'No matching alerts.'}</details>
+        <details><summary>Top imported advisories by EPSS</summary>${N.pre(s.advisories)}</details>
+        <details><summary>Baseline training and software inventory</summary>
+        <p class="small">Training replaces the model for this site and device type using 32–512 recent events without linked alerts. Check for unusual activity first. No training starts automatically.</p>
+        <label>Group / site<input id="fu-site" placeholder="Unassigned"></label>
+        <label>Device type<input id="fu-device" placeholder="workstation"></label>
+        <button class="btn" id="fu-train">Review training</button> <button class="btn" id="fu-export">Export model JSON</button>
+        <label>Host inventory · leave blank for the project lock file<input id="fu-host"></label>
+        <button id="fu-spdx" class="btn">Export SPDX</button> <button id="fu-cyclonedx" class="btn">Export CycloneDX</button>
+        <p role="status" id="fu-saved"></p></details>
+      </div>
       <div class="card"><div class="spread"><h3>Response window</h3><a href="#/users">Users &amp; roles</a></div>
       <label>Severity<select id="fu-sev"><option value="">All</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select></label>
       <label><input type="checkbox" style="width:auto" id="fu-free"> Only unassigned</label>
@@ -458,6 +487,25 @@
       ${Object.keys(d.storage.volumes).length?`<label>Approved archive mount<select id="fu-volume">${Object.entries(d.storage.volumes).map(([k,v])=>`<option value="${esc(k)}" ${k===d.storage.policy?.volume?'selected':''}>${esc(k)} · ${media(v)}</option>`).join('')}</select></label>
       <label>Days after archival<input id="fu-days" type="number" min="1" max="3650" value="${d.storage.policy?.days||365}"></label><button class="btn" id="fu-store">Review retention</button>`:'No approved archive mount. Ask the host operator to provision an encrypted volume.'}</div>`:''}`;
     const el = id => root.querySelector('#fu-'+id);
+    root.querySelectorAll('[data-fp]').forEach(b=>b.onclick=async()=>{
+      try {
+        const r=await api('/signals/history',{method:'POST',body:{value:b.dataset.fp}});
+        N.modal('Observed TLS clients',N.pre(r),[{label:'Close'}]);
+      } catch(e){N.toast(e.message,'bad');}
+    });
+    ['export','train','spdx','cyclonedx'].forEach(id=>el(id).onclick=async()=>{
+      const site=el('site').value.trim()||'Unassigned',device=el('device').value.trim()||'workstation';
+      if(id==='train'&&!window.confirm('Replace baseline for '+site+' / '+device+'?'))return;
+      try{
+        const inventory=id==='spdx'||id==='cyclonedx';
+        const r=await api('/signals/'+(inventory?'inventory':id),{method:'POST',body:inventory?{host:el('host').value.trim()}:{site,device}});
+        el('saved').textContent=inventory?r.findings.length+' packages to review':r.samples+' samples · '+r.trained;
+        if(id==='train')return;
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob([JSON.stringify(inventory?r[id]:r,null,2)],{type:'application/json'}));
+        a.download='nyxara-'+id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+      }catch(e){el('saved').textContent=e.message;}
+    });
     const bind = (id,fn,ev='click') => el(id)?.addEventListener(ev,async()=>{try{await fn()}catch(e){N.toast(e.message,'error')}});
     let seq=0;
     function show(a) {

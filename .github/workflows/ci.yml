@@ -28,7 +28,7 @@ jobs:
       - name: Static analysis, full-history secrets, dependencies and linters
         run: bash tools/security_gate.sh
       - name: Required AI injection and tenant policy gate
-        run: python -m pytest tests/test_enterprise.py -q
+        run: python -m pytest tests/test_enterprise.py tests/test_provenance.py -q
       - name: Platform tests
         run: python -m pytest tests -q
       - name: Content and documentation checks

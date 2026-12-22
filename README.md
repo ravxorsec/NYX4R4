@@ -4,7 +4,7 @@ NYXARA is a self-hosted SIEM and SOAR console for security teams evaluating thei
 
 [![CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) · [1.5.2 downloads](https://github.com/ravxorsec/NYX4R4/releases/tag/v1.5.2) · [Console tour](https://ravxorsec.github.io/NYX4R4/#tour) · [Feature evidence](docs/CLAIM_VERIFICATION.md) · [Apache-2.0](LICENSE)
 
-![Synthetic alert opened in the console with its contributing risk factors](docs/assets/triage.png)
+![Training tenant with host groups and passive TLS evidence in Fusion Center](docs/assets/fusion.png)
 
 *Training workspace with synthetic events. Check the linked records before acting on a high score.*
 
@@ -15,6 +15,17 @@ Download the complete report from **Reports** or **History**. The **SOC shift ha
 [Requirements and evidence](docs/MASTER_CHECKLIST.md) · [Release verification](docs/FINAL_CLEANUP_REPORT.md) · [Operator hub](docs/README.md)
 
 **Library on main** · 183 bundled rules and 48 playbooks. See the [tested coverage and input contracts](docs/DETECTION_EXPANSION_REPORT.md). The tagged 1.5.2 downloads predate this expansion. Review the selected source revision before installing. Existing tenant edits are preserved.
+
+### Follow a signal across a fleet
+
+[Present the running console](https://ravxorsec.github.io/NYX4R4/#tour) or [walk through a synthetic case](https://ravxorsec.github.io/NYX4R4/demo.html). The main branch adds the following workflows to Fusion Center.
+
+- Compare passive JA3 and JA4 observations across hosts. Look back through recent events when new intelligence arrives.
+- Train a numeric baseline per tenant, site and device type. Inspect each novelty score and the share of reviewed alerts marked false positive.
+- Match submitted software inventories against local CVE, EPSS, KEV and malicious-package records. Export CycloneDX, SPDX or a DLP scan in SARIF.
+- Review host-scoped decoy callbacks and Linux startup changes. Export an optional DNS response policy for operator deployment.
+
+Read the [signal contracts and limits](docs/defensive-signals.md) before enabling a policy. These features require the updated main branch. They do not ship in the older 1.5.2 downloads.
 
 ## Quick start on Linux
 

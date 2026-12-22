@@ -366,6 +366,12 @@ def _call_tool(auth: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
     args = params.get("arguments") or {}
     if not isinstance(args, dict):
         raise MCPError(-32602, "arguments must be an object")
+    from .guardrail import analyze
+    if analyze(json.dumps(args,ensure_ascii=False))["verdict"]!="allow":
+        audit(auth["tenant_id"],auth["actor"],"mcp.provenance",target=name,outcome="denied")
+        raise MCPError(-32003,"Untrusted instructions withheld")
+    audit(auth["tenant_id"],auth["actor"],"mcp.provenance",target=name,
+          detail={"authorization":"scoped key","trust":"untrusted","scope":tool["scope"]})
     started = utcnow()
     try:
         payload = HANDLERS[name](auth, args)
@@ -391,6 +397,7 @@ def _call_tool(auth: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
           detail={"key": auth["name"], "started": started, "is_error": is_error})
     return {
         "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, sort_keys=True)}],
+        "_meta":{"provenance":{"trust":"untrusted","origin":"tool-output"}},
         "structuredContent": payload,
         "isError": is_error,
     }

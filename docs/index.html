@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-5HPvQbi5Q1ZbbQBFXJ9PxBXJQGzESVBx59XGMH/klX0='; script-src 'sha256-ZiXMQ4toNpcvB2QL64wSR0lZPxkMstRCK9/Gl1c7suo='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-TVyDL2iU5APUGJ4W9QC1HjP/1lycT91kJNM2kJLxDEA='; script-src 'sha256-ZiXMQ4toNpcvB2QL64wSR0lZPxkMstRCK9/Gl1c7suo='; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAVXOR NYXARA — Self-Hosted SIEM, SOAR &amp; Security Operations Platform</title>
@@ -284,6 +284,22 @@
     .day main :is(p,small,span,strong,label,li,summary,figcaption,dt,dd,h1,h3,b) {color:#183550!important}
     .day main :is(h2,a,button[aria-pressed=true]) {color:var(--signal)!important;text-decoration:underline}
     .day .mast img {background:#060c16}
+    @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+    main {padding-top:26px}
+    .mast {margin-bottom:20px}
+    .mast nav {gap:14px}
+    #tour {margin-top:64px}
+    #tour h2 {font-size:clamp(26px,3vw,38px)}
+    .jump {display:flex;flex-wrap:wrap;gap:4px 12px;padding:10px 0;border-block:1px solid #52718e;background:#08101d;z-index:3}
+    .jump a,.chapter a:not(.capture){display:inline-block;color:var(--signal);font-size:15px;padding:8px 2px;text-underline-offset:5px}
+    .jump a:hover,.jump a:focus-visible{text-decoration-thickness:3px}
+    .chapter {display:grid;gap:clamp(18px,3vw,44px);grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);align-items:center;padding:44px 0;border-bottom:1px solid #41526a;scroll-margin-top:105px}
+    .chapter h3 {font-size:clamp(24px,2.5vw,36px);line-height:1.15;margin:12px 0}
+    .chapter p {line-height:1.65;color:#c9d9eb;font-size:17px}
+    .capture img {display:block;width:100%;height:auto;border:1px solid #486684;border-radius:12px;cursor:zoom-in}
+    .chapter:target .capture img {border-color:var(--signal)}
+    @media(min-width:1050px) and (min-height:650px){.jump{position:sticky;top:0}}
+    @media(max-width:800px){.chapter{grid-template-columns:1fr;scroll-margin-top:8px;padding:26px 0}}
     </style>
 </head>
 <body>
@@ -292,8 +308,8 @@
   <header class="mast">
     <img src="assets/wordmark.svg" alt="RAVXOR" width="166" height="27">
     <nav aria-label="Page navigation">
-      <a href="#features">Investigation</a><a href="#tour">Console tour</a><a href="demo.html">Demo</a><a href="#operations">Handover</a>
-      <a href="#signals">Threat review</a><a href="#plan-title">Capacity</a><a href="#install">Install</a>
+      <a href="#tour">Capabilities</a><a href="demo.html">Demo</a><a href="#features">Workflow</a><a href="#operations">Handover</a>
+      <a href="#signals">Threat review</a><a href="#planner">Capacity</a><a href="#install">Install</a>
       <a href="#docs">Guides</a><a href="#faq">FAQ</a><a href="https://github.com/ravxorsec/NYX4R4">GitHub ↗</a>
       <button type="button" id="light" aria-pressed="false">Light theme</button>
       <label>Accent <select id="accent"><option>Cyan</option><option>Violet</option><option>Amber</option></select></label>
@@ -303,11 +319,10 @@
     <div class="intro">
     <div class="tag">Self-hosted · Apache-2.0 · Main branch</div>
     <h1 id="product"><small>RAVXOR</small>NYXARA</h1>
-    <p class="lead"><strong>Which log triggered this alert?</strong> Follow the event through its rule, risk score and case on one Linux server. Preview the response before asking a colleague to approve it.</p>
+    <p class="lead"><strong>Security operations on your own Linux server.</strong>For analysts who need to trace an alert from log to decision. Test detection rules, compare unusual hosts and preview response actions in one browser console.</p>
     <div class="actions">
-      <a class="btn primary" href="#install">Get started</a>
-      <a class="btn secondary" href="#planner">Estimate EPS &amp; storage</a>
-
+      <a class="btn primary" href="demo.html">Start the guided demo →</a>
+      <a class="btn secondary" href="#tour">Explore the console</a>
     </div>
     </div>
     <figure class="preview">
@@ -326,6 +341,77 @@
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/syslog.md"><b>UDP / TCP</b> syslog ingestion</a>
   </div>
   <p>Counts apply to a fresh install from main. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/DETECTION_EXPANSION_REPORT.md">Review synthetic results, required inputs and license exclusions</a>. The tagged 1.5.2 downloads predate this expansion.</p>
+  <section id="tour" aria-labelledby="tour-title">
+  <h2 id="tour-title">Inside the analyst console</h2>
+  <p>Captured from a running training instance with synthetic events. Select a topic, or open a screen at full resolution.</p>
+  <nav class="jump" aria-label="Presentation topics"><a href="#view-alerts">Triage</a><a href="#view-replay">Detection</a><a href="#view-soar">Response</a><a href="#view-intel">Intelligence</a><a href="#view-network">Network</a><a href="#view-assets">Endpoints</a><a href="#view-ai">AI governance</a><a href="#view-deception">Deception</a><a href="#view-dlp">Data protection</a><a href="#view-compliance">Compliance</a><a href="#view-fusion">Organizations</a><a href="demo.html">Demo ↗</a></nav>
+    <article class="chapter" id="view-alerts" aria-labelledby="title-alerts">
+      <div><span class="tag">01 / 11 · Triage</span>
+      <h3 id="title-alerts">Which alert needs attention first?</h3><p>Filter by host, rule, severity and time. Check the linked event and risk explanation before assigning an investigator.</p>
+      <a href="#view-replay">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/alerts.png"><img src="assets/alerts.png" loading="lazy" width="1440" height="920" alt="Alert queue with risk scores and assignment filters"></a>
+    </article>
+    <article class="chapter" id="view-replay" aria-labelledby="title-replay">
+      <div><span class="tag">02 / 11 · Detection</span>
+      <h3 id="title-replay">Test what should fire and what should stay quiet</h3><p>Start with YAML or an editable local model draft. Run positive and negative examples, then ask an administrator to publish that revision. This catches mistakes before they reach the alert queue.</p>
+      <a href="#view-soar">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/replay.png"><img src="assets/replay.png" loading="lazy" width="1440" height="920" alt="Detection studio with per-rule synthetic precision and recall"></a>
+    </article>
+    <article class="chapter" id="view-soar" aria-labelledby="title-soar">
+      <div><span class="tag">03 / 11 · Response</span>
+      <h3 id="title-soar">Review the target before a response</h3><p>Preview typed steps against a sample alert. A second person approves high-impact steps. Isolation adds a local asset tag. Notification and quarantine record requests for follow-up.</p>
+      <a href="#view-intel">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/soar.png"><img src="assets/soar.png" loading="lazy" width="1440" height="920" alt="SOAR playbook library with typed steps and run history"></a>
+    </article>
+    <article class="chapter" id="view-intel" aria-labelledby="title-intel">
+      <div><span class="tag">04 / 11 · Intelligence</span>
+      <h3 id="title-intel">Follow a TLS client across IP addresses</h3><p>Compare first-seen dates, hosts and repeat observations. A shared fingerprint can reflect a common browser. Check the case evidence before attributing activity. Advisory counts depend on local imports.</p>
+      <a href="#view-network">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/intel.png"><img src="assets/intel.png" loading="lazy" width="1440" height="920" alt="Fusion Center showing synthetic CVE data and JA3 and JA4 observations across three IP addresses"></a>
+    </article>
+    <article class="chapter" id="view-network" aria-labelledby="title-network">
+      <div><span class="tag">05 / 11 · Network</span>
+      <h3 id="title-network">Check what an upstream sensor actually saw</h3><p>Review supplied network observations alongside DNS and flow alerts. Resolver policy exports support exact-domain blocking after an operator installs the records. NYXARA does not intercept network traffic.</p>
+      <a href="#view-assets">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/network.png"><img src="assets/network.png" loading="lazy" width="1440" height="920" alt="Network monitoring console with flow importer and recent events"></a>
+    </article>
+    <article class="chapter" id="view-assets" aria-labelledby="title-assets">
+      <div><span class="tag">06 / 11 · Endpoints</span>
+      <h3 id="title-assets">Separate endpoint evidence from assumptions</h3><p>Use host inventory to check asset type and criticality. The Linux agent can report startup metadata changes and visibility discrepancies. A mismatch alone cannot establish compromise.</p>
+      <a href="#view-ai">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/assets.png"><img src="assets/assets.png" loading="lazy" width="1440" height="920" alt="Asset inventory with hostnames, operating systems and criticality"></a>
+    </article>
+    <article class="chapter" id="view-ai" aria-labelledby="title-ai">
+      <div><span class="tag">07 / 11 · AI governance</span>
+      <h3 id="title-ai">Trace model and tool decisions</h3><p>Review recorded calls and guardrail decisions. Ingested text is untrusted. Flagged evidence adds a reviewer gate when a playbook runs against the alert.</p>
+      <a href="#view-deception">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/ai.png"><img src="assets/ai.png" loading="lazy" width="1440" height="920" alt="AI and MCP inventory with local runtime status"></a>
+    </article>
+    <article class="chapter" id="view-deception" aria-labelledby="title-deception">
+      <div><span class="tag">08 / 11 · Deception</span>
+      <h3 id="title-deception">Know where a decoy was placed</h3><p>Record the host and location for a link or fake API key. An observed callback links the decoy to its alert. An offline file open without a callback is invisible.</p>
+      <a href="#view-dlp">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/deception.png"><img src="assets/deception.png" loading="lazy" width="1440" height="920" alt="Deception console with a synthetic workbook placement"></a>
+    </article>
+    <article class="chapter" id="view-dlp" aria-labelledby="title-dlp">
+      <div><span class="tag">09 / 11 · Data protection</span>
+      <h3 id="title-dlp">Review a potential secret without publishing it</h3><p>Inspect a redacted preview, check an offline breach range and export SARIF for review. Random identifiers can also trigger entropy findings.</p>
+      <a href="#view-compliance">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/dlp.png"><img src="assets/dlp.png" loading="lazy" width="1440" height="920" alt="Data-loss prevention screen with a synthetic entropy finding"></a>
+    </article>
+    <article class="chapter" id="view-compliance" aria-labelledby="title-compliance">
+      <div><span class="tag">10 / 11 · Compliance</span>
+      <h3 id="title-compliance">Identify missing evidence on a host</h3><p>Select frameworks and check host-level inventory and telemetry gaps. Use those gaps to request evidence from the control owner. The mappings do not confer certification.</p>
+      <a href="#view-fusion">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/compliance.png"><img src="assets/compliance.png" loading="lazy" width="1440" height="920" alt="Compliance evidence with selectable frameworks and host checks"></a>
+    </article>
+    <article class="chapter" id="view-fusion" aria-labelledby="title-fusion">
+      <div><span class="tag">11 / 11 · Organizations</span>
+      <h3 id="title-fusion">Keep different fleets in context</h3><p>Browse the selected organization by site, device type and host. Fit separate local baselines for servers and workstations so differences in normal workloads do not drive the comparison.</p>
+      <a href="#features">Next topic →</a> · <a href="#tour-title">Index</a></div>
+      <a class="capture" href="assets/fusion.png"><img src="assets/fusion.png" loading="lazy" width="1440" height="920" alt="Organization hierarchy, fleet health and threat signals for a training tenant"></a>
+    </article>
+  </section>
   <h2 id="features">Investigate a burst of failed logins</h2>
   <p>Example investigation · Repeated login failures trigger an alert. Compare the affected accounts and source IPs, then preview the response and request approval.</p>
   <div class="grid">
@@ -337,25 +423,6 @@
     <div class="card"><h3>Preserve evidence</h3><p>Export reports, check the audit chain and test a backup restore. Compliance mappings organize evidence for your own assessment.</p></div>
   </div>
 
-  <h2 id="tour">Inside a training shift</h2>
-  <p>These screens show synthetic events. Open any image for a closer look.</p>
-  <figure class="tour"><a href="assets/overview.png"><img loading="lazy" width="1440" height="920" src="assets/overview.png" alt="Command center with severity and detection charts"></a><figcaption>Start with the four open alerts. The severity chart shows urgency, while the rule bars show which detections fired.</figcaption></figure>
-  <div class="pair">
-  <figure class="tour"><a href="assets/alerts.png"><img loading="lazy" width="1440" height="920" src="assets/alerts.png" alt="Risk-ranked alerts with owner and severity filters"></a><figcaption>Filter by Unassigned and claim an alert. The queue records ownership so a second analyst can pick another alert.</figcaption></figure>
-  <figure class="tour"><a href="assets/network.png"><img loading="lazy" width="1440" height="920" src="assets/network.png" alt="Network flow analysis and recent DNS events"></a><figcaption>Compare recent DNS events with imported flow records before escalating an incident.</figcaption></figure>
-  </div>
-  <figure class="tour handoff">
-    <figcaption>
-      <span class="tag">Analyst workflow</span>
-      <h3>What makes this alert critical?</h3>
-      <p>Open the alert to see how the rule, asset and identity contributed to its score. Check the linked event before deciding what to do.</p>
-      <p>Changing shifts? Select <strong>Release to queue</strong> and record a handoff note in the audit log. The next investigator can claim the alert.</p>
-    </figcaption>
-    <a href="assets/triage.png"><img loading="lazy" width="1440" height="920" src="assets/triage.png" alt="A triaged alert showing its risk factors, owner and release control"></a>
-  </figure>
-  <figure class="tour"><a href="assets/flow.svg"><img loading="lazy" src="assets/flow.svg" width="1080" height="270" alt="Sources enter a shared tenant pipeline. Rules score alerts for investigation on a single SQLite node."></a></figure>
-  <figure class="tour"><a href="assets/replay.png"><img loading="lazy" width="1440" height="920" src="assets/replay.png" alt="Detection Studio with synthetic per-rule precision, recall and match counts"></a><figcaption>Detection Studio · 1.5.0 synthetic replay. Check the source sample before interpreting a quiet queue. These scores describe small test scenarios only.</figcaption></figure>
-  <figure class="tour"><a href="assets/coverage.png"><img loading="lazy" src="assets/coverage.png" width="1440" height="920" alt="ATT&amp;CK coverage checklist in a synthetic tenant"></a><figcaption>A mapping helps you choose the next test. Verify that your sources actually report the fields the rule needs.</figcaption></figure>
   <h2 id="operations">From a missing signal to a host</h2>
   <div class="grid">
     <div class="card"><h3>Find the source</h3><p>Browse sites and device types in Fusion Center. Check the last heartbeat before deciding a critical host is down. A stopped collector can cause the same warning.</p></div>
@@ -409,7 +476,7 @@
       <option data-info="Import copied sensor logs only. Pre-tag industrial assets as monitor-only. No controller or satellite control protocol is implemented.">PLC or communications equipment · passive logs</option>
       <option data-info="A decoder or collector is required upstream. Test a redacted export before connecting a live feed.">Proprietary or binary protocol</option>
     </select></label><p id="compat-result" aria-live="polite"></p>
-    <a href="assets/fusion.png"><img src="assets/fusion.png" loading="lazy" alt="Fusion Center showing synthetic response times and log coverage"></a>
+
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/fusion.md">Read the operator guide</a>
   </section>
   <h2 id="install">Evaluate on Linux</h2>

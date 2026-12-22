@@ -41,3 +41,11 @@ NYXARA 1.3 behavior heuristics and synthetic observations are original project w
 - [SigmaHQ](https://github.com/SigmaHQ/sigma/tree/5ba74f214919cf937f1f1c37ea0044940913eca0), DRL 1.1. Conversion audit only.
 - [Agent Threat Rules](https://github.com/Agent-Threat-Rule/agent-threat-rules/tree/b460396fb5960618cf94ab22fba7ec389f86f5f2), MIT repository. No compatible drafts or imported rules.
 - [Enterprise ATT&CK](https://github.com/mitre-attack/attack-stix-data), MITRE terms. Technique identifiers and tactic references only. No software or STIX corpus included.
+
+## Passive defensive signals · December 2026
+
+Original implementations based on public interface descriptions. No external library, model, rule pack, threat feed or implementation source was added. No third-party license grant is relied upon to copy implementation code. Existing runtime dependencies retain their recorded terms. Training screenshots are NYXARA console captures.
+
+- [Salesforce JA3 description](https://engineering.salesforce.com/tls-fingerprinting-with-ja3-and-ja3s-247362855967/) and [FoxIO JA4 client specification](https://github.com/FoxIO-LLC/ja4/blob/main/technical_details/JA4.md). Only passive client metadata is used. No JA4+ modules.
+- [Pwned Passwords range protocol](https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange). Local suffix matching only. No breach dataset included.
+- [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html), [CycloneDX 1.5](https://cyclonedx.org/docs/1.5/json/) and [SPDX 2.3](https://spdx.github.io/spdx-spec/v2.3/). Output vocabulary only. No schemas incorporated.

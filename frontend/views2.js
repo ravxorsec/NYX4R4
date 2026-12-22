@@ -82,7 +82,7 @@
             <td><button class="btn tiny danger" data-ioc="${esc(i.id)}">Remove</button></td></tr>`).join('') : `<tr><td colspan="6">${empty('No indicators', 'Add an IP, domain, URL, or file hash to enrich matching events.')}</td></tr>`}
         </tbody></table></div></div>
         <div class="card"><h3>Add indicator</h3>
-          <label>Type</label><select id="ioc-type"><option>ip</option><option>domain</option><option>url</option><option>sha256</option><option>md5</option><option>email</option><option>filename</option></select>
+          <label>Type</label><select id="ioc-type"><option>ip</option><option>domain</option><option>url</option><option>sha256</option><option>md5</option><option>email</option><option>filename</option><option>ja3</option><option>ja4</option></select>
           <label>Value</label><input id="ioc-value" placeholder="198.51.100.77">
           <label>Confidence (0–1)</label><input id="ioc-conf" type="number" min="0" max="1" step="0.05" value="0.7">
           <label>Source</label><input id="ioc-source" value="analyst">
@@ -654,7 +654,7 @@ response: Check the parent process, then review what the process did.
       <div class="split"><div class="stack">
         <div class="card"><h3>Classify text</h3>
           <textarea id="dlp-text" placeholder="Paste text or a prompt to classify…"></textarea>
-          <button class="btn primary" id="dlp-go" style="margin-top:8px">Scan</button>
+          <details><summary>Optional offline breach range</summary><label>SHA-1 suffix and count lines<textarea id="dlp-range" maxlength="100000"></textarea></label></details><button class="btn primary" id="dlp-go" style="margin-top:8px">Scan</button>
           <div id="dlp-out" style="margin-top:10px"></div></div>
         <div class="card"><h3>Findings from AI calls (${d.findings.length})</h3>
           ${d.findings.length ? `<div class="table-wrap"><table><thead><tr><th>Agent</th><th>Verdict</th><th>Risk</th><th>Reasons</th><th>When</th></tr></thead><tbody>
@@ -694,8 +694,13 @@ response: Check the parent process, then review what the process did.
     });
     document.getElementById('dlp-go').addEventListener('click', async () => {
       try {
-        const r = await api('/dlp/scan', { method: 'POST', body: { text: document.getElementById('dlp-text').value } });
-        document.getElementById('dlp-out').innerHTML = `<div class="callout ${r.data_class === 'restricted' ? 'bad' : r.data_class === 'confidential' ? 'warn' : ''}"><strong>Class: ${esc(r.data_class)}</strong> · verdict ${esc(r.verdict)}<br>${r.findings.map((f) => esc(typeof f === 'string' ? f : f.label || '')).join(', ') || 'No sensitive pattern found.'}</div>${pre(r.redacted_preview)}`;
+        const r = await api('/dlp/scan', { method: 'POST', body: { text: document.getElementById('dlp-text').value, offline_range:document.getElementById('dlp-range').value } });
+        document.getElementById('dlp-out').innerHTML = `<div class="callout ${r.data_class === 'restricted' ? 'bad' : r.data_class === 'confidential' ? 'warn' : ''}"><strong>Class: ${esc(r.data_class)}</strong> · verdict ${esc(r.verdict)}<br>${r.findings.map((f) => esc(typeof f === 'string' ? f : f.label || '')).join(', ') || 'No sensitive pattern found.'}</div>${pre(r.redacted_preview)}<button class="btn" id="save-sarif">Export SARIF</button>`;
+        document.getElementById('save-sarif').onclick=()=>{
+          const a=document.createElement('a');
+          a.href=URL.createObjectURL(new Blob([JSON.stringify(r.sarif)],{type:'application/json'}));
+          a.download='nyxara.sarif';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+        };
       } catch (e) { N.toast(e.message, 'bad'); }
     });
   } };

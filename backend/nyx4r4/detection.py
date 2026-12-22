@@ -345,10 +345,14 @@ def _extract_entity(event: dict[str, Any]) -> dict[str, str]:
     question = get_field(event, "dns.question.name")
     if isinstance(question, str) and question.strip():
         entity.setdefault("domain", question.strip().lower().rstrip("."))
+    if isinstance(event.get("raw",{}).get("canary_id"),str):
+        entity["canary_id"]=event["raw"]["canary_id"][:64]
     return entity
 
 
 def _entity_key(entity: dict[str, str]) -> str:
+    if entity.get("canary_id"):
+        return "canary:" + entity["canary_id"] + ":" + entity.get("ip","")
     for key in ("host", "user", "ip", "file", "process"):
         if key in entity:
             return f"{key}:{entity[key]}"

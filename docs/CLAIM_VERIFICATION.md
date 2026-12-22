@@ -68,3 +68,7 @@ The original baseline was 89e3423. See [branch corrections](FINAL_AUDIT_NOTES.md
 | Repeat alarm | operator hub | Partial | Browser setting checked. Audibility depends on the browser and sound switch. |
 | Training restrictions | operator hub | Verified for built-in controls | tests/test_monitoring.py checks all five deployment profiles. |
 | Additional feed formats and tier selection | installation and provider list | Verified with fixtures | tests/test_monitoring.py. No provider availability or host model performance guarantee. |
+
+## Passive signal review on main
+
+[Acceptance notes](CAPABILITY_AND_PRESENTATION_REPORT.md) map the new presentation topics to [signal fixtures](../tests/test_signals.py) and [provenance gates](../tests/test_provenance.py). The library counts exclude runtime signal handlers. The public Demo remains a synthetic guided example.

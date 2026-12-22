@@ -148,7 +148,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 
 ## Scenario evidence
 
-356 pytest executions on main, including ingestion and playbook library checks. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
+375 pytest executions on main, including ingestion and playbook library checks. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
 
 | Scenario | Status | Test file | Runs |
 |---|---|---|---:|
@@ -302,6 +302,9 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | matcher boundaries | verified working | [test_quality](../tests/test_quality.py) | 1 |
 | profiles | verified working | [test_quality](../tests/test_quality.py) | 1 |
 | custom authoring, isolation, country grouping and approval | verified working | [test_authoring](../tests/test_authoring.py) | 8 |
+| passive enrichment, cohorts, DNS, inventories, privacy and drift | verified working | [signal tests](../tests/test_signals.py) | 10 |
+| provenance and independent review | verified working | [provenance tests](../tests/test_provenance.py) | 8 |
+| flagged automation stays advisory | verified working | [automation tests](../tests/test_ai_automation.py) | 1 |
 | library ingest and negative controls | verified working | [test_quality](../tests/test_quality.py) | 1 |
 | library playbooks | verified working | [test_quality](../tests/test_quality.py) | 1 |
 | replay every rule | verified working | [test_quality](../tests/test_quality.py) | 1 |

@@ -340,6 +340,69 @@ class Agent:
         self.seen["ports"] = sorted(set(listening))
         return events
 
+    def collect_posture(self) -> list[dict]:
+        """Observe local metadata only. Do not read scripts, arguments or syscall buffers."""
+        if platform.system() != "Linux" or time.time() - self.seen.get("posture_at", 0) < 900:
+            return []
+        import itertools
+        self.seen["posture_at"] = time.time()
+        files = {}
+        for directory in ("/etc/systemd/system", "/etc/systemd/system/multi-user.target.wants",
+                          "/etc/cron.d", "/etc/cron.daily", "/etc/xdg/autostart"):
+            try:
+                with os.scandir(directory) as entries:
+                    for entry in itertools.islice(entries, 200):
+                        info = entry.stat(follow_symlinks=False)
+                        files[entry.path] = [info.st_mtime_ns, info.st_size, info.st_mode]
+            except OSError:
+                continue
+        old = self.seen.get("startup", files)
+        self.seen["startup"] = files
+        changes = sorted(k for k in set(files) | set(old) if files.get(k) != old.get(k))
+        gaps = []
+        counts = {}
+        try:
+            with open("/proc/modules", encoding="ascii") as modules:
+                for line in itertools.islice(modules, 512):
+                    name = line.split()[0]
+                    if not (Path("/sys/module") / name).is_dir():
+                        gaps.append("module inventory mismatch")
+                        break
+            with open("/sys/fs/cgroup/cgroup.procs", encoding="ascii") as tasks:
+                ids = {p.strip() for p in itertools.islice(tasks, 256)}
+            with os.scandir("/proc") as entries:
+                visible = {e.name for e in itertools.islice(entries, 8192)}
+            if any(p.isdecimal() and p != "0" and (Path("/proc") / p / "status").exists()
+                   for p in ids - visible):
+                gaps.append("process inventory mismatch")
+        except (OSError, UnicodeError, IndexError):
+            pass
+        try:
+            with open("/proc/self/io", encoding="ascii") as counters:
+                for line in counters:
+                    key, value = line.split(":")
+                    if key in ("syscr", "syscw"):
+                        counts[key] = int(value)
+        except (OSError, ValueError):
+            pass
+        details = {}
+        if os.getenv("NYX4R4_PACKAGE_INVENTORY") == "1":
+            # Read only installed package names and versions, never scripts or arguments.
+            try:
+                with open("/var/lib/dpkg/status", "rb") as stream:
+                    records = stream.read(8 * 1024 * 1024 + 1)
+                packages = []
+                for record in records[:8 * 1024 * 1024].decode("utf-8", "replace").split("\n\n"):
+                    fields = dict(line.split(": ", 1) for line in record.splitlines()
+                                  if line.startswith(("Package: ", "Version: ", "Status: ")))
+                    if fields.get("Status") == "install ok installed" and fields.get("Version") and fields.get("Package"):
+                        packages.append({"name": fields["Package"], "version": fields["Version"]})
+                details = {"packages": packages[:2000], "partial": len(records)>8 * 1024 * 1024 or len(packages)>2000}
+            except OSError:
+                pass
+        return [self._event("host_inventory", {**details, "startup_entries": len(files), "persistence_changes": changes[:32],
+                     "visibility_gaps": gaps, "agent_io_syscalls": counts})]
+
     def collect_inventory(self) -> list[dict]:
         events = []
         try:
@@ -499,7 +562,7 @@ class Agent:
     # ------------------------------------------------------------ loop
     def cycle(self) -> int:
         events = []
-        collectors = (self.collect_processes, self.collect_auth, self.collect_files, self.collect_network, self.collect_watched)
+        collectors = (self.collect_processes, self.collect_auth, self.collect_files, self.collect_network, self.collect_watched, self.collect_posture)
         for collector in collectors if self.state.get("collection", "standard") == "standard" else ():
             try:
                 events += collector()
