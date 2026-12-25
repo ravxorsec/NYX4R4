@@ -1,5 +1,5 @@
 # Official Alpine Python base. Apply distribution security fixes at build time.
-FROM docker.io/library/python:3.12-alpine@sha256:8c37df459620ab644e3142a181e01740087b8ad1b0fe52b82529949098fb8e10
+FROM docker.io/library/python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 # hadolint ignore=DL3018
 RUN apk upgrade --no-cache && apk add --no-cache openssl
 COPY requirements.txt /tmp/nyxara-requirements.txt
