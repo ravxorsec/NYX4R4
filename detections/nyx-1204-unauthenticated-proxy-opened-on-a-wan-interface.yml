@@ -1,0 +1,24 @@
+key: nyx-1204
+name: Unauthenticated proxy opened on a WAN interface
+level: medium
+confidence: 0.75
+description: Check the upstream router_config evidence. Review listener exposure from
+  saved configuration.
+logsource:
+  category: router_config
+detection:
+  selection:
+    event.type: router_config
+    raw.service: socks
+    raw.interface: wan
+    raw.auth: none
+    raw.enabled: true
+  condition: selection
+attack:
+- T1090.001
+falsepositives:
+- Documented exercise or stale source classification. Review listener exposure from
+  saved configuration.
+response: Compare relay flows with approved proxy clients.
+quality: test
+status: published

@@ -511,3 +511,26 @@ summary { cursor: pointer; font-weight: 650; }
 @keyframes attention{50%{box-shadow:inset 0 0 0 3px #ee795c}}
 .urgent-queue [data-nav="alerts"]{outline:2px solid #ee795c;animation:attention 2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.urgent-queue [data-nav="alerts"]{animation:none}}
+
+/* Shared visual hierarchy for analyst workspaces */
+.main {font-variant-numeric:tabular-nums}
+.main .page-head h1 {display:flex;align-items:center;gap:12px;letter-spacing:-.035em;line-height:1.2}
+.page-head h1 svg {flex:none;width:32px;height:32px;padding:6px;color:var(--accent);
+  border:1px solid var(--line-2);border-radius:9px;background:var(--panel-2)}
+.main .page-head p {margin-top:8px;line-height:1.55;max-width:80ch}
+.main .card {border-radius:12px;box-shadow:0 4px 14px #0000000a}
+.main .card h3 {letter-spacing:-.018em;line-height:1.35}
+.main .card.kpi {background:var(--panel)}
+.nav a[aria-current=page] {box-shadow:inset 3px 0 var(--accent);font-weight:650}
+.nav a[aria-current=page] .ico {color:var(--accent);opacity:1}
+.main table th {letter-spacing:.055em;font-size:11px}
+.main table td {line-height:1.45}
+.main tbody tr:is(:focus-within,:hover) {background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.main tbody tr:focus-within {box-shadow:inset 3px 0 var(--accent)}
+#ai-outcome {max-width:230px}
+tr[data-outcome] td:first-child {white-space:nowrap}
+tr[data-outcome] td:nth-child(5) {min-width:22ch;overflow-wrap:anywhere}
+tr[data-outcome][hidden] {display:none}
+@media(prefers-reduced-motion:no-preference) {
+  .nav a,.main .btn,.main tbody tr {transition:background-color .14s,border-color .14s,color .14s}
+}

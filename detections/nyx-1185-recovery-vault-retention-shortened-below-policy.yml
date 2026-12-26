@@ -1,0 +1,23 @@
+key: nyx-1185
+name: Recovery vault retention shortened below policy
+level: medium
+confidence: 0.75
+description: Check the upstream aws_backup evidence. Compare recovery point expiry
+  against retention targets.
+logsource:
+  category: aws_backup
+detection:
+  selection:
+    event.type: aws_backup
+    raw.operation: UpdateRecoveryPointLifecycle
+    raw.result: success
+    raw.below_minimum: true
+  condition: selection
+attack:
+- T1490
+falsepositives:
+- Documented exercise or stale source classification. Compare recovery point expiry
+  against retention targets.
+response: Confirm a separate immutable recovery copy.
+quality: test
+status: published

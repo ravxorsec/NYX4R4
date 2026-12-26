@@ -1,0 +1,18 @@
+key: pb-high-entropy-subdomains-with-sustained-unique-labels
+name: High-entropy subdomains with sustained unique labels review
+version: 1
+trigger: alert
+description: For nyx-1210. Compare query names with sanctioned telemetry. Identify
+  the process generating unique labels.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: High-entropy subdomains with sustained unique labels / {{alert.id}}
+    severity: medium
+    verify: Compare query names with sanctioned telemetry
+    follow_up: Identify the process generating unique labels
+- id: context
+  action: generate_report
+  params:
+    kind: network

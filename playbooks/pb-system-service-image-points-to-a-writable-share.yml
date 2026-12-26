@@ -1,0 +1,18 @@
+key: pb-system-service-image-points-to-a-writable-share
+name: System service image points to a writable share review
+version: 1
+trigger: alert
+description: For nyx-1216. Check service image signer and share permissions. Verify
+  change request and installation time.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: System service image points to a writable share / {{alert.id}}
+    severity: high
+    verify: Check service image signer and share permissions
+    follow_up: Verify change request and installation time
+- id: context
+  action: generate_report
+  params:
+    kind: host_onboarding

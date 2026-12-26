@@ -1,0 +1,23 @@
+key: nyx-1195
+name: Privileged workload admitted despite a policy exception expiry
+level: high
+confidence: 0.75
+description: Check the upstream admission_review evidence. Record namespace and effective
+  admission rules.
+logsource:
+  category: admission_review
+detection:
+  selection:
+    event.type: admission_review
+    raw.privileged: true
+    raw.exception: expired
+    raw.decision: allow
+  condition: selection
+attack:
+- T1610
+falsepositives:
+- Documented exercise or stale source classification. Record namespace and effective
+  admission rules.
+response: Check pod creation against exemption expiry.
+quality: test
+status: published

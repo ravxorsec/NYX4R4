@@ -1,0 +1,18 @@
+key: pb-workstation-account-wrote-an-executable-to-a-peer-admin-share
+name: Workstation account wrote an executable to a peer admin share review
+version: 1
+trigger: alert
+description: For nyx-1222. Identify initiating workstation and account. Compare file
+  hash with deployment records.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Workstation account wrote an executable to a peer admin share / {{alert.id}}
+    severity: high
+    verify: Identify initiating workstation and account
+    follow_up: Compare file hash with deployment records
+- id: context
+  action: generate_report
+  params:
+    kind: audit

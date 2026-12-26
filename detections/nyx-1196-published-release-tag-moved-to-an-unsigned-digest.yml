@@ -1,0 +1,23 @@
+key: nyx-1196
+name: Published release tag moved to an unsigned digest
+level: high
+confidence: 0.75
+description: Check the upstream registry_audit evidence. Freeze deployment promotion
+  for owner review.
+logsource:
+  category: registry_audit
+detection:
+  selection:
+    event.type: registry_audit
+    raw.tag_class: release
+    raw.digest_changed: true
+    raw.signature: absent
+  condition: selection
+attack:
+- T1195.002
+falsepositives:
+- Documented exercise or stale source classification. Freeze deployment promotion
+  for owner review.
+response: Identify deployments using the replacement digest.
+quality: test
+status: published

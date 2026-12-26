@@ -1,0 +1,25 @@
+key: nyx-1234
+name: One source contacted multiple decoy services
+level: medium
+confidence: 0.75
+description: Check the upstream deception_window evidence. Exclude inventory scans
+  and shared NAT gateways.
+logsource:
+  category: deception_window
+detection:
+  selection:
+    event.type: deception_window
+    raw.distinct_decoys:
+      gte: 3
+    raw.authorized_scanner: false
+    raw.window_seconds:
+      lte: 60
+  condition: selection
+attack:
+- T1046
+falsepositives:
+- Documented exercise or stale source classification. Exclude inventory scans and
+  shared NAT gateways.
+response: Construct a timeline of contacted decoy services.
+quality: test
+status: published

@@ -45,7 +45,7 @@ API keys or via `DELETE /api/api-keys/{id}`.
 | `nyx4r4_list_rules` | read | Rules with level, status, ATT&CK; limit 1–200 |
 | `nyx4r4_explain_alert` | read | Local AI explanation, or deterministic fallback |
 | `nyx4r4_list_artifact_tools` | read | Supported tool-output parsers, the `auto` detector, and the drop folder path |
-| `nyx4r4_import_artifact` | write | Parse captured output from 21 tools. `tool` is optional and defaults to `auto` (detect the format) |
+| `nyx4r4_import_artifact` | write | Parse captured output in 31 formats. `tool` is optional and defaults to `auto` (detect the format) |
 
 Every tool returns MCP `content` (text) and `structuredContent` (JSON). A tool
 error sets `isError: true` and does not leak a stack trace.

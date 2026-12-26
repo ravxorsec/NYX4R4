@@ -21,6 +21,8 @@ from defusedxml import ElementTree as ET
 from datetime import datetime, timezone
 from typing import Any, Callable
 
+from .review_formats import FORMATS
+
 MAX_EVENTS = 500
 MAX_TEXT = 2_000_000
 
@@ -1335,7 +1337,16 @@ def parse_autopsy(content: str, target: str | None = None) -> tuple[list[dict], 
     return events, notes
 
 
+def _review_parser(key):
+    from .review_formats import extract
+
+    def parse(content, target=None):
+        return extract(key, json.loads(content), target, MAX_EVENTS)
+    return parse
+
+
 PARSERS: dict[str, tuple[str, Callable[[str, str | None], tuple[list[dict], list[str]]]]] = {
+    **{key: (desc, _review_parser(key)) for key, desc in FORMATS.items()},
     "nmap_xml": ("nmap -oX XML output", parse_nmap_xml),
     "nmap_text": ("nmap normal text output", parse_nmap_text),
     "tcpdump": ("tcpdump -nn text output", parse_tcpdump),
@@ -1369,7 +1380,8 @@ def parse_artifact(tool: str, content: str, target: str | None = None) -> tuple[
         raise ValueError("artifact is empty")
     _, parser = PARSERS[tool]
     try:
-        content.encode("utf-8")
+        if len(content.encode("utf-8")) > MAX_TEXT:
+            raise ValueError("artifact exceeds the 2 MB import limit")
         events, notes = parser(content, target)
         result = events[:MAX_EVENTS], notes
         json.dumps(result, ensure_ascii=False, allow_nan=False).encode("utf-8")

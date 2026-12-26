@@ -1,0 +1,25 @@
+key: nyx-1235
+name: Privileged remote access remained enabled past MFA exception expiry
+level: medium
+confidence: 0.75
+description: Check the upstream control_review evidence. Confirm effective MFA enforcement
+  on the identity provider.
+logsource:
+  category: control_review
+detection:
+  selection:
+    event.type: control_review
+    raw.control: mfa
+    raw.privileged: true
+    raw.remote_enabled: true
+    raw.exception: expired
+    raw.mfa_enabled: false
+  condition: selection
+attack:
+- T1556.006
+falsepositives:
+- Documented exercise or stale source classification. Confirm effective MFA enforcement
+  on the identity provider.
+response: Record remediation owner and retest date.
+quality: test
+status: published

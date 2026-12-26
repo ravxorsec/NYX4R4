@@ -1,0 +1,18 @@
+key: pb-recovery-catalog-erased-outside-maintenance
+name: Recovery catalog erased outside maintenance review
+version: 1
+trigger: alert
+description: For nyx-1215. Identify the process owner and catalog scope. Verify last
+  restorable recovery point.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Recovery catalog erased outside maintenance / {{alert.id}}
+    severity: high
+    verify: Identify the process owner and catalog scope
+    follow_up: Verify last restorable recovery point
+- id: context
+  action: generate_report
+  params:
+    kind: host_onboarding

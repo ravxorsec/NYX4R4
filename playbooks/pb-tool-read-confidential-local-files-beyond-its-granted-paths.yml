@@ -1,0 +1,18 @@
+key: pb-tool-read-confidential-local-files-beyond-its-granted-paths
+name: Tool read confidential local files beyond its granted paths review
+version: 1
+trigger: alert
+description: For nyx-1229. Compare effective grants with the tool manifest. Identify
+  affected file owners and session references.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Tool read confidential local files beyond its granted paths / {{alert.id}}
+    severity: high
+    verify: Compare effective grants with the tool manifest
+    follow_up: Identify affected file owners and session references
+- id: context
+  action: generate_report
+  params:
+    kind: ai_security

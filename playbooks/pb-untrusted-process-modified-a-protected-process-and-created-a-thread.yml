@@ -1,0 +1,18 @@
+key: pb-untrusted-process-modified-a-protected-process-and-created-a-thread
+name: Untrusted process modified a protected process and created a thread review
+version: 1
+trigger: alert
+description: For nyx-1219. Compare process ancestry with approved instrumentation.
+  Preserve signed module inventory for review.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Untrusted process modified a protected process and created a thread / {{alert.id}}
+    severity: critical
+    verify: Compare process ancestry with approved instrumentation
+    follow_up: Preserve signed module inventory for review
+- id: context
+  action: generate_report
+  params:
+    kind: host_onboarding

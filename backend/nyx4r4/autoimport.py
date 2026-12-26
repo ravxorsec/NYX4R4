@@ -29,7 +29,7 @@ TOOL_ALIASES = {
 def _json_doc(content: str) -> Any:
     try:
         return json.loads(content)
-    except ValueError:
+    except (ValueError, RecursionError):
         return None
 
 
@@ -46,6 +46,9 @@ def detect_tool(content: str) -> tuple[str, float]:
     Returns ("", 0.0) when no format signature matches. The score is the number
     of independent signatures that matched; confidence is capped at 1.0.
     """
+    from .review_formats import identify
+    if len(content) > MAX_TEXT or len(content.encode("utf-8")) > MAX_TEXT:
+        raise ValueError("artifact exceeds the 2 MB import limit")
     text = content.strip()
     if not text:
         return "", 0.0
@@ -66,6 +69,9 @@ def detect_tool(content: str) -> tuple[str, float]:
             add("openvas", 2)
 
     doc = _json_doc(text)
+    report = identify(doc)
+    if report:
+        return report, 1.0
     json_lines = []
     if doc is None and text.lstrip().startswith(("{", "[")):
         for line in text.splitlines():

@@ -1,0 +1,24 @@
+key: nyx-1205
+name: Remote desktop forwarded from WAN to a domain controller
+level: medium
+confidence: 0.75
+description: Check the upstream pfsense_nat evidence. Verify active NAT and filter
+  rules together.
+logsource:
+  category: pfsense_nat
+detection:
+  selection:
+    event.type: pfsense_nat
+    raw.interface: wan
+    raw.port: 3389
+    raw.target_role: domain_controller
+    raw.enabled: true
+  condition: selection
+attack:
+- T1021.001
+falsepositives:
+- Documented exercise or stale source classification. Verify active NAT and filter
+  rules together.
+response: Review remote desktop session records on the controller.
+quality: test
+status: published

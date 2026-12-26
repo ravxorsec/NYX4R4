@@ -1,0 +1,23 @@
+key: nyx-1228
+name: Restricted content accepted by an unapproved model provider
+level: medium
+confidence: 0.75
+description: Check the upstream ai_gateway evidence. Check destination policy and
+  data owner approval.
+logsource:
+  category: ai_gateway
+detection:
+  selection:
+    event.type: ai_gateway
+    raw.classification: restricted
+    raw.provider_approved: false
+    raw.outcome: forwarded
+  condition: selection
+attack:
+- T1567
+falsepositives:
+- Documented exercise or stale source classification. Check destination policy and
+  data owner approval.
+response: Determine provider retention without storing the prompt.
+quality: test
+status: published

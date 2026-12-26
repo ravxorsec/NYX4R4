@@ -605,11 +605,11 @@
     </figure>
   </section>
   <div class="inventory" aria-label="Included tools">
-    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/detections"><b>183</b> detection rules</a>
-    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/playbooks"><b>48</b> response playbooks</a>
+    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/detections"><b>235</b> detection rules</a>
+    <a href="https://github.com/ravxorsec/NYX4R4/tree/main/playbooks"><b>100</b> response playbooks</a>
     <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/syslog.md"><b>UDP / TCP</b> syslog ingestion</a>
   </div>
-  <p>Counts apply to a fresh install from main. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/DETECTION_EXPANSION_REPORT.md">Review synthetic results, required inputs and license exclusions</a>. The tagged 1.5.2 downloads predate this expansion.</p>
+  <p>Counts apply to a fresh install from main. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/MASSIVE_EXPANSION_REPORT.md">Review synthetic results, required inputs and license exclusions</a>. The tagged 1.5.2 downloads predate this expansion.</p>
   <section id="tour" aria-labelledby="tour-title">
   <h2 id="tour-title">Inside the analyst console</h2>
   <p>Captured from a running training instance with synthetic events. Select a topic, or open a screen at full resolution.</p>
@@ -686,14 +686,19 @@
   <h2 id="features">Investigate a burst of failed logins</h2>
   <p>Example investigation · Repeated login failures trigger an alert. Compare the affected accounts and source IPs, then preview the response and request approval.</p>
   <div class="grid">
-    <div class="card"><h3>Collect</h3><p>Connect an agent, map a syslog relay to a tenant or import saved output from 21 tools. Check which fields survived parsing.</p></div>
-    <div class="card"><h3>Test a rule</h3><p>Replay a known match and a near miss. Compare 183 bundled rules with the ATT&amp;CK techniques that matter to your team.</p></div>
-    <div class="card"><h3>Investigate</h3><p>Inspect the risk factors. Hunt for the same source across accounts, compare behavior and attach evidence to a case.</p></div>
-    <div class="card"><h3>Review a response</h3><p>Preview one of 48 playbooks. Check the local case or asset tag after approval. Notification, quarantine and collection steps record requests only. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FINAL_AUDIT_NOTES.md">Review the request-only steps</a> before relying on a run.</p></div>
-    <div class="card"><h3>Review AI activity</h3><p>Inspect recorded tool calls and guardrail matches. Scope MCP keys separately. A local model can explain alerts or draft a hunt. On main, <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/user-manual.md">write custom rules and playbooks</a> in YAML or start with an editable local AI draft. Test with samples and get administrator approval before activation.</p></div>
+    <div class="card"><h3>Collect</h3><p>Connect an agent, map a syslog relay to a tenant or import saved output in 31 formats. Check which fields survived parsing.</p></div>
+    <div class="card"><h3>Test a rule</h3><p>Replay a known match and a near miss. Compare 235 bundled rules with the ATT&amp;CK techniques that matter to your team.</p></div>
+    <div class="card"><h3>Investigate</h3><p>Follow a shared host from identity logs to endpoint and network alerts. When three source labels, event types and rules coincide on one asset, check the event IDs and arrival times before escalating.</p></div>
+    <div class="card"><h3>Review a response</h3><p>Preview one of 100 playbooks. The 52 new workflows open a case with two tasks and generate a report. Notification, quarantine and collection steps record requests only. <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/FINAL_AUDIT_NOTES.md">Review the request-only steps</a> before relying on a run.</p></div>
+    <div class="card"><h3>Review AI activity</h3><p>Filter AI Actions by case openings or declines. A separate alert flags unusual automation activity. Scope MCP keys separately. A local model can explain alerts or draft a hunt. On main, <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/user-manual.md">write custom rules and playbooks</a> in YAML or start with an editable local AI draft. Test with samples and get administrator approval before activation.</p></div>
     <div class="card"><h3>Preserve evidence</h3><p>Export reports, check the audit chain and test a backup restore. Compliance mappings organize evidence for your own assessment.</p></div>
   </div>
 
+  <section aria-labelledby="boundaries-title">
+    <h2 id="boundaries-title">Where response takes effect</h2>
+    <p>Bring IDS alerts, endpoint evidence, DLP findings and decoy hits into one SIEM investigation. Use SOAR to preview local policy changes and route high-impact steps to a second reviewer. The server does not sit inline or enforce network isolation on an endpoint. Verify firewall and endpoint changes in the systems that enforce them.</p>
+    <a href="https://github.com/ravxorsec/NYX4R4/blob/main/docs/PENTEST_FINDINGS.md">Read the defensive review and remaining limits</a>
+  </section>
   <h2 id="operations">Find gaps before shift handover</h2>
   <div class="grid">
     <div class="card"><h3>Find the source</h3><p>Browse sites and device types in Fusion Center. Check the last heartbeat before deciding a critical host is down. A stopped collector can cause the same warning.</p></div>
@@ -703,7 +708,7 @@
   <h2>What to check in the shift report</h2>
   <div class="grid">
     <div class="card"><h3>Collection</h3><p>Review source counts over 24 hours, invalid timestamps and clock differences over an hour. Delayed imports also cause skew. Shared servers require tenant-scoped artifact import.</p></div>
-    <div class="card"><h3>Detection</h3><p>Check 183 bundled rules and 26 synthetic behavior observations. Missing grouping fields prevent account correlation. Synthetic replay cannot establish production error rates or malware authorship.</p></div>
+    <div class="card"><h3>Detection</h3><p>Check 235 bundled rules and 26 synthetic behavior observations. Missing grouping fields prevent account correlation. Synthetic replay cannot establish production error rates or malware authorship.</p></div>
     <div class="card"><h3>Response</h3><p>Review unassigned alerts, case deadlines, failed runs and pending approvals. A request for quarantine does not prove a file moved.</p></div>
     <div class="card"><h3>Governance</h3><p>Review AI decisions, tool outcomes, expiring indicators and selected framework gaps. An inventory record cannot establish certification.</p></div>
   </div>

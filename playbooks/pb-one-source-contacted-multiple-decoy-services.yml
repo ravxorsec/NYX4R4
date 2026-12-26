@@ -1,0 +1,18 @@
+key: pb-one-source-contacted-multiple-decoy-services
+name: One source contacted multiple decoy services review
+version: 1
+trigger: alert
+description: For nyx-1234. Exclude inventory scans and shared NAT gateways. Construct
+  a timeline of contacted decoy services.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: One source contacted multiple decoy services / {{alert.id}}
+    severity: medium
+    verify: Exclude inventory scans and shared NAT gateways
+    follow_up: Construct a timeline of contacted decoy services
+- id: context
+  action: generate_report
+  params:
+    kind: network

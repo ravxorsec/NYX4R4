@@ -1,7 +1,7 @@
 # Tool integrations and artifact analysis
 
 RAVXOR NYXARA does not run security tools. It **parses output you already have**
-from 21 tools and turns it into events. The normal pipeline then applies
+in 31 formats and turns it into events. The normal pipeline then applies
 normalisation, asset and identity enrichment, detection rules, risk scoring,
 threat-intel matching, and the alert queue.
 
@@ -32,6 +32,25 @@ Three ways to import, all through the same code path:
 Limits: 2 MB of text, 500 events per import. When `tool` is `auto` and no
 format signature matches, the import returns 422 and says so. Unknown lines in
 known formats are reported in `notes`; silent partial parses are reported too.
+
+## Saved scanner reports
+
+Choose **Auto** with one UTF-8 JSON document. Keep names and paths in the protected source report. The ten readers emit `scanner_finding` with an identifier, ordinal, normalized rating and optional host. High, critical and error ratings produce review alerts. The importer never resolves referenced URLs. The drop folder archives the original input, including any secrets, so redact before export and protect both archive directories.
+
+| Key | Accepted evidence |
+|---|---|
+| sarif | SARIF 2.1.0 runs with rule IDs and unsuppressed fail, review or open results |
+| bandit | Issues with test IDs and severity |
+| semgrep | Results with check IDs, path and extra severity |
+| trivy | JSON report with artifact name and vulnerability results |
+| grype | Source, descriptor and vulnerability matches |
+| checkov | One check type with failed checks |
+| pip_audit | Dependency list with vulnerability IDs and fixes array |
+| gitleaks | Array of findings with rule ID, file and fingerprint |
+| npm_audit | Version 2 vulnerability map by package |
+| dependency_check | Project information, report schema and dependency vulnerabilities |
+
+Split files above 2,000,000 bytes or 500 findings. Empty reports and unsupported shapes may fail detection. See [sample shapes](../tests/test_expansion.py). An unrated result is evidence for review, never a clean bill of health.
 
 ## Automatic format detection
 
@@ -293,7 +312,7 @@ Imported events go through the same pipeline as agent events:
    `destination.ip`, `user.name`, `file.hash.sha256`, `url.full`, `dns.question.name`).
 2. **Enrichment**: asset created or updated (host, IP, criticality); identity
    created or updated; asset exposure rating from open ports and services.
-3. **Detection**: 183 bundled rules. Artifact rules: `nyx-1019` to `nyx-1026`; honeypot, AI guardrail, and network rules: `nyx-1027` to `nyx-1032`.
+3. **Detection**: 235 bundled rules. Artifact rules: `nyx-1019` to `nyx-1026`; honeypot, AI guardrail, and network rules: `nyx-1027` to `nyx-1032`.
 4. **UEBA-lite**: new source IP per user, off-hours login, dormant account,
    multi-host fan-out, first-seen process per host, event-rate spike per host,
    plus rare process per host. Imported network and endpoint events can trigger

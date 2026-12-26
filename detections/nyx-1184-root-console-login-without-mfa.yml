@@ -1,0 +1,23 @@
+key: nyx-1184
+name: Root console login without MFA
+level: high
+confidence: 0.75
+description: Check the upstream aws_console evidence. Confirm emergency approval with
+  the account custodian.
+logsource:
+  category: aws_console
+detection:
+  selection:
+    event.type: aws_console
+    raw.user_type: Root
+    raw.result: Success
+    raw.mfa: 'No'
+  condition: selection
+attack:
+- T1078.004
+falsepositives:
+- Documented exercise or stale source classification. Confirm emergency approval with
+  the account custodian.
+response: Review root activity during the session.
+quality: test
+status: published

@@ -1,0 +1,18 @@
+key: pb-vpn-accepted-a-revoked-client-certificate
+name: VPN accepted a revoked client certificate review
+version: 1
+trigger: alert
+description: For nyx-1201. Validate certificate serial and revocation timestamp. Check
+  gateway revocation feed freshness.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: VPN accepted a revoked client certificate / {{alert.id}}
+    severity: medium
+    verify: Validate certificate serial and revocation timestamp
+    follow_up: Check gateway revocation feed freshness
+- id: context
+  action: generate_report
+  params:
+    kind: network

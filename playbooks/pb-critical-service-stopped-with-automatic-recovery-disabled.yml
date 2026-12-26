@@ -1,0 +1,18 @@
+key: pb-critical-service-stopped-with-automatic-recovery-disabled
+name: Critical service stopped with automatic recovery disabled review
+version: 1
+trigger: alert
+description: For nyx-1220. Notify the service owner using the outage roster. Verify
+  recovery dependencies before restart.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Critical service stopped with automatic recovery disabled / {{alert.id}}
+    severity: high
+    verify: Notify the service owner using the outage roster
+    follow_up: Verify recovery dependencies before restart
+- id: context
+  action: generate_report
+  params:
+    kind: host_onboarding

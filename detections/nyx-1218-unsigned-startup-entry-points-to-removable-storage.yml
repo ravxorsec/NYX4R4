@@ -1,0 +1,22 @@
+key: nyx-1218
+name: Unsigned startup entry points to removable storage
+level: high
+confidence: 0.75
+description: Check the upstream endpoint_startup evidence. Capture startup registry
+  metadata.
+logsource:
+  category: endpoint_startup
+detection:
+  selection:
+    event.type: endpoint_startup
+    raw.origin: run_key
+    raw.signed: false
+    raw.volume: removable
+  condition: selection
+attack:
+- T1547.001
+falsepositives:
+- Documented exercise or stale source classification. Capture startup registry metadata.
+response: Associate removable device serial with its custodian.
+quality: test
+status: published

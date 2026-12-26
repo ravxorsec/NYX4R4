@@ -1,0 +1,18 @@
+key: pb-privileged-workload-admitted-despite-a-policy-exception-expiry
+name: Privileged workload admitted despite a policy exception expiry review
+version: 1
+trigger: alert
+description: For nyx-1195. Record namespace and effective admission rules. Check pod
+  creation against exemption expiry.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Privileged workload admitted despite a policy exception expiry / {{alert.id}}
+    severity: high
+    verify: Record namespace and effective admission rules
+    follow_up: Check pod creation against exemption expiry
+- id: context
+  action: generate_report
+  params:
+    kind: host_onboarding

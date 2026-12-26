@@ -1,0 +1,18 @@
+key: pb-quarantined-device-granted-internal-vpn-access
+name: Quarantined device granted internal VPN access review
+version: 1
+trigger: alert
+description: For nyx-1202. Compare device posture with gateway policy. Trace internal
+  destinations of this tunnel.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Quarantined device granted internal VPN access / {{alert.id}}
+    severity: medium
+    verify: Compare device posture with gateway policy
+    follow_up: Trace internal destinations of this tunnel
+- id: context
+  action: generate_report
+  params:
+    kind: network

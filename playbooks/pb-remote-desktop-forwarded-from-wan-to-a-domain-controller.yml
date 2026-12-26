@@ -1,0 +1,18 @@
+key: pb-remote-desktop-forwarded-from-wan-to-a-domain-controller
+name: Remote desktop forwarded from WAN to a domain controller review
+version: 1
+trigger: alert
+description: For nyx-1205. Verify active NAT and filter rules together. Review remote
+  desktop session records on the controller.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Remote desktop forwarded from WAN to a domain controller / {{alert.id}}
+    severity: medium
+    verify: Verify active NAT and filter rules together
+    follow_up: Review remote desktop session records on the controller
+- id: context
+  action: generate_report
+  params:
+    kind: network

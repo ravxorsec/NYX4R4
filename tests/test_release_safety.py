@@ -190,7 +190,10 @@ def test_site_metadata_and_content_match_distribution():
     books = len(list((ROOT / "playbooks").glob("*.yml")))
     assert f"<b>{count}</b> detection rules" in html
     assert f"<b>{books}</b> response playbooks" in html
-    for name in ("README.md", "docs/DETECTION_EXPANSION_REPORT.md"):
+    from nyx4r4.parsers import PARSERS
+    assert f"in {len(PARSERS)} formats" in html
+    assert f"{len(PARSERS)} parser profiles" in (ROOT / "README.md").read_text()
+    for name in ("README.md", "docs/DETECTION_EXPANSION_REPORT.md", "docs/MASSIVE_EXPANSION_REPORT.md"):
         content = (ROOT / name).read_text(encoding="utf-8")
         assert f"{count} bundled rules" in content and f"{books} playbooks" in content
     for anchor in re.findall(r'href="#([^"]+)"', html):

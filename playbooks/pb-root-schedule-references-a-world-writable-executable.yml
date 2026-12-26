@@ -1,0 +1,18 @@
+key: pb-root-schedule-references-a-world-writable-executable
+name: Root schedule references a world-writable executable review
+version: 1
+trigger: alert
+description: For nyx-1217. Record schedule owner and executable inode. Compare permissions
+  against the package baseline.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Root schedule references a world-writable executable / {{alert.id}}
+    severity: high
+    verify: Record schedule owner and executable inode
+    follow_up: Compare permissions against the package baseline
+- id: context
+  action: generate_report
+  params:
+    kind: host_onboarding

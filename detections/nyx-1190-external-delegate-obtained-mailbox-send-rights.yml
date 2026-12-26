@@ -1,0 +1,23 @@
+key: nyx-1190
+name: External delegate obtained mailbox send rights
+level: high
+confidence: 0.75
+description: Check the upstream exchange_audit evidence. Confirm delegate identity
+  with mailbox owner.
+logsource:
+  category: exchange_audit
+detection:
+  selection:
+    event.type: exchange_audit
+    raw.right: SendAs
+    raw.external: true
+    raw.outcome: success
+  condition: selection
+attack:
+- T1098.002
+falsepositives:
+- Documented exercise or stale source classification. Confirm delegate identity with
+  mailbox owner.
+response: Review outbound mail following delegation.
+quality: test
+status: published

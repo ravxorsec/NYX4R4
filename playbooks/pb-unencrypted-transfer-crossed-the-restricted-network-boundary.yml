@@ -1,0 +1,18 @@
+key: pb-unencrypted-transfer-crossed-the-restricted-network-boundary
+name: Unencrypted transfer crossed the restricted network boundary review
+version: 1
+trigger: alert
+description: For nyx-1211. Identify the data custodian and transfer job. Preserve
+  session byte counts and access decisions.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Unencrypted transfer crossed the restricted network boundary / {{alert.id}}
+    severity: medium
+    verify: Identify the data custodian and transfer job
+    follow_up: Preserve session byte counts and access decisions
+- id: context
+  action: generate_report
+  params:
+    kind: network

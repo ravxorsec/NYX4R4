@@ -1,0 +1,23 @@
+key: nyx-1215
+name: Recovery catalog erased outside maintenance
+level: high
+confidence: 0.75
+description: Check the upstream endpoint_backup evidence. Identify the process owner
+  and catalog scope.
+logsource:
+  category: endpoint_backup
+detection:
+  selection:
+    event.type: endpoint_backup
+    raw.operation: delete_catalog
+    raw.result: success
+    raw.maintenance: false
+  condition: selection
+attack:
+- T1490
+falsepositives:
+- Documented exercise or stale source classification. Identify the process owner and
+  catalog scope.
+response: Verify last restorable recovery point.
+quality: test
+status: published

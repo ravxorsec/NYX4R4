@@ -1,0 +1,23 @@
+key: nyx-1197
+name: Private dependency resolved from public registry
+level: high
+confidence: 0.75
+description: Check the upstream package_resolution evidence. Verify package publisher
+  and namespace ownership.
+logsource:
+  category: package_resolution
+detection:
+  selection:
+    event.type: package_resolution
+    raw.internal_name: true
+    raw.registry: public
+    raw.lock_match: false
+  condition: selection
+attack:
+- T1195.002
+falsepositives:
+- Documented exercise or stale source classification. Verify package publisher and
+  namespace ownership.
+response: Compare downloaded hash with the trusted lockfile.
+quality: test
+status: published

@@ -1,0 +1,23 @@
+key: nyx-1214
+name: Protected documents renamed alongside recovery notes
+level: critical
+confidence: 0.75
+description: Check the upstream edr_window evidence. Preserve affected directory metadata.
+logsource:
+  category: edr_window
+detection:
+  selection:
+    event.type: edr_window
+    raw.renames:
+      gte: 40
+    raw.note_created: true
+    raw.trusted_backup: false
+  condition: selection
+attack:
+- T1486
+falsepositives:
+- Documented exercise or stale source classification. Preserve affected directory
+  metadata.
+response: Check backup integrity before recovery.
+quality: test
+status: published

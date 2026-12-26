@@ -1,0 +1,23 @@
+key: nyx-1207
+name: Corporate SSID clone advertised an unauthorized DHCP gateway
+level: medium
+confidence: 0.75
+description: Check the upstream wifi_controller evidence. Compare radio location against
+  the access point inventory.
+logsource:
+  category: wifi_controller
+detection:
+  selection:
+    event.type: wifi_controller
+    raw.corporate_ssid: true
+    raw.authorized_bssid: false
+    raw.gateway_match: false
+  condition: selection
+attack:
+- T1557.003
+falsepositives:
+- Documented exercise or stale source classification. Compare radio location against
+  the access point inventory.
+response: Identify clients that accepted the alternate gateway.
+quality: test
+status: published

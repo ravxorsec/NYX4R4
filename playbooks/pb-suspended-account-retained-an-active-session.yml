@@ -1,0 +1,18 @@
+key: pb-suspended-account-retained-an-active-session
+name: Suspended account retained an active session review
+version: 1
+trigger: alert
+description: For nyx-1189. Compare suspension time with token issuance. Identify applications
+  still accepting the session.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Suspended account retained an active session / {{alert.id}}
+    severity: high
+    verify: Compare suspension time with token issuance
+    follow_up: Identify applications still accepting the session
+- id: context
+  action: generate_report
+  params:
+    kind: audit

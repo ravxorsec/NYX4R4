@@ -1,0 +1,26 @@
+key: nyx-1209
+name: Half-open connections saturated a public service
+level: medium
+confidence: 0.75
+description: Check the upstream tcp_window evidence. Compare handshake completion
+  with recent traffic.
+logsource:
+  category: tcp_window
+detection:
+  selection:
+    event.type: tcp_window
+    raw.syn_count:
+      gte: 2000
+    raw.completion_pct:
+      lt: 5
+    raw.backlog_pct:
+      gte: 90
+  condition: selection
+attack:
+- T1498.001
+falsepositives:
+- Documented exercise or stale source classification. Compare handshake completion
+  with recent traffic.
+response: Check load balancer backlog and service availability.
+quality: test
+status: published

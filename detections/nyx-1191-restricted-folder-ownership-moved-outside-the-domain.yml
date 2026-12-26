@@ -1,0 +1,23 @@
+key: nyx-1191
+name: Restricted folder ownership moved outside the domain
+level: medium
+confidence: 0.75
+description: Check the upstream workspace_drive evidence. Identify affected descendants
+  and inherited shares.
+logsource:
+  category: workspace_drive
+detection:
+  selection:
+    event.type: workspace_drive
+    raw.action: transfer_owner
+    raw.classification: restricted
+    raw.owner_external: true
+  condition: selection
+attack:
+- T1537
+falsepositives:
+- Documented exercise or stale source classification. Identify affected descendants
+  and inherited shares.
+response: Record destination organization and transfer authorization.
+quality: test
+status: published

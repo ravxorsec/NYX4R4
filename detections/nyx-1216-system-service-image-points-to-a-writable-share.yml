@@ -1,0 +1,23 @@
+key: nyx-1216
+name: System service image points to a writable share
+level: high
+confidence: 0.75
+description: Check the upstream windows_service evidence. Check service image signer
+  and share permissions.
+logsource:
+  category: windows_service
+detection:
+  selection:
+    event.type: windows_service
+    raw.account: LocalSystem
+    raw.image_unc: true
+    raw.share_writable: true
+  condition: selection
+attack:
+- T1543.003
+falsepositives:
+- Documented exercise or stale source classification. Check service image signer and
+  share permissions.
+response: Verify change request and installation time.
+quality: test
+status: published

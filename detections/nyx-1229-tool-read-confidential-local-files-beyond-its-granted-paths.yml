@@ -1,0 +1,24 @@
+key: nyx-1229
+name: Tool read confidential local files beyond its granted paths
+level: high
+confidence: 0.75
+description: Check the upstream mcp_review evidence. Compare effective grants with
+  the tool manifest.
+logsource:
+  category: mcp_review
+detection:
+  selection:
+    event.type: mcp_review
+    raw.operation: read
+    raw.in_scope: false
+    raw.result: success
+    raw.confidential: true
+  condition: selection
+attack:
+- T1005
+falsepositives:
+- Documented exercise or stale source classification. Compare effective grants with
+  the tool manifest.
+response: Identify affected file owners and session references.
+quality: test
+status: published

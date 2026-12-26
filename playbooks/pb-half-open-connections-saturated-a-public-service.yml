@@ -1,0 +1,18 @@
+key: pb-half-open-connections-saturated-a-public-service
+name: Half-open connections saturated a public service review
+version: 1
+trigger: alert
+description: For nyx-1209. Compare handshake completion with recent traffic. Check
+  load balancer backlog and service availability.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Half-open connections saturated a public service / {{alert.id}}
+    severity: medium
+    verify: Compare handshake completion with recent traffic
+    follow_up: Check load balancer backlog and service availability
+- id: context
+  action: generate_report
+  params:
+    kind: network

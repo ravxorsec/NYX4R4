@@ -1,0 +1,25 @@
+key: nyx-1212
+name: Reused JA3 associated with blocked infrastructure on a new host
+level: medium
+confidence: 0.75
+description: Check the upstream tls_review evidence. Check for a shared browser or
+  inspection proxy.
+logsource:
+  category: tls_review
+detection:
+  selection:
+    event.type: tls_review
+    raw.kind: ja3
+    raw.distinct_sources:
+      gte: 3
+    raw.blocked_peer: true
+    raw.first_host_observation: true
+  condition: selection
+attack:
+- T1071.001
+falsepositives:
+- Documented exercise or stale source classification. Check for a shared browser or
+  inspection proxy.
+response: Compare peer reputation with host process records.
+quality: test
+status: published

@@ -1,0 +1,23 @@
+key: nyx-1189
+name: Suspended account retained an active session
+level: high
+confidence: 0.75
+description: Check the upstream okta_session evidence. Compare suspension time with
+  token issuance.
+logsource:
+  category: okta_session
+detection:
+  selection:
+    event.type: okta_session
+    raw.account: suspended
+    raw.session: active
+    raw.post_suspend_access: true
+  condition: selection
+attack:
+- T1078.004
+falsepositives:
+- Documented exercise or stale source classification. Compare suspension time with
+  token issuance.
+response: Identify applications still accepting the session.
+quality: test
+status: published

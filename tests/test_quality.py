@@ -288,6 +288,10 @@ def test_library_playbooks(api):
             if done["action"] == "create_case":
                 assert db.one("SELECT 1 FROM incident_alerts WHERE incident_id=? AND alert_id=?",
                               (output["incident_id"], alert))
+                tasks = db.query("SELECT title FROM tasks WHERE tenant_id=? AND incident_id=? ORDER BY rowid",
+                                 (tenant, output["incident_id"]))
+                assert [r["title"] for r in tasks] == [planned["params"][k] for k in ("verify", "follow_up")
+                                                        if k in planned["params"]]
             if done["action"] == "generate_report":
                 assert Path(output["path"]).is_file()
             if done["action"] in ("collect_artifact", "quarantine_file", "notify"):

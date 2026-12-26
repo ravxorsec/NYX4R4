@@ -76,7 +76,9 @@ Warnings are informational; approval still applies. Review them before approving
 
 ## 6. Bundled playbooks
 
-All 48 playbooks were previewed and executed against synthetic local records. Inspect the preview before execution. New workflows with required entity fields warn in preview and reject execution if context is incomplete. Earlier playbooks may accept missing context. For phishing use an email alert with a sender domain. Use the SOAR filter to find a name, key or action. For vulnerability prioritization enter the host in the run dialog or supply params.host through the run API.
+The table covers the original 48. The [52 paired investigations](MASSIVE_EXPANSION_REPORT.md#scenario-index) use create_case with optional verify and follow_up titles (maximum 200 characters each), then generate_report. Tasks and case links commit with the case. Report generation is a separate step. Check the run history before retrying a failed report to avoid opening another case.
+
+All 100 playbooks were previewed and executed against synthetic local records. Inspect the preview before execution. New workflows with required entity fields warn in preview and reject execution if context is incomplete. Earlier playbooks may accept missing context. For phishing use an email alert with a sender domain. Use the SOAR filter to find a name, key or action. For vulnerability prioritization enter the host in the run dialog or supply params.host through the run API.
 
 | Key | Trigger | Steps | Independent approvals | Required entity fields |
 |---|---|---|---|---|

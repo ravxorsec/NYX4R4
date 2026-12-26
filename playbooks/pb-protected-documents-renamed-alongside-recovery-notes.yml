@@ -1,0 +1,18 @@
+key: pb-protected-documents-renamed-alongside-recovery-notes
+name: Protected documents renamed alongside recovery notes review
+version: 1
+trigger: alert
+description: For nyx-1214. Preserve affected directory metadata. Check backup integrity
+  before recovery.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Protected documents renamed alongside recovery notes / {{alert.id}}
+    severity: critical
+    verify: Preserve affected directory metadata
+    follow_up: Check backup integrity before recovery
+- id: context
+  action: generate_report
+  params:
+    kind: host_onboarding

@@ -21,9 +21,19 @@ SOURCES = {
     "network_connection": "network_connection",
     "dns_query": "dns_query",
     "file_event": "file_change",
+    "process_termination": "process_end",
+    "image_load": "image_load",
+    "file_delete": "file_delete",
     "registry_set": "registry_set",
 }
 FIELDS = {
+    **{key: "raw." + key for key in (
+        "EventID", "TargetUserName", "SubjectUserName", "LogonType", "Status",
+        "SubStatus", "ServiceName", "ImagePath", "TaskName", "IpAddress",
+        "TargetDomainName", "ObjectName", "AccessMask", "TargetSid", "ImageLoaded",
+        "OriginalFileName", "ParentCommandLine", "Description", "Company", "Product",
+        "Signed", "SignatureStatus", "IntegrityLevel", "Details", "Protocol",
+    )},
     "Image": "process.name",
     "CommandLine": "process.command_line",
     "User": "user.name",
@@ -66,12 +76,21 @@ def convert(text: str) -> dict:
         "product",
         "category",
         "definition",
+        "service",
     }:
         raise ValueError("unsupported source keys")
     category = source.get("category")
     product = source.get("product")
-    if category not in SOURCES or product not in (None, "windows", "linux", "macos"):
+    service = source.get("service")
+    if "service" in source:
+        if (product != "windows" or "category" in source
+                or service not in ("security", "system", "sysmon", "powershell", "application")):
+            raise ValueError("unsupported service scope")
+        scope = {"event.type": "windows_event", "raw.channel": service}
+    elif category not in SOURCES or product not in (None, "windows", "linux", "macos"):
         raise ValueError("unmapped log source")
+    else:
+        scope = {"event.type": SOURCES[category]}
     detection = raw.get("detection")
     if not isinstance(detection, dict) or not isinstance(
         detection.get("condition"), str
@@ -80,7 +99,6 @@ def convert(text: str) -> dict:
     condition = detection["condition"]
     if len(condition) > 512 or re.search(r"\bof\b|[|*]", condition, re.I):
         raise ValueError("condition expansion")
-    scope = {"event.type": SOURCES[category]}
     if product:
         scope["host.os"] = product
     output: dict[str, Any] = {

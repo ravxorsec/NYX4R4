@@ -1,0 +1,18 @@
+key: pb-installed-version-matches-a-confirmed-malicious-package
+name: Installed version matches a confirmed malicious package review
+version: 1
+trigger: alert
+description: For nyx-1198. Record installed version and repository origin. Trace installation
+  time across the affected fleet.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Installed version matches a confirmed malicious package / {{alert.id}}
+    severity: high
+    verify: Record installed version and repository origin
+    follow_up: Trace installation time across the affected fleet
+- id: context
+  action: generate_report
+  params:
+    kind: posture

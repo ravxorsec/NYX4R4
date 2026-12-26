@@ -50,7 +50,7 @@
   N.empty = (title, sub) => `<div class="empty"><strong>${esc(title)}</strong>${esc(sub || '')}</div>`;
   N.pre = (obj) => `<pre class="pre">${esc(typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2))}</pre>`;
   N.pageHead = (title, purpose, actions = '') =>
-    `<div class="page-head"><div><h1>${esc(title)}</h1><p>${esc(purpose)}</p></div>${actions ? `<div class="actions">${actions}</div>` : ''}</div>`;
+    `<div class="page-head"><div><h1>${N.icon ? N.icon(state.view) : ""}${esc(title)}</h1><p>${esc(purpose)}</p></div>${actions ? `<div class="actions">${actions}</div>` : ''}</div>`;
 
   N.drawer = function (title, html) {
     $('#drawer-title').textContent = title;
@@ -244,7 +244,7 @@
     $('#nav').innerHTML = NAV.map((g) =>
       `<div class="nav-group">${esc(g.group)}</div>` + g.items.map(([id, ico, label]) => {
         const c = id === 'alerts' && counts.open_alerts ? `<span class="count">${counts.open_alerts}</span>` : '';
-        return `<a href="#/${id}" class="${state.view === id ? 'active' : ''}" data-nav="${id}"><span class="ico">${N.icon(id)}</span>${esc(label)}${c}</a>`;
+        return `<a href="#/${id}" class="${state.view === id ? 'active' : ''}" data-nav="${id}" ${state.view === id ? 'aria-current="page"' : ''}><span class="ico">${N.icon(id)}</span>${esc(label)}${c}</a>`;
       }).join('')).join('');
   }
 

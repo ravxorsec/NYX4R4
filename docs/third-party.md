@@ -49,3 +49,7 @@ Original implementations based on public interface descriptions. No external lib
 - [Salesforce JA3 description](https://engineering.salesforce.com/tls-fingerprinting-with-ja3-and-ja3s-247362855967/) and [FoxIO JA4 client specification](https://github.com/FoxIO-LLC/ja4/blob/main/technical_details/JA4.md). Only passive client metadata is used. No JA4+ modules.
 - [Pwned Passwords range protocol](https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange). Local suffix matching only. No breach dataset included.
 - [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html), [CycloneDX 1.5](https://cyclonedx.org/docs/1.5/json/) and [SPDX 2.3](https://spdx.github.io/spdx-spec/v2.3/). Output vocabulary only. No schemas incorporated.
+
+## Evidence library
+
+The Windows service and channel mappings are original converter logic. The pinned source revisions above were checked for compatibility only in this pass. No new external rule, playbook, parser implementation or runtime package was incorporated. Scanner names in the [format table](tool-integrations.md#saved-scanner-reports) identify data contracts. The JSON fixtures were authored locally.

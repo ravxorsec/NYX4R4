@@ -1,0 +1,18 @@
+key: pb-delivered-sign-in-link-impersonated-a-protected-brand
+name: Delivered sign-in link impersonated a protected brand review
+version: 1
+trigger: alert
+description: For nyx-1232. Identify recipients and click timestamps. Check identity
+  events for affected recipients.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Delivered sign-in link impersonated a protected brand / {{alert.id}}
+    severity: high
+    verify: Identify recipients and click timestamps
+    follow_up: Check identity events for affected recipients
+- id: context
+  action: generate_report
+  params:
+    kind: audit

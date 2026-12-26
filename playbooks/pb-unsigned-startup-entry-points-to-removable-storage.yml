@@ -1,0 +1,18 @@
+key: pb-unsigned-startup-entry-points-to-removable-storage
+name: Unsigned startup entry points to removable storage review
+version: 1
+trigger: alert
+description: For nyx-1218. Capture startup registry metadata. Associate removable
+  device serial with its custodian.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Unsigned startup entry points to removable storage / {{alert.id}}
+    severity: high
+    verify: Capture startup registry metadata
+    follow_up: Associate removable device serial with its custodian
+- id: context
+  action: generate_report
+  params:
+    kind: host_onboarding

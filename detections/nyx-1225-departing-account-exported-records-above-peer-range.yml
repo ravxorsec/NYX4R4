@@ -1,0 +1,26 @@
+key: nyx-1225
+name: Departing account exported records above peer range
+level: medium
+confidence: 0.75
+description: Check the upstream records_window evidence. Confirm authorized scope
+  with the data owner.
+logsource:
+  category: records_window
+detection:
+  selection:
+    event.type: records_window
+    raw.employment: notice
+    raw.records:
+      gte: 5000
+    raw.peer_percentile:
+      gte: 99
+    raw.approved: false
+  condition: selection
+attack:
+- T1119
+falsepositives:
+- Documented exercise or stale source classification. Confirm authorized scope with
+  the data owner.
+response: Preserve aggregate counts under restricted access.
+quality: test
+status: published

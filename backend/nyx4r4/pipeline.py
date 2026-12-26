@@ -318,6 +318,14 @@ def _detect(tenant_id: str, event: dict[str, Any], row_id: int, event_id: str) -
             results.append(fuse_alert(tenant_id, match, event, row_id))
         except Exception:
             metrics.bump("detection_errors")
+    if any(m.get("alert_id") for m in results):
+        from .signals import corroborate
+        try:
+            related = corroborate(tenant_id, event, row_id)
+            if related:
+                results.append(fuse_alert(tenant_id, related, event, row_id))
+        except Exception:
+            metrics.bump("detection_errors")
     return results
 
 

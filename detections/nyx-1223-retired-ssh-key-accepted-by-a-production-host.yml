@@ -1,0 +1,23 @@
+key: nyx-1223
+name: Retired SSH key accepted by a production host
+level: high
+confidence: 0.75
+description: Check the upstream ssh_auth evidence. Compare the fingerprint with retirement
+  records.
+logsource:
+  category: ssh_auth
+detection:
+  selection:
+    event.type: ssh_auth
+    raw.environment: production
+    raw.key_status: retired
+    raw.result: success
+  condition: selection
+attack:
+- T1021.004
+falsepositives:
+- Documented exercise or stale source classification. Compare the fingerprint with
+  retirement records.
+response: Identify other hosts accepting the retired key.
+quality: test
+status: published

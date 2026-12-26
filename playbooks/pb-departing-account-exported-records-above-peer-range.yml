@@ -1,0 +1,18 @@
+key: pb-departing-account-exported-records-above-peer-range
+name: Departing account exported records above peer range review
+version: 1
+trigger: alert
+description: For nyx-1225. Confirm authorized scope with the data owner. Preserve
+  aggregate counts under restricted access.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Departing account exported records above peer range / {{alert.id}}
+    severity: medium
+    verify: Confirm authorized scope with the data owner
+    follow_up: Preserve aggregate counts under restricted access
+- id: context
+  action: generate_report
+  params:
+    kind: compliance

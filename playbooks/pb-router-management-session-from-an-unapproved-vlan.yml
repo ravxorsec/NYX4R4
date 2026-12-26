@@ -1,0 +1,18 @@
+key: pb-router-management-session-from-an-unapproved-vlan
+name: Router management session from an unapproved VLAN review
+version: 1
+trigger: alert
+description: For nyx-1203. Confirm source switch port and operator. Compare running
+  configuration with the last backup.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Router management session from an unapproved VLAN / {{alert.id}}
+    severity: medium
+    verify: Confirm source switch port and operator
+    follow_up: Compare running configuration with the last backup
+- id: context
+  action: generate_report
+  params:
+    kind: network

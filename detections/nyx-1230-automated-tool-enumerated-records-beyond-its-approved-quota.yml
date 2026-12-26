@@ -1,0 +1,25 @@
+key: nyx-1230
+name: Automated tool enumerated records beyond its approved quota
+level: high
+confidence: 0.75
+description: Check the upstream agent_window evidence. Verify delegated scope and
+  query budget.
+logsource:
+  category: agent_window
+detection:
+  selection:
+    event.type: agent_window
+    raw.tool: record_lookup
+    raw.quota_exceeded: true
+    raw.denied: false
+    raw.distinct_records:
+      gte: 100
+  condition: selection
+attack:
+- T1119
+falsepositives:
+- Documented exercise or stale source classification. Verify delegated scope and query
+  budget.
+response: Inspect approval trail for the agent session.
+quality: test
+status: published

@@ -1,0 +1,24 @@
+key: nyx-1219
+name: Untrusted process modified a protected process and created a thread
+level: critical
+confidence: 0.75
+description: Check the upstream edr_process evidence. Compare process ancestry with
+  approved instrumentation.
+logsource:
+  category: edr_process
+detection:
+  selection:
+    event.type: edr_process
+    raw.target_protected: true
+    raw.cross_process_write: true
+    raw.remote_thread: true
+    raw.trusted_signer: false
+  condition: selection
+attack:
+- T1055
+falsepositives:
+- Documented exercise or stale source classification. Compare process ancestry with
+  approved instrumentation.
+response: Preserve signed module inventory for review.
+quality: test
+status: published

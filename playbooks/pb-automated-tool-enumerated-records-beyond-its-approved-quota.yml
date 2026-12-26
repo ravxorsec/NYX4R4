@@ -1,0 +1,18 @@
+key: pb-automated-tool-enumerated-records-beyond-its-approved-quota
+name: Automated tool enumerated records beyond its approved quota review
+version: 1
+trigger: alert
+description: For nyx-1230. Verify delegated scope and query budget. Inspect approval
+  trail for the agent session.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Automated tool enumerated records beyond its approved quota / {{alert.id}}
+    severity: high
+    verify: Verify delegated scope and query budget
+    follow_up: Inspect approval trail for the agent session
+- id: context
+  action: generate_report
+  params:
+    kind: ai_security

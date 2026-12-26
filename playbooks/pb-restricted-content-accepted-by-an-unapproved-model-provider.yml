@@ -1,0 +1,18 @@
+key: pb-restricted-content-accepted-by-an-unapproved-model-provider
+name: Restricted content accepted by an unapproved model provider review
+version: 1
+trigger: alert
+description: For nyx-1228. Check destination policy and data owner approval. Determine
+  provider retention without storing the prompt.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Restricted content accepted by an unapproved model provider / {{alert.id}}
+    severity: medium
+    verify: Check destination policy and data owner approval
+    follow_up: Determine provider retention without storing the prompt
+- id: context
+  action: generate_report
+  params:
+    kind: compliance

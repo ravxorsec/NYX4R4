@@ -1,0 +1,24 @@
+key: nyx-1203
+name: Router management session from an unapproved VLAN
+level: medium
+confidence: 0.75
+description: Check the upstream cisco_aaa evidence. Confirm source switch port and
+  operator.
+logsource:
+  category: cisco_aaa
+detection:
+  selection:
+    event.type: cisco_aaa
+    raw.protocol: ssh
+    raw.privilege: 15
+    raw.management_vlan: false
+    raw.outcome: success
+  condition: selection
+attack:
+- T1021.004
+falsepositives:
+- Documented exercise or stale source classification. Confirm source switch port and
+  operator.
+response: Compare running configuration with the last backup.
+quality: test
+status: published

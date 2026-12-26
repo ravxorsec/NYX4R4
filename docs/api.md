@@ -168,7 +168,7 @@ Tools: `nyx4r4_health`, `nyx4r4_stats`, `nyx4r4_search_alerts`, `nyx4r4_get_aler
 `POST /api/artifacts/import` — body `{"tool": "auto|<parser key>", "content": "…", "target": "optional label"}`.
 `tool` is optional and defaults to `auto` (detect the format from the content). The reply adds
 `detected_tool` and `confidence`; when auto-detection finds no signature the API returns 422.
-Parser keys: `nmap_xml`, `nmap_text`, `tcpdump`, `wireshark`, `zeek_conn`, `suricata_eve`, `snort`, `ossec`, `security_onion`, `splunk`, `elk`, `openvas`, `yara`, `clamav`, `misp`, `anyrun`, `cuckoo`, `velociraptor`, `autopsy`, `ghidra`, `msf_log`. See [tool-integrations.md](tool-integrations.md).
+Legacy parser keys include `nmap_xml`, `nmap_text`, `tcpdump`, `wireshark`, `zeek_conn`, `suricata_eve`, `snort`, `ossec`, `security_onion`, `splunk`, `elk`, `openvas`, `yara`, `clamav`, `misp`, `anyrun`, `cuckoo`, `velociraptor`, `autopsy`, `ghidra`, `msf_log`. For scanner JSON keys and import limits, see [report formats](tool-integrations.md#saved-scanner-reports).
 Session user needs `investigate`; `X-API-Key` also works. Returns `parsed, ingested, alert_ids, notes, executes_tools`.
 Limits: 2 MB, 500 events. Errors: 422 for unknown tool, empty content, or invalid format.
 
