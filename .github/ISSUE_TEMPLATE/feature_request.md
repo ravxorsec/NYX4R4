@@ -2,7 +2,7 @@
 name: Feature request
 about: Suggest a change or a new capability
 title: "[feature] "
-labels: enhancement
+labels: enhancement, needs-triage
 ---
 
 **Problem**: what you cannot do today.

@@ -1,0 +1,23 @@
+key: pb-vault-integrity
+name: Recovery vault integrity
+version: 1
+trigger: alert
+description: Confirm which recovery points remain immutable. Restore a sample to an
+  isolated node and record the result.
+steps:
+- id: case
+  action: create_case
+  params:
+    title: Recovery vault integrity - {{alert.title}}
+    severity: high
+    verify: Confirm which recovery points remain immutable
+    follow_up: Restore a sample to an isolated node and record the result
+- id: report
+  action: generate_report
+  params:
+    kind: posture
+- id: notify
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Confirm which recovery points remain immutable.

@@ -296,24 +296,9 @@ def _block_ip(tenant_id: str, raw_ip: Any, *, kind: str, source: str, actor: str
     from .operations import protected_target
     if protected_target(tenant_id, value):
         return False
-    db = get_db()
-    existing = db.one("SELECT id, tags_json, expires_at FROM indicators WHERE tenant_id=? AND ioc_type='ip' AND value=?",
-                      (tenant_id, value))
-    if existing:
-        tags = unj(existing["tags_json"], [])
-        tags = tags if isinstance(tags, list) else []
-        if "blocked" in tags:
-            if not existing["expires_at"] or existing["expires_at"] > utcnow():
-                return False
-        else:
-            tags.append("blocked")
-        db.execute("UPDATE indicators SET tags_json=?, expires_at=NULL, confidence=MAX(confidence, 0.9) WHERE id=?",
-                   (j(tags), existing["id"]))
-    else:
-        db.execute("INSERT INTO indicators (id, tenant_id, ioc_type, value, confidence, source, tags_json,"
-                   " expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                   (str(uuid.uuid4()), tenant_id, "ip", value, 0.95, f"auto-block:{kind}",
-                    j(["blocked", "automatic", kind]), None, utcnow()))
+    from .safeguards import block
+    if not block(tenant_id, kind, "ip", value):
+        return False
     record_action(tenant_id, kind=kind, action="block_ip", source=source, target=value, reason=reason or "blocked",
                   detail={"ip": value}, actor=actor)
     return True
@@ -323,27 +308,10 @@ def _block_indicator(tenant_id: str, ioc_type: str, value: str, *, kind: str, so
                      reason: str = "") -> bool:
     if not value:
         return False
-    db = get_db()
-    existing = db.one("SELECT id, tags_json, expires_at FROM indicators WHERE tenant_id=? AND ioc_type=? AND value=?",
-                      (tenant_id, ioc_type, value))
-    if existing:
-        tags = unj(existing["tags_json"], [])
-        tags = tags if isinstance(tags, list) else []
-        if "blocked" in tags:
-            if not existing["expires_at"] or existing["expires_at"] > utcnow():
-                return False
-        else:
-            tags.append("blocked")
-        db.execute("UPDATE indicators SET tags_json=?, expires_at=NULL, confidence=MAX(confidence, 0.9) WHERE id=?",
-                   (j(tags), existing["id"]))
-    else:
-        db.execute("INSERT INTO indicators (id, tenant_id, ioc_type, value, confidence, source, tags_json,"
-                   " expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                   (str(uuid.uuid4()), tenant_id, ioc_type, value, 0.9, f"auto-block:{kind}",
-                    j(["blocked", "automatic", kind]), None, utcnow()))
-        record_action(tenant_id, kind=kind, action=f"block_{ioc_type}", source=source, target=value,
-                      reason=reason or "blocked", detail={"ioc_type": ioc_type, "value": value})
-        return True
+    from .safeguards import block
+    if not block(tenant_id, kind, ioc_type, value):
+        return False
+
     record_action(tenant_id, kind=kind, action=f"block_{ioc_type}", source=source, target=value,
                   reason=reason or "blocked", detail={"ioc_type": ioc_type, "value": value})
     return True
@@ -400,32 +368,35 @@ def auto_respond_honeypot(tenant_id: str, hit: dict[str, Any], actor: str = "hon
     if config.get("open_case", True) and alert_ids:
         db = get_db()
         title = f"Honeypot interaction from {source_ip or 'unknown source'}"[:200]
-        existing = db.one(
-            "SELECT id, case_no FROM incidents WHERE tenant_id=? AND title=? AND status IN ('open','investigating')",
-            (tenant_id, title))
-        if existing:
-            for aid in alert_ids:
-                db.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)",
-                           (existing["id"], aid))
-            actions.append({"action": "case_linked", "case_no": existing["case_no"], "incident_id": existing["id"]})
-        else:
-            from .soar import next_case_no
-            inc_id = str(uuid.uuid4())
-            case_no = next_case_no(db, tenant_id)
-            db.execute(
-                "INSERT INTO incidents (id, tenant_id, case_no, title, severity, status, assignee, summary,"
-                " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (inc_id, tenant_id, case_no, title, "high", "open", None,
-                 f"Opened automatically after a honeypot interaction from {source_ip or 'unknown source'} "
-                 f"on path {_text(hit.get('path'), 200)}.", utcnow(), utcnow()))
-            for aid in alert_ids:
-                db.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)",
-                           (inc_id, aid))
-            db.execute("INSERT INTO timeline (id, tenant_id, incident_id, kind, message, actor, created_at)"
-                       " VALUES (?,?,?,?,?,?,?)",
-                       (str(uuid.uuid4()), tenant_id, inc_id, "created",
-                        "Case opened by the honeypot auto responder", actor, utcnow()))
-            actions.append({"action": "open_case", "case_no": case_no, "incident_id": inc_id})
+        from .safeguards import lock, reserve
+        with db.tx() as conn:
+            lock(conn)
+            existing = db.one(
+                "SELECT id, case_no FROM incidents WHERE tenant_id=? AND title=? AND status IN ('open','investigating')",
+                (tenant_id, title))
+            if existing:
+                for aid in alert_ids:
+                    conn.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)",
+                               (existing["id"], aid))
+                actions.append({"action": "case_linked", "case_no": existing["case_no"], "incident_id": existing["id"]})
+            elif reserve(conn,tenant_id,"defense:honeypot","open_case",title):
+                from .soar import next_case_no
+                inc_id = str(uuid.uuid4())
+                case_no = next_case_no(db, tenant_id)
+                conn.execute(
+                    "INSERT INTO incidents (id, tenant_id, case_no, title, severity, status, assignee, summary,"
+                    " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    (inc_id, tenant_id, case_no, title, "high", "open", None,
+                     f"Opened automatically after a honeypot interaction from {source_ip or 'unknown source'} "
+                     f"on path {_text(hit.get('path'), 200)}.", utcnow(), utcnow()))
+                for aid in alert_ids:
+                    conn.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)",
+                               (inc_id, aid))
+                conn.execute("INSERT INTO timeline (id, tenant_id, incident_id, kind, message, actor, created_at)"
+                           " VALUES (?,?,?,?,?,?,?)",
+                           (str(uuid.uuid4()), tenant_id, inc_id, "created",
+                            "Case opened by the honeypot auto responder", actor, utcnow()))
+                actions.append({"action": "open_case", "case_no": case_no, "incident_id": inc_id})
     if not actions:
         actions.append({"action": "monitor", "target": source_ip or "unknown"})
     record_action(tenant_id, kind="honeypot", action="auto_response", source="honeypot",

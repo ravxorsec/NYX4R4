@@ -14,7 +14,7 @@ Download the complete report from **Reports** or **History**. The **SOC shift ha
 
 [Requirements and evidence](docs/MASTER_CHECKLIST.md) · [Release verification](docs/FINAL_CLEANUP_REPORT.md) · [Operator hub](docs/README.md)
 
-**Library on main** · 235 bundled rules and 100 playbooks. See the [tested coverage and input contracts](docs/MASSIVE_EXPANSION_REPORT.md). The tagged 1.5.2 downloads predate this expansion. Review the selected source revision before installing. Existing tenant edits are preserved.
+**Library on main** · 245 bundled rules and 105 playbooks (40 workflow families). See the [tested coverage and input contracts](docs/MASSIVE_EXPANSION_REPORT.md). The tagged 1.5.2 downloads predate this expansion. Review the selected source revision before installing. Existing tenant edits are preserved.
 
 ### Follow a signal across a fleet
 
@@ -59,7 +59,7 @@ For a restricted network, use the [offline installation instructions](docs/insta
 
 ![Detection studio comparing bundled rules with synthetic replay cases](docs/assets/replay.png)
 
-**Detection studio** includes 235 bundled rules. Test positive and negative examples, thresholds and ordered sequences. Compare the tested rule revision with the active one. A passing replay tells you how the matcher handled the examples. Check source activity separately to learn whether the required events are arriving.
+**Detection studio** includes 245 bundled rules. Test positive and negative examples, thresholds and ordered sequences. Compare the tested rule revision with the active one. A passing replay tells you how the matcher handled the examples. Check source activity separately to learn whether the required events are arriving.
 
 **Behavior** checks for new source addresses, off-hours activity, dormant accounts, multi-host activity, rare processes and event spikes. **Network monitor** analyzes submitted flows for patterns such as regular connections and large transfers. Email and IDS checks use supplied observations. Import indicators from JSON or CSV and review provider matches in context.
 
@@ -69,7 +69,7 @@ The **Alerts** view groups related matches and shows contributing risk factors. 
 
 ### Preview and respond
 
-Use the 100 bundled SOAR playbooks to look up context, create cases, record notifications and preview targets. High-impact steps require a second authorized reviewer. Inspect the action result and verify the outcome separately.
+Use the 105 bundled SOAR playbooks to look up context, create cases, record notifications and preview targets. High-impact steps require a second authorized reviewer. Inspect the action result and verify the outcome separately.
 
 - **Investigation tasks.** The 52 paired workflows open a case with a verification task and a follow-up task, then generate a tenant report. Find the rule input and playbook together in the [scenario index](docs/MASSIVE_EXPANSION_REPORT.md#scenario-index).
 - **AI Actions.** Filter the decision feed by opened cases, declined evaluations or review. Separate oversight alerts flag unusual case volume, repeated low-confidence openings and unexpected action types. Model text cannot authorize containment.
@@ -134,3 +134,11 @@ NYXARA by Eftekhar Alam Pranto
 [@ravxorsec](https://github.com/ravxorsec) · [@Pranto-Sec](https://github.com/Pranto-Sec) · [GitHub access record](docs/adr/0007-maintainers.md)
 
 [Contribute](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a security issue privately](SECURITY.md) · [Notices](NOTICE)
+
+## Operating the current branch
+
+Switch from **Advanced** to **Basic** to concentrate on alerts and cases. In Advanced, open Fusion Center for shift notes and daily detection and resolution times. Super admins can pause automatic response across the server. Safety lists recent local blocks in the current tenant and refuses to undo a block if the policy has since changed.
+
+The [operator hub](docs/README.md) links to [recovery instructions](docs/runbooks/backup-restore.md), the [API](docs/api.md) and [measured limits](docs/MATURITY_REVIEW_REPORT.md). SQLite is the running database. PostgreSQL support is limited to staging snapshots for review.
+
+**Security testing has been internal. No independent external security review has occurred.** See the [review package](docs/AUDIT_READINESS.md). Ravxor Sec maintains the project on a best-effort basis. Use the [issue process](CONTRIBUTING.md) for bugs and [private reporting](SECURITY.md) for security concerns. There is no support SLA.

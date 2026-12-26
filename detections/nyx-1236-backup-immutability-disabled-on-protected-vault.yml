@@ -1,0 +1,25 @@
+key: nyx-1236
+name: Backup immutability disabled on protected vault
+level: high
+confidence: 0.85
+description: Requires an enriched vault_change record. Confirm which recovery points
+  remain immutable.
+logsource:
+  category: vault_change
+detection:
+  selection:
+    event.type: vault_change
+    raw.environment: production
+    raw.setting: immutability
+    raw.previous: locked
+    raw.current: 'off'
+    raw.result: success
+  condition: selection
+attack:
+- T1490
+falsepositives:
+- Reconcile approved changes and stale policy classifications with the source owner.
+response: Use pb-vault-integrity. Restore a sample to an isolated node and record
+  the result.
+quality: test
+status: published

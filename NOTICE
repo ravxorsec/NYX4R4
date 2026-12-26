@@ -52,3 +52,6 @@ Evidence library update
 The added rules, case workflows and scanner adapters are original work.
 The pinned compatibility surveys above do not grant redistribution rights.
 See docs/third-party.md for source revisions and the scope of the survey.
+
+The operational checks, review workflows and rules nyx-1236 through nyx-1245
+are original project contributions. See docs/adr/0012-operational-safeguards.md.

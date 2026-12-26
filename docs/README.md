@@ -53,3 +53,7 @@ Use [the cleanup report](FINAL_CLEANUP_REPORT.md) for the current patch. Compare
 ## Defensive signals
 
 [Follow a ClientHello, inspect earlier matches and train a site baseline](defensive-signals.md). The guide covers offline secret checks, host inventories, resolver policy and feed formats. [Presentation and validation notes](CAPABILITY_AND_PRESENTATION_REPORT.md) identify the tested scope.
+
+## Operations and review
+
+[Shift and automation controls](api.md#operations) · [Internal review](AUDIT_READINESS.md) · [Supply chain](SUPPLY_CHAIN.md) · [Measurements and limitations](MATURITY_REVIEW_REPORT.md)

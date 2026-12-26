@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "35 4 * * 1"
 
 permissions:
   contents: read
@@ -27,6 +29,10 @@ jobs:
           pip install pytest httpx httpx2==2.18.1
       - name: Static analysis, full-history secrets, dependencies and linters
         run: bash tools/security_gate.sh
+      - name: Dependency licenses, source similarity and replay coverage
+        run: python tools/quality_inventory.py
+      - name: Verify isolated PostgreSQL staging import
+        run: pg_virtualenv python tools/check_stage.py
       - name: Required AI injection and tenant policy gate
         run: python -m pytest tests/test_enterprise.py tests/test_provenance.py -q
       - name: Platform tests

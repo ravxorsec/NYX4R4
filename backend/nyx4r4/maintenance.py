@@ -6,6 +6,7 @@ call it directly.
 """
 from __future__ import annotations
 
+import os
 import threading
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -44,10 +45,28 @@ def run_maintenance(now: datetime | None = None, check_updates: bool = False) ->
         except Exception:
             audit(tenant_id,"scheduler","signals.replay.error",outcome="error")
         from .archive import rotate
+        from .safeguards import read
+        with db.tx() as conn:
+            lifecycle=read(conn,tenant_id,"lifecycle",{})
+        alert_cutoff=_iso(now-timedelta(days=lifecycle.get("alerts",retention_days)))
+        if lifecycle:
+            # Case and audit dates are review thresholds. Never break the chain or erase evidence.
+            review={}
+            for name,query in (
+                ("cases","SELECT count(*) FROM incidents WHERE tenant_id=? AND closed_at<? AND status IN ('closed','resolved')"),
+                ("audit","SELECT count(*) FROM audit_events WHERE tenant_id=? AND ts<?")):
+                review[name]=db.required(query.replace("count(*)","count(*) AS n"),(tenant_id,_iso(now-timedelta(days=lifecycle[name]))))["n"]
+            from .safeguards import write
+            with db.tx() as conn:
+                write(conn,tenant_id,"review_due",review)
+            cur=db.execute("DELETE FROM events WHERE tenant_id=? AND event_type='honeypot_hit' AND ingest_at<?"
+                           " AND NOT EXISTS (SELECT 1 FROM alert_events WHERE event_id=CAST(events.id AS TEXT))",
+                           (tenant_id,_iso(now-timedelta(days=lifecycle["captures"]))))
+            summary["captures_purged"]=summary.get("captures_purged",0)+cur.rowcount
         events_deleted = rotate(db, tenant_id, cutoff, now)
         cur = db.execute(
             "DELETE FROM alerts WHERE tenant_id=? AND status IN ('closed','resolved','false_positive')"
-            " AND last_seen < ?", (tenant_id, cutoff))
+            " AND last_seen < ? AND NOT EXISTS (SELECT 1 FROM incident_alerts WHERE alert_id=alerts.id)", (tenant_id, alert_cutoff))
         alerts_deleted = cur.rowcount or 0
 
         # Remove links that point at deleted alerts.
@@ -106,6 +125,16 @@ def run_maintenance(now: datetime | None = None, check_updates: bool = False) ->
                                         "error": update.get("error")}
         except Exception as exc:  # update check must never break maintenance
             summary["update_check"] = {"error": str(exc)[:200]}
+    from .paging import deliver
+    deliver()
+    from .drills import scheduled
+    for kind in ("restore","validation"):
+        if os.getenv("NYX4R4_DRILL_"+kind.upper()) != "1":
+            continue
+        for tenant in db.query("SELECT id FROM tenants WHERE status='active' ORDER BY id"):
+            scheduled(tenant["id"],_iso(now)[:10],kind)
+            if kind=="restore":
+                break
     return summary
 
 

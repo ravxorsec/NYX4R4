@@ -1,0 +1,30 @@
+key: pb-object-exposure
+name: Confidential object access
+version: 1
+trigger: alert
+description: Identify the object versions and request IDs in the access log. Obtain
+  data owner impact assessment and verify access restrictions.
+steps:
+- id: case
+  action: create_case
+  params:
+    title: Confidential object access - {{alert.title}}
+    severity: high
+    verify: Identify the object versions and request IDs in the access log
+    follow_up: Obtain data owner impact assessment and verify access restrictions
+- id: report
+  action: generate_report
+  params:
+    kind: audit
+- id: notify
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Identify the object versions and request IDs in the
+      access log.
+- id: approval
+  action: request_approval
+  params:
+    reason: Confirm evidence review. Obtain data owner impact assessment and verify
+      access restrictions.
+  approval: required

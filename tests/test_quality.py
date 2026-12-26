@@ -235,6 +235,25 @@ def test_library_ingest_and_negative_controls(api):
     assert next(row for row in revised if row["id"] == selected["id"])["status"] == "partial"
 
 
+def test_review_playbooks_match_linked_alerts(api):
+    import json
+    from nyx4r4.pipeline import ingest_event
+    from nyx4r4.soar import run_playbook
+    tenant = api.user["tenant_id"]
+    root = Path(__file__).resolve().parents[1] / "detections"
+    samples = json.loads((root / "replay.json").read_text())
+    for offset in range(10):
+        key = f"nyx-{1236+offset}"
+        event = samples[key]["positive"]
+        rule = yaml.safe_load(next(root.glob(key+"-*.yml")).read_text())
+        book = rule["response"].split()[1].rstrip(".")
+        alert, = ingest_event(tenant, "synthetic", event)["alerts"]
+        plan = run_playbook(tenant, book, actor="tester", alert_id=alert, dry_run=True)
+        assert plan["status"] == "dry_run"
+        case = plan["steps"][0]
+        assert case["action"] == "create_case" and rule["name"] in case["params"]["title"]
+
+
 def test_library_playbooks(api):
     from nyx4r4.db import get_db
     from nyx4r4.pipeline import ingest_event

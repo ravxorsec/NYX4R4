@@ -1,0 +1,24 @@
+key: pb-snapshot-boundary
+name: Cross-account snapshot transfer
+version: 1
+trigger: alert
+description: Validate the recipient against the signed sharing request. Preserve grant
+  history and obtain owner confirmation of revocation.
+steps:
+- id: case
+  action: create_case
+  params:
+    title: Cross-account snapshot transfer - {{alert.title}}
+    severity: high
+    verify: Validate the recipient against the signed sharing request
+    follow_up: Preserve grant history and obtain owner confirmation of revocation
+- id: notify
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Validate the recipient against the signed sharing
+      request.
+- id: report
+  action: generate_report
+  params:
+    kind: audit

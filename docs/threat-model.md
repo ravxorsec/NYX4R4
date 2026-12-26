@@ -81,3 +81,14 @@ Review this model at each minor release and after any incident. Update the resid
 ## Evaluation boundary for the NYXARA branch
 
 Treat UDP headers as untrusted even on an allowlisted subnet. A forged sender can poison attribution. Prefer a local authenticated relay and alert on dropped events. A full disk can interrupt event writes and audit logging. Monitor capacity outside this host. A database owner can replace a hash chain, so keep independently protected checkpoints. An administrator of the TLS proxy can impersonate clients. Require authenticated forwarding and separate tenant keys. An attacker controlling a build worker can alter artifacts before hashing. Establish independent signing and verification before promoting any build. Never grant a model permission to approve its own proposed actions.
+
+## Operational controls
+
+| Boundary | Failure | Control and residual risk |
+|---|---|---|
+| Ingest to response | A noisy source triggers widespread changes | Transactional server and policy budgets. Manual responses and previously admitted changes survive a pause. Monitor the audit trail for automation.tripped. |
+| Backup to scratch | Untrusted names, disk exhaustion or missing records | Fixed destination, bounded archive checks, read-only SQLite validation. Keep trusted digests separately. A manifest alone cannot establish provenance. |
+| Model daemon | A tag moves to different weights | Optional exact digest pins. Compromise of the local daemon remains outside the verification boundary. |
+| Shift and incident records | Stored text reaches another analyst | Tenant filters and text-only rendering. Review snapshots before sharing. Retention applies separately to backups. |
+| Pager | Local relay receives alert context | Loopback only, alert identifier and severity only, no redirect following. Protect local port ownership. |
+| Staging | Exported records reach the wrong database | Verify tenant, inventory and checksums. Use a separate restricted database. An authorized exporter can still disclose a snapshot. |

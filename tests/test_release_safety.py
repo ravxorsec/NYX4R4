@@ -188,8 +188,9 @@ def test_site_metadata_and_content_match_distribution():
     count = len(list((ROOT / "detections").glob("*.yml")))
     assert f"{count} bundled rules" in html
     books = len(list((ROOT / "playbooks").glob("*.yml")))
-    assert f"<b>{count}</b> detection rules" in html
-    assert f"<b>{books}</b> response playbooks" in html
+    assert f"<b>{count}</b> firing patterns" in html
+    assert f"{books} playbooks" in html
+    assert f"<b>{runpy.run_path(str(ROOT / 'tools/quality_inventory.py'))['workflows']()}</b> response workflows" in html
     from nyx4r4.parsers import PARSERS
     assert f"in {len(PARSERS)} formats" in html
     assert f"{len(PARSERS)} parser profiles" in (ROOT / "README.md").read_text()
@@ -232,6 +233,7 @@ def test_tenant_admin_cannot_manage_shared_server(api, admin):
     session = login_user(client, user["email"], user["temp"])
     headers = {"X-CSRF-Token": session["csrf"]}
     assert client.get("/api/backups").status_code == 403
+    assert client.post("/api/response-safety",json={"operation":"clear"},headers=headers).status_code == 403
     assert client.get("/api/backups/nyx4r4-backup-20261218T120000Z.zip").status_code == 403
     for route in ("backups", "maintenance/run"):
         assert client.post("/api/" + route, json={}, headers=headers).status_code == 403

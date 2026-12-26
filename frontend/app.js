@@ -239,9 +239,53 @@
       ['users', '☺', 'Users & roles'], ['audit', '⛓', 'Audit log'], ['settings', '⚡', 'Settings'], ['help', '?', 'Manual']] },
   ];
 
+  const visible = id => state.tier !== 'basic' || ['overview','alerts','cases','help','onboarding'].includes(id);
+  const control = body => N.api('/response-safety', {method:'POST',body});
+  const admin = () => state.user?.role === 'super_admin';
+  const safetyLink = () => admin()? '<button class="btn tiny" data-safety>Review or undo recent automatic blocks</button>':'';
+  function renderTier(s) {
+    state.tier=s.tier;
+    $('#tier').textContent=s.tier==='basic'?'Basic':'Advanced';
+    $('#monitor-btn').hidden=s.tier==='basic';
+    for(const id of ['pause-auto','auto-review']) $('#'+id).hidden=!admin();
+    $('#pause-auto').textContent=s.paused?'Automation paused':'Pause automation';
+  }
+  async function reviewSafety(){
+    const s=await N.api('/response-safety');
+    renderTier(s);
+    N.modal('Automatic response',`
+      <p>Global automation is ${s.paused?'paused':'enabled subject to policy'}. Clearing resets the selected 60-second window. Existing blocks stay in place.</p>
+      <button class="btn" data-clear="">Clear global pause</button>
+      <label>All tenants per minute<input id="global-rate" type="number" min="1" value="${s.global_limit}"></label>
+      <label>Default per rule<input id="rule-rate" type="number" min="1" value="${s.rule_limit}"></label>
+      <button class="btn" id="rates">Save limits</button>
+      ${s.rules.map(r=>`<p>${esc(r.rule)} · ${r.paused?'paused':'active'} · ${r.limit||s.rule_limit}/min <button class="btn tiny" data-clear="${esc(r.rule)}">Clear</button></p>`).join('')}
+      <h3>Recent automatic blocks · current tenant</h3>
+      ${s.blocks.map(b=>`<p>${esc(b.ts)} · ${esc(b.rule_key)} · ${esc(b.target)} <button class="btn tiny" data-undo="${b.seq}">Undo</button></p>`).join('')||'No blocks to reverse.'}`);
+    const apply=async body=>{try{await control(body);await reviewSafety();}catch(e){N.toast(e.message,'bad');}};
+    $('#rates').onclick=()=>apply({operation:'configure',global_limit:$('#global-rate').valueAsNumber,rule_limit:$('#rule-rate').valueAsNumber});
+    document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>confirm('Reset this window and allow policy-based automation again?')&&apply({operation:'clear',rule:b.dataset.clear}));
+    document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>confirm('Restore the local policy before this block?')&&apply({operation:'undo',seq:Number(b.dataset.undo)}));
+  }
+  document.addEventListener('click',async e=>{
+    try{
+      if(e.target.closest('[data-safety],#auto-review')) await reviewSafety();
+      if(e.target.closest('#pause-auto')){
+        await control({operation:'pause'});
+        $('#pause-auto').textContent='Automation paused';
+        N.toast('Automatic response paused across tenants. Review existing blocks in Safety.');
+      }
+      if(e.target.closest('#tier')){
+        await control({operation:'tier',tier:state.tier==='basic'?'advanced':'basic'});
+        renderTier(await N.api('/response-safety'));
+        N.reload();
+      }
+    }catch(err){N.toast(err.message,'bad');}
+  });
+
   function renderNav() {
     const counts = state.counts || {};
-    $('#nav').innerHTML = NAV.map((g) =>
+    $('#nav').innerHTML = NAV.map(g=>({...g,items:g.items.filter(([id])=>visible(id))})).filter(g=>g.items.length).map((g) =>
       `<div class="nav-group">${esc(g.group)}</div>` + g.items.map(([id, ico, label]) => {
         const c = id === 'alerts' && counts.open_alerts ? `<span class="count">${counts.open_alerts}</span>` : '';
         return `<a href="#/${id}" class="${state.view === id ? 'active' : ''}" data-nav="${id}" ${state.view === id ? 'aria-current="page"' : ''}><span class="ico">${N.icon(id)}</span>${esc(label)}${c}</a>`;
@@ -249,7 +293,8 @@
   }
 
   function setView(view, params) {
-    if (!N.views[view]) view = 'overview';
+    if (!visible(view) || !N.views[view]) view = 'overview';
+    if (N.feedback) N.feedback.opens++;
     state.view = view; state.params = params || {};
     renderNav();
     const meta = N.views[view];
@@ -267,6 +312,7 @@
       if (!main.isConnected) return;
       main.innerHTML = `<div class="card"><h2>Could not load this view</h2><p class="muted">${esc(err.message)}</p>
         <button class="btn" data-retry>Retry</button></div>`;
+      if(N.feedback) N.feedback.failures++;
       const b = main.querySelector('[data-retry]'); if (b) b.addEventListener('click', () => setView(view, params));
     });
   }
@@ -511,6 +557,9 @@
     }
     const pref = await N.api('/display').catch(() => ({}));
     if (u !== state.user) return;
+    const safety=await N.api('/response-safety').catch(()=>({tier:'advanced'}));
+    if(u!==state.user)return;
+    renderTier(safety);
     display(pref);
     $('#user-label').textContent = u.email.split('@')[0];
     $('#avatar').textContent = (u.email[0] || 'A').toUpperCase();
@@ -683,7 +732,7 @@
         <div class="card"><div class="eyebrow">Linked events (${a.events.length})</div>
           ${a.events.slice(0, 6).map((e) => `<details style="margin-top:8px"><summary class="small mono">#${e.id} ${esc(e.event_type)} · ${fmtTime(e.ts)}</summary>${N.pre(e.raw)}</details>`).join('') || '<p class="small muted">No linked events retained.</p>'}</div>
         ${a.rule ? `<h3 style="margin-top:16px">Rule definition</h3>${N.pre(a.rule.yaml)}` : ''}`;
-      N.drawer(a.title, html);
+      N.drawer(a.title, html + '<p>Detection · '+(a.clock?.detect_seconds??'—')+' s / Resolution · '+(a.clock?.resolve_seconds??'—')+' s</p>'+safetyLink());
       const body = $('#drawer-body');
       const refreshQueue = () => { if (state.view === 'alerts') $('#al-refresh')?.click(); };
       $('#alert-owner')?.addEventListener('click', async () => {
@@ -702,7 +751,14 @@
         const host = (a.entity || {}).host || (a.entity || {}).ip || '';
         if (b.dataset.pivot === 'hunt') { N.state.huntSeed = host; location.hash = '#/hunt'; }
         if (b.dataset.pivot === 'assets') { N.state.assetSeed = host; location.hash = '#/assets'; }
-        if (b.dataset.pivot === 'soar') location.hash = '#/soar';
+        if (b.dataset.pivot === 'soar') {
+          const match=[[/phish/i,'pb-phishing-triage'],[/ransom/i,'pb-ransomware'],[/malware/i,'pb-malware-containment'],[/auth|brute|password/i,'pb-bruteforce-response'],[/exfil/i,'pb-exfiltration'],[/lateral/i,'pb-lateral'],[/dns/i,'pb-dns'],[/cloud/i,'pb-cloud'],[/insider/i,'pb-insider']];
+          const library=['vault-integrity','snapshot-boundary','workload-access','build-integrity','object-exposure'];
+          const offset=Number(/^nyx-(\d+)$/.exec(a.rule_key)?.[1])-1236;
+          const family=library[Math.floor(offset/2)];
+          N.suggestion=family?'pb-'+family:(match.find(([re])=>re.test(a.title))?.[1]||'');
+          location.hash = '#/soar';
+        }
       }));
       body.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', async () => {
         const act = b.dataset.a;
@@ -873,6 +929,8 @@
   async function openCase(id) {
     const c = await N.api('/incidents/' + encodeURIComponent(id));
     N.drawer(c.case_no + ' · ' + c.title, `
+      ${safetyLink()}
+      ${c.closure_report?'<details><summary>Closure report</summary>'+N.pre(c.closure_report)+'</details>':''}
       <div class="row">${N.badge(c.severity)}<span class="chip">${esc(c.status)}</span>
         <span class="hint-inline">SLA ${fmtTime(c.sla_due)}</span><span class="chip">${esc(c.assignee || 'unassigned')}</span></div>
       <p class="small muted" style="margin-top:8px">${esc(c.summary || '')}</p>
@@ -936,7 +994,7 @@
   // ---------------- auth event wiring ----------------
   function endSession() {
     N.disconnectStream();
-    display({}); state.user = null; state.csrf = null; state.setup = null;
+    display({}); N.feedback=null; state.user = null; state.csrf = null; state.setup = null;
     state.counts = {}; state.huntSeed = null; state.assetSeed = null;
     modalBusy = modalRequired = false;
     N.closeModal(); N.closeDrawer();

@@ -16,7 +16,7 @@ def fusion(request: Request, severity: str = "", unassigned: bool = False):
     tenant = user["tenant_id"]
     db = get_db()
     params = (tenant, severity, severity, int(unassigned))
-    metrics = db.one("""
+    clock_sql = """
         WITH recent AS (
           SELECT * FROM alerts WHERE tenant_id=? AND (?='' OR severity=?)
           AND (?=0 OR COALESCE(assignee,'')='') ORDER BY created_at DESC LIMIT 500
@@ -32,13 +32,17 @@ def fusion(request: Request, severity: str = "", unassigned: bool = False):
             AND h.action IN ('alert.claim','alert.update','alert.note')
           GROUP BY a.id
         )
-        SELECT count(*) AS sample, count(CASE WHEN status='false_positive' THEN 1 END) AS dismissed,
+        """
+    aggregate = """SELECT count(*) AS sample, count(CASE WHEN status='false_positive' THEN 1 END) AS dismissed,
           round(avg(CASE WHEN julianday(observed)<=julianday(created_at)
             THEN (julianday(created_at)-julianday(observed))*86400 END),1) AS mttd,
           round(avg((julianday(ack)-julianday(created_at))*86400),1) AS mtta,
           round(avg((julianday(assigned)-julianday(created_at))*86400),1) AS assign_seconds,
           round(avg((julianday(done)-julianday(created_at))*86400),1) AS mttr
-        FROM clocks""", params)
+        FROM clocks"""
+    metrics = db.one(clock_sql+aggregate,params)
+    trend = db.query(clock_sql+aggregate.replace("SELECT count(*)", "SELECT substr(created_at,1,10) AS day, count(*)",1)
+                     + " GROUP BY day ORDER BY day DESC LIMIT 30", params)
     queue = db.query("""SELECT id,title,severity,assignee,created_at FROM alerts WHERE tenant_id=?
         AND (?='' OR severity=?) AND (?=0 OR COALESCE(assignee,'')='')
         AND status IN ('new','investigating','triaged') AND julianday('now')-julianday(created_at)
@@ -48,7 +52,7 @@ def fusion(request: Request, severity: str = "", unassigned: bool = False):
         coalesce(json_extract(normalized_json,'$.log_profile.format'),event_type) AS format,count(*) AS total
         FROM (SELECT normalized_json,event_type FROM events WHERE tenant_id=? ORDER BY id DESC LIMIT 1000)
         GROUP BY family,format ORDER BY total DESC LIMIT 30""", (tenant,))
-    result = {"advice": "investigate" in capabilities_for(user["role"]), "metrics": metrics, "queue": queue, "profiles": profiles}
+    result = {"advice": "investigate" in capabilities_for(user["role"]), "metrics": metrics, "trend":trend, "queue": queue, "profiles": profiles}
     if "admin" in capabilities_for(user["role"]):
         result["members"] = [r for r in db.query("""SELECT u.id,u.email,u.role,t.team FROM users u
             LEFT JOIN fusion_teams t ON t.user_id=u.id AND t.tenant_id=u.tenant_id

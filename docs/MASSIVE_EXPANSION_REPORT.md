@@ -1,16 +1,16 @@
 # Detection, response and evidence library · main
 
-**235 bundled rules and 100 playbooks** on a fresh main checkout. The previous [snapshot](DETECTION_EXPANSION_REPORT.md) had 183 and 48. Existing tenant edits are preserved. The 2,000-rule goal remains unmet. There is no field accuracy estimate.
+**245 bundled rules and 105 playbooks (40 workflow families)** on a fresh main checkout. The previous [snapshot](DETECTION_EXPANSION_REPORT.md) had 183 and 48. Existing tenant edits are preserved. The 2,000-rule goal remains unmet. There is no field accuracy estimate.
 
 ## Measurements
 
 | Synthetic replay | TP | FP | TN | FN | Precision | Recall |
 |---|---:|---:|---:|---:|---:|---:|
-| 235 rules | 235 | 0 | 1,607 | 0 | 100% | 100% |
+| 245 rules | 245 | 0 | 1,691 | 0 | 100% | 100% |
 
 The bundled harness checks one positive terminal match per rule. Negative decisions include earlier stream events, near misses and benign logins. New examples exercise changed values and missing fields. These fixtures were developed with the rules. No improvement in real-world error rates can be inferred. Duplicate selector, threshold and sequence tuples fail the library test. Semantic overlap remains possible.
 
-[Library acceptance](../tests/test_quality.py) previews and executes every playbook on disposable synthetic records. It checks typed parameters, case links, task titles, report files, missing inputs and rejection of self-approval. The 52 additions share a two-step pattern with distinct incident checklists and selected report kinds. They are investigation procedures, not 52 different containment mechanisms.
+[Library acceptance](../tests/test_quality.py) previews and executes every playbook on disposable synthetic records. It checks typed parameters, case links, task titles, report files, missing inputs and rejection of self-approval. Of these, 52 variants share a two-step pattern with distinct incident checklists and selected report kinds. They are investigation procedures, not 52 different containment mechanisms.
 
 ## Conversion and licensing
 
@@ -105,6 +105,16 @@ Supply the named event type and its structured fields from [replay examples](../
 | [nyx-1233](../detections/nyx-1233-decoy-database-credential-accepted-outside-the-test-environment.yml) | `decoy_review` | T1552.001 | [Decoy database credential accepted outside the test environment](../playbooks/pb-decoy-database-credential-accepted-outside-the-test-environment.yml) |
 | [nyx-1234](../detections/nyx-1234-one-source-contacted-multiple-decoy-services.yml) | `deception_window` | T1046 | [One source contacted multiple decoy services](../playbooks/pb-one-source-contacted-multiple-decoy-services.yml) |
 | [nyx-1235](../detections/nyx-1235-privileged-remote-access-remained-enabled-past-mfa-exception-expiry.yml) | `control_review` | T1556.006 | [Privileged remote access remained enabled past MFA exception expiry](../playbooks/pb-privileged-remote-access-remained-enabled-past-mfa-exception-expiry.yml) |
+| [nyx-1236](../detections/nyx-1236-backup-immutability-disabled-on-protected-vault.yml) | `vault_change` | T1490 | [Recovery vault integrity](../playbooks/pb-vault-integrity.yml) |
+| [nyx-1237](../detections/nyx-1237-last-offsite-recovery-replica-deleted.yml) | `replica_change` | T1490 | [Recovery vault integrity](../playbooks/pb-vault-integrity.yml) |
+| [nyx-1238](../detections/nyx-1238-encrypted-database-snapshot-shared-with-external-account.yml) | `snapshot_share` | T1537 | [Cross-account snapshot transfer](../playbooks/pb-snapshot-boundary.yml) |
+| [nyx-1239](../detections/nyx-1239-backup-copied-to-an-unapproved-tenant.yml) | `vault_copy` | T1537 | [Cross-account snapshot transfer](../playbooks/pb-snapshot-boundary.yml) |
+| [nyx-1240](../detections/nyx-1240-unapproved-signing-credential-added-to-a-production-workload.yml) | `workload_credential` | T1098.001 | [Workload privilege review](../playbooks/pb-workload-access.yml) |
+| [nyx-1241](../detections/nyx-1241-build-identity-granted-permanent-organization-administrator-rights.yml) | `role_binding` | T1098.003 | [Workload privilege review](../playbooks/pb-workload-access.yml) |
+| [nyx-1242](../detections/nyx-1242-release-promoted-despite-failed-provenance-verification.yml) | `release_promotion` | T1195.002 | [Build chain integrity](../playbooks/pb-build-integrity.yml) |
+| [nyx-1243](../detections/nyx-1243-private-dependency-resolved-from-a-public-registry-during-release.yml) | `build_resolution` | T1195.002 | [Build chain integrity](../playbooks/pb-build-integrity.yml) |
+| [nyx-1244](../detections/nyx-1244-anonymous-download-of-a-restricted-object-succeeded.yml) | `object_access` | T1530 | [Confidential object access](../playbooks/pb-object-exposure.yml) |
+| [nyx-1245](../detections/nyx-1245-revoked-sharing-link-still-returned-confidential-content.yml) | `link_access` | T1530 | [Confidential object access](../playbooks/pb-object-exposure.yml) |
 
 ## Rejection counts by reason
 

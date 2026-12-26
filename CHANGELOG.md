@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased · main
+- Add ten detections and five review playbooks for recovery, account sharing, workload privilege, build integrity and object access. Count workflow families independently of step order.
+- Gate automatic changes with sliding limits and reversible local blocks. Add Basic navigation, shift handover, closure snapshots and optional restore and validation drills.
+- Publish the runtime schema, dependency inventory, PostgreSQL staging check and internal audit evidence. SQLite remains the application database.
 
 - Correlate alerts across one asset, import ten additional scanner report formats and monitor automatic case decisions.
 - Add two optional task fields to case creation. Existing case steps still work without them.

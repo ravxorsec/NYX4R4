@@ -12367,5 +12367,793 @@
         }
       }
     ]
+  },
+  "nyx-1236": {
+    "positive": {
+      "event_type": "vault_change",
+      "data": {
+        "environment": "production",
+        "setting": "immutability",
+        "previous": "locked",
+        "current": "off",
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "vault_change",
+        "data": {
+          "environment": "production",
+          "setting": "immutability",
+          "previous": "locked",
+          "current": "locked",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "vault_change",
+        "data": {
+          "environment": "production",
+          "setting": "immutability",
+          "previous": "locked",
+          "current": "off",
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "vault_change",
+        "data": {
+          "environment": "test",
+          "setting": "immutability",
+          "previous": "locked",
+          "current": "off",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "vault_change",
+        "data": {
+          "setting": "immutability",
+          "previous": "locked",
+          "current": "off",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "vault_change",
+        "data": {
+          "environment": "production",
+          "previous": "locked",
+          "current": "off",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "vault_change",
+        "data": {
+          "environment": "production",
+          "setting": "immutability",
+          "current": "off",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "vault_change",
+        "data": {
+          "environment": "production",
+          "setting": "immutability",
+          "previous": "locked",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "vault_change",
+        "data": {
+          "environment": "production",
+          "setting": "immutability",
+          "previous": "locked",
+          "current": "off"
+        }
+      }
+    ]
+  },
+  "nyx-1237": {
+    "positive": {
+      "event_type": "replica_change",
+      "data": {
+        "operation": "delete",
+        "site": "offsite",
+        "remaining": "none",
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "replica_change",
+        "data": {
+          "operation": "delete",
+          "site": "offsite",
+          "remaining": "multiple",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "replica_change",
+        "data": {
+          "operation": "delete",
+          "site": "local",
+          "remaining": "none",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "replica_change",
+        "data": {
+          "operation": "delete",
+          "site": "offsite",
+          "remaining": "none",
+          "result": "failed"
+        }
+      },
+      {
+        "event_type": "replica_change",
+        "data": {
+          "site": "offsite",
+          "remaining": "none",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "replica_change",
+        "data": {
+          "operation": "delete",
+          "remaining": "none",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "replica_change",
+        "data": {
+          "operation": "delete",
+          "site": "offsite",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "replica_change",
+        "data": {
+          "operation": "delete",
+          "site": "offsite",
+          "remaining": "none"
+        }
+      }
+    ]
+  },
+  "nyx-1238": {
+    "positive": {
+      "event_type": "snapshot_share",
+      "data": {
+        "resource": "database",
+        "encrypted": true,
+        "recipient": "external",
+        "authorized": false,
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "snapshot_share",
+        "data": {
+          "resource": "database",
+          "encrypted": true,
+          "recipient": "internal",
+          "authorized": false,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "snapshot_share",
+        "data": {
+          "resource": "database",
+          "encrypted": true,
+          "recipient": "external",
+          "authorized": true,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "snapshot_share",
+        "data": {
+          "resource": "database",
+          "encrypted": true,
+          "recipient": "external",
+          "authorized": false,
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "snapshot_share",
+        "data": {
+          "encrypted": true,
+          "recipient": "external",
+          "authorized": false,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "snapshot_share",
+        "data": {
+          "resource": "database",
+          "recipient": "external",
+          "authorized": false,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "snapshot_share",
+        "data": {
+          "resource": "database",
+          "encrypted": true,
+          "authorized": false,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "snapshot_share",
+        "data": {
+          "resource": "database",
+          "encrypted": true,
+          "recipient": "external",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "snapshot_share",
+        "data": {
+          "resource": "database",
+          "encrypted": true,
+          "recipient": "external",
+          "authorized": false
+        }
+      }
+    ]
+  },
+  "nyx-1239": {
+    "positive": {
+      "event_type": "vault_copy",
+      "data": {
+        "destination_scope": "other_tenant",
+        "approved": false,
+        "phase": "completed",
+        "contains_customer_data": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "vault_copy",
+        "data": {
+          "destination_scope": "other_tenant",
+          "approved": true,
+          "phase": "completed",
+          "contains_customer_data": true
+        }
+      },
+      {
+        "event_type": "vault_copy",
+        "data": {
+          "destination_scope": "other_tenant",
+          "approved": false,
+          "phase": "requested",
+          "contains_customer_data": true
+        }
+      },
+      {
+        "event_type": "vault_copy",
+        "data": {
+          "destination_scope": "same_tenant",
+          "approved": false,
+          "phase": "completed",
+          "contains_customer_data": true
+        }
+      },
+      {
+        "event_type": "vault_copy",
+        "data": {
+          "approved": false,
+          "phase": "completed",
+          "contains_customer_data": true
+        }
+      },
+      {
+        "event_type": "vault_copy",
+        "data": {
+          "destination_scope": "other_tenant",
+          "phase": "completed",
+          "contains_customer_data": true
+        }
+      },
+      {
+        "event_type": "vault_copy",
+        "data": {
+          "destination_scope": "other_tenant",
+          "approved": false,
+          "contains_customer_data": true
+        }
+      },
+      {
+        "event_type": "vault_copy",
+        "data": {
+          "destination_scope": "other_tenant",
+          "approved": false,
+          "phase": "completed"
+        }
+      }
+    ]
+  },
+  "nyx-1240": {
+    "positive": {
+      "event_type": "workload_credential",
+      "data": {
+        "credential": "signing_certificate",
+        "operation": "add",
+        "environment": "production",
+        "approved": false,
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "workload_credential",
+        "data": {
+          "credential": "signing_certificate",
+          "operation": "add",
+          "environment": "test",
+          "approved": false,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "workload_credential",
+        "data": {
+          "credential": "signing_certificate",
+          "operation": "add",
+          "environment": "production",
+          "approved": true,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "workload_credential",
+        "data": {
+          "credential": "signing_certificate",
+          "operation": "remove",
+          "environment": "production",
+          "approved": false,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "workload_credential",
+        "data": {
+          "operation": "add",
+          "environment": "production",
+          "approved": false,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "workload_credential",
+        "data": {
+          "credential": "signing_certificate",
+          "environment": "production",
+          "approved": false,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "workload_credential",
+        "data": {
+          "credential": "signing_certificate",
+          "operation": "add",
+          "approved": false,
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "workload_credential",
+        "data": {
+          "credential": "signing_certificate",
+          "operation": "add",
+          "environment": "production",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "workload_credential",
+        "data": {
+          "credential": "signing_certificate",
+          "operation": "add",
+          "environment": "production",
+          "approved": false
+        }
+      }
+    ]
+  },
+  "nyx-1241": {
+    "positive": {
+      "event_type": "role_binding",
+      "data": {
+        "principal_type": "build_service",
+        "role": "organization_admin",
+        "duration": "permanent",
+        "result": "granted"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "role_binding",
+        "data": {
+          "principal_type": "build_service",
+          "role": "organization_admin",
+          "duration": "temporary",
+          "result": "granted"
+        }
+      },
+      {
+        "event_type": "role_binding",
+        "data": {
+          "principal_type": "build_service",
+          "role": "reader",
+          "duration": "permanent",
+          "result": "granted"
+        }
+      },
+      {
+        "event_type": "role_binding",
+        "data": {
+          "principal_type": "build_service",
+          "role": "organization_admin",
+          "duration": "permanent",
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "role_binding",
+        "data": {
+          "role": "organization_admin",
+          "duration": "permanent",
+          "result": "granted"
+        }
+      },
+      {
+        "event_type": "role_binding",
+        "data": {
+          "principal_type": "build_service",
+          "duration": "permanent",
+          "result": "granted"
+        }
+      },
+      {
+        "event_type": "role_binding",
+        "data": {
+          "principal_type": "build_service",
+          "role": "organization_admin",
+          "result": "granted"
+        }
+      },
+      {
+        "event_type": "role_binding",
+        "data": {
+          "principal_type": "build_service",
+          "role": "organization_admin",
+          "duration": "permanent"
+        }
+      }
+    ]
+  },
+  "nyx-1242": {
+    "positive": {
+      "event_type": "release_promotion",
+      "data": {
+        "provenance": "failed",
+        "target": "production",
+        "decision": "promoted",
+        "exception": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "release_promotion",
+        "data": {
+          "provenance": "failed",
+          "target": "production",
+          "decision": "blocked",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "release_promotion",
+        "data": {
+          "provenance": "failed",
+          "target": "sandbox",
+          "decision": "promoted",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "release_promotion",
+        "data": {
+          "provenance": "verified",
+          "target": "production",
+          "decision": "promoted",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "release_promotion",
+        "data": {
+          "target": "production",
+          "decision": "promoted",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "release_promotion",
+        "data": {
+          "provenance": "failed",
+          "decision": "promoted",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "release_promotion",
+        "data": {
+          "provenance": "failed",
+          "target": "production",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "release_promotion",
+        "data": {
+          "provenance": "failed",
+          "target": "production",
+          "decision": "promoted"
+        }
+      }
+    ]
+  },
+  "nyx-1243": {
+    "positive": {
+      "event_type": "build_resolution",
+      "data": {
+        "namespace": "internal",
+        "registry": "public",
+        "lock_match": false,
+        "stage": "release",
+        "installed": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "build_resolution",
+        "data": {
+          "namespace": "internal",
+          "registry": "public",
+          "lock_match": false,
+          "stage": "release",
+          "installed": false
+        }
+      },
+      {
+        "event_type": "build_resolution",
+        "data": {
+          "namespace": "internal",
+          "registry": "internal",
+          "lock_match": false,
+          "stage": "release",
+          "installed": true
+        }
+      },
+      {
+        "event_type": "build_resolution",
+        "data": {
+          "namespace": "internal",
+          "registry": "public",
+          "lock_match": true,
+          "stage": "release",
+          "installed": true
+        }
+      },
+      {
+        "event_type": "build_resolution",
+        "data": {
+          "registry": "public",
+          "lock_match": false,
+          "stage": "release",
+          "installed": true
+        }
+      },
+      {
+        "event_type": "build_resolution",
+        "data": {
+          "namespace": "internal",
+          "lock_match": false,
+          "stage": "release",
+          "installed": true
+        }
+      },
+      {
+        "event_type": "build_resolution",
+        "data": {
+          "namespace": "internal",
+          "registry": "public",
+          "stage": "release",
+          "installed": true
+        }
+      },
+      {
+        "event_type": "build_resolution",
+        "data": {
+          "namespace": "internal",
+          "registry": "public",
+          "lock_match": false,
+          "installed": true
+        }
+      },
+      {
+        "event_type": "build_resolution",
+        "data": {
+          "namespace": "internal",
+          "registry": "public",
+          "lock_match": false,
+          "stage": "release"
+        }
+      }
+    ]
+  },
+  "nyx-1244": {
+    "positive": {
+      "event_type": "object_access",
+      "data": {
+        "operation": "read",
+        "classification": "restricted",
+        "principal_type": "anonymous",
+        "result": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "object_access",
+        "data": {
+          "operation": "read",
+          "classification": "restricted",
+          "principal_type": "owner",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "object_access",
+        "data": {
+          "operation": "read",
+          "classification": "public",
+          "principal_type": "anonymous",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "object_access",
+        "data": {
+          "operation": "read",
+          "classification": "restricted",
+          "principal_type": "anonymous",
+          "result": "denied"
+        }
+      },
+      {
+        "event_type": "object_access",
+        "data": {
+          "classification": "restricted",
+          "principal_type": "anonymous",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "object_access",
+        "data": {
+          "operation": "read",
+          "principal_type": "anonymous",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "object_access",
+        "data": {
+          "operation": "read",
+          "classification": "restricted",
+          "result": "success"
+        }
+      },
+      {
+        "event_type": "object_access",
+        "data": {
+          "operation": "read",
+          "classification": "restricted",
+          "principal_type": "anonymous"
+        }
+      }
+    ]
+  },
+  "nyx-1245": {
+    "positive": {
+      "event_type": "link_access",
+      "data": {
+        "link_state": "revoked",
+        "classification": "confidential",
+        "content_served": true,
+        "cache_hit": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "link_access",
+        "data": {
+          "link_state": "active",
+          "classification": "confidential",
+          "content_served": true,
+          "cache_hit": true
+        }
+      },
+      {
+        "event_type": "link_access",
+        "data": {
+          "link_state": "revoked",
+          "classification": "confidential",
+          "content_served": false,
+          "cache_hit": true
+        }
+      },
+      {
+        "event_type": "link_access",
+        "data": {
+          "link_state": "revoked",
+          "classification": "public",
+          "content_served": true,
+          "cache_hit": true
+        }
+      },
+      {
+        "event_type": "link_access",
+        "data": {
+          "classification": "confidential",
+          "content_served": true,
+          "cache_hit": true
+        }
+      },
+      {
+        "event_type": "link_access",
+        "data": {
+          "link_state": "revoked",
+          "content_served": true,
+          "cache_hit": true
+        }
+      },
+      {
+        "event_type": "link_access",
+        "data": {
+          "link_state": "revoked",
+          "classification": "confidential",
+          "cache_hit": true
+        }
+      },
+      {
+        "event_type": "link_access",
+        "data": {
+          "link_state": "revoked",
+          "classification": "confidential",
+          "content_served": true
+        }
+      }
+    ]
   }
 }
