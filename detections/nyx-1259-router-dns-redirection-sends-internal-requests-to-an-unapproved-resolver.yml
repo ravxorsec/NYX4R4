@@ -1,0 +1,25 @@
+key: nyx-1259
+name: Router DNS redirection sends internal requests to an unapproved resolver
+level: high
+confidence: 0.86
+description: Review the router_config record. Confirm the source device and destination
+  zone against the approved flow map.
+logsource:
+  category: router_config
+detection:
+  selection:
+    event.type: router_config
+    raw.action: dst-nat
+    raw.protocol: udp
+    raw.dst_port: 53
+    raw.enabled: true
+    raw.resolver_approved: false
+  condition: selection
+attack:
+- T1557
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-boundary-review. Compare session logs at both boundaries and record
+  the exception decision.
+quality: test
+status: published

@@ -1,0 +1,27 @@
+key: nyx-1260
+name: Backup segment sent bulk SMB data to a public destination
+level: high
+confidence: 0.86
+description: Review the firewall record. Confirm the source device and destination
+  zone against the approved flow map.
+logsource:
+  category: firewall
+detection:
+  selection:
+    event.type: firewall
+    raw.action: allow
+    raw.service: smb
+    raw.from_zone: backup
+    raw.to_zone: wan
+    raw.session: established
+    raw.bytes_out:
+      gte: 104857600
+  condition: selection
+attack:
+- T1048
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-boundary-review. Compare session logs at both boundaries and record
+  the exception decision.
+quality: test
+status: published

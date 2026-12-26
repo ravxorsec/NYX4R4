@@ -1,0 +1,26 @@
+key: nyx-1247
+name: Critical dependency reported in package inventory
+level: medium
+confidence: 0.72
+description: Review the scanner_finding record. Identify the installed version and
+  confirm the affected component is reachable.
+logsource:
+  category: scanner_finding
+detection:
+  selection:
+    event.type: scanner_finding
+    raw.tool:
+    - trivy
+    - grype
+    - dependency_check
+    - npm_audit
+    raw.rating: critical
+  condition: selection
+attack:
+- T1195.002
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-scanner-priority. Assign a patch owner and attach a clean rescan
+  reference.
+quality: test
+status: published

@@ -1,0 +1,31 @@
+key: pb-boundary-review
+name: Unexpected boundary crossing
+version: 1
+trigger: alert
+description: Confirm the source device and destination zone against the approved flow
+  map. Compare session logs at both boundaries and record the exception decision.
+steps:
+- id: triage
+  action: create_case
+  params:
+    title: Unexpected boundary crossing - {{alert.title}}
+    severity: medium
+    verify: Confirm the source device and destination zone against the approved flow
+      map
+    follow_up: Compare session logs at both boundaries and record the exception decision
+- id: context
+  action: generate_report
+  params:
+    kind: network
+- id: review
+  action: request_approval
+  approval: required
+  params:
+    reason: Confirm the scope with a second analyst. Compare session logs at both
+      boundaries and record the exception decision.
+- id: handover
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Compare session logs at both boundaries and record
+      the exception decision.

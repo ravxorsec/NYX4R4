@@ -1,0 +1,24 @@
+key: pb-delegation-review
+name: Delegated access investigation
+version: 1
+trigger: alert
+description: Compare granted scope and recipient with the signed access request. Review
+  use of the grant and obtain confirmation of least privilege.
+steps:
+- id: triage
+  action: create_case
+  params:
+    title: Delegated access investigation - {{alert.title}}
+    severity: medium
+    verify: Compare granted scope and recipient with the signed access request
+    follow_up: Review use of the grant and obtain confirmation of least privilege
+- id: context
+  action: generate_report
+  params:
+    kind: audit
+- id: handover
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Review use of the grant and obtain confirmation of
+      least privilege.

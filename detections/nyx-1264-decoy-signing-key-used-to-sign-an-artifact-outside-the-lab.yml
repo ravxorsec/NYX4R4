@@ -1,0 +1,24 @@
+key: nyx-1264
+name: Decoy signing key used to sign an artifact outside the lab
+level: high
+confidence: 0.86
+description: Review the decoy_review record. Compare the token placement and access
+  time with the authorized exercise register.
+logsource:
+  category: decoy_review
+detection:
+  selection:
+    event.type: decoy_review
+    raw.kind: signing_key
+    raw.signature_verified: true
+    raw.environment: production
+    raw.exercise: false
+  condition: selection
+attack:
+- T1195.002
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-decoy-use. Preserve the observed session reference and retire the
+  touched decoy.
+quality: test
+status: published

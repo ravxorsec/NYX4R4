@@ -59,10 +59,16 @@ def validation():
         "distinct firing patterns",
         [x for x in signatures.values() if len(x) > 1],
     )
+    # Different event layouts can encode one semantic condition.
+    aliases = {"nyx-1193": "nyx-1068", "nyx-1243": "nyx-1197"}
+    families = {aliases.get(key, key) for key in results}
+    if len(signatures) != len(results) or not set(aliases.values()) <= results.keys():
+        raise ValueError("Review duplicated rule signatures or retired aliases")
+    print(len(families), "reviewed detection families")
     print(workflows(), "workflow families")
     html = (ROOT / "docs/index.html").read_text()
     if (
-        f"<b>{len(signatures)}</b> firing patterns" not in html
+        f"<b>{len(families)}</b> detection families" not in html
         or f"<b>{workflows()}</b> response workflows" not in html
     ):
         raise ValueError("Review website counts")

@@ -55,3 +55,7 @@ See docs/third-party.md for source revisions and the scope of the survey.
 
 The operational checks, review workflows and rules nyx-1236 through nyx-1245
 are original project contributions. See docs/adr/0012-operational-safeguards.md.
+
+Service evidence selectors nyx-1246 through nyx-1265 and the accompanying
+review procedures are original project contributions. No external rule
+corpus or runtime package was added in this expansion.

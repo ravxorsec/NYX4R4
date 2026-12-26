@@ -489,6 +489,11 @@
     "name": "Conditional Access policy deleted",
     "tactic": "Defense Impairment"
   },
+  "T1557": {
+    "example": "nyx-1259",
+    "name": "Resolver redirection outside approved policy",
+    "tactic": "Credential Access"
+  },
   "T1557.003": {
     "example": "nyx-1130",
     "name": "Access point reports a rogue DHCP server",

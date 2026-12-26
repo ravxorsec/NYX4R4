@@ -299,6 +299,16 @@ def _detect(tenant_id: str, event: dict[str, Any], row_id: int, event_id: str) -
     from .signals import assess
     try:
         for finding in assess(tenant_id,event,row_id):
+            if finding["rule_key"] == "signal-scanner":
+                specific = next((m for m in matches if m.get("data_source") == "scanner_finding"
+                                 and m["rule_key"] in {"nyx-1246", "nyx-1247", "nyx-1248"}), None)
+                if specific:
+                    # Keep the rule, source rating and per-tool finding identity together.
+                    specific["level"] = max((specific["level"], finding["level"]), key=lambda value: LEVEL_RANK.get(value, 0))
+                    specific["description"] += " " + finding["description"]
+                    specific["entity"] = {**specific["entity"], **finding["entity"]}
+                    specific["dedup_key"] += "|" + finding["dedup_key"]
+                    continue
             if signal and finding["rule_key"]=="signal-novel":
                 signal["description"] += " Ensemble corroboration: " + finding["description"]
             else:

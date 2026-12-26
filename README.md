@@ -10,11 +10,13 @@ NYXARA is a self-hosted SIEM and SOAR console for security teams evaluating thei
 
 ## What to check during a shift
 
+Open an alert and choose **Run a playbook** to filter the library by its linked procedure. Preview the steps and review the evidence first. See [service coverage and assessment limits](docs/SERVICE_EXPANSION_AND_VAPT_REPORT.md).
+
 Download the complete report from **Reports** or **History**. The **SOC shift handover** groups arrivals by source and event type. Use it to find timestamps more than an hour from arrival, hosts without recent events, overdue cases and response runs still waiting for approval. It lists expiring indicators and missing framework evidence without including employee identifiers in exposure totals.
 
 [Requirements and evidence](docs/MASTER_CHECKLIST.md) · [Release verification](docs/FINAL_CLEANUP_REPORT.md) · [Operator hub](docs/README.md)
 
-**Library on main** · 245 bundled rules and 105 playbooks (40 workflow families). See the [tested coverage and input contracts](docs/MASSIVE_EXPANSION_REPORT.md). The tagged 1.5.2 downloads predate this expansion. Review the selected source revision before installing. Existing tenant edits are preserved.
+**Library on main** · 265 bundled rules (263 detection families) and 113 playbooks (44 workflow families). See the [tested coverage and input contracts](docs/MASSIVE_EXPANSION_REPORT.md). The tagged 1.5.2 downloads predate this expansion. Review the selected source revision before installing. Existing tenant edits are preserved.
 
 ### Follow a signal across a fleet
 
@@ -59,7 +61,7 @@ For a restricted network, use the [offline installation instructions](docs/insta
 
 ![Detection studio comparing bundled rules with synthetic replay cases](docs/assets/replay.png)
 
-**Detection studio** includes 245 bundled rules. Test positive and negative examples, thresholds and ordered sequences. Compare the tested rule revision with the active one. A passing replay tells you how the matcher handled the examples. Check source activity separately to learn whether the required events are arriving.
+**Detection studio** includes 265 bundled rules. Test positive and negative examples, thresholds and ordered sequences. Compare the tested rule revision with the active one. A passing replay tells you how the matcher handled the examples. Check source activity separately to learn whether the required events are arriving.
 
 **Behavior** checks for new source addresses, off-hours activity, dormant accounts, multi-host activity, rare processes and event spikes. **Network monitor** analyzes submitted flows for patterns such as regular connections and large transfers. Email and IDS checks use supplied observations. Import indicators from JSON or CSV and review provider matches in context.
 
@@ -69,7 +71,7 @@ The **Alerts** view groups related matches and shows contributing risk factors. 
 
 ### Preview and respond
 
-Use the 105 bundled SOAR playbooks to look up context, create cases, record notifications and preview targets. High-impact steps require a second authorized reviewer. Inspect the action result and verify the outcome separately.
+Use the 113 bundled SOAR playbooks to look up context, create cases, record notifications and preview targets. High-impact steps require a second authorized reviewer. Inspect the action result and verify the outcome separately.
 
 - **Investigation tasks.** The 52 paired workflows open a case with a verification task and a follow-up task, then generate a tenant report. Find the rule input and playbook together in the [scenario index](docs/MASSIVE_EXPANSION_REPORT.md#scenario-index).
 - **AI Actions.** Filter the decision feed by opened cases, declined evaluations or review. Separate oversight alerts flag unusual case volume, repeated low-confidence openings and unexpected action types. Model text cannot authorize containment.

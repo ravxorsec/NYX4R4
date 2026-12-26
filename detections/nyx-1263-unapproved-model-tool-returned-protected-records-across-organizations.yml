@@ -1,0 +1,25 @@
+key: nyx-1263
+name: Unapproved model tool returned protected records across organizations
+level: high
+confidence: 0.86
+description: Review the mcp_review record. Identify the destination and policy decision
+  without reproducing prompt contents.
+logsource:
+  category: mcp_review
+detection:
+  selection:
+    event.type: mcp_review
+    raw.operation: read
+    raw.owner_scope: other_tenant
+    raw.classification: protected
+    raw.outcome: returned
+    raw.delegation: false
+  condition: selection
+attack:
+- T1213
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-model-disclosure. Record the model owner assessment and validate
+  controls with synthetic text.
+quality: test
+status: published

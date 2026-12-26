@@ -242,12 +242,18 @@ def test_review_playbooks_match_linked_alerts(api):
     tenant = api.user["tenant_id"]
     root = Path(__file__).resolve().parents[1] / "detections"
     samples = json.loads((root / "replay.json").read_text())
-    for offset in range(10):
-        key = f"nyx-{1236+offset}"
+    for key in sorted(samples):
+        if int(key[4:]) < 1236:
+            continue
         event = samples[key]["positive"]
         rule = yaml.safe_load(next(root.glob(key+"-*.yml")).read_text())
         book = rule["response"].split()[1].rstrip(".")
-        alert, = ingest_event(tenant, "synthetic", event)["alerts"]
+        ids = ingest_event(tenant, "synthetic", event)["alerts"]
+        details = [api.get("/alerts/" + aid).json() for aid in ids]
+        assert [r["rule_key"] for r in details] == [key]
+        linked, = [r for r in details if r["rule_key"] == key]
+        assert linked["suggested_playbook"] == book
+        alert = linked["id"]
         plan = run_playbook(tenant, book, actor="tester", alert_id=alert, dry_run=True)
         assert plan["status"] == "dry_run"
         case = plan["steps"][0]

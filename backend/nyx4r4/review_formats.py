@@ -58,9 +58,12 @@ def findings(tool, doc):
     if tool == "sarif":
         for run in rows(doc["runs"]):
             for r in rows(run.get("results", [])):
-                if r.get("kind", "fail") in ("fail", "review", "open") and not r.get(
-                    "suppressions"
-                ):
+                # A proposed or rejected suppression is not an accepted exception.
+                accepted = any(
+                    item.get("status") == "accepted"
+                    for item in rows(r.get("suppressions", []))
+                )
+                if r.get("kind", "fail") in ("fail", "review", "open") and not accepted:
                     yield r["ruleId"], r.get("level", "warning")
     elif tool == "checkov":
         for r in rows(doc["results"]["failed_checks"]):
@@ -79,7 +82,7 @@ def findings(tool, doc):
         for r in rows(doc["results"]):
             if tool == "bandit":
                 yield r["test_id"], r["issue_severity"]
-            elif not r["extra"].get("is_ignored"):
+            elif r["extra"].get("is_ignored") is not True:
                 yield r["check_id"], r["extra"]["severity"]
     else:
         parent, child, key, rating = {

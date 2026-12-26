@@ -1,0 +1,31 @@
+key: pb-loss-review
+name: Irreversible loss review
+version: 1
+trigger: alert
+description: Preserve the operation ID and identify the latest independently recoverable
+  copy. Ask the data owner to validate a scratch restore before reopening writes.
+steps:
+- id: triage
+  action: create_case
+  params:
+    title: Irreversible loss review - {{alert.title}}
+    severity: medium
+    verify: Preserve the operation ID and identify the latest independently recoverable
+      copy
+    follow_up: Ask the data owner to validate a scratch restore before reopening writes
+- id: context
+  action: generate_report
+  params:
+    kind: executive
+- id: review
+  action: request_approval
+  approval: required
+  params:
+    reason: Confirm the scope with a second analyst. Ask the data owner to validate
+      a scratch restore before reopening writes.
+- id: handover
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Ask the data owner to validate a scratch restore
+      before reopening writes.

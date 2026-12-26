@@ -1,0 +1,25 @@
+key: nyx-1250
+name: Azure security pricing reduced to free on production subscription
+level: high
+confidence: 0.86
+description: Review the azure_activity record. Recover the last approved policy and
+  correlate the actor with a change ticket.
+logsource:
+  category: azure_activity
+detection:
+  selection:
+    event.type: azure_activity
+    raw.operationName.value: Microsoft.Security/pricings/write
+    raw.status.value: Succeeded
+    raw.previous_tier: Standard
+    raw.current_tier: Free
+    raw.environment: production
+  condition: selection
+attack:
+- T1685
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-policy-rollback. Review possible visibility gaps and independently
+  confirm restoration.
+quality: test
+status: published

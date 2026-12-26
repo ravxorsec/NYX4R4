@@ -1,6 +1,6 @@
 # Historical detection expansion · before the evidence library
 
-For 245 bundled rules and 105 playbooks (40 workflow families) on main see the [latest validated library](MASSIVE_EXPANSION_REPORT.md). All figures and instructions below describe the earlier snapshot.
+For 265 bundled rules and 113 playbooks (44 workflow families) on main see the [latest validated library](MASSIVE_EXPANSION_REPORT.md). All figures and instructions below describe the earlier snapshot.
 
 That snapshot contained **183 bundled rules** and **48 playbooks**. The earlier 1.5.2 artifacts retain their original library. Existing tenants keep edited definitions. No production accuracy or competitive ranking follows from this inventory.
 

@@ -1,12 +1,14 @@
 # Detection, response and evidence library · main
 
-**245 bundled rules and 105 playbooks (40 workflow families)** on a fresh main checkout. The previous [snapshot](DETECTION_EXPANSION_REPORT.md) had 183 and 48. Existing tenant edits are preserved. The 2,000-rule goal remains unmet. There is no field accuracy estimate.
+**265 bundled rules and 113 playbooks (44 workflow families)** on a fresh main checkout. The previous [snapshot](DETECTION_EXPANSION_REPORT.md) had 183 and 48. Existing tenant edits are preserved. The 2,000-rule goal remains unmet. There is no field accuracy estimate.
+
+See the [service assessment](SERVICE_EXPANSION_AND_VAPT_REPORT.md) for the 263 reviewed detection families. Two pairs of input formats describe shared behaviors.
 
 ## Measurements
 
 | Synthetic replay | TP | FP | TN | FN | Precision | Recall |
 |---|---:|---:|---:|---:|---:|---:|
-| 245 rules | 245 | 0 | 1,691 | 0 | 100% | 100% |
+| 265 rules | 265 | 0 | 1,821 | 0 | 100% | 100% |
 
 The bundled harness checks one positive terminal match per rule. Negative decisions include earlier stream events, near misses and benign logins. New examples exercise changed values and missing fields. These fixtures were developed with the rules. No improvement in real-world error rates can be inferred. Duplicate selector, threshold and sequence tuples fail the library test. Semantic overlap remains possible.
 
@@ -115,6 +117,26 @@ Supply the named event type and its structured fields from [replay examples](../
 | [nyx-1243](../detections/nyx-1243-private-dependency-resolved-from-a-public-registry-during-release.yml) | `build_resolution` | T1195.002 | [Build chain integrity](../playbooks/pb-build-integrity.yml) |
 | [nyx-1244](../detections/nyx-1244-anonymous-download-of-a-restricted-object-succeeded.yml) | `object_access` | T1530 | [Confidential object access](../playbooks/pb-object-exposure.yml) |
 | [nyx-1245](../detections/nyx-1245-revoked-sharing-link-still-returned-confidential-content.yml) | `link_access` | T1530 | [Confidential object access](../playbooks/pb-object-exposure.yml) |
+| [nyx-1246](../detections/nyx-1246-secret-scanner-flagged-a-committed-credential.yml) | `scanner_finding` | T1552.001 | [Repository credential exposure](../playbooks/pb-secret-history.yml) |
+| [nyx-1247](../detections/nyx-1247-critical-dependency-reported-in-package-inventory.yml) | `scanner_finding` | T1195.002 | [Critical dependency triage](../playbooks/pb-scanner-priority.yml) |
+| [nyx-1248](../detections/nyx-1248-static-analysis-flagged-disabled-server-certificate-verification.yml) | `scanner_finding` | T1557 | [Protection policy drift](../playbooks/pb-policy-rollback.yml) |
+| [nyx-1249](../detections/nyx-1249-aws-audit-event-selector-replaced-with-an-empty-management-scope.yml) | `cloudtrail` | T1685.002 | [Protection policy drift](../playbooks/pb-policy-rollback.yml) |
+| [nyx-1250](../detections/nyx-1250-azure-security-pricing-reduced-to-free-on-production-subscription.yml) | `azure_activity` | T1685 | [Protection policy drift](../playbooks/pb-policy-rollback.yml) |
+| [nyx-1251](../detections/nyx-1251-unapproved-tenant-wide-offline-mail-consent.yml) | `entra_audit` | T1098.002 | [Delegated access investigation](../playbooks/pb-delegation-review.yml) |
+| [nyx-1252](../detections/nyx-1252-successful-replacement-of-federation-signing-material-outside-a-change-window.yml) | `okta_system_log` | T1556 | [Protection policy drift](../playbooks/pb-policy-rollback.yml) |
+| [nyx-1253](../detections/nyx-1253-production-secret-version-destroyed-by-a-nonowner.yml) | `gcp_audit` | T1485 | [Irreversible loss review](../playbooks/pb-loss-review.yml) |
+| [nyx-1254](../detections/nyx-1254-unauthenticated-kubernetes-caller-created-a-service-account-token.yml) | `kubernetes_audit` | T1552.007 | [Delegated access investigation](../playbooks/pb-delegation-review.yml) |
+| [nyx-1255](../detections/nyx-1255-endpoint-agent-stopped-reporting-after-tamper-protection-removal.yml) | `edr_window` | T1685 | [Protection policy drift](../playbooks/pb-policy-rollback.yml) |
+| [nyx-1256](../detections/nyx-1256-large-completed-smtp-transfer-with-small-return-flow.yml) | `network_connection` | T1048.003 | [Unexpected boundary crossing](../playbooks/pb-boundary-review.yml) |
+| [nyx-1257](../detections/nyx-1257-remote-tunnel-routes-sensitive-traffic-outside-the-corporate-gateway.yml) | `fortigate_vpn` | T1133 | [Unexpected boundary crossing](../playbooks/pb-boundary-review.yml) |
+| [nyx-1258](../detections/nyx-1258-globalprotect-client-retains-internal-access-after-session-revocation.yml) | `paloalto_globalprotect` | T1078 | [Unexpected boundary crossing](../playbooks/pb-boundary-review.yml) |
+| [nyx-1259](../detections/nyx-1259-router-dns-redirection-sends-internal-requests-to-an-unapproved-resolver.yml) | `router_config` | T1557 | [Unexpected boundary crossing](../playbooks/pb-boundary-review.yml) |
+| [nyx-1260](../detections/nyx-1260-backup-segment-sent-bulk-smb-data-to-a-public-destination.yml) | `firewall` | T1048 | [Unexpected boundary crossing](../playbooks/pb-boundary-review.yml) |
+| [nyx-1261](../detections/nyx-1261-industrial-controller-program-erased-outside-maintenance.yml) | `ot_change` | T1485 | [Protection policy drift](../playbooks/pb-policy-rollback.yml) |
+| [nyx-1262](../detections/nyx-1262-restricted-attachment-submitted-to-a-public-model-through-a-browser-extension.yml) | `dlp_browser` | T1567 | [Model disclosure review](../playbooks/pb-model-disclosure.yml) |
+| [nyx-1263](../detections/nyx-1263-unapproved-model-tool-returned-protected-records-across-organizations.yml) | `mcp_review` | T1213 | [Model disclosure review](../playbooks/pb-model-disclosure.yml) |
+| [nyx-1264](../detections/nyx-1264-decoy-signing-key-used-to-sign-an-artifact-outside-the-lab.yml) | `decoy_review` | T1195.002 | [Decoy access verification](../playbooks/pb-decoy-use.yml) |
+| [nyx-1265](../detections/nyx-1265-production-storage-recovery-points-expired-under-an-unapproved-lifecycle-rule.yml) | `control_review` | T1490 | [Irreversible loss review](../playbooks/pb-loss-review.yml) |
 
 ## Rejection counts by reason
 

@@ -1,0 +1,24 @@
+key: nyx-1258
+name: GlobalProtect client retains internal access after session revocation
+level: high
+confidence: 0.86
+description: Review the paloalto_globalprotect record. Confirm the source device and
+  destination zone against the approved flow map.
+logsource:
+  category: paloalto_globalprotect
+detection:
+  selection:
+    event.type: paloalto_globalprotect
+    raw.session_state: revoked
+    raw.post_revoke_flow: allowed
+    raw.zone: internal
+    raw.grace_expired: true
+  condition: selection
+attack:
+- T1078
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-boundary-review. Compare session logs at both boundaries and record
+  the exception decision.
+quality: test
+status: published

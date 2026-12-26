@@ -55,3 +55,5 @@ Original implementations based on public interface descriptions. No external lib
 The Windows service and channel mappings are original converter logic. The pinned source revisions above were checked for compatibility only in this pass. No new external rule, playbook, parser implementation or runtime package was incorporated. Scanner names in the [format table](tool-integrations.md#saved-scanner-reports) identify data contracts. The JSON fixtures were authored locally.
 
 The operational safeguards use the existing runtime dependencies in [the runtime SBOM](runtime.cdx.json). The staging utility invokes an independently installed PostgreSQL client. No database binaries or external detection content ship in this change. See [decision 0012](adr/0012-operational-safeguards.md).
+
+[Service evidence expansion](adr/0013-service-evidence.md) uses original selectors and synthetic records, the existing ATT&CK identifier mapping and the current dependencies. No vendor implementation, rule text or new third-party runtime code was imported.

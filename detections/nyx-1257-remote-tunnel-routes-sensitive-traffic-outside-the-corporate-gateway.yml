@@ -1,0 +1,24 @@
+key: nyx-1257
+name: Remote tunnel routes sensitive traffic outside the corporate gateway
+level: high
+confidence: 0.86
+description: Review the fortigate_vpn record. Confirm the source device and destination
+  zone against the approved flow map.
+logsource:
+  category: fortigate_vpn
+detection:
+  selection:
+    event.type: fortigate_vpn
+    raw.tunnel: up
+    raw.split_tunnel: true
+    raw.protected_route: excluded
+    raw.policy: full_tunnel
+  condition: selection
+attack:
+- T1133
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-boundary-review. Compare session logs at both boundaries and record
+  the exception decision.
+quality: test
+status: published

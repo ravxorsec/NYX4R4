@@ -273,6 +273,13 @@ def get_alert(alert_id: str, request: Request) -> dict:
         " WHERE ia.alert_id=? AND i.tenant_id=?", (alert_id, user["tenant_id"]))
     row["rule"] = db.one("SELECT rule_key, name, status, yaml FROM rules WHERE tenant_id=? AND rule_key=?",
                          (user["tenant_id"], row["rule_key"]))
+    # Resolve only a published tenant rule's explicitly linked procedure.
+    row["suggested_playbook"] = None
+    if row["rule"] and row["rule"]["status"] == "published":
+        hint = re.search(r"^response: Use (pb-[a-z0-9-]{1,120})\.", row["rule"]["yaml"], re.M)
+        if hint and db.one("SELECT 1 FROM playbooks WHERE tenant_id=? AND playbook_key=? AND status='active'",
+                           (user["tenant_id"], hint[1])):
+            row["suggested_playbook"] = hint[1]
     row["clock"]=continuity.alert_clock(user["tenant_id"],row)
     return row
 

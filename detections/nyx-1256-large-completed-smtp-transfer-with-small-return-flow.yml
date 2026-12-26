@@ -1,0 +1,27 @@
+key: nyx-1256
+name: Large completed SMTP transfer with small return flow
+level: medium
+confidence: 0.72
+description: Review the network_connection record. Confirm the source device and destination
+  zone against the approved flow map.
+logsource:
+  category: network_connection
+detection:
+  selection:
+    event.type: network_connection
+    raw.service: smtp
+    raw.state: SF
+    raw.dst_port: 25
+    raw.bytes_out:
+      gte: 104857600
+    raw.bytes_in:
+      lt: 65536
+  condition: selection
+attack:
+- T1048.003
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-boundary-review. Compare session logs at both boundaries and record
+  the exception decision.
+quality: test
+status: published

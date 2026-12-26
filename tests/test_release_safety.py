@@ -188,7 +188,7 @@ def test_site_metadata_and_content_match_distribution():
     count = len(list((ROOT / "detections").glob("*.yml")))
     assert f"{count} bundled rules" in html
     books = len(list((ROOT / "playbooks").glob("*.yml")))
-    assert f"<b>{count}</b> firing patterns" in html
+    assert f"<b>{count - 2}</b> detection families" in html
     assert f"{books} playbooks" in html
     assert f"<b>{runpy.run_path(str(ROOT / 'tools/quality_inventory.py'))['workflows']()}</b> response workflows" in html
     from nyx4r4.parsers import PARSERS

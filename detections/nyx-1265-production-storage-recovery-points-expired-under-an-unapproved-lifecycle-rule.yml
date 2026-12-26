@@ -1,0 +1,24 @@
+key: nyx-1265
+name: Production storage recovery points expired under an unapproved lifecycle rule
+level: high
+confidence: 0.86
+description: Review the control_review record. Preserve the operation ID and identify
+  the latest independently recoverable copy.
+logsource:
+  category: control_review
+detection:
+  selection:
+    event.type: control_review
+    raw.control: lifecycle
+    raw.scope: production
+    raw.protected_versions: expired
+    raw.approved: false
+  condition: selection
+attack:
+- T1490
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-loss-review. Ask the data owner to validate a scratch restore before
+  reopening writes.
+quality: test
+status: published

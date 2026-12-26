@@ -1,4 +1,5 @@
 # NYXARA operational review · 27 December 2026
+Historical snapshot before the [service expansion](SERVICE_EXPANSION_AND_VAPT_REPORT.md). Counts and timings below refer to that earlier revision.
 
 This report describes the main-branch change set. The latest version checked before publication was v1.5.2. No stable 2.0 tag is proposed. Database portability, independent assessment and release signing remain open. See [CI](https://github.com/ravxorsec/NYX4R4/actions/workflows/ci.yml) for commit-specific results and [Pages](https://ravxorsec.github.io/NYX4R4/) for the public presentation.
 
