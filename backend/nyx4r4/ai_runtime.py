@@ -120,6 +120,25 @@ def resolve_model(model: str | None = None) -> str:
     return (model or settings.llm_model or "").strip()
 
 
+def verify_manifest(model: str) -> None:
+    """Compare the Ollama tag to an out-of-band operator digest when configured."""
+    import os
+    raw=os.getenv("NYX4R4_MODEL_DIGESTS","")
+    if not raw:
+        return
+    try:
+        pins=json.loads(raw)
+        expected=pins.get(model)
+        if not isinstance(expected,str) or not re.fullmatch("[0-9a-f]{64}",expected):
+            raise RuntimeUnavailable("No approved digest for this model")
+        tags=_http_json("GET",endpoint()+"/api/tags",None,5)["models"]
+        matches=[r["digest"] for r in tags if r["name"]==model]
+        if matches!=[expected]:
+            raise RuntimeUnavailable("Model manifest differs from the approved digest")
+    except (ValueError,TypeError,OSError,KeyError,AttributeError) as exc:
+        raise RuntimeUnavailable("Model provenance check unavailable") from exc
+
+
 def list_models(timeout: float = 3.0) -> list[dict[str, Any]]:
     try:
         data = _http_json("GET", endpoint() + "/api/tags", None, timeout)
@@ -185,9 +204,11 @@ def chat(messages: list[dict[str, str]], *, model: str | None = None, timeout: f
         raise RuntimeUnavailable("no model configured")
     if not MODEL_NAME_RE.match(chosen):
         raise RuntimeUnavailable("model name has invalid characters")
+    verify_manifest(chosen)
     started = time.time()
     last_error: Exception | None = None
-    for fn in (_ollama_chat, _openai_chat):
+    import os
+    for fn in ((_ollama_chat,) if os.getenv("NYX4R4_MODEL_DIGESTS") else (_ollama_chat, _openai_chat)):
         try:
             text = fn(chosen, messages, timeout, max_tokens)
             return {"text": text, "model": chosen, "latency_ms": int((time.time() - started) * 1000)}
@@ -207,9 +228,12 @@ def pull_model(name: str, timeout: float = 900.0) -> dict[str, Any]:
         raise
     except Exception as exc:
         raise RuntimeUnavailable(f"pull failed: {exc}")
-    status_text = str(data.get("status", "done"))
+    if not isinstance(data,dict) or data.get("status")!="success":
+        raise RuntimeUnavailable("Model download did not report success")
+    verify_manifest(name)
+    status_text = "success"
     return {"ok": True, "model": name, "status": status_text,
-            "note": "Model is free and runs locally. It is optional for NYXARA."}
+            "note": "Check model provenance and usage terms before enabling assistance."}
 
 
 # ------------------------------------------------------------------ task context builders

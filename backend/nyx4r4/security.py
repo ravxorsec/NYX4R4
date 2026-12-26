@@ -160,8 +160,14 @@ def audit(tenant_id: str, actor: str | None, action: str, target: str | None = N
 def verify_audit_chain(tenant_id: str) -> tuple[bool, int, str]:
     db = get_db()
     rows = db.query("SELECT * FROM audit_events WHERE tenant_id=? ORDER BY id ASC", (tenant_id,))
+    return verify_rows(rows)
+
+
+def verify_rows(rows) -> tuple[bool, int, str]:
     prev = GENESIS
+    count = 0
     for row in rows:
+        count += 1
         try:
             detail = json.loads(row["detail_json"])
         except (TypeError, ValueError):
@@ -172,7 +178,7 @@ def verify_audit_chain(tenant_id: str) -> tuple[bool, int, str]:
         if row["prev_hash"] != prev or row["hash"] != digest:
             return False, row["id"], "hash mismatch"
         prev = digest
-    return True, len(rows), "ok"
+    return True, count, "ok"
 
 
 # ---------------------------------------------------------------- CSRF / masked secrets

@@ -1,0 +1,25 @@
+key: nyx-1243
+name: Private dependency resolved from a public registry during release
+level: high
+confidence: 0.85
+description: Requires an enriched build_resolution record. Preserve the build digest
+  and signer metadata for review.
+logsource:
+  category: build_resolution
+detection:
+  selection:
+    event.type: build_resolution
+    raw.namespace: internal
+    raw.registry: public
+    raw.lock_match: false
+    raw.stage: release
+    raw.installed: true
+  condition: selection
+attack:
+- T1195.002
+falsepositives:
+- Reconcile approved changes and stale policy classifications with the source owner.
+response: Use pb-build-integrity. Compare the artifact with an isolated rebuild before
+  resuming promotion.
+quality: test
+status: published

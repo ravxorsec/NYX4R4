@@ -1,0 +1,24 @@
+key: nyx-1245
+name: Revoked sharing link still returned confidential content
+level: high
+confidence: 0.85
+description: Requires an enriched link_access record. Identify the object versions
+  and request IDs in the access log.
+logsource:
+  category: link_access
+detection:
+  selection:
+    event.type: link_access
+    raw.link_state: revoked
+    raw.classification: confidential
+    raw.content_served: true
+    raw.cache_hit: true
+  condition: selection
+attack:
+- T1530
+falsepositives:
+- Reconcile approved changes and stale policy classifications with the source owner.
+response: Use pb-object-exposure. Obtain data owner impact assessment and verify access
+  restrictions.
+quality: test
+status: published

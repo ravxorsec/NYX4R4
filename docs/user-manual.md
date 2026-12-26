@@ -511,3 +511,11 @@ In **Detection studio**, expand **Source visibility**. Check the most recent arr
 ### Fusion Center signal review on main
 
 Select a TLS fingerprint for the hosts and addresses behind its count. Expand **Correlation and score evidence** for the alert explanation and linked case. Check the advisory import date and coverage before treating zero CVEs as meaningful. In **Baseline training and software inventory**, verify the site and device type before replacing a model. See [the defensive signals guide](defensive-signals.md) for worked examples, decoy placements, offline DLP checks, DNS policy and inventory export.
+
+### Shift controls on main
+
+Click Advanced to switch to Basic. Switch back for Fusion Center, administration and authoring. Basic simplifies navigation without changing permissions. In Fusion Center, open Daily trend to compare detection and resolution times. Use Shift handover to leave a short next step without sensitive details. Close a case with a reason, reopen its detail and expand Closure report. Review the contents before sharing.
+
+If automatic changes spike, a super admin can click Pause automation in the header. In Safety, review recent blocks for the whole tenant. Compare the time, rule and target before Undo. Verify the result in local indicators. Correct the noisy input, then reset only the affected rate window. See [operations](api.md#operations).
+
+Under Manual, Optional feedback starts disabled. Enabling it counts page opens and failed page renders in memory only. Preview these two numbers before deciding whether to share them in a public issue. Disable the option, reload or sign out to discard them. There is no automatic submission.

@@ -390,6 +390,8 @@
         ['Canaries and DLP','Record where a decoy was placed. Only observed callbacks are visible. DLP accepts an offline suffix range and produces SARIF. See docs/defensive-signals.md for API examples.']
       ]],
       ['Start', [
+        ['Workspace','Click Advanced to simplify navigation. Click Basic to restore all permitted views. This preference never grants access.'],
+        ['Emergency pause','Super admins can pause automatic response for all tenants. Safety shows recent local blocks for this tenant. Undo only restores an unchanged policy. Manual actions remain available.'],
         ['First run', 'Sign in with the one-time password from data/initial-admin.txt, set a strong password, enrol TOTP MFA, confirm your organization, and install the first agent with the Agent Install button on the sign-in screen.'],
         ['Agent setup', 'Open Agents, choose Build installer and select a platform. Verify the signature using the trusted server key. Windows uses PowerShell.'],
         ['Multi-monitor', 'Use Displays in the top bar to open one view or a preset wall on another monitor. Each window opens in presentation mode (no sidebar) and scales for large screens. The telemetry strip shows disk, memory, data size, hot/cold backups, AI status, and honeypot hits.'],
@@ -429,10 +431,18 @@
         ['Updates', 'Manual from a verified bundle in this build. Signed automatic rollout is on the roadmap.'],
       ]],
     ];
-    root.innerHTML = N.pageHead('Manual', 'Plain-English guide to every workflow. The full manual ships in docs/user-manual.md.') + `
+    root.innerHTML = N.pageHead('Manual', 'Common tasks and controls. The full manual ships in docs/user-manual.md.') + `
       <div class="grid cols-2">${sections.map(([title, items]) => `<div class="card"><h3>${esc(title)}</h3>${items.map(([h, b]) => `<div style="margin-top:10px"><strong class="small">${esc(h)}</strong><p class="small muted" style="margin:2px 0 0">${esc(b)}</p></div>`).join('')}</div>`).join('')}</div>
       <div class="card" style="margin-top:14px"><h3>Keyboard</h3><div class="row small"><span><kbd>/</kbd> focus search</span><span><kbd>Esc</kbd> close panel</span><span><kbd>Enter</kbd> run search, hunt, or login</span></div></div>
+      <details class="card"><summary>Optional feedback · local preview only</summary>
+      <p>This session counts view openings and failed page loads in memory. Enable to start. Nothing is uploaded. Review the totals before manually sharing them in an issue.</p>
+      <label><input id="usage" type="checkbox" ${N.feedback?'checked':''}> Count from now until reload or sign-out</label>
+      <pre id="usage-values"></pre></details>
       <div class="callout">Use only authorized data and synthetic validation events. See the user manual for setup and troubleshooting.</div>`;
+    const opt=root.querySelector('#usage');
+    const preview=()=>{root.querySelector('#usage-values').textContent=JSON.stringify(N.feedback||{},null,2);};
+    opt.onchange=()=>{N.feedback=opt.checked?{opens:0,failures:0}:null;preview();};
+    preview();
   } };
 })();
 
@@ -512,6 +522,34 @@
       const m=a.metrics;
       el('kpi').innerHTML = `<p>Latest ${m.sample} matching alerts · ${m.dismissed} labeled false positive</p>`+
         [['MTTD','mttd'],['MTTA','mtta'],['Time to assignment','assign_seconds'],['MTTR','mttr']].map(([label,k])=>`<p class="spread"><span>${label}</span><b class="mono">${m[k]===null?'No sample':m[k]+' s'}</b></p>`).join('');
+      const panel=el('kpi');
+      function details(title,rows){
+        const group=document.createElement('details');
+        const caption=document.createElement('summary');
+        caption.textContent=title;
+        group.append(caption);
+        for(const text of rows){
+          const row=document.createElement('p');
+          row.textContent=text;
+          group.append(row);
+        }
+        panel.append(group);
+        return group;
+      }
+      details('Daily trend · detection / resolution',a.trend.map(t=>
+        `${t.day} · ${t.mttd??'—'} s / ${t.mttr??'—'} s · ${t.sample} alerts`));
+      if(a.advice) api('/handover').then(h=>{
+        if(!panel.isConnected||panel.querySelector('details.shift'))return;
+        const shift=details('Shift handover',h.notes.map(n=>`${n.ts} · ${n.author} · ${n.note}`));
+        shift.className='shift';
+        const form=document.createElement('div');
+        form.innerHTML='<label>Next shift<textarea maxlength="1000"></textarea></label><button class="btn">Post note</button>';
+        shift.querySelector('summary').after(form);
+        panel.querySelector('.shift button').onclick=async()=>{
+          try{await api('/handover',{method:'POST',body:{note:panel.querySelector('.shift textarea').value}});await refresh();}
+          catch(e){N.toast(e.message,'bad');}
+        };
+      }).catch(e=>N.toast(e.message,'bad'));
       el('queue').innerHTML=a.queue.map((r,i)=>`<p>${esc(r.severity)} · ${esc(r.title)} · ${esc(r.assignee||'Unassigned')} ${members?`<button class="btn tiny" id="fu-assign${i}">Escalate</button>`:''}</p>`).join('')||'<p>No overdue alerts for these filters.</p>';
       a.queue.forEach((r,i)=>bind('assign'+i,async()=>{
         const u=d.members.find(x=>x.id===el('person').value);

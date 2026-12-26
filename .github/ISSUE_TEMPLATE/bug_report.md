@@ -2,7 +2,7 @@
 name: Bug report
 about: Something does not work as documented
 title: "[bug] "
-labels: bug
+labels: bug, needs-triage
 ---
 
 This issue is public. Follow the [security policy](https://github.com/ravxorsec/NYX4R4/security/policy) for suspected vulnerabilities. Remove credentials, tokens, personal data and internal addresses from all examples.

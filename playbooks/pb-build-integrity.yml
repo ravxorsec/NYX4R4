@@ -1,0 +1,30 @@
+key: pb-build-integrity
+name: Build chain integrity
+version: 1
+trigger: alert
+description: Preserve the build digest and signer metadata for review. Compare the
+  artifact with an isolated rebuild before resuming promotion.
+steps:
+- id: case
+  action: create_case
+  params:
+    title: Build chain integrity - {{alert.title}}
+    severity: high
+    verify: Preserve the build digest and signer metadata for review
+    follow_up: Compare the artifact with an isolated rebuild before resuming promotion
+- id: approval
+  action: request_approval
+  params:
+    reason: Confirm evidence review. Compare the artifact with an isolated rebuild
+      before resuming promotion.
+  approval: required
+- id: report
+  action: generate_report
+  params:
+    kind: posture
+- id: notify
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Preserve the build digest and signer metadata for
+      review.

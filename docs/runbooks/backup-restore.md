@@ -83,3 +83,11 @@ Automatic per-tenant restore is unavailable. Restore the full backup to a stagin
 - Missing `secret.key`: sessions are invalidated and the server writes a new key; data remains readable. Restore the original key if you need sessions to survive.
 - Database with `-wal` files: stop the service before copying, or use `.backup`, to avoid an inconsistent snapshot.
 - Audit chain `BROKEN` after restore: you restored a tampered or partial database. Restore an earlier verified backup and investigate the host.
+
+## Scheduled integrity drill
+
+Set NYX4R4_DRILL_RESTORE=1 and restart the scheduler. The first maintenance pass each UTC day checks the newest named local backup in a private scratch directory. Default total expanded size limit is 10 GiB, adjustable with NYX4R4_DRILL_MAX_BYTES. The job hashes each member, opens the restored SQLite copy read-only and checks integrity, foreign keys, required records and tenant audit chains. Look in GET /api/handover as super admin. Failure creates a health signal for the first active tenant. A running state persisting overnight requires investigation. Do not assume a passing check authenticates the source or restores external credentials.
+
+To rehearse a node loss, record the last trusted off-host backup time, isolate a replacement host, install the matching build, keep ingestion and outbound jobs stopped and follow the restore steps above. Recover TLS and service configuration separately. Check user access, incident counts and evidence hashes before moving traffic. Preserve the failed copy until acceptance. Record the latest recovered event time and elapsed time to verified service. The recovery point depends on the last usable off-host copy. No recovery time is guaranteed. Scratch validation timing in the [measurement report](../MATURITY_REVIEW_REPORT.md) excludes provisioning and cutover.
+
+Set NYX4R4_DRILL_VALIDATION=1 independently to exercise the current tenant copies of bundled rules and guardrail checks daily. The isolated evaluator does not insert test alerts or launch actions. A failed check emits a real health alert. Inspect failed keys before applying local tuning.

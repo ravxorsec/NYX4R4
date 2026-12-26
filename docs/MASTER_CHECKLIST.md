@@ -148,7 +148,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 
 ## Scenario evidence
 
-391 pytest executions on main, including ingestion and playbook library checks. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
+402 pytest executions on main, including ingestion and playbook library checks. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
 
 | Scenario | Status | Test file | Runs |
 |---|---|---|---:|
@@ -426,3 +426,5 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | windows installer and public script | verified working | [test_v1_features](../tests/test_v1_features.py) | 1 |
 | Scanner metadata extraction, malformed input and size limits | verified working | [test_expansion](../tests/test_expansion.py) | 10 |
 | Drop folder, channel scope, source corroboration, automation oversight, air-gap policy and batch limits | verified working | [test_expansion](../tests/test_expansion.py) | 6 |
+| Response safeguards, drills, closure, handover, directory, relay and model pins | verified working | [test_maturity](../tests/test_maturity.py) | 10 |
+| Recovery, sharing, workload, release and object alert to review playbook | verified working | [test_quality](../tests/test_quality.py) | 1 |

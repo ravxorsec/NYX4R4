@@ -1,0 +1,24 @@
+key: nyx-1241
+name: Build identity granted permanent organization administrator rights
+level: high
+confidence: 0.85
+description: Requires an enriched role_binding record. Compare the effective principal
+  and trust policy with the deployment record.
+logsource:
+  category: role_binding
+detection:
+  selection:
+    event.type: role_binding
+    raw.principal_type: build_service
+    raw.role: organization_admin
+    raw.duration: permanent
+    raw.result: granted
+  condition: selection
+attack:
+- T1098.003
+falsepositives:
+- Reconcile approved changes and stale policy classifications with the source owner.
+response: Use pb-workload-access. Review subsequent sessions and confirm privilege
+  removal with the owner.
+quality: test
+status: published

@@ -370,6 +370,8 @@ def _open_case(tenant_id: str, alert: dict[str, Any], actions: list[dict[str, An
                actor: str) -> dict[str, Any]:
     db = get_db()
     with db.tx() as conn:
+        from .safeguards import lock, reserve
+        lock(conn)
         title = f"AI containment: {_text(alert.get('title'), 170)}"[:200]
         existing = db.one(
             "SELECT i.id, i.case_no FROM incidents i JOIN incident_alerts ia ON ia.incident_id=i.id"
@@ -378,6 +380,8 @@ def _open_case(tenant_id: str, alert: dict[str, Any], actions: list[dict[str, An
         if existing:
             return {"action": "case_linked", "target": existing["case_no"],
                     "incident_id": existing["id"], "case_no": existing["case_no"]}
+        if not reserve(conn,tenant_id,alert["rule_key"],"open_case",alert["id"]):
+            return {"action":"propose_open_case","target":alert["id"]}
         from .soar import create_case_in_transaction
         severity = alert.get("severity") if alert.get("severity") in SEVERITIES else "high"
         if _severity_rank(severity) < _severity_rank("medium"):
@@ -413,7 +417,7 @@ def _watch_decisions(tenant_id, alert, mode, actions):
     allowed = {"would_block_ip", "would_block_domain", "would_block_email", "would_block_hash",
                "would_disable_user", "would_isolate_host"}
     if mode == "protect":
-        allowed = {a.replace("would_", "propose_") for a in allowed} | {"open_case", "case_linked"}
+        allowed = {a.replace("would_", "propose_") for a in allowed} | {"open_case", "case_linked", "propose_open_case"}
     if any(a.get("action") not in allowed for a in actions):
         reason = "Recorded action outside the permitted mode"
     elif any(a.get("action") == "open_case" for a in actions):
@@ -562,7 +566,7 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
         if config.get("open_case"):
             case = _open_case(tenant_id, alert, actions, actor)
             actions.append(case)
-        decision = "review_required" if planned else "observed"
+        decision = "review_required" if planned or any(a["action"]=="propose_open_case" for a in actions) else "observed"
         if actions:
             parts = [f"{a['action']} {a.get('target', a.get('case_no', ''))}".strip() for a in actions]
             summary = (f"AI automation {decision} alert {alert.get('rule_key')} "

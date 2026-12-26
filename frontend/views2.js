@@ -413,6 +413,13 @@ response: Check the parent process, then review what the process did.
       });
       root.querySelector('#pb-count').textContent = String(count);
     });
+    if(N.suggestion){
+      const box=root.querySelector('#pb-search');
+      box.value=N.suggestion;
+      N.suggestion='';
+      box.dispatchEvent(new Event('input'));
+      if(root.querySelector('#pb-count').textContent==='0'){box.value='';box.dispatchEvent(new Event('input'));}
+    }
     on(root, '[data-pb]', (e) => {
       const key = e.currentTarget.dataset.pb;
       const fields = pbs.playbooks.find(p => p.key === key).requires_entity || [];

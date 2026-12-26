@@ -58,3 +58,9 @@ Follow [SECURITY.md](SECURITY.md). Do not use public issues.
 ## AI attribution
 
 If you use AI assistance, review every line yourself and say so in the pull request description.
+
+## Public issue triage
+
+Choose Bug report or Feature request. Replace customer details with a small synthetic example. Report vulnerabilities privately through [SECURITY.md](SECURITY.md). Maintainers aim to triage within five business days on a best-effort basis. This is a review goal, with no guaranteed resolution time.
+
+Review the needs-triage queue, reproduce against the reported version, and identify impact. Ask for missing evidence with the question label. Link duplicates. Once classified, remove needs-triage and record the owner or the reason for deferral. Require a regression test and an independent reviewer for changes to permissions, automation and data retention. Close with a link to the fix or an explanation of the disposition.

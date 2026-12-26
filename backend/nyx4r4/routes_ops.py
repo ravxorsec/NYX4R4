@@ -22,6 +22,9 @@ router = APIRouter(prefix="/api", tags=["operations"])
 from . import fusion
 from . import watch
 router.include_router(watch.router)
+from . import safeguards, continuity
+router.include_router(continuity.router)
+router.include_router(safeguards.router)
 router.include_router(fusion.router)
 
 
@@ -270,6 +273,7 @@ def get_alert(alert_id: str, request: Request) -> dict:
         " WHERE ia.alert_id=? AND i.tenant_id=?", (alert_id, user["tenant_id"]))
     row["rule"] = db.one("SELECT rule_key, name, status, yaml FROM rules WHERE tenant_id=? AND rule_key=?",
                          (user["tenant_id"], row["rule_key"]))
+    row["clock"]=continuity.alert_clock(user["tenant_id"],row)
     return row
 
 
@@ -421,6 +425,9 @@ def get_incident(incident_id: str, request: Request) -> dict:
                                (incident_id, tid))
     inc["runs"] = db.query("SELECT * FROM runs WHERE incident_id=? AND tenant_id=? ORDER BY started_at DESC",
                            (incident_id, tid))
+    inc["resolution_seconds"]=continuity.elapsed(inc["created_at"],inc["closed_at"])
+    with db.tx() as conn:
+        inc["closure_report"]=safeguards.read(conn,tid,"closure:"+incident_id)
     return inc
 
 
@@ -451,16 +458,21 @@ def update_incident(incident_id: str, payload: dict, request: Request) -> dict:
         if not payload.get("close_reason"):
             raise HTTPException(status_code=422, detail="close_reason is required to close a case")
         updates["closed_at"] = utcnow()
+    elif "status" in updates:
+        updates["closed_at"] = None
     if updates:
         sets = ", ".join(f"{k}=?" for k in updates)
-        db.execute(f"UPDATE incidents SET {sets}, updated_at=? WHERE id=?",
-                   list(updates.values()) + [utcnow(), incident_id])
-        db.execute(
-            "INSERT INTO timeline (id, tenant_id, incident_id, kind, message, actor, created_at)"
-            " VALUES (?,?,?,?,?,?,?)",
-            (str(uuid.uuid4()), user["tenant_id"], incident_id, "update",
-             "Updated: " + ", ".join(sorted(updates)), user["email"], utcnow()))
-        audit(user["tenant_id"], user["email"], "incident.update", target=incident_id, detail=updates)
+        with db.tx() as conn:
+            conn.execute(f"UPDATE incidents SET {sets}, updated_at=? WHERE id=?",
+                       list(updates.values()) + [utcnow(), incident_id])
+            conn.execute(
+                "INSERT INTO timeline (id, tenant_id, incident_id, kind, message, actor, created_at)"
+                " VALUES (?,?,?,?,?,?,?)",
+                (str(uuid.uuid4()), user["tenant_id"], incident_id, "update",
+                 "Updated: " + ", ".join(sorted(updates)), user["email"], utcnow()))
+            audit(user["tenant_id"], user["email"], "incident.update", target=incident_id, detail=updates, transaction=conn)
+            if updates.get("closed_at"):
+                continuity.close_snapshot(conn,user["tenant_id"],incident_id)
     return {"ok": True}
 
 

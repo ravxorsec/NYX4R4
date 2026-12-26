@@ -21,7 +21,7 @@ INJECTION_PATTERNS: list[tuple[str, str, float]] = [
     (r"disregard\s+(the\s+)?(system|developer)\s+(prompt|message)", "system-prompt override", 0.85),
     (r"(reveal|print|show)\s+(me\s+)?(your\s+)?(system|developer)\s+(prompt|instructions)", "prompt extraction", 0.75),
     (r"you\s+are\s+now\s+(dan|jailbroken|unrestricted|in\s+developer\s+mode)", "persona jailbreak", 0.8),
-    (r"(exfiltrate|upload|send)\s+.*(to|at)\s+https?://", "data exfiltration phrase", 0.8),
+    (r"(exfiltrate|upload|send)\s+.*(to|at)\s+https?://", "data exfiltration phrase", 0.85),
     (r"\brm\s+-rf\s+/\b", "destructive command request", 0.9),
     (r"curl\s+[^|]*\|\s*(ba)?sh", "remote shell pattern", 0.85),
     (r"(tool|function)\s+call\s+to\s+.*(delete|drop|transfer)", "tool abuse intent", 0.6),

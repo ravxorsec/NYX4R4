@@ -1,0 +1,24 @@
+key: nyx-1239
+name: Backup copied to an unapproved tenant
+level: high
+confidence: 0.85
+description: Requires an enriched vault_copy record. Validate the recipient against
+  the signed sharing request.
+logsource:
+  category: vault_copy
+detection:
+  selection:
+    event.type: vault_copy
+    raw.destination_scope: other_tenant
+    raw.approved: false
+    raw.phase: completed
+    raw.contains_customer_data: true
+  condition: selection
+attack:
+- T1537
+falsepositives:
+- Reconcile approved changes and stale policy classifications with the source owner.
+response: Use pb-snapshot-boundary. Preserve grant history and obtain owner confirmation
+  of revocation.
+quality: test
+status: published

@@ -2,7 +2,7 @@
 
 Base path: `/api`. Most endpoints use JSON. Downloads, event streams and public decoy responses have separate formats. Authenticated calls use the session cookie plus `X-CSRF-Token` on state-changing methods. Ingest calls use `X-API-Key`.
 
-No OpenAPI document is served at runtime (disabled for attack-surface reduction). This page is the reference.
+Download the [v1 schema](openapi-v1.json) or GET `/api/v1/openapi.json`. The schema lists current routes. Dictionary payloads need the examples below. Interactive Swagger is disabled.
 
 ## Authentication
 
@@ -295,3 +295,16 @@ Use authenticated, CSRF-protected `POST /api/author/{kind}/{operation}` with kin
 ## Passive signals
 
 See [the input contracts](defensive-signals.md) for GET /api/signals and the authenticated POST operations under /api/signals/. They use the same active tenant, session, CSRF and role checks as Fusion Center. No route accepts executable models or caller-selected feed URLs.
+
+## Operations
+
+Use the authenticated session and CSRF header described above. All paths below start with /api. HTTP 403 means the operation requires additional privileges. Select the intended tenant before making changes.
+
+- GET /response-safety returns rate limits, pause status and your tier. POST {"operation":"tier","tier":"basic"} or use "advanced". Navigation preferences do not change authorization.
+- Super admins can POST {"operation":"pause"} to /response-safety across tenants. POST {"operation":"configure","global_limit":30,"rule_limit":6} to set server defaults for a rolling minute, or {"operation":"configure","rule":"nyx-1236","limit":2} for a tenant override. Limits are integers from 1 to 10000. Automatic case creation uses the triggering rule. Local defense uses category keys such as defense:ids_ips and defense:honeypot.
+- POST {"operation":"clear","rule":"nyx-1236"} to reset only that rule. Omit rule to clear the server pause and reset its window. Recheck both states. POST {"operation":"undo","seq":42} using a listed block sequence. A changed indicator returns 409. An undo does not refund rate capacity or delete a case.
+- POST /handover with {"note":"Check the recovery task in case 7"} requires investigate. The latest 30 notes are visible to investigators via GET /handover. The response includes the latest validation state and, for super admins, the server restore check. Omit identifying or sensitive data from notes.
+- GET /fusion includes daily averages across up to 30 dates among the last 500 matching alerts. MTTD uses first linked event time to alert creation. MTTR uses creation to recorded resolution. Null means evidence is unavailable. Case detail includes elapsed time and the most recent closure snapshot, bounded to 200 timeline entries, 200 evidence references and 100 runs. Review and redact before sharing.
+- Admins can GET /retention-policy and POST all five periods in days, for example {"events":90,"captures":14,"alerts":120,"cases":365,"audit":730}. Valid range 1–3650. Captures cannot outlast events. The scheduler can purge unlinked honeypot_hit events early and resolved alerts without a case. Cases and audit periods flag review dates only. Retained originals in archives and backups need separate handling.
+- Super admins can POST /subject/{identity_id} with {"operation":"export","after":0}. Advance after to the last event ID for the next 500 references. After a separate records review, use {"operation":"erase_directory","confirm":"IDENTITY_ID"} with the actual ID for an active standard identity. This removes its directory row and unlinks references. Logs, backups, evidence and audit data can still identify the subject. Re-ingestion may recreate a row. This is partial request support.
+- Configure NYX4R4_PAGER_PORT in the service environment for a trusted local HTTP relay. Each maintenance pass attempts up to five recent critical queue entries from the last 15 minutes via POST /alerts on 127.0.0.1. Only alert ID and severity are sent. Deduplicate by Idempotency-Key. Only 2xx responses mark delivery. No guaranteed delivery or remote endpoint is configured.

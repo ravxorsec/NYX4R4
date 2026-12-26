@@ -1,0 +1,30 @@
+key: pb-workload-access
+name: Workload privilege review
+version: 1
+trigger: alert
+description: Compare the effective principal and trust policy with the deployment
+  record. Review subsequent sessions and confirm privilege removal with the owner.
+steps:
+- id: case
+  action: create_case
+  params:
+    title: Workload privilege review - {{alert.title}}
+    severity: high
+    verify: Compare the effective principal and trust policy with the deployment record
+    follow_up: Review subsequent sessions and confirm privilege removal with the owner
+- id: report
+  action: generate_report
+  params:
+    kind: audit
+- id: approval
+  action: request_approval
+  params:
+    reason: Confirm evidence review. Review subsequent sessions and confirm privilege
+      removal with the owner.
+  approval: required
+- id: notify
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Compare the effective principal and trust policy
+      with the deployment record.

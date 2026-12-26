@@ -282,6 +282,12 @@ CREATE TRIGGER IF NOT EXISTS queue_indicator AFTER INSERT ON indicators BEGIN
  SELECT NEW.id,NEW.tenant_id,max(id)+1 FROM events WHERE tenant_id=NEW.tenant_id HAVING max(id) IS NOT NULL;
 END;
 CREATE INDEX IF NOT EXISTS idx_alert_event_reference ON alert_events(event_id);
+CREATE TABLE IF NOT EXISTS automatic_changes (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT NOT NULL, rule_key TEXT NOT NULL,
+  action TEXT NOT NULL, target TEXT NOT NULL, ts TEXT NOT NULL, prior TEXT, applied TEXT, undone TEXT
+);
+CREATE INDEX IF NOT EXISTS automatic_window ON automatic_changes(ts);
+CREATE INDEX IF NOT EXISTS automatic_rule ON automatic_changes(tenant_id,rule_key,ts);
 CREATE TABLE IF NOT EXISTS settings (
   tenant_id TEXT NOT NULL, key TEXT NOT NULL, value_json TEXT NOT NULL,
   updated_at TEXT NOT NULL, PRIMARY KEY (tenant_id, key)

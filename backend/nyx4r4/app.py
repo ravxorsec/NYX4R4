@@ -127,7 +127,7 @@ def _stream_batch(tenant_id: str, cursor: int) -> list[dict]:
 def create_app() -> BodyLimitMiddleware:
     settings.ensure_dirs()
     app = FastAPI(lifespan=_lifespan, title="RAVXOR NYXARA", version=__version__, docs_url=None, redoc_url=None,
-                  openapi_url=None)
+                  openapi_url="/api/v1/openapi.json")
     app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 
     @app.middleware("http")
