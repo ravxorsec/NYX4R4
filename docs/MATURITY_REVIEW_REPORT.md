@@ -38,3 +38,7 @@ On an Intel Core i5-6200U with Python 3.12.16 and SQLite 3.54.1, the expanded bu
 ## Repeat checks
 
 Run python -m pytest tests -q, python tools/quality_inventory.py and python tools/validate_content.py. The [workflow](../.github/workflows/ci.yml) defines platform and scanner gates. Recheck the release artifacts separately before relying on a tag.
+
+### Recheck notes
+
+The first CI staging fixture lacked the event_id field used to create a message reference. The corrected fixture supplies it and checks the message reference, Unicode content and tenant exclusion in PostgreSQL. Local browser checks covered four layout widths, the guided demo, FAQ, navigation history and estimator controls. A local full-suite run before the ten-rule extension passed 400 checks with one platform skip. The expanded local run was interrupted. Use the pull request and main workflows for the complete expanded-suite results.

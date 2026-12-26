@@ -19,14 +19,17 @@ with tempfile.TemporaryDirectory() as scratch:
                 f"INSERT INTO {table} VALUES (1,?,?)",
                 [("lab", "abc\n\\. ' বাংলা"), ("other", "excluded")],
             )
+        db.execute(
+            "ALTER TABLE events ADD COLUMN event_id TEXT DEFAULT 'fixture-event'"
+        )
     stage(fixture, "lab", root / "export")
     load("lab", root / "export")
     rows = subprocess.check_output(
         [
             "psql",
             "-XAtc",
-            "SELECT count(*) FROM nyx_review.inventory WHERE tenant='lab' AND record->>'sample' LIKE '%বাংলা'",
+            "SELECT count(*), count(*) FILTER (WHERE tenant='lab' AND record->>'sample' LIKE '%বাংলা'), count(*) FILTER (WHERE record->>'message_id'='lab:1:fixture-event') FROM nyx_review.inventory",
         ]
     )
-    if rows.strip() != b"4":
+    if rows.strip() != b"4|4|1":
         raise ValueError("staging verification failed")
