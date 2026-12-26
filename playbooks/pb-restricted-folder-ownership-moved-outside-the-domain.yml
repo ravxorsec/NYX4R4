@@ -1,0 +1,18 @@
+key: pb-restricted-folder-ownership-moved-outside-the-domain
+name: Restricted folder ownership moved outside the domain review
+version: 1
+trigger: alert
+description: For nyx-1191. Identify affected descendants and inherited shares. Record
+  destination organization and transfer authorization.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Restricted folder ownership moved outside the domain / {{alert.id}}
+    severity: medium
+    verify: Identify affected descendants and inherited shares
+    follow_up: Record destination organization and transfer authorization
+- id: context
+  action: generate_report
+  params:
+    kind: compliance

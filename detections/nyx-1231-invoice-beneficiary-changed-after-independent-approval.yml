@@ -1,0 +1,24 @@
+key: nyx-1231
+name: Invoice beneficiary changed after independent approval
+level: high
+confidence: 0.75
+description: Check the upstream payment_review evidence. Call the supplier at the
+  previously verified number.
+logsource:
+  category: payment_review
+detection:
+  selection:
+    event.type: payment_review
+    raw.approved: true
+    raw.changed_after_approval: true
+    raw.field: beneficiary
+    raw.reapproved: false
+  condition: selection
+attack:
+- T1657
+falsepositives:
+- Documented exercise or stale source classification. Call the supplier at the previously
+  verified number.
+response: Reconcile payment release and approval timestamps.
+quality: test
+status: published

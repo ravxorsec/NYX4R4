@@ -373,7 +373,8 @@
     const check = (id, label, val) => `<label class="row small" style="gap:6px;margin:4px 0"><input type="checkbox" id="${id}" ${val ? 'checked' : ''} style="width:auto"> ${esc(label)}</label>`;
     const decisionRows = (data.decisions || []).map((d) => {
       const acts = (d.actions || []).map((a) => `${a.action}${a.target ? ' ' + a.target : ''}`).join('; ') || '—';
-      return `<tr><td class="small muted">${fmtAgo(d.ts)}</td><td class="small">${N.badge(d.decision)}</td>
+      return `<tr data-outcome="${d.status === 'skipped' ? 'declined' : (d.actions || []).some(a => a.action === 'open_case') ? 'opened' : 'review'}">
+        <td class="small mono">${esc(d.ts)}</td><td class="small">${N.badge(d.decision)}</td></td>
         <td class="small">${esc(d.mode)}</td><td class="small">${esc(String(Math.round(d.risk_score || 0)))}</td>
         <td class="small">${esc(d.summary || '')}</td><td class="small muted">${esc(acts)}</td></tr>`;
     }).join('');
@@ -423,10 +424,24 @@
         </div>
         <div class="callout small" style="margin-top:10px">Protect mode proposes containment and can open cases. Review evidence before requesting independent approval in SOAR.</div>
       </div>
-      <div class="card" style="margin-top:14px"><h3>Recent AI automation decisions</h3>
+      <div class="card" style="margin-top:14px"><div class="spread"><h3>AI Actions</h3>
+          <select id="ai-outcome" class="input" aria-label="Filter AI actions">
+            <option value="">Recent decisions</option><option value="opened">Case opened</option>
+            <option value="declined">Declined</option><option value="review">Review or observation</option>
+          </select></div>
+          <p class="small muted">Times in UTC. Proposed actions await human review. Look for AI misbehavior in Alerts to investigate unusual activity.</p>
+          <p id="ai-count" role="status" class="small"></p>
         ${decisionRows ? `<div style="overflow:auto"><table><thead><tr><th>When</th><th>Decision</th><th>Mode</th><th>Risk</th><th>Summary</th><th>Actions</th></tr></thead><tbody>${decisionRows}</tbody></table></div>` : empty('No decisions yet', 'Ingest an alert or run the automation on open alerts.')}
       </div>`;
 
+    $('#ai-outcome').onchange = e => {
+      let shown = 0;
+      root.querySelectorAll('tr[data-outcome]').forEach(row => {
+        row.hidden = Boolean(e.target.value && row.dataset.outcome !== e.target.value);
+        if (!row.hidden) shown++;
+      });
+      $('#ai-count').textContent = shown ? shown + ' matching decisions' : 'No matching recent decisions';
+    };
     $('#aia-save').addEventListener('click', async () => {
       try {
         await api('/ai/automation', { method: 'PATCH', body: {

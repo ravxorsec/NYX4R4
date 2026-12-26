@@ -1,0 +1,23 @@
+key: nyx-1198
+name: Installed version matches a confirmed malicious package
+level: high
+confidence: 0.75
+description: Check the upstream software_review evidence. Record installed version
+  and repository origin.
+logsource:
+  category: software_review
+detection:
+  selection:
+    event.type: software_review
+    raw.match: exact
+    raw.advisory: malicious
+    raw.installed: true
+  condition: selection
+attack:
+- T1195.002
+falsepositives:
+- Documented exercise or stale source classification. Record installed version and
+  repository origin.
+response: Trace installation time across the affected fleet.
+quality: test
+status: published

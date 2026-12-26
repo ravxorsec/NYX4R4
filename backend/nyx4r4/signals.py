@@ -241,6 +241,11 @@ def assess(tenant, event, rid):
     if score.get("votes", 0) >= 2:
         add("novel", "Review unusual event", j(score), {"scope": score["scope"]})
     raw = event["raw"]
+    if (event["event"]["type"] == "scanner_finding"
+            and raw.get("rating") in ("critical", "high", "error")):
+        add("scanner", "Review elevated scanner finding",
+            "The imported scanner rated this finding " + raw["rating"] + ". Verify the original report.",
+            {"tool": str(raw.get("tool"))[:64], "finding": str(raw.get("finding_id"))[:180]}, "high")
     if event["event"]["type"] == "host_inventory":
         if raw.get("visibility_gaps"):
             add(
@@ -427,3 +432,34 @@ def configure(operation: str, payload: dict, request: Request):
         return {"ok": True}
     except (ValueError, TypeError, KeyError, OverflowError) as exc:
         raise HTTPException(422, str(exc)[:160])
+
+
+def corroborate(tenant, event, row_id):
+    """Join independently alerted observations on the same tenant asset."""
+    asset = get_field(event, "asset.id")
+    if not isinstance(asset, str) or not asset:
+        return None
+    rows = get_db().query(
+        """WITH recent AS (
+            SELECT id,source,event_type FROM events
+            WHERE tenant_id=? AND asset_id=? AND id<=?
+              AND ingest_at>=strftime('%Y-%m-%dT%H:%M:%SZ','now','-15 minutes')
+            ORDER BY ingest_at DESC,id DESC LIMIT 100
+        )
+        SELECT r.id,r.source,r.event_type,a.rule_key FROM recent r
+          JOIN alert_events ae ON ae.event_id=CAST(r.id AS TEXT)
+          JOIN alerts a ON a.id=ae.alert_id AND a.tenant_id=?
+        WHERE a.rule_key LIKE 'nyx-%' AND a.severity IN ('medium','high','critical')
+          AND a.status IN ('new','triaged','investigating')
+        ORDER BY r.id DESC LIMIT 100""", (tenant, asset, row_id, tenant))
+    if not rows or rows[0]["id"] != row_id:
+        return None
+    if any(len({r[k] for r in rows}) < 3 for k in ("source", "event_type", "rule_key")):
+        return None
+    evidence = {}
+    for r in rows:
+        evidence.setdefault(r["source"], f"{r['rule_key']} on event {r['id']}")
+    return match(event, "cross-source", "Multiple sources alerted on one asset",
+                 "Within 15 minutes of arrival: " + ", ".join(list(evidence.values())[:6])
+                 + ". Verify source labels and event times before escalation.",
+                 {"asset_id": asset}, "high")

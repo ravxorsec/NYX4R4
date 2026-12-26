@@ -1,0 +1,18 @@
+key: pb-known-ja4-observed-on-a-plaintext-only-service
+name: Known JA4 observed on a plaintext-only service review
+version: 1
+trigger: alert
+description: For nyx-1213. Confirm service protocol and sensor classification. Review
+  certificate metadata and prior sightings.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Known JA4 observed on a plaintext-only service / {{alert.id}}
+    severity: medium
+    verify: Confirm service protocol and sensor classification
+    follow_up: Review certificate metadata and prior sightings
+- id: context
+  action: generate_report
+  params:
+    kind: network

@@ -1,0 +1,18 @@
+key: pb-reused-ja3-associated-with-blocked-infrastructure-on-a-new-host
+name: Reused JA3 associated with blocked infrastructure on a new host review
+version: 1
+trigger: alert
+description: For nyx-1212. Check for a shared browser or inspection proxy. Compare
+  peer reputation with host process records.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Reused JA3 associated with blocked infrastructure on a new host / {{alert.id}}
+    severity: medium
+    verify: Check for a shared browser or inspection proxy
+    follow_up: Compare peer reputation with host process records
+- id: context
+  action: generate_report
+  params:
+    kind: network

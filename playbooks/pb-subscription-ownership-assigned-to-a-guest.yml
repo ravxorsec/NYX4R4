@@ -1,0 +1,18 @@
+key: pb-subscription-ownership-assigned-to-a-guest
+name: Subscription ownership assigned to a guest review
+version: 1
+trigger: alert
+description: For nyx-1187. Validate the guest sponsor and expiry. Review resource
+  changes since the grant.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Subscription ownership assigned to a guest / {{alert.id}}
+    severity: high
+    verify: Validate the guest sponsor and expiry
+    follow_up: Review resource changes since the grant
+- id: context
+  action: generate_report
+  params:
+    kind: audit

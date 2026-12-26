@@ -1,0 +1,18 @@
+key: pb-classified-files-copied-to-unregistered-removable-media
+name: Classified files copied to unregistered removable media review
+version: 1
+trigger: alert
+description: For nyx-1226. Verify device exception and case scope. Collect file identifiers
+  without copying contents.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Classified files copied to unregistered removable media / {{alert.id}}
+    severity: medium
+    verify: Verify device exception and case scope
+    follow_up: Collect file identifiers without copying contents
+- id: context
+  action: generate_report
+  params:
+    kind: compliance

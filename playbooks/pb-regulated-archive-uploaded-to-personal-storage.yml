@@ -1,0 +1,18 @@
+key: pb-regulated-archive-uploaded-to-personal-storage
+name: Regulated archive uploaded to personal storage review
+version: 1
+trigger: alert
+description: For nyx-1227. Identify the storage account and sharing settings. Record
+  affected data categories for privacy review.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Regulated archive uploaded to personal storage / {{alert.id}}
+    severity: medium
+    verify: Identify the storage account and sharing settings
+    follow_up: Record affected data categories for privacy review
+- id: context
+  action: generate_report
+  params:
+    kind: compliance

@@ -55,7 +55,7 @@ ACTIONS: dict[str, dict[str, Any]] = {
     },
     "create_case": {
         "impact": "low", "description": "Open a new case and link the supplied alert.",
-        "params": {"title": "str", "severity": "str"},
+        "params": {"title": "str", "severity": "str", "verify": "str?", "follow_up": "str?"},
     },
     "notify": {
         "impact": "none", "description": "Record the proposed message in this run. No delivery occurs.",
@@ -217,6 +217,45 @@ def _step_preview(tenant_id: str, step: dict[str, Any], params: dict[str, Any]) 
     return preview
 
 
+def create_case_in_transaction(conn, tenant_id, params, ctx, summary="Created by playbook"):
+    """Shared low-impact case action. The caller owns the transaction and audit."""
+    db = get_db()
+    if ctx.get("alert_id") and not conn.execute(
+        "SELECT 1 FROM alerts WHERE tenant_id=? AND id=?", (tenant_id, ctx["alert_id"])
+    ).fetchone():
+        raise PlaybookError("Alert unavailable")
+    title = str(params.get("title", "SOAR case"))[:200] or "SOAR case"
+    severity = str(params.get("severity", "medium")).lower()
+    if severity not in ("informational", "low", "medium", "high", "critical"):
+        severity = "medium"
+    inc_id = str(uuid.uuid4())
+    tasks = [params[k] for k in ("verify", "follow_up") if params.get(k)]
+    if any(not isinstance(t, str) or not t.strip() or len(t) > 200 for t in tasks):
+        raise PlaybookError("Case task must be 1 to 200 characters")
+    for attempt in range(5):
+        case_no = next_case_no(db, tenant_id)
+        try:
+            conn.execute(
+                "INSERT INTO incidents (id, tenant_id, case_no, title, severity, status, assignee, summary,"
+                " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (inc_id, tenant_id, case_no, title, severity, "open", str(ctx.get("actor") or "")[:120] or None,
+                 summary, utcnow(), utcnow()),
+            )
+            break
+        except Exception as exc:
+            if "UNIQUE" not in str(exc).upper() or attempt == 4:
+                raise
+    alert_id = ctx.get("alert_id")
+    if alert_id:
+        conn.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)", (inc_id, alert_id))
+    for task in tasks:
+        conn.execute(
+            "INSERT INTO tasks (id,tenant_id,incident_id,title,status,created_at,updated_at)"
+            " VALUES (?,?,?,?,'open',?,?)",
+            (str(uuid.uuid4()), tenant_id, inc_id, task, utcnow(), utcnow()))
+    return {"incident_id": inc_id, "case_no": case_no}
+
+
 def _apply_action(tenant_id: str, action: str, params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     """Apply local actions or record requests for external follow-up."""
     db = get_db()
@@ -284,28 +323,8 @@ def _apply_action(tenant_id: str, action: str, params: dict[str, Any], ctx: dict
         return {"queued": False, "status": "request_only", "host": params.get("host"), "artifact": params.get("artifact"),
                 "chain_of_custody": None, "note": "No artifact was retrieved."}
     if action == "create_case":
-        title = str(params.get("title", "SOAR case"))[:200] or "SOAR case"
-        severity = str(params.get("severity", "medium")).lower()
-        if severity not in ("informational", "low", "medium", "high", "critical"):
-            severity = "medium"
-        inc_id = str(uuid.uuid4())
-        for attempt in range(5):
-            case_no = next_case_no(db, tenant_id)
-            try:
-                db.execute(
-                    "INSERT INTO incidents (id, tenant_id, case_no, title, severity, status, assignee, summary,"
-                    " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                    (inc_id, tenant_id, case_no, title, severity, "open", str(ctx.get("actor") or "")[:120] or None,
-                     "Created by playbook", utcnow(), utcnow()),
-                )
-                break
-            except Exception as exc:
-                if "UNIQUE" not in str(exc).upper() or attempt == 4:
-                    raise
-        alert_id = ctx.get("alert_id")
-        if alert_id:
-            db.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)", (inc_id, alert_id))
-        return {"incident_id": inc_id, "case_no": case_no}
+        with db.tx() as conn:
+            return create_case_in_transaction(conn, tenant_id, params, ctx)
     if action == "notify":
         return {"notified": False, "status": "request_only", "channel": params.get("channel"), "message": params.get("message")}
     if action == "generate_report":

@@ -1,0 +1,25 @@
+key: nyx-1211
+name: Unencrypted transfer crossed the restricted network boundary
+level: medium
+confidence: 0.75
+description: Check the upstream flow_export evidence. Identify the data custodian
+  and transfer job.
+logsource:
+  category: flow_export
+detection:
+  selection:
+    event.type: flow_export
+    raw.protocol: ftp
+    raw.destination_external: true
+    raw.classification: restricted
+    raw.bytes_out:
+      gte: 10485760
+  condition: selection
+attack:
+- T1048.003
+falsepositives:
+- Documented exercise or stale source classification. Identify the data custodian
+  and transfer job.
+response: Preserve session byte counts and access decisions.
+quality: test
+status: published

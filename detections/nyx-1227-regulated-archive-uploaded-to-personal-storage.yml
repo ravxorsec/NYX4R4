@@ -1,0 +1,24 @@
+key: nyx-1227
+name: Regulated archive uploaded to personal storage
+level: medium
+confidence: 0.75
+description: Check the upstream dlp_cloud evidence. Identify the storage account and
+  sharing settings.
+logsource:
+  category: dlp_cloud
+detection:
+  selection:
+    event.type: dlp_cloud
+    raw.classification: regulated
+    raw.account: personal
+    raw.action: upload
+    raw.outcome: allowed
+  condition: selection
+attack:
+- T1567.002
+falsepositives:
+- Documented exercise or stale source classification. Identify the storage account
+  and sharing settings.
+response: Record affected data categories for privacy review.
+quality: test
+status: published

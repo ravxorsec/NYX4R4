@@ -1,0 +1,25 @@
+key: nyx-1224
+name: High cohort novelty coincided with a privileged session from a new network
+level: high
+confidence: 0.75
+description: Check the upstream entity_review evidence. Inspect the cohort size and
+  contributing scores.
+logsource:
+  category: entity_review
+detection:
+  selection:
+    event.type: entity_review
+    raw.ensemble_votes:
+      gte: 2
+    raw.privileged: true
+    raw.new_network: true
+    raw.session: success
+  condition: selection
+attack:
+- T1078
+falsepositives:
+- Documented exercise or stale source classification. Inspect the cohort size and
+  contributing scores.
+response: Confirm travel or maintenance with the account owner.
+quality: test
+status: published

@@ -1,0 +1,23 @@
+key: nyx-1201
+name: VPN accepted a revoked client certificate
+level: medium
+confidence: 0.75
+description: Check the upstream fortigate_vpn evidence. Validate certificate serial
+  and revocation timestamp.
+logsource:
+  category: fortigate_vpn
+detection:
+  selection:
+    event.type: fortigate_vpn
+    raw.action: tunnel_up
+    raw.cert_state: revoked
+    raw.auth: certificate
+  condition: selection
+attack:
+- T1133
+falsepositives:
+- Documented exercise or stale source classification. Validate certificate serial
+  and revocation timestamp.
+response: Check gateway revocation feed freshness.
+quality: test
+status: published

@@ -1,0 +1,24 @@
+key: nyx-1188
+name: Privileged authentication method reset by a peer
+level: high
+confidence: 0.75
+description: Check the upstream entra_auth evidence. Contact the administrator through
+  a registered channel.
+logsource:
+  category: entra_auth
+detection:
+  selection:
+    event.type: entra_auth
+    raw.target_role: admin
+    raw.action: reset_mfa
+    raw.same_user: false
+    raw.ticketed: false
+  condition: selection
+attack:
+- T1556.006
+falsepositives:
+- Documented exercise or stale source classification. Contact the administrator through
+  a registered channel.
+response: Review new factors and session issuances.
+quality: test
+status: published

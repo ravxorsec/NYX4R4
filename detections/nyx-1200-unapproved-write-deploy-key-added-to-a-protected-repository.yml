@@ -1,0 +1,24 @@
+key: nyx-1200
+name: Unapproved write deploy key added to a protected repository
+level: high
+confidence: 0.75
+description: Check the upstream git_audit evidence. Compare key fingerprint with approved
+  build agents.
+logsource:
+  category: git_audit
+detection:
+  selection:
+    event.type: git_audit
+    raw.action: deploy_key_added
+    raw.write: true
+    raw.protected: true
+    raw.approved: false
+  condition: selection
+attack:
+- T1098.004
+falsepositives:
+- Documented exercise or stale source classification. Compare key fingerprint with
+  approved build agents.
+response: Review pushes signed after key registration.
+quality: test
+status: published

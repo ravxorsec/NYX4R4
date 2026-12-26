@@ -1,0 +1,24 @@
+key: nyx-1194
+name: Untrusted container wrote into a host mount
+level: critical
+confidence: 0.75
+description: Check the upstream container_runtime evidence. Identify node and affected
+  mount paths.
+logsource:
+  category: container_runtime
+detection:
+  selection:
+    event.type: container_runtime
+    raw.mount: host_root
+    raw.operation: write
+    raw.signed_image: false
+    raw.result: success
+  condition: selection
+attack:
+- T1611
+falsepositives:
+- Documented exercise or stale source classification. Identify node and affected mount
+  paths.
+response: Compare host files with the approved image.
+quality: test
+status: published

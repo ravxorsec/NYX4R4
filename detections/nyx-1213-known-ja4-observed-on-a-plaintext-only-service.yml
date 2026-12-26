@@ -1,0 +1,24 @@
+key: nyx-1213
+name: Known JA4 observed on a plaintext-only service
+level: medium
+confidence: 0.75
+description: Check the upstream tls_review evidence. Confirm service protocol and
+  sensor classification.
+logsource:
+  category: tls_review
+detection:
+  selection:
+    event.type: tls_review
+    raw.kind: ja4
+    raw.expected_tls: false
+    raw.reputation: malicious
+    raw.handshake: complete
+  condition: selection
+attack:
+- T1571
+falsepositives:
+- Documented exercise or stale source classification. Confirm service protocol and
+  sensor classification.
+response: Review certificate metadata and prior sightings.
+quality: test
+status: published

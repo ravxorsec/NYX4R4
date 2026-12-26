@@ -1,0 +1,26 @@
+key: nyx-1208
+name: Amplified DNS replies converged on one destination
+level: medium
+confidence: 0.75
+description: Check the upstream flow_window evidence. Compare requests and replies
+  at the network edge.
+logsource:
+  category: flow_window
+detection:
+  selection:
+    event.type: flow_window
+    raw.protocol: udp
+    raw.source_port: 53
+    raw.distinct_sources:
+      gte: 200
+    raw.reply_ratio:
+      gte: 30
+  condition: selection
+attack:
+- T1498.002
+falsepositives:
+- Documented exercise or stale source classification. Compare requests and replies
+  at the network edge.
+response: Record peak response volume and impacted destination.
+quality: test
+status: published

@@ -1,0 +1,18 @@
+key: pb-unapproved-write-deploy-key-added-to-a-protected-repository
+name: Unapproved write deploy key added to a protected repository review
+version: 1
+trigger: alert
+description: For nyx-1200. Compare key fingerprint with approved build agents. Review
+  pushes signed after key registration.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Unapproved write deploy key added to a protected repository / {{alert.id}}
+    severity: high
+    verify: Compare key fingerprint with approved build agents
+    follow_up: Review pushes signed after key registration
+- id: context
+  action: generate_report
+  params:
+    kind: audit

@@ -1,0 +1,18 @@
+key: pb-external-delegate-obtained-mailbox-send-rights
+name: External delegate obtained mailbox send rights review
+version: 1
+trigger: alert
+description: For nyx-1190. Confirm delegate identity with mailbox owner. Review outbound
+  mail following delegation.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: External delegate obtained mailbox send rights / {{alert.id}}
+    severity: high
+    verify: Confirm delegate identity with mailbox owner
+    follow_up: Review outbound mail following delegation
+- id: context
+  action: generate_report
+  params:
+    kind: audit

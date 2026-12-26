@@ -2,7 +2,10 @@
 
 ## Unreleased · main
 
-- Expand the [detection and response library](docs/DETECTION_EXPANSION_REPORT.md) to 183 replayed rules and 48 tested playbooks.
+- Correlate alerts across one asset, import ten additional scanner report formats and monitor automatic case decisions.
+- Add two optional task fields to case creation. Existing case steps still work without them.
+
+- Expand the [detection and response library](docs/MASSIVE_EXPANSION_REPORT.md) to 235 replayed rules and 100 tested playbooks.
 - Require matching replay evidence for covered techniques. Preserve edited tenant policies and flag missing playbook inputs.
 - Normalize TargetFilename and sender domains. Distinguish private ACL updates from public access and match monitored directory children.
 

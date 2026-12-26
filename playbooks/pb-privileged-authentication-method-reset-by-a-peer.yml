@@ -1,0 +1,18 @@
+key: pb-privileged-authentication-method-reset-by-a-peer
+name: Privileged authentication method reset by a peer review
+version: 1
+trigger: alert
+description: For nyx-1188. Contact the administrator through a registered channel.
+  Review new factors and session issuances.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Privileged authentication method reset by a peer / {{alert.id}}
+    severity: high
+    verify: Contact the administrator through a registered channel
+    follow_up: Review new factors and session issuances
+- id: context
+  action: generate_report
+  params:
+    kind: audit

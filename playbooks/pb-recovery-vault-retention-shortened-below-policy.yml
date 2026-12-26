@@ -1,0 +1,18 @@
+key: pb-recovery-vault-retention-shortened-below-policy
+name: Recovery vault retention shortened below policy review
+version: 1
+trigger: alert
+description: For nyx-1185. Compare recovery point expiry against retention targets.
+  Confirm a separate immutable recovery copy.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Recovery vault retention shortened below policy / {{alert.id}}
+    severity: medium
+    verify: Compare recovery point expiry against retention targets
+    follow_up: Confirm a separate immutable recovery copy
+- id: context
+  action: generate_report
+  params:
+    kind: compliance

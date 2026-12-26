@@ -47,3 +47,8 @@ JA4 client fingerprint specification (FoxIO), Pwned Passwords range format
 (Have I Been Pwned), SARIF 2.1.0, CycloneDX 1.5 and SPDX 2.3.
 No upstream implementation or feed content is redistributed by this feature.
 See docs/third-party.md and docs/adr/defensive-signals.md.
+
+Evidence library update
+The added rules, case workflows and scanner adapters are original work.
+The pinned compatibility surveys above do not grant redistribution rights.
+See docs/third-party.md for source revisions and the scope of the survey.

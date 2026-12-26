@@ -1,0 +1,18 @@
+key: pb-corporate-ssid-clone-advertised-an-unauthorized-dhcp-gateway
+name: Corporate SSID clone advertised an unauthorized DHCP gateway review
+version: 1
+trigger: alert
+description: For nyx-1207. Compare radio location against the access point inventory.
+  Identify clients that accepted the alternate gateway.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Corporate SSID clone advertised an unauthorized DHCP gateway / {{alert.id}}
+    severity: medium
+    verify: Compare radio location against the access point inventory
+    follow_up: Identify clients that accepted the alternate gateway
+- id: context
+  action: generate_report
+  params:
+    kind: network

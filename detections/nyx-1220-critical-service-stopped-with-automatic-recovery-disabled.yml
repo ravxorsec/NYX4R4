@@ -1,0 +1,24 @@
+key: nyx-1220
+name: Critical service stopped with automatic recovery disabled
+level: high
+confidence: 0.75
+description: Check the upstream service_state evidence. Notify the service owner using
+  the outage roster.
+logsource:
+  category: service_state
+detection:
+  selection:
+    event.type: service_state
+    raw.critical: true
+    raw.state: stopped
+    raw.recovery: disabled
+    raw.maintenance: false
+  condition: selection
+attack:
+- T1489
+falsepositives:
+- Documented exercise or stale source classification. Notify the service owner using
+  the outage roster.
+response: Verify recovery dependencies before restart.
+quality: test
+status: published

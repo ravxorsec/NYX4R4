@@ -1,0 +1,24 @@
+key: nyx-1187
+name: Subscription ownership assigned to a guest
+level: high
+confidence: 0.75
+description: Check the upstream azure_rbac evidence. Validate the guest sponsor and
+  expiry.
+logsource:
+  category: azure_rbac
+detection:
+  selection:
+    event.type: azure_rbac
+    raw.role: Owner
+    raw.scope: subscription
+    raw.principal: guest
+    raw.result: success
+  condition: selection
+attack:
+- T1098.003
+falsepositives:
+- Documented exercise or stale source classification. Validate the guest sponsor and
+  expiry.
+response: Review resource changes since the grant.
+quality: test
+status: published

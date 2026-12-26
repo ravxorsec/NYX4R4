@@ -1,0 +1,23 @@
+key: nyx-1186
+name: Database security group opened to the internet
+level: medium
+confidence: 0.75
+description: Check the upstream aws_ec2 evidence. Identify the attached database interfaces.
+logsource:
+  category: aws_ec2
+detection:
+  selection:
+    event.type: aws_ec2
+    raw.operation: AuthorizeSecurityGroupIngress
+    raw.port: 5432
+    raw.cidr: 0.0.0.0/0
+    raw.applied: true
+  condition: selection
+attack:
+- T1133
+falsepositives:
+- Documented exercise or stale source classification. Identify the attached database
+  interfaces.
+response: Confirm routing and approved client networks.
+quality: test
+status: published

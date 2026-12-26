@@ -1,0 +1,18 @@
+key: pb-unauthenticated-proxy-opened-on-a-wan-interface
+name: Unauthenticated proxy opened on a WAN interface review
+version: 1
+trigger: alert
+description: For nyx-1204. Review listener exposure from saved configuration. Compare
+  relay flows with approved proxy clients.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Unauthenticated proxy opened on a WAN interface / {{alert.id}}
+    severity: medium
+    verify: Review listener exposure from saved configuration
+    follow_up: Compare relay flows with approved proxy clients
+- id: context
+  action: generate_report
+  params:
+    kind: network

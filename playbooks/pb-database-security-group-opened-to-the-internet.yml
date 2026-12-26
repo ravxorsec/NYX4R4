@@ -1,0 +1,18 @@
+key: pb-database-security-group-opened-to-the-internet
+name: Database security group opened to the internet review
+version: 1
+trigger: alert
+description: For nyx-1186. Identify the attached database interfaces. Confirm routing
+  and approved client networks.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Database security group opened to the internet / {{alert.id}}
+    severity: medium
+    verify: Identify the attached database interfaces
+    follow_up: Confirm routing and approved client networks
+- id: context
+  action: generate_report
+  params:
+    kind: network

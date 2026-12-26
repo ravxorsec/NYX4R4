@@ -434,11 +434,17 @@ host with 30+ events of history, and 200+ events from one host in five minutes. 
 finding enters the normal alert queue, risk calculation, and suppression path. Turn the
 checks off per tenant in Behavior or Settings. Existing tests explain the exact thresholds.
 
-**Artifact import (automatic).** The Artifact import view parses captured output from 21 tools —
-nmap, Wireshark/tshark, tcpdump, Zeek (Bro), Suricata, Snort, host IDS, Security Onion,
-search platform, ELK Stack, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo Sandbox, Velociraptor,
-Autopsy, Ghidra, and Metasploit — then sends the result through the normal pipeline.
-NYXARA does not run these tools. See [tool-integrations.md](tool-integrations.md).
+### Investigate a cross-source alert
+
+Open Alerts and search for **Multiple sources alerted on one asset**. Compare the listed event IDs in Events with the source clocks. The check uses the latest 100 arrivals for the asset in 15 minutes and up to 100 open medium-or-higher rule links. Confirm that the three source labels, event types and rule keys reflect separate observations. Reimporting a shared feed can make evidence appear independent.
+
+In SOAR search for the matching rule ID in the [scenario index](MASSIVE_EXPANSION_REPORT.md#scenario-index), then search the library by playbook name. Preview the two task titles and report type. Execute only for the intended alert. Open the case to assign the tasks. A report covers the tenant and may contain unrelated incidents.
+
+### Read the AI Actions feed
+
+Open **AI automation → AI Actions**. Filter by case creation, declined evaluation or review. Read the UTC timestamp and distinguish suggestions from completed case openings. For a separate **AI misbehavior** alert, inspect recent decisions and the contributing alert. Disable automation in its policy if unexpected actions continue. A monitoring alert cannot initiate another automatic case. See [oversight thresholds](MASSIVE_EXPANSION_REPORT.md#oversight).
+
+**Artifact import (automatic).** The console accepts [31 parser profiles](tool-integrations.md), including saved scanner reports. It does not run the tools.
 The default format is **auto**: paste or load any supported export and NYXARA picks the
 parser, then shows the detected tool and confidence. On single-tenant servers you can also copy an export file into
 `/var/lib/nyx4r4/import` (the **drop folder**). The scheduler imports it on the next

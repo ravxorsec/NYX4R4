@@ -1,0 +1,23 @@
+key: nyx-1217
+name: Root schedule references a world-writable executable
+level: high
+confidence: 0.75
+description: Check the upstream linux_cron evidence. Record schedule owner and executable
+  inode.
+logsource:
+  category: linux_cron
+detection:
+  selection:
+    event.type: linux_cron
+    raw.uid: 0
+    raw.executable_world_writable: true
+    raw.active: true
+  condition: selection
+attack:
+- T1053.003
+falsepositives:
+- Documented exercise or stale source classification. Record schedule owner and executable
+  inode.
+response: Compare permissions against the package baseline.
+quality: test
+status: published

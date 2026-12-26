@@ -1,0 +1,25 @@
+key: nyx-1210
+name: High-entropy subdomains with sustained unique labels
+level: medium
+confidence: 0.75
+description: Check the upstream dns_window evidence. Compare query names with sanctioned
+  telemetry.
+logsource:
+  category: dns_window
+detection:
+  selection:
+    event.type: dns_window
+    raw.unique_labels:
+      gte: 100
+    raw.mean_entropy:
+      gte: 4.5
+    raw.managed_suffix: false
+  condition: selection
+attack:
+- T1071.004
+falsepositives:
+- Documented exercise or stale source classification. Compare query names with sanctioned
+  telemetry.
+response: Identify the process generating unique labels.
+quality: test
+status: published

@@ -1,0 +1,26 @@
+key: nyx-1221
+name: Critical host unreachable from two independent monitors
+level: medium
+confidence: 0.75
+description: Check the upstream availability_window evidence. Check monitoring paths
+  for shared dependencies.
+logsource:
+  category: availability_window
+detection:
+  selection:
+    event.type: availability_window
+    raw.critical: true
+    raw.observers:
+      gte: 2
+    raw.failed_minutes:
+      gte: 5
+    raw.maintenance: false
+  condition: selection
+attack:
+- T1489
+falsepositives:
+- Documented exercise or stale source classification. Check monitoring paths for shared
+  dependencies.
+response: Record last healthy signal and contact operations.
+quality: test
+status: published

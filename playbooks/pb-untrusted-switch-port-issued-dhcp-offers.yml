@@ -1,0 +1,18 @@
+key: pb-untrusted-switch-port-issued-dhcp-offers
+name: Untrusted switch port issued DHCP offers review
+version: 1
+trigger: alert
+description: For nyx-1206. Map the offer to its access port. Compare advertised gateway
+  with legitimate leases.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Untrusted switch port issued DHCP offers / {{alert.id}}
+    severity: medium
+    verify: Map the offer to its access port
+    follow_up: Compare advertised gateway with legitimate leases
+- id: context
+  action: generate_report
+  params:
+    kind: network

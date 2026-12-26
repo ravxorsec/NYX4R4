@@ -1,0 +1,18 @@
+key: pb-critical-host-unreachable-from-two-independent-monitors
+name: Critical host unreachable from two independent monitors review
+version: 1
+trigger: alert
+description: For nyx-1221. Check monitoring paths for shared dependencies. Record
+  last healthy signal and contact operations.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Critical host unreachable from two independent monitors / {{alert.id}}
+    severity: medium
+    verify: Check monitoring paths for shared dependencies
+    follow_up: Record last healthy signal and contact operations
+- id: context
+  action: generate_report
+  params:
+    kind: network

@@ -1,0 +1,25 @@
+key: nyx-1226
+name: Classified files copied to unregistered removable media
+level: medium
+confidence: 0.75
+description: Check the upstream dlp_device evidence. Verify device exception and case
+  scope.
+logsource:
+  category: dlp_device
+detection:
+  selection:
+    event.type: dlp_device
+    raw.operation: copy
+    raw.result: success
+    raw.registered: false
+    raw.restricted_files:
+      gte: 1
+  condition: selection
+attack:
+- T1052.001
+falsepositives:
+- Documented exercise or stale source classification. Verify device exception and
+  case scope.
+response: Collect file identifiers without copying contents.
+quality: test
+status: published

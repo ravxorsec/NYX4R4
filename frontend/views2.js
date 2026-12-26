@@ -754,7 +754,7 @@ response: Check the parent process, then review what the process did.
   // ---------------- artifact import ----------------
   V.artifacts = { title: 'Artifact import', async render(root) {
     const data = await api('/artifacts/tools');
-    root.innerHTML = N.pageHead('Artifact import', 'Turn captured output from 21 security tools into events: nmap, Wireshark, tcpdump, Zeek, Suricata, Snort, OSSEC/Wazuh, Security Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, and Metasploit. NYXARA parses files; it never runs these tools.') + `
+    root.innerHTML = N.pageHead('Artifact import', 'Import saved evidence with 31 parsers. Select Auto to detect a supported report. Scanner imports retain identifiers and ratings. Keep original files in a protected location.') + `
       <div class="split"><div class="card"><h3>Import output</h3>
         <div class="grid cols-2">
           <div><label>Tool / format</label><select id="art-tool">${data.tools.map((t) => `<option value="${esc(t.tool)}"${t.tool === 'auto' ? ' selected' : ''}>${esc(t.tool)} — ${esc(t.description)}</option>`).join('')}</select>
@@ -770,7 +770,7 @@ response: Check the parent process, then review what the process did.
             ${data.tools.map((t) => `<tr><td class="mono small">${esc(t.tool)}</td><td class="small">${esc(t.description)}</td><td><span class="chip">no</span></td></tr>`).join('')}
           </tbody></table></div>
           <div class="callout warn" style="margin-top:10px">${esc(data.note)}</div>
-          <p class="hint-inline" style="margin-top:8px">Examples: <span class="mono">nmap -oX scan.xml</span> · <span class="mono">tshark -r cap.pcap -t ad</span> · <span class="mono">tcpdump -nn -r cap.pcap &gt; out.txt</span> · <span class="mono">cat conn.log</span> · <span class="mono">cat eve.json</span> · <span class="mono">clamscan -r /path</span> · OpenVAS XML · Splunk/ELK export · YARA output · Ghidra export · Metasploit console log from an authorised test.</p>
+          <p class="hint-inline" style="margin-top:8px">Examples: <span class="mono">nmap -oX scan.xml</span> · <span class="mono">tshark -r cap.pcap -t ad</span> · <span class="mono">tcpdump -nn -r cap.pcap &gt; out.txt</span> · <span class="mono">cat conn.log</span> · <span class="mono">cat eve.json</span> · <span class="mono">clamscan -r /path</span> · OpenVAS XML · search export · YARA output · Ghidra export · Metasploit console log from an authorised test.</p>
           <p class="hint-inline" style="margin-top:6px">Automatic drop folder: copy an export into <span class="mono">${esc(data.tools[0] && data.tools[0].drop_folder || '')}</span>. The scheduler imports it and moves it to <span class="mono">done/</span> or <span class="mono">failed/</span>.</p></div>
       </div>`;
     document.getElementById('art-file').addEventListener('change', (e) => {

@@ -1,0 +1,18 @@
+key: pb-retired-ssh-key-accepted-by-a-production-host
+name: Retired SSH key accepted by a production host review
+version: 1
+trigger: alert
+description: For nyx-1223. Compare the fingerprint with retirement records. Identify
+  other hosts accepting the retired key.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Retired SSH key accepted by a production host / {{alert.id}}
+    severity: high
+    verify: Compare the fingerprint with retirement records
+    follow_up: Identify other hosts accepting the retired key
+- id: context
+  action: generate_report
+  params:
+    kind: audit

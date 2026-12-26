@@ -1,0 +1,18 @@
+key: pb-published-release-tag-moved-to-an-unsigned-digest
+name: Published release tag moved to an unsigned digest review
+version: 1
+trigger: alert
+description: For nyx-1196. Freeze deployment promotion for owner review. Identify
+  deployments using the replacement digest.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Published release tag moved to an unsigned digest / {{alert.id}}
+    severity: high
+    verify: Freeze deployment promotion for owner review
+    follow_up: Identify deployments using the replacement digest
+- id: context
+  action: generate_report
+  params:
+    kind: audit

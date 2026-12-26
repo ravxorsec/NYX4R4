@@ -402,7 +402,7 @@
         ['Hunting', 'field=value, field~substring, severity>=5, -field=value, free text. Save queries for repeat use.'],
         ['Risk scores', 'Base severity × confidence × asset criticality × identity privilege × exposure × threat-intel × corroboration. Every alert shows its factors.'],
         ['Behavior analytics', 'Deterministic checks: new source IP, off-hours login, dormant account, one user on many hosts, first-seen process, and event-rate spike. Each finding explains itself.'],
-        ['Artifact import', 'Paste or load output from 21 security tools (nmap, Wireshark, tcpdump, Zeek, Suricata, Snort, OSSEC/Wazuh, Security Onion, Splunk, ELK, OpenVAS, YARA, ClamAV, MISP, Any.run, Cuckoo, Velociraptor, Autopsy, Ghidra, Metasploit). Auto-detect picks the parser. Files in /var/lib/nyx4r4/import are imported by the scheduler. NYXARA parses the data and runs the normal detections. It never runs those tools.'],
+        ['Artifact import', 'Choose a supported capture or scanner report. Auto-detect picks the parser. Files in /var/lib/nyx4r4/import are imported by the scheduler. NYXARA parses the data and runs the normal detections. It never runs those tools.'],
       ]],
       ['Respond', [
         ['Cases', 'Tasks, evidence hashes with chain of custody, a shared timeline, comments, and closure with lessons learned.'],

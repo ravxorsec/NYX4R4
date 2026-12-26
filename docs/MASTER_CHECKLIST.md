@@ -73,7 +73,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | Passive OT inventory | verified working | [Tests](../tests/test_enterprise.py) · scenario names below |
 | Certified PLC, satellite, remote worker VPN and industrial device support | missing | passive fixtures only |
 | Full native cloud and SaaS provider matrix | missing | artifact and API coverage only |
-| All 21 artifact parser profiles | verified working | [Tests](../tests/test_tool_parsers.py) · scenario names below |
+| All 31 artifact parser profiles | verified working | [Tests](../tests/test_tool_parsers.py) · scenario names below |
 | Full EVTX and arbitrary unknown log interpretation | missing | no universal decoder |
 | Complete ECS and OCSF bidirectional mapping | missing | field subset |
 | Network monitoring | verified working | [Tests](../tests/test_v1_features.py) · scenario names below |
@@ -148,7 +148,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 
 ## Scenario evidence
 
-375 pytest executions on main, including ingestion and playbook library checks. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
+391 pytest executions on main, including ingestion and playbook library checks. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
 
 | Scenario | Status | Test file | Runs |
 |---|---|---|---:|
@@ -393,7 +393,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | ossec text and json | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
 | security onion csv | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
 | snort fast and json | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
-| splunk json and csv | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
+| search export JSON and CSV | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
 | tool registry covers requested tools | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
 | velociraptor and autopsy | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
 | wireshark text and csv | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
@@ -424,3 +424,5 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | threat intel airgap defaults | verified working | [test_v1_features](../tests/test_v1_features.py) | 1 |
 | threat intel ssrf guards and api key header | verified working | [test_v1_features](../tests/test_v1_features.py) | 1 |
 | windows installer and public script | verified working | [test_v1_features](../tests/test_v1_features.py) | 1 |
+| Scanner metadata extraction, malformed input and size limits | verified working | [test_expansion](../tests/test_expansion.py) | 10 |
+| Drop folder, channel scope, source corroboration, automation oversight, air-gap policy and batch limits | verified working | [test_expansion](../tests/test_expansion.py) | 6 |

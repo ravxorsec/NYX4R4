@@ -1,0 +1,18 @@
+key: pb-root-console-login-without-mfa
+name: Root console login without MFA review
+version: 1
+trigger: alert
+description: For nyx-1184. Confirm emergency approval with the account custodian.
+  Review root activity during the session.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Root console login without MFA / {{alert.id}}
+    severity: high
+    verify: Confirm emergency approval with the account custodian
+    follow_up: Review root activity during the session
+- id: context
+  action: generate_report
+  params:
+    kind: audit

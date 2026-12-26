@@ -378,27 +378,60 @@ def _open_case(tenant_id: str, alert: dict[str, Any], actions: list[dict[str, An
         if existing:
             return {"action": "case_linked", "target": existing["case_no"],
                     "incident_id": existing["id"], "case_no": existing["case_no"]}
-        from .soar import next_case_no
-        inc_id = str(uuid.uuid4())
-        case_no = next_case_no(db, tenant_id)
+        from .soar import create_case_in_transaction
         severity = alert.get("severity") if alert.get("severity") in SEVERITIES else "high"
         if _severity_rank(severity) < _severity_rank("medium"):
             severity = "medium"
         action_text = ", ".join(f"{a.get('action')} {a.get('target', '')}".strip() for a in actions)[:500] or "detect"
         summary = (f"Opened automatically by local AI automation for alert {alert.get('rule_key')} "
                    f"({_text(alert.get('title'), 120)}, risk {alert.get('risk_score')}). Actions: {action_text}.")
-        conn.execute(
-            "INSERT INTO incidents (id, tenant_id, case_no, title, severity, status, assignee, summary,"
-            " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (inc_id, tenant_id, case_no, title, severity, "open", None, summary[:1000], _iso_now(), _iso_now()))
-        conn.execute("INSERT OR IGNORE INTO incident_alerts (incident_id, alert_id) VALUES (?,?)",
-                   (inc_id, alert["id"]))
+        result = create_case_in_transaction(
+            conn, tenant_id, {"title": title, "severity": severity},
+            {"alert_id": alert["id"]}, summary[:1000])
+        inc_id, case_no = result["incident_id"], result["case_no"]
         conn.execute("INSERT INTO timeline (id, tenant_id, incident_id, kind, message, actor, created_at)"
                    " VALUES (?,?,?,?,?,?,?)",
                    (str(uuid.uuid4()), tenant_id, inc_id, "created",
                     "Case opened by the local AI automation engine", actor, _iso_now()))
         audit(tenant_id, actor, "incident.create", target=inc_id, detail={"case": case_no, "alert": alert["id"]}, transaction=conn)
         return {"action": "open_case", "target": case_no, "incident_id": inc_id, "case_no": case_no}
+
+
+def _watch_decisions(tenant_id, alert, mode, actions):
+    """Escalate evidence of policy drift without sending it back to automation."""
+    from .pipeline import fuse_alert
+    from .signals import match
+    db = get_db()
+    recent = db.query(
+        "SELECT d.actions_json, a.confidence FROM ai_decisions d JOIN alerts a"
+        " ON a.id=d.alert_id AND a.tenant_id=d.tenant_id"
+        " WHERE d.tenant_id=? AND d.ts>=strftime('%Y-%m-%dT%H:%M:%SZ','now','-5 minutes')"
+        " AND d.mode='protect' ORDER BY d.ts DESC, d.rowid DESC LIMIT 100", (tenant_id,))
+    opened = [r for r in recent if any(x.get("action") == "open_case"
+              for x in unj(r["actions_json"], []))]
+    reason = ""
+    allowed = {"would_block_ip", "would_block_domain", "would_block_email", "would_block_hash",
+               "would_disable_user", "would_isolate_host"}
+    if mode == "protect":
+        allowed = {a.replace("would_", "propose_") for a in allowed} | {"open_case", "case_linked"}
+    if any(a.get("action") not in allowed for a in actions):
+        reason = "Recorded action outside the permitted mode"
+    elif any(a.get("action") == "open_case" for a in actions):
+        if len(opened) >= 10:
+            reason = "At least ten automatic cases in five minutes"
+        elif sum((r["confidence"] or 0) < 0.8 for r in opened) >= 3:
+            reason = "Three or more automatic cases below 80% alert confidence in five minutes"
+    if not reason:
+        return
+    row = db.one("SELECT e.id,e.normalized_json FROM alert_events l JOIN events e"
+                 " ON e.id=CAST(l.event_id AS INTEGER) WHERE l.alert_id=? AND e.tenant_id=?"
+                 " ORDER BY e.id DESC LIMIT 1", (alert["id"], tenant_id))
+    audit(tenant_id, "oversight", "ai.automation.anomaly", target=alert["id"], detail={"reason": reason})
+    if row:
+        event = unj(row["normalized_json"], {})
+        signal = match(event, "ai-misbehavior", "AI misbehavior", reason,
+                       {"reason": reason}, "high")
+        fuse_alert(tenant_id, signal, event, row["id"])
 
 
 def _record_decision(tenant_id: str, alert: dict[str, Any], config: dict[str, Any], decision: str,
@@ -417,6 +450,7 @@ def _record_decision(tenant_id: str, alert: dict[str, Any], config: dict[str, An
     audit(tenant_id, actor, "ai.automation.decision", target=alert.get("id"),
           detail={"decision": decision, "mode": config.get("mode"), "alert_rule": alert.get("rule_key"),
                   "actions": [a.get("action") for a in actions], "status": status, "model": model})
+    _watch_decisions(tenant_id, alert, config.get("mode"), actions)
     return {"id": decision_id, "alert_id": alert.get("id"), "mode": config.get("mode"),
             "decision": decision, "risk_score": float(alert.get("risk_score") or 0),
             "summary": summary, "indicators": indicators, "actions": actions,
@@ -459,12 +493,14 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
     db = get_db()
     if db.one("SELECT 1 FROM alert_events ae JOIN events e ON e.id=CAST(ae.event_id AS INTEGER) WHERE ae.alert_id=? AND e.tenant_id=? AND json_extract(e.normalized_json,'$.provenance.verdict') IN ('block','review') LIMIT 1",(alert_id,tenant_id)):
         config={**config,"mode":"detect","use_model":False}
-    deployed = settings.deployment in ("in-house", "hybrid", "cloud", "managed-soc")
+    deployed = settings.deployment != "training"
     if (str(alert.get("rule_key","")).startswith("signal-") or alert.get("rule_key") in config.get("suggest_only_rules", [])
             or (deployed and not 0.8 <= (alert.get("confidence") or 0) <= 1)):
         config = {**config, "mode": "detect"}
     existing = db.one("SELECT * FROM ai_decisions WHERE tenant_id=? AND alert_id=? ORDER BY ts DESC, rowid DESC LIMIT 1",
                       (tenant_id, alert_id))
+    if alert.get("rule_key") == "signal-ai-misbehavior":
+        return {"alert_id": alert_id, "skipped": True, "reason": "Independent analyst review only"}
     if alert["status"] not in ("new", "triaged", "investigating"):
         return {"alert_id": alert_id, "skipped": True, "reason": "alert is inactive"}
     if (existing and not force and existing["mode"] == config["mode"]
@@ -479,6 +515,10 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
     qualifies = (_severity_rank(severity) >= _severity_rank(config["min_severity"]) or
                  risk_score >= float(config["min_risk"]))
     if not qualifies:
+        if force or not existing or existing["decision"] != "below_threshold":
+            _record_decision(tenant_id, alert, config, "below_threshold", {}, [],
+                             "No action. Alert severity and risk are below policy thresholds.",
+                             None, None, actor, status="skipped")
         return {"alert_id": alert_id, "ignored": True, "reason": "below AI automation threshold",
                 "severity": severity, "risk_score": risk_score}
 
@@ -514,6 +554,9 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
         # A slow model call can outlive the admin grant or the alert.
         current = _load_alert(tenant_id, alert_id)
         if config != get_config(tenant_id) or current != alert:
+            _record_decision(tenant_id, alert, config, "policy_changed", {}, [],
+                             "No action. Policy or alert changed during evaluation.", None, None,
+                             actor, status="skipped")
             return {"alert_id": alert_id, "skipped": True, "reason": "policy or alert changed"}
         actions = [{"action": "propose_" + entry["action"], "target": entry["target"]} for entry in planned]
         if config.get("open_case"):

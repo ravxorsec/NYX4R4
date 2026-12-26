@@ -1,0 +1,18 @@
+key: pb-private-dependency-resolved-from-public-registry
+name: Private dependency resolved from public registry review
+version: 1
+trigger: alert
+description: For nyx-1197. Verify package publisher and namespace ownership. Compare
+  downloaded hash with the trusted lockfile.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Private dependency resolved from public registry / {{alert.id}}
+    severity: high
+    verify: Verify package publisher and namespace ownership
+    follow_up: Compare downloaded hash with the trusted lockfile
+- id: context
+  action: generate_report
+  params:
+    kind: audit

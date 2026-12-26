@@ -1,0 +1,23 @@
+key: nyx-1206
+name: Untrusted switch port issued DHCP offers
+level: medium
+confidence: 0.75
+description: Check the upstream dhcp_snooping evidence. Map the offer to its access
+  port.
+logsource:
+  category: dhcp_snooping
+detection:
+  selection:
+    event.type: dhcp_snooping
+    raw.message: offer
+    raw.trusted_port: false
+    raw.authorized_server: false
+  condition: selection
+attack:
+- T1557.003
+falsepositives:
+- Documented exercise or stale source classification. Map the offer to its access
+  port.
+response: Compare advertised gateway with legitimate leases.
+quality: test
+status: published

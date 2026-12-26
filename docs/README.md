@@ -1,8 +1,8 @@
 # NYXARA operator hub
 
-[Requirements](MASTER_CHECKLIST.md) · [Current checks](FINAL_CLEANUP_REPORT.md) · [Security review history](SECURITY_REVIEW.md)
+[Requirements](MASTER_CHECKLIST.md) · [Current checks](VERIFICATION.md) · [Defensive review](PENTEST_FINDINGS.md) · [Security review history](SECURITY_REVIEW.md)
 
-[Detection expansion, test results and exclusions](DETECTION_EXPANSION_REPORT.md)
+[Detection expansion, test results and exclusions](MASSIVE_EXPANSION_REPORT.md)
 
 ## Guide directory
 

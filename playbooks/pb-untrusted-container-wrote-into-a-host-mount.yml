@@ -1,0 +1,18 @@
+key: pb-untrusted-container-wrote-into-a-host-mount
+name: Untrusted container wrote into a host mount review
+version: 1
+trigger: alert
+description: For nyx-1194. Identify node and affected mount paths. Compare host files
+  with the approved image.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Untrusted container wrote into a host mount / {{alert.id}}
+    severity: critical
+    verify: Identify node and affected mount paths
+    follow_up: Compare host files with the approved image
+- id: context
+  action: generate_report
+  params:
+    kind: host_onboarding

@@ -1,6 +1,8 @@
-# NYXARA detection expansion · main
+# Historical detection expansion · before the evidence library
 
-A fresh checkout contains **183 bundled rules** and **48 playbooks**. The earlier 1.5.2 artifacts retain their original library. Existing tenants keep edited definitions. No production accuracy or competitive ranking follows from this inventory.
+For 235 bundled rules and 100 playbooks on main see the [latest validated library](MASSIVE_EXPANSION_REPORT.md). All figures and instructions below describe the earlier snapshot.
+
+That snapshot contained **183 bundled rules** and **48 playbooks**. The earlier 1.5.2 artifacts retain their original library. Existing tenants keep edited definitions. No production accuracy or competitive ranking follows from this inventory.
 
 ## What passed
 

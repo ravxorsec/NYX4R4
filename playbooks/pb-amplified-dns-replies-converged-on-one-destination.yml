@@ -1,0 +1,18 @@
+key: pb-amplified-dns-replies-converged-on-one-destination
+name: Amplified DNS replies converged on one destination review
+version: 1
+trigger: alert
+description: For nyx-1208. Compare requests and replies at the network edge. Record
+  peak response volume and impacted destination.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Amplified DNS replies converged on one destination / {{alert.id}}
+    severity: medium
+    verify: Compare requests and replies at the network edge
+    follow_up: Record peak response volume and impacted destination
+- id: context
+  action: generate_report
+  params:
+    kind: network

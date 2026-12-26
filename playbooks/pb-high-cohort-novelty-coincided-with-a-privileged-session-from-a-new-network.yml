@@ -1,0 +1,19 @@
+key: pb-high-cohort-novelty-coincided-with-a-privileged-session-from-a-new-network
+name: High cohort novelty coincided with a privileged session from a new network review
+version: 1
+trigger: alert
+description: For nyx-1224. Inspect the cohort size and contributing scores. Confirm
+  travel or maintenance with the account owner.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: High cohort novelty coincided with a privileged session from a new network
+      / {{alert.id}}
+    severity: high
+    verify: Inspect the cohort size and contributing scores
+    follow_up: Confirm travel or maintenance with the account owner
+- id: context
+  action: generate_report
+  params:
+    kind: audit

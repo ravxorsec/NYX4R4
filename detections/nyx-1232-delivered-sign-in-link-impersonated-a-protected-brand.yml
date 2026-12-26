@@ -1,0 +1,24 @@
+key: nyx-1232
+name: Delivered sign-in link impersonated a protected brand
+level: high
+confidence: 0.75
+description: Check the upstream mail_review evidence. Identify recipients and click
+  timestamps.
+logsource:
+  category: mail_review
+detection:
+  selection:
+    event.type: mail_review
+    raw.delivered: true
+    raw.brand_match: true
+    raw.domain_authorized: false
+    raw.login_form: true
+  condition: selection
+attack:
+- T1566.002
+falsepositives:
+- Documented exercise or stale source classification. Identify recipients and click
+  timestamps.
+response: Check identity events for affected recipients.
+quality: test
+status: published

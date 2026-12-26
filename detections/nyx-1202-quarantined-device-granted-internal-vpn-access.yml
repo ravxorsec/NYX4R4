@@ -1,0 +1,23 @@
+key: nyx-1202
+name: Quarantined device granted internal VPN access
+level: medium
+confidence: 0.75
+description: Check the upstream paloalto_globalprotect evidence. Compare device posture
+  with gateway policy.
+logsource:
+  category: paloalto_globalprotect
+detection:
+  selection:
+    event.type: paloalto_globalprotect
+    raw.status: success
+    raw.posture: quarantined
+    raw.zone: internal
+  condition: selection
+attack:
+- T1078
+falsepositives:
+- Documented exercise or stale source classification. Compare device posture with
+  gateway policy.
+response: Trace internal destinations of this tunnel.
+quality: test
+status: published

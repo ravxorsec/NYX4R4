@@ -1,0 +1,18 @@
+key: pb-privileged-remote-access-remained-enabled-past-mfa-exception-expiry
+name: Privileged remote access remained enabled past MFA exception expiry review
+version: 1
+trigger: alert
+description: For nyx-1235. Confirm effective MFA enforcement on the identity provider.
+  Record remediation owner and retest date.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Privileged remote access remained enabled past MFA exception expiry / {{alert.id}}
+    severity: medium
+    verify: Confirm effective MFA enforcement on the identity provider
+    follow_up: Record remediation owner and retest date
+- id: context
+  action: generate_report
+  params:
+    kind: compliance

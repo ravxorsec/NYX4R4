@@ -1,0 +1,24 @@
+key: nyx-1222
+name: Workstation account wrote an executable to a peer admin share
+level: high
+confidence: 0.75
+description: Check the upstream smb_audit evidence. Identify initiating workstation
+  and account.
+logsource:
+  category: smb_audit
+detection:
+  selection:
+    event.type: smb_audit
+    raw.share: ADMIN$
+    raw.executable: true
+    raw.peer_workstation: true
+    raw.authorized_deploy: false
+  condition: selection
+attack:
+- T1021.002
+falsepositives:
+- Documented exercise or stale source classification. Identify initiating workstation
+  and account.
+response: Compare file hash with deployment records.
+quality: test
+status: published

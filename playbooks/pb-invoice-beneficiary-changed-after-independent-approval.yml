@@ -1,0 +1,18 @@
+key: pb-invoice-beneficiary-changed-after-independent-approval
+name: Invoice beneficiary changed after independent approval review
+version: 1
+trigger: alert
+description: For nyx-1231. Call the supplier at the previously verified number. Reconcile
+  payment release and approval timestamps.
+steps:
+- id: investigation
+  action: create_case
+  params:
+    title: Invoice beneficiary changed after independent approval / {{alert.id}}
+    severity: high
+    verify: Call the supplier at the previously verified number
+    follow_up: Reconcile payment release and approval timestamps
+- id: context
+  action: generate_report
+  params:
+    kind: audit
