@@ -1,0 +1,27 @@
+key: pb-model-disclosure
+name: Model disclosure review
+version: 1
+trigger: alert
+description: Identify the destination and policy decision without reproducing prompt
+  contents. Record the model owner assessment and validate controls with synthetic
+  text.
+steps:
+- id: triage
+  action: create_case
+  params:
+    title: Model disclosure review - {{alert.title}}
+    severity: medium
+    verify: Identify the destination and policy decision without reproducing prompt
+      contents
+    follow_up: Record the model owner assessment and validate controls with synthetic
+      text
+- id: context
+  action: generate_report
+  params:
+    kind: ai_security
+- id: handover
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Record the model owner assessment and validate controls
+      with synthetic text.

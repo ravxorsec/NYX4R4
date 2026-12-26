@@ -1,0 +1,24 @@
+key: nyx-1261
+name: Industrial controller program erased outside maintenance
+level: high
+confidence: 0.86
+description: Review the ot_change record. Recover the last approved policy and correlate
+  the actor with a change ticket.
+logsource:
+  category: ot_change
+detection:
+  selection:
+    event.type: ot_change
+    raw.operation: erase_program
+    raw.result: success
+    raw.asset_type: plc
+    raw.maintenance: false
+  condition: selection
+attack:
+- T1485
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-policy-rollback. Review possible visibility gaps and independently
+  confirm restoration.
+quality: test
+status: published

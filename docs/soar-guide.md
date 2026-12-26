@@ -78,7 +78,7 @@ Warnings are informational; approval still applies. Review them before approving
 
 The table covers the original 48. The [52 paired investigations](MASSIVE_EXPANSION_REPORT.md#scenario-index) use create_case with optional verify and follow_up titles (maximum 200 characters each), then generate_report. Tasks and case links commit with the case. Report generation is a separate step. Check the run history before retrying a failed report to avoid opening another case.
 
-All 105 playbooks (40 workflow families) were previewed and executed against synthetic local records. Inspect the preview before execution. New workflows with required entity fields warn in preview and reject execution if context is incomplete. Earlier playbooks may accept missing context. For phishing use an email alert with a sender domain. Use the SOAR filter to find a name, key or action. For vulnerability prioritization enter the host in the run dialog or supply params.host through the run API.
+All 113 playbooks (44 workflow families) were previewed and executed against synthetic local records. Inspect the preview before execution. New workflows with required entity fields warn in preview and reject execution if context is incomplete. Earlier playbooks may accept missing context. For phishing use an email alert with a sender domain. Use the SOAR filter to find a name, key or action. For vulnerability prioritization enter the host in the run dialog or supply params.host through the run API.
 
 | Key | Trigger | Steps | Independent approvals | Required entity fields |
 |---|---|---|---|---|
@@ -147,3 +147,5 @@ API: `POST /api/playbooks` with `{"yaml": "..."}` (admin).
 4. Decide. If approved, run with **Execute**. The run stops at `awaiting_approval`.
 5. A responder approves. `dc-01` is tagged isolated and the run records a collection request. The case is created.
 6. Record the decision in the case timeline; verify actual endpoint state separately.
+
+From an alert choose **Run a playbook** in Advanced. The console looks for an active procedure named in the published rule's response hint. If one is missing, the console may suggest a title match or show the whole library. Check the selected key before previewing. Selecting a suggestion never starts a run. Procedures are scoped to the current tenant. Review the [source-to-procedure table](MASSIVE_EXPANSION_REPORT.md#scenario-index).

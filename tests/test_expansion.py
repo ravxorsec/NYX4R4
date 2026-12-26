@@ -99,7 +99,7 @@ def test_import_all(api, admin):
     )
     assert (
         db.one(
-            "SELECT count(*) n FROM alerts WHERE tenant_id=? AND rule_key='signal-scanner'",
+            "SELECT count(*) n FROM alerts WHERE tenant_id=? AND rule_key IN ('signal-scanner','nyx-1246','nyx-1247')",
             (t,),
         )["n"]
         == 9

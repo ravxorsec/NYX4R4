@@ -1,0 +1,25 @@
+key: nyx-1248
+name: Static analysis flagged disabled server certificate verification
+level: medium
+confidence: 0.72
+description: Review the scanner_finding record. Recover the last approved policy and
+  correlate the actor with a change ticket.
+logsource:
+  category: scanner_finding
+detection:
+  selection:
+    event.type: scanner_finding
+    raw.tool: bandit
+    raw.finding_id: B501
+    raw.rating:
+    - high
+    - medium
+  condition: selection
+attack:
+- T1557
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-policy-rollback. Review possible visibility gaps and independently
+  confirm restoration.
+quality: test
+status: published

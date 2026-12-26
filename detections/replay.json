@@ -13155,5 +13155,1327 @@
         }
       }
     ]
+  },
+  "nyx-1246": {
+    "positive": {
+      "event_type": "scanner_finding",
+      "data": {
+        "tool": "gitleaks",
+        "rating": "high",
+        "finding_id": "generic-api-key"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "tool": "bandit",
+          "rating": "high",
+          "finding_id": "generic-api-key"
+        }
+      },
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "rating": "high",
+          "finding_id": "generic-api-key"
+        }
+      },
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "tool": "gitleaks",
+          "finding_id": "generic-api-key"
+        }
+      },
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "tool": "gitleaks",
+          "rating": "high"
+        }
+      }
+    ]
+  },
+  "nyx-1247": {
+    "positive": {
+      "event_type": "scanner_finding",
+      "data": {
+        "tool": "trivy",
+        "rating": "critical"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "tool": "trivy",
+          "rating": "high"
+        }
+      },
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "rating": "critical"
+        }
+      },
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "tool": "trivy"
+        }
+      }
+    ]
+  },
+  "nyx-1248": {
+    "positive": {
+      "event_type": "scanner_finding",
+      "data": {
+        "tool": "bandit",
+        "finding_id": "B501",
+        "rating": "high"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "tool": "bandit",
+          "finding_id": "B101",
+          "rating": "high"
+        }
+      },
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "finding_id": "B501",
+          "rating": "high"
+        }
+      },
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "tool": "bandit",
+          "rating": "high"
+        }
+      },
+      {
+        "event_type": "scanner_finding",
+        "data": {
+          "tool": "bandit",
+          "finding_id": "B501"
+        }
+      }
+    ]
+  },
+  "nyx-1249": {
+    "positive": {
+      "event_type": "cloudtrail",
+      "data": {
+        "eventSource": "cloudtrail.amazonaws.com",
+        "eventName": "PutEventSelectors",
+        "management_before": true,
+        "management_after": false,
+        "outcome": "success"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "PutEventSelectors",
+          "management_before": true,
+          "management_after": false,
+          "outcome": "denied"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventName": "PutEventSelectors",
+          "management_before": true,
+          "management_after": false,
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "cloudtrail.amazonaws.com",
+          "management_before": true,
+          "management_after": false,
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "PutEventSelectors",
+          "management_after": false,
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "PutEventSelectors",
+          "management_before": true,
+          "outcome": "success"
+        }
+      },
+      {
+        "event_type": "cloudtrail",
+        "data": {
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "PutEventSelectors",
+          "management_before": true,
+          "management_after": false
+        }
+      }
+    ]
+  },
+  "nyx-1250": {
+    "positive": {
+      "event_type": "azure_activity",
+      "data": {
+        "operationName": {
+          "value": "Microsoft.Security/pricings/write"
+        },
+        "status": {
+          "value": "Succeeded"
+        },
+        "previous_tier": "Standard",
+        "current_tier": "Free",
+        "environment": "production"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Security/pricings/write"
+          },
+          "status": {
+            "value": "Succeeded"
+          },
+          "previous_tier": "Standard",
+          "current_tier": "Standard",
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "status": {
+            "value": "Succeeded"
+          },
+          "previous_tier": "Standard",
+          "current_tier": "Free",
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Security/pricings/write"
+          },
+          "previous_tier": "Standard",
+          "current_tier": "Free",
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Security/pricings/write"
+          },
+          "status": {
+            "value": "Succeeded"
+          },
+          "current_tier": "Free",
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Security/pricings/write"
+          },
+          "status": {
+            "value": "Succeeded"
+          },
+          "previous_tier": "Standard",
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "azure_activity",
+        "data": {
+          "operationName": {
+            "value": "Microsoft.Security/pricings/write"
+          },
+          "status": {
+            "value": "Succeeded"
+          },
+          "previous_tier": "Standard",
+          "current_tier": "Free"
+        }
+      }
+    ]
+  },
+  "nyx-1251": {
+    "positive": {
+      "event_type": "entra_audit",
+      "data": {
+        "activityDisplayName": "Consent to application",
+        "result": "success",
+        "consent_scope": "AllPrincipals",
+        "mail_read": true,
+        "offline_access": true,
+        "approved": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Consent to application",
+          "result": "success",
+          "consent_scope": "AllPrincipals",
+          "mail_read": true,
+          "offline_access": true,
+          "approved": true
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "result": "success",
+          "consent_scope": "AllPrincipals",
+          "mail_read": true,
+          "offline_access": true,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Consent to application",
+          "consent_scope": "AllPrincipals",
+          "mail_read": true,
+          "offline_access": true,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Consent to application",
+          "result": "success",
+          "mail_read": true,
+          "offline_access": true,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Consent to application",
+          "result": "success",
+          "consent_scope": "AllPrincipals",
+          "offline_access": true,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Consent to application",
+          "result": "success",
+          "consent_scope": "AllPrincipals",
+          "mail_read": true,
+          "approved": false
+        }
+      },
+      {
+        "event_type": "entra_audit",
+        "data": {
+          "activityDisplayName": "Consent to application",
+          "result": "success",
+          "consent_scope": "AllPrincipals",
+          "mail_read": true,
+          "offline_access": true
+        }
+      }
+    ]
+  },
+  "nyx-1252": {
+    "positive": {
+      "event_type": "okta_system_log",
+      "data": {
+        "eventType": "system.idp.lifecycle.update",
+        "outcome": {
+          "result": "SUCCESS"
+        },
+        "signing_key_changed": true,
+        "approved_change": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "system.idp.lifecycle.update",
+          "outcome": {
+            "result": "SUCCESS"
+          },
+          "signing_key_changed": false,
+          "approved_change": false
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "outcome": {
+            "result": "SUCCESS"
+          },
+          "signing_key_changed": true,
+          "approved_change": false
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "system.idp.lifecycle.update",
+          "signing_key_changed": true,
+          "approved_change": false
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "system.idp.lifecycle.update",
+          "outcome": {
+            "result": "SUCCESS"
+          },
+          "approved_change": false
+        }
+      },
+      {
+        "event_type": "okta_system_log",
+        "data": {
+          "eventType": "system.idp.lifecycle.update",
+          "outcome": {
+            "result": "SUCCESS"
+          },
+          "signing_key_changed": true
+        }
+      }
+    ]
+  },
+  "nyx-1253": {
+    "positive": {
+      "event_type": "gcp_audit",
+      "data": {
+        "protoPayload": {
+          "serviceName": "secretmanager.googleapis.com",
+          "methodName": "google.cloud.secretmanager.v1.SecretManagerService.DestroySecretVersion"
+        },
+        "outcome": "success",
+        "owner": false,
+        "environment": "production"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "secretmanager.googleapis.com",
+            "methodName": "google.cloud.secretmanager.v1.SecretManagerService.DestroySecretVersion"
+          },
+          "outcome": "success",
+          "owner": true,
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "methodName": "google.cloud.secretmanager.v1.SecretManagerService.DestroySecretVersion"
+          },
+          "outcome": "success",
+          "owner": false,
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "secretmanager.googleapis.com"
+          },
+          "outcome": "success",
+          "owner": false,
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "secretmanager.googleapis.com",
+            "methodName": "google.cloud.secretmanager.v1.SecretManagerService.DestroySecretVersion"
+          },
+          "owner": false,
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "secretmanager.googleapis.com",
+            "methodName": "google.cloud.secretmanager.v1.SecretManagerService.DestroySecretVersion"
+          },
+          "outcome": "success",
+          "environment": "production"
+        }
+      },
+      {
+        "event_type": "gcp_audit",
+        "data": {
+          "protoPayload": {
+            "serviceName": "secretmanager.googleapis.com",
+            "methodName": "google.cloud.secretmanager.v1.SecretManagerService.DestroySecretVersion"
+          },
+          "outcome": "success",
+          "owner": false
+        }
+      }
+    ]
+  },
+  "nyx-1254": {
+    "positive": {
+      "event_type": "kubernetes_audit",
+      "data": {
+        "verb": "create",
+        "objectRef": {
+          "resource": "serviceaccounts",
+          "subresource": "token"
+        },
+        "user": {
+          "username": "system:anonymous"
+        },
+        "responseStatus": {
+          "code": 201
+        }
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "serviceaccounts",
+            "subresource": "token"
+          },
+          "user": {
+            "username": "system:anonymous"
+          },
+          "responseStatus": {
+            "code": 403
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "objectRef": {
+            "resource": "serviceaccounts",
+            "subresource": "token"
+          },
+          "user": {
+            "username": "system:anonymous"
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "subresource": "token"
+          },
+          "user": {
+            "username": "system:anonymous"
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "serviceaccounts"
+          },
+          "user": {
+            "username": "system:anonymous"
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "serviceaccounts",
+            "subresource": "token"
+          },
+          "responseStatus": {
+            "code": 201
+          }
+        }
+      },
+      {
+        "event_type": "kubernetes_audit",
+        "data": {
+          "verb": "create",
+          "objectRef": {
+            "resource": "serviceaccounts",
+            "subresource": "token"
+          },
+          "user": {
+            "username": "system:anonymous"
+          }
+        }
+      }
+    ]
+  },
+  "nyx-1255": {
+    "positive": {
+      "event_type": "edr_window",
+      "data": {
+        "tamper_protection": "removed",
+        "heartbeat": "missing",
+        "host_reachable": true,
+        "maintenance": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "edr_window",
+        "data": {
+          "tamper_protection": "removed",
+          "heartbeat": "missing",
+          "host_reachable": true,
+          "maintenance": true
+        }
+      },
+      {
+        "event_type": "edr_window",
+        "data": {
+          "heartbeat": "missing",
+          "host_reachable": true,
+          "maintenance": false
+        }
+      },
+      {
+        "event_type": "edr_window",
+        "data": {
+          "tamper_protection": "removed",
+          "host_reachable": true,
+          "maintenance": false
+        }
+      },
+      {
+        "event_type": "edr_window",
+        "data": {
+          "tamper_protection": "removed",
+          "heartbeat": "missing",
+          "maintenance": false
+        }
+      },
+      {
+        "event_type": "edr_window",
+        "data": {
+          "tamper_protection": "removed",
+          "heartbeat": "missing",
+          "host_reachable": true
+        }
+      }
+    ]
+  },
+  "nyx-1256": {
+    "positive": {
+      "event_type": "network_connection",
+      "data": {
+        "service": "smtp",
+        "state": "SF",
+        "dst_port": 25,
+        "bytes_out": 104857600,
+        "bytes_in": 100
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "smtp",
+          "state": "SF",
+          "dst_port": 25,
+          "bytes_out": 104857599,
+          "bytes_in": 100
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "state": "SF",
+          "dst_port": 25,
+          "bytes_out": 104857600,
+          "bytes_in": 100
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "smtp",
+          "dst_port": 25,
+          "bytes_out": 104857600,
+          "bytes_in": 100
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "smtp",
+          "state": "SF",
+          "bytes_out": 104857600,
+          "bytes_in": 100
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "smtp",
+          "state": "SF",
+          "dst_port": 25,
+          "bytes_in": 100
+        }
+      },
+      {
+        "event_type": "network_connection",
+        "data": {
+          "service": "smtp",
+          "state": "SF",
+          "dst_port": 25,
+          "bytes_out": 104857600
+        }
+      }
+    ]
+  },
+  "nyx-1257": {
+    "positive": {
+      "event_type": "fortigate_vpn",
+      "data": {
+        "tunnel": "up",
+        "split_tunnel": true,
+        "protected_route": "excluded",
+        "policy": "full_tunnel"
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "fortigate_vpn",
+        "data": {
+          "tunnel": "up",
+          "split_tunnel": true,
+          "protected_route": "included",
+          "policy": "full_tunnel"
+        }
+      },
+      {
+        "event_type": "fortigate_vpn",
+        "data": {
+          "split_tunnel": true,
+          "protected_route": "excluded",
+          "policy": "full_tunnel"
+        }
+      },
+      {
+        "event_type": "fortigate_vpn",
+        "data": {
+          "tunnel": "up",
+          "protected_route": "excluded",
+          "policy": "full_tunnel"
+        }
+      },
+      {
+        "event_type": "fortigate_vpn",
+        "data": {
+          "tunnel": "up",
+          "split_tunnel": true,
+          "policy": "full_tunnel"
+        }
+      },
+      {
+        "event_type": "fortigate_vpn",
+        "data": {
+          "tunnel": "up",
+          "split_tunnel": true,
+          "protected_route": "excluded"
+        }
+      }
+    ]
+  },
+  "nyx-1258": {
+    "positive": {
+      "event_type": "paloalto_globalprotect",
+      "data": {
+        "session_state": "revoked",
+        "post_revoke_flow": "allowed",
+        "zone": "internal",
+        "grace_expired": true
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "paloalto_globalprotect",
+        "data": {
+          "session_state": "revoked",
+          "post_revoke_flow": "allowed",
+          "zone": "internal",
+          "grace_expired": false
+        }
+      },
+      {
+        "event_type": "paloalto_globalprotect",
+        "data": {
+          "post_revoke_flow": "allowed",
+          "zone": "internal",
+          "grace_expired": true
+        }
+      },
+      {
+        "event_type": "paloalto_globalprotect",
+        "data": {
+          "session_state": "revoked",
+          "zone": "internal",
+          "grace_expired": true
+        }
+      },
+      {
+        "event_type": "paloalto_globalprotect",
+        "data": {
+          "session_state": "revoked",
+          "post_revoke_flow": "allowed",
+          "grace_expired": true
+        }
+      },
+      {
+        "event_type": "paloalto_globalprotect",
+        "data": {
+          "session_state": "revoked",
+          "post_revoke_flow": "allowed",
+          "zone": "internal"
+        }
+      }
+    ]
+  },
+  "nyx-1259": {
+    "positive": {
+      "event_type": "router_config",
+      "data": {
+        "action": "dst-nat",
+        "protocol": "udp",
+        "dst_port": 53,
+        "enabled": true,
+        "resolver_approved": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "router_config",
+        "data": {
+          "action": "dst-nat",
+          "protocol": "udp",
+          "dst_port": 53,
+          "enabled": true,
+          "resolver_approved": true
+        }
+      },
+      {
+        "event_type": "router_config",
+        "data": {
+          "protocol": "udp",
+          "dst_port": 53,
+          "enabled": true,
+          "resolver_approved": false
+        }
+      },
+      {
+        "event_type": "router_config",
+        "data": {
+          "action": "dst-nat",
+          "dst_port": 53,
+          "enabled": true,
+          "resolver_approved": false
+        }
+      },
+      {
+        "event_type": "router_config",
+        "data": {
+          "action": "dst-nat",
+          "protocol": "udp",
+          "enabled": true,
+          "resolver_approved": false
+        }
+      },
+      {
+        "event_type": "router_config",
+        "data": {
+          "action": "dst-nat",
+          "protocol": "udp",
+          "dst_port": 53,
+          "resolver_approved": false
+        }
+      },
+      {
+        "event_type": "router_config",
+        "data": {
+          "action": "dst-nat",
+          "protocol": "udp",
+          "dst_port": 53,
+          "enabled": true
+        }
+      }
+    ]
+  },
+  "nyx-1260": {
+    "positive": {
+      "event_type": "firewall",
+      "data": {
+        "action": "allow",
+        "service": "smb",
+        "from_zone": "backup",
+        "to_zone": "wan",
+        "session": "established",
+        "bytes_out": 104857600
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "firewall",
+        "data": {
+          "action": "deny",
+          "service": "smb",
+          "from_zone": "backup",
+          "to_zone": "wan",
+          "session": "established",
+          "bytes_out": 104857600
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "action": "allow",
+          "service": "smb",
+          "from_zone": "backup",
+          "to_zone": "wan",
+          "session": "established",
+          "bytes_out": 104857599
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "action": "allow",
+          "service": "smb",
+          "from_zone": "backup",
+          "to_zone": "storage",
+          "session": "established",
+          "bytes_out": 104857600
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "service": "smb",
+          "from_zone": "backup",
+          "to_zone": "wan",
+          "session": "established",
+          "bytes_out": 104857600
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "action": "allow",
+          "from_zone": "backup",
+          "to_zone": "wan",
+          "session": "established",
+          "bytes_out": 104857600
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "action": "allow",
+          "service": "smb",
+          "to_zone": "wan",
+          "session": "established",
+          "bytes_out": 104857600
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "action": "allow",
+          "service": "smb",
+          "from_zone": "backup",
+          "session": "established",
+          "bytes_out": 104857600
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "action": "allow",
+          "service": "smb",
+          "from_zone": "backup",
+          "to_zone": "wan",
+          "bytes_out": 104857600
+        }
+      },
+      {
+        "event_type": "firewall",
+        "data": {
+          "action": "allow",
+          "service": "smb",
+          "from_zone": "backup",
+          "to_zone": "wan",
+          "session": "established"
+        }
+      }
+    ]
+  },
+  "nyx-1261": {
+    "positive": {
+      "event_type": "ot_change",
+      "data": {
+        "operation": "erase_program",
+        "result": "success",
+        "asset_type": "plc",
+        "maintenance": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "ot_change",
+        "data": {
+          "operation": "erase_program",
+          "result": "failed",
+          "asset_type": "plc",
+          "maintenance": false
+        }
+      },
+      {
+        "event_type": "ot_change",
+        "data": {
+          "result": "success",
+          "asset_type": "plc",
+          "maintenance": false
+        }
+      },
+      {
+        "event_type": "ot_change",
+        "data": {
+          "operation": "erase_program",
+          "asset_type": "plc",
+          "maintenance": false
+        }
+      },
+      {
+        "event_type": "ot_change",
+        "data": {
+          "operation": "erase_program",
+          "result": "success",
+          "maintenance": false
+        }
+      },
+      {
+        "event_type": "ot_change",
+        "data": {
+          "operation": "erase_program",
+          "result": "success",
+          "asset_type": "plc"
+        }
+      }
+    ]
+  },
+  "nyx-1262": {
+    "positive": {
+      "event_type": "dlp_browser",
+      "data": {
+        "destination": "public_model",
+        "channel": "extension",
+        "classification": "restricted",
+        "transfer": "completed",
+        "exception": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "dlp_browser",
+        "data": {
+          "destination": "public_model",
+          "channel": "extension",
+          "classification": "restricted",
+          "transfer": "blocked",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "dlp_browser",
+        "data": {
+          "channel": "extension",
+          "classification": "restricted",
+          "transfer": "completed",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "dlp_browser",
+        "data": {
+          "destination": "public_model",
+          "classification": "restricted",
+          "transfer": "completed",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "dlp_browser",
+        "data": {
+          "destination": "public_model",
+          "channel": "extension",
+          "transfer": "completed",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "dlp_browser",
+        "data": {
+          "destination": "public_model",
+          "channel": "extension",
+          "classification": "restricted",
+          "exception": false
+        }
+      },
+      {
+        "event_type": "dlp_browser",
+        "data": {
+          "destination": "public_model",
+          "channel": "extension",
+          "classification": "restricted",
+          "transfer": "completed"
+        }
+      }
+    ]
+  },
+  "nyx-1263": {
+    "positive": {
+      "event_type": "mcp_review",
+      "data": {
+        "operation": "read",
+        "owner_scope": "other_tenant",
+        "classification": "protected",
+        "outcome": "returned",
+        "delegation": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "mcp_review",
+        "data": {
+          "operation": "read",
+          "owner_scope": "other_tenant",
+          "classification": "protected",
+          "outcome": "returned",
+          "delegation": true
+        }
+      },
+      {
+        "event_type": "mcp_review",
+        "data": {
+          "owner_scope": "other_tenant",
+          "classification": "protected",
+          "outcome": "returned",
+          "delegation": false
+        }
+      },
+      {
+        "event_type": "mcp_review",
+        "data": {
+          "operation": "read",
+          "classification": "protected",
+          "outcome": "returned",
+          "delegation": false
+        }
+      },
+      {
+        "event_type": "mcp_review",
+        "data": {
+          "operation": "read",
+          "owner_scope": "other_tenant",
+          "outcome": "returned",
+          "delegation": false
+        }
+      },
+      {
+        "event_type": "mcp_review",
+        "data": {
+          "operation": "read",
+          "owner_scope": "other_tenant",
+          "classification": "protected",
+          "delegation": false
+        }
+      },
+      {
+        "event_type": "mcp_review",
+        "data": {
+          "operation": "read",
+          "owner_scope": "other_tenant",
+          "classification": "protected",
+          "outcome": "returned"
+        }
+      }
+    ]
+  },
+  "nyx-1264": {
+    "positive": {
+      "event_type": "decoy_review",
+      "data": {
+        "kind": "signing_key",
+        "signature_verified": true,
+        "environment": "production",
+        "exercise": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "decoy_review",
+        "data": {
+          "kind": "signing_key",
+          "signature_verified": true,
+          "environment": "production",
+          "exercise": true
+        }
+      },
+      {
+        "event_type": "decoy_review",
+        "data": {
+          "signature_verified": true,
+          "environment": "production",
+          "exercise": false
+        }
+      },
+      {
+        "event_type": "decoy_review",
+        "data": {
+          "kind": "signing_key",
+          "environment": "production",
+          "exercise": false
+        }
+      },
+      {
+        "event_type": "decoy_review",
+        "data": {
+          "kind": "signing_key",
+          "signature_verified": true,
+          "exercise": false
+        }
+      },
+      {
+        "event_type": "decoy_review",
+        "data": {
+          "kind": "signing_key",
+          "signature_verified": true,
+          "environment": "production"
+        }
+      }
+    ]
+  },
+  "nyx-1265": {
+    "positive": {
+      "event_type": "control_review",
+      "data": {
+        "control": "lifecycle",
+        "scope": "production",
+        "protected_versions": "expired",
+        "approved": false
+      }
+    },
+    "negatives": [
+      {
+        "event_type": "control_review",
+        "data": {
+          "control": "lifecycle",
+          "scope": "production",
+          "protected_versions": "expired",
+          "approved": true
+        }
+      },
+      {
+        "event_type": "control_review",
+        "data": {
+          "scope": "production",
+          "protected_versions": "expired",
+          "approved": false
+        }
+      },
+      {
+        "event_type": "control_review",
+        "data": {
+          "control": "lifecycle",
+          "protected_versions": "expired",
+          "approved": false
+        }
+      },
+      {
+        "event_type": "control_review",
+        "data": {
+          "control": "lifecycle",
+          "scope": "production",
+          "approved": false
+        }
+      },
+      {
+        "event_type": "control_review",
+        "data": {
+          "control": "lifecycle",
+          "scope": "production",
+          "protected_versions": "expired"
+        }
+      }
+    ]
   }
 }

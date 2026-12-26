@@ -1374,6 +1374,8 @@ PARSERS: dict[str, tuple[str, Callable[[str, str | None], tuple[list[dict], list
 def parse_artifact(tool: str, content: str, target: str | None = None) -> tuple[list[dict], list[str]]:
     if tool not in PARSERS:
         raise ValueError(f"unknown tool '{tool}'; supported: {', '.join(sorted(PARSERS))}")
+    if not isinstance(content, str):
+        raise ValueError("artifact content must be text")
     if len(content) > MAX_TEXT:
         raise ValueError("artifact exceeds the 2 MB import limit; split it or use the API in batches")
     if not content.strip():

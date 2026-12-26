@@ -1,0 +1,26 @@
+key: nyx-1251
+name: Unapproved tenant wide offline mail consent
+level: high
+confidence: 0.86
+description: Review the entra_audit record. Compare granted scope and recipient with
+  the signed access request.
+logsource:
+  category: entra_audit
+detection:
+  selection:
+    event.type: entra_audit
+    raw.activityDisplayName: Consent to application
+    raw.result: success
+    raw.consent_scope: AllPrincipals
+    raw.mail_read: true
+    raw.offline_access: true
+    raw.approved: false
+  condition: selection
+attack:
+- T1098.002
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-delegation-review. Review use of the grant and obtain confirmation
+  of least privilege.
+quality: test
+status: published

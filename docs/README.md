@@ -57,3 +57,5 @@ Use [the cleanup report](FINAL_CLEANUP_REPORT.md) for the current patch. Compare
 ## Operations and review
 
 [Shift and automation controls](api.md#operations) · [Internal review](AUDIT_READINESS.md) · [Supply chain](SUPPLY_CHAIN.md) · [Measurements and limitations](MATURITY_REVIEW_REPORT.md)
+
+[Service evidence matrix](SERVICE_EXPANSION_AND_VAPT_REPORT.md) · [Internal vulnerability assessment](VAPT_FINDINGS.md)

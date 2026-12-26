@@ -1,0 +1,23 @@
+key: pb-scanner-priority
+name: Critical dependency triage
+version: 1
+trigger: alert
+description: Identify the installed version and confirm the affected component is
+  reachable. Assign a patch owner and attach a clean rescan reference.
+steps:
+- id: triage
+  action: create_case
+  params:
+    title: Critical dependency triage - {{alert.title}}
+    severity: medium
+    verify: Identify the installed version and confirm the affected component is reachable
+    follow_up: Assign a patch owner and attach a clean rescan reference
+- id: context
+  action: generate_report
+  params:
+    kind: posture
+- id: handover
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Assign a patch owner and attach a clean rescan reference.

@@ -1,0 +1,24 @@
+key: nyx-1255
+name: Endpoint agent stopped reporting after tamper protection removal
+level: high
+confidence: 0.86
+description: Review the edr_window record. Recover the last approved policy and correlate
+  the actor with a change ticket.
+logsource:
+  category: edr_window
+detection:
+  selection:
+    event.type: edr_window
+    raw.tamper_protection: removed
+    raw.heartbeat: missing
+    raw.host_reachable: true
+    raw.maintenance: false
+  condition: selection
+attack:
+- T1685
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-policy-rollback. Review possible visibility gaps and independently
+  confirm restoration.
+quality: test
+status: published

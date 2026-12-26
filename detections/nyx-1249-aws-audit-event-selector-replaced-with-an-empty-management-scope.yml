@@ -1,0 +1,25 @@
+key: nyx-1249
+name: AWS audit event selector replaced with an empty management scope
+level: high
+confidence: 0.86
+description: Review the cloudtrail record. Recover the last approved policy and correlate
+  the actor with a change ticket.
+logsource:
+  category: cloudtrail
+detection:
+  selection:
+    event.type: cloudtrail
+    raw.eventSource: cloudtrail.amazonaws.com
+    raw.eventName: PutEventSelectors
+    raw.management_before: true
+    raw.management_after: false
+    raw.outcome: success
+  condition: selection
+attack:
+- T1685.002
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-policy-rollback. Review possible visibility gaps and independently
+  confirm restoration.
+quality: test
+status: published

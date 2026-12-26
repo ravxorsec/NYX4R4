@@ -58,10 +58,22 @@ def _equals(actual: Any, expected: Any) -> bool:
     if isinstance(expected, bool):
         return actual is expected or _as_text(actual).lower() == _as_text(expected)
     if isinstance(expected, (int, float)) and not isinstance(expected, bool):
+        # Never coerce booleans to success codes or round adjacent integer IDs.
+        if isinstance(actual, bool):
+            return False
+        if isinstance(expected, int):
+            if isinstance(actual, (int, float)):
+                return actual == expected
+            if isinstance(actual, str) and re.fullmatch(r"[+-]?[0-9]+", actual.strip()):
+                try:
+                    return int(actual) == expected
+                except ValueError:
+                    return False
         try:
-            return float(actual) == float(expected)
-        except (TypeError, ValueError):
-            return _as_text(actual) == _as_text(expected)
+            number = float(actual)
+            return math.isfinite(number) and number == expected
+        except (TypeError, ValueError, OverflowError):
+            return False
     return _as_text(actual).lower() == _as_text(expected).lower()
 
 
@@ -98,6 +110,8 @@ def _match_matcher(actual: Any, matcher: dict[str, Any]) -> bool:
             if not any(re.search(str(v), text) for v in values):
                 return False
         elif op in ("gt", "gte", "lt", "lte"):
+            if isinstance(actual, bool):
+                return False
             try:
                 number = float(actual)
                 threshold = float(operand)

@@ -39,9 +39,9 @@ Choose **Auto** with one UTF-8 JSON document. Keep names and paths in the protec
 
 | Key | Accepted evidence |
 |---|---|
-| sarif | SARIF 2.1.0 runs with rule IDs and unsuppressed fail, review or open results |
+| sarif | SARIF 2.1.0 runs with rule IDs and fail, review or open results without an accepted suppression |
 | bandit | Issues with test IDs and severity |
-| semgrep | Results with check IDs, path and extra severity |
+| semgrep | Results with check IDs, path and extra severity. Only JSON true marks an ignored finding |
 | trivy | JSON report with artifact name and vulnerability results |
 | grype | Source, descriptor and vulnerability matches |
 | checkov | One check type with failed checks |
@@ -74,7 +74,7 @@ Default detection is covered by tests for every supported tool format
 | `nmap_text` | Nmap | `nmap` text output with `open` lines | `asset_service` | `nyx-1019` |
 | `wireshark` | Wireshark / tshark | `tshark -r f.pcap -t ad` text or `tshark -T fields -E header=y -E separator=, ...` CSV | `network_connection` | intel, UEBA |
 | `tcpdump` | tcpdump | `tcpdump -nn -r f.pcap` text | `network_connection` | intel, UEBA |
-| `zeek_conn` | Zeek (Bro) | `conn.log` with `#fields` header | `network_connection` | intel, UEBA |
+| `zeek_conn` | Zeek (Bro) | `conn.log` with `#fields` header | `network_connection` | intel, UEBA and `nyx-1256` |
 | `suricata_eve` | Suricata | `eve.json` lines with `event_type: alert` | `ids_alert` | `nyx-1020` |
 | `snort` | Snort | fast alert text or `alert_json` lines | `ids_alert` | `nyx-1020` |
 | `ossec` | host IDS | `alerts.log` blocks or JSON alert lines | `hids_alert` | `nyx-1026` |
@@ -312,7 +312,7 @@ Imported events go through the same pipeline as agent events:
    `destination.ip`, `user.name`, `file.hash.sha256`, `url.full`, `dns.question.name`).
 2. **Enrichment**: asset created or updated (host, IP, criticality); identity
    created or updated; asset exposure rating from open ports and services.
-3. **Detection**: 245 bundled rules. Artifact rules: `nyx-1019` to `nyx-1026`; honeypot, AI guardrail, and network rules: `nyx-1027` to `nyx-1032`.
+3. **Detection**: 265 bundled rules. Artifact rules: `nyx-1019` to `nyx-1026`; honeypot, AI guardrail, and network rules: `nyx-1027` to `nyx-1032`.
 4. **UEBA-lite**: new source IP per user, off-hours login, dormant account,
    multi-host fan-out, first-seen process per host, event-rate spike per host,
    plus rare process per host. Imported network and endpoint events can trigger

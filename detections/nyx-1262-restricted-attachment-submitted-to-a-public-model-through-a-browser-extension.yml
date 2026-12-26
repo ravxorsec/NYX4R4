@@ -1,0 +1,25 @@
+key: nyx-1262
+name: Restricted attachment submitted to a public model through a browser extension
+level: high
+confidence: 0.86
+description: Review the dlp_browser record. Identify the destination and policy decision
+  without reproducing prompt contents.
+logsource:
+  category: dlp_browser
+detection:
+  selection:
+    event.type: dlp_browser
+    raw.destination: public_model
+    raw.channel: extension
+    raw.classification: restricted
+    raw.transfer: completed
+    raw.exception: false
+  condition: selection
+attack:
+- T1567
+falsepositives:
+- Check source freshness, authorized exceptions and the reporting scope before escalation.
+response: Use pb-model-disclosure. Record the model owner assessment and validate
+  controls with synthetic text.
+quality: test
+status: published

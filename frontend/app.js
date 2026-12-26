@@ -753,10 +753,7 @@
         if (b.dataset.pivot === 'assets') { N.state.assetSeed = host; location.hash = '#/assets'; }
         if (b.dataset.pivot === 'soar') {
           const match=[[/phish/i,'pb-phishing-triage'],[/ransom/i,'pb-ransomware'],[/malware/i,'pb-malware-containment'],[/auth|brute|password/i,'pb-bruteforce-response'],[/exfil/i,'pb-exfiltration'],[/lateral/i,'pb-lateral'],[/dns/i,'pb-dns'],[/cloud/i,'pb-cloud'],[/insider/i,'pb-insider']];
-          const library=['vault-integrity','snapshot-boundary','workload-access','build-integrity','object-exposure'];
-          const offset=Number(/^nyx-(\d+)$/.exec(a.rule_key)?.[1])-1236;
-          const family=library[Math.floor(offset/2)];
-          N.suggestion=family?'pb-'+family:(match.find(([re])=>re.test(a.title))?.[1]||'');
+          N.suggestion=a.suggested_playbook || match.find(([re])=>re.test(a.title))?.[1] || '';
           location.hash = '#/soar';
         }
       }));

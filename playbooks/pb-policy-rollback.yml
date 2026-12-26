@@ -1,0 +1,31 @@
+key: pb-policy-rollback
+name: Protection policy drift
+version: 1
+trigger: alert
+description: Recover the last approved policy and correlate the actor with a change
+  ticket. Review possible visibility gaps and independently confirm restoration.
+steps:
+- id: triage
+  action: create_case
+  params:
+    title: Protection policy drift - {{alert.title}}
+    severity: medium
+    verify: Recover the last approved policy and correlate the actor with a change
+      ticket
+    follow_up: Review possible visibility gaps and independently confirm restoration
+- id: context
+  action: generate_report
+  params:
+    kind: compliance
+- id: review
+  action: request_approval
+  approval: required
+  params:
+    reason: Confirm the scope with a second analyst. Review possible visibility gaps
+      and independently confirm restoration.
+- id: handover
+  action: notify
+  params:
+    channel: in_app
+    message: Alert {{alert.id}}. Review possible visibility gaps and independently
+      confirm restoration.
