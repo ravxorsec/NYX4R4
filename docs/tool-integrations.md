@@ -13,25 +13,26 @@ can also choose a specific parser. Optionally set a **target** label (asset host
 name). The response lists `tool`, `detected_tool`, `confidence`, `parsed`,
 `ingested`, `alert_ids`, `notes`, and `executes_tools: false`.
 
-Three ways to import, all through the same code path:
+## Choose an import method
 
-- **Console / API**: `POST /api/artifacts/import` with `{"content": "..."}` or
-  `{"tool": "auto" | "<parser key>", "content": "...", "target": "..."}`.
-  Session users need the `investigate` capability; an `X-API-Key` also works.
-- **AI agent (MCP)**: tool `nyx4r4_import_artifact` with `content` and optional
-  `tool` (scope `mcp:write`).
-- **Automatic drop folder** (single tenant only) — copy a regular export file into `<data>/import`
-  (`/var/lib/nyx4r4/import` by default). The scheduler checks the folder on each
-  maintenance pass (default every 300 s), detects the format, ingests the file,
-  moves it to `done/` with a `.result.json` beside it, or to `failed/` with a
-  `.error.txt`. Each import and each failure writes an audit event
-  (`artifact.drop.import`, `artifact.drop.failed`). The summary of
-  `POST /api/maintenance/run` shows `artifacts_imported` and `artifacts_failed`.
-- **CLI**: `PYTHONPATH=backend python -m nyx4r4 import-artifact --file scan.xml [--tool auto] [--target host]`.
+| Method | How to submit an export | Tenant selection |
+|---|---|---|
+| Console or API | Send `{"content":"…"}` to `POST /api/artifacts/import`. Add `tool` or `target` if needed. | Use a session with `investigate` or an API key with ingest access. |
+| MCP | Call `nyx4r4_import_artifact` with a write-scoped key. | The key determines the tenant. |
+| CLI | Run `PYTHONPATH=backend python -m nyx4r4 import-artifact --file scan.xml` in the configured service environment. | Add `--tenant <id>` on shared servers. The tenant must be active. |
+| Drop folder | Finish writing a file with a `.part` suffix in the import folder, then rename it to its final name. | The database must contain exactly one tenant and that tenant must be active. |
 
-Limits: 2 MB of text, 500 events per import. When `tool` is `auto` and no
-format signature matches, the import returns 422 and says so. Unknown lines in
-known formats are reported in `notes`; silent partial parses are reported too.
+Use UTF-8 text up to 2,000,000 bytes. A leading UTF-8 BOM is accepted on local file imports. Split larger exports into complete documents. Each import returns at most 500 events. Compare the imported count with the source and read `notes` for parser-specific skips. Automatic detection can miss a format. On HTTP 422, check the content and try an explicit parser.
+
+Console, HTTP and MCP imports share the tenant’s UTC-minute event budget with `/api/ingest`. If the parsed batch exceeds the available budget, no events from that batch are written. Wait for the next minute, or split a report that exceeds the entire budget. HTTP clients get 429 and a retry interval. MCP clients get a tool error. Local CLI and folder imports share the queue but do not use the API budget.
+
+### Check the drop folder
+
+Use a single scheduler process. The default folder is `/var/lib/nyx4r4/import`. With scheduling enabled, maintenance normally runs every 300 seconds. An administrator can also run `POST /api/maintenance/run`. Read `artifacts_imported`, `artifacts_failed` and any `artifacts_error` in its summary.
+
+- Use ordinary files and writable service-owned directories on one filesystem. Avoid links. A busy queue leaves the file pending for the next pass.
+- Check `done/` for the original bytes and a `.result.json` receipt. Names over 180 filesystem bytes use a digest and the receipt records the original name. Look for `artifact.drop.import` in the audit log.
+- Check `failed/` for rejected files and `.error.txt` diagnostics. Review `artifact.drop.failed` before resubmitting. A crash or disk error can interrupt processing between event writes and archival. Reconcile the event store first.
 
 ## Saved scanner reports
 

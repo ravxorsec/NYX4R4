@@ -76,6 +76,9 @@ def test_mcp_notification_returns_202(api, admin):
     assert r.status_code == 202 and not r.content
     assert client.post("/mcp", content=b"{not json", headers={"Authorization": f"Bearer {key}"}).status_code == 400
     assert client.post("/mcp", json=[], headers={"Authorization": f"Bearer {key}"}).status_code == 400
+    for malformed in (b"[" * 1500 + b"]" * 1500, b'{"id":1e400}', br'{"id":"\ud800"}'):
+        reply = client.post("/mcp", content=malformed, headers={"Authorization": f"Bearer {key}"})
+        assert reply.status_code == 400 and reply.json()["error"]["code"] == -32700
 
 
 def test_mcp_read_tools_and_audit(api, admin):
@@ -200,3 +203,72 @@ def test_mcp_key_cannot_use_ingest_endpoint(api, admin):
     assert client.post("/api/ingest", json=event, headers={"X-API-Key": ingest_key}).status_code == 200
     # The MCP key still works on /mcp.
     assert rpc(client, mcp_only, "ping").status_code == 200
+
+
+def test_mcp_respects_shared_ingest_budget(api, admin, monkeypatch):
+    from nyx4r4 import operations
+    monkeypatch.setattr(operations, "utcnow", lambda: "2026-12-27T13:10:00Z")
+    tenant = api.user["tenant_id"]
+    assert api.patch("/tenants/" + tenant, {"settings": {"api_events_per_minute": 1}}).status_code == 200
+    key = mcp_key(api, write=True)
+    ingest(api, make_key(api), [{"message": "first"}])
+    args = {"content": "Nmap scan report for web-1 (192.0.2.10)\n22/tcp open ssh OpenSSH 9.6\n"}
+    result = call_tool(admin["client"], key, "nyx4r4_import_artifact", args)
+    assert result["isError"] and "intake limit" in result["content"][0]["text"]
+    monkeypatch.setattr(operations, "utcnow", lambda: "2026-12-27T13:11:00Z")
+    result = call_tool(admin["client"], key, "nyx4r4_import_artifact", args)
+    assert result["structuredContent"]["ingested"] == 1
+    assert api.get("/overview").json()["stats"]["events"] == 2
+
+
+def test_artifact_discovery_tracks_drop_scope(api, admin, monkeypatch):
+    from nyx4r4.config import settings
+    monkeypatch.setattr(settings, "scheduler_enabled", False)
+    key = mcp_key(api)
+    info = api.get("/artifacts/tools").json()
+    assert info["tools"][0]["max_bytes"] == 2_000_000
+    assert info["tools"][0]["drop_folder"] and "scheduler is off" in info["note"]
+    monkeypatch.setattr(settings, "scheduler_enabled", True)
+    assert "maintenance scheduler" in api.get("/artifacts/tools").json()["note"]
+    assert api.post("/tenants", {"name": "Other", "slug": "other"}).status_code in (200, 201)
+    tools = call_tool(admin["client"], key, "nyx4r4_list_artifact_tools")["structuredContent"]
+    assert not tools["drop_folder"]
+    for result in (tools, api.get("/artifacts/tools").json()):
+        assert not result["tools"][0]["drop_folder"]
+        assert "Shared drop folder disabled" in result["note"]
+
+
+def test_mcp_bridge_tracks_installed_transport(api, capsys, monkeypatch):
+    import json
+    from nyx4r4.__main__ import main
+    from nyx4r4.config import settings
+    monkeypatch.setattr(settings, "host", "0.0.0.0")
+    monkeypatch.setattr(settings, "port", 10443)
+    monkeypatch.setattr(settings, "tls_cert", str(settings.data_dir / "certs" / "nyx4r4.crt"))
+    template = api.get("/mcp/info").json()["client_config"]["stdio"]
+    issued = api.post("/mcp/token", {"name": "desktop"}).json()
+    assert main(["mcp-token", "--name", "terminal"]) == 0
+    text = capsys.readouterr().out.split("Client config (stdio bridge):", 1)[1]
+    for config in (template, issued["client_config"]["mcpServers"]["nyx4r4"],
+                   json.loads(text)["mcpServers"]["nyx4r4"]):
+        assert config["env"]["NYX4R4_URL"] == "https://127.0.0.1:10443"
+        assert config["env"]["NYX4R4_CA_BUNDLE"] == settings.tls_cert
+    monkeypatch.setattr(settings, "tls_cert", "")
+    monkeypatch.setattr(settings, "host", "::1")
+    env = api.get("/mcp/info").json()["client_config"]["stdio"]["env"]
+    assert env["NYX4R4_URL"] == "http://[::1]:10443" and "NYX4R4_CA_BUNDLE" not in env
+
+
+def test_mcp_token_audit_rollback(api, monkeypatch):
+    import pytest
+    from nyx4r4 import mcp
+    assert api.post("/mcp/token", {"name": "one\ntwo"}).status_code == 422
+    before = api.get("/mcp/tokens").json()["tokens"]
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("audit unavailable")
+
+    monkeypatch.setattr(mcp, "audit", unavailable)
+    with pytest.raises(RuntimeError, match="audit unavailable"):
+        mcp.issue_token(api.user["tenant_id"], "fixture", "unused", False)
+    assert api.get("/mcp/tokens").json()["tokens"] == before

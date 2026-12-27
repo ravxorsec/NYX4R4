@@ -345,16 +345,12 @@ def is_blocked_ip(ip: str, tenant_id: str | None = None) -> bool:
 
 # ------------------------------------------------------------------ honeypot auto response
 def auto_respond_honeypot(tenant_id: str, hit: dict[str, Any], actor: str = "honeypot") -> dict[str, Any]:
-    """Immediate action after a honeypot interaction: block the source, open a case, log it.
-
-    The responder runs inside the request path, so the block is in place before the
-    attacker sends the next request. It uses fixed rules and does not wait for a model.
-    """
+    """Request local blocks and case creation within the current response policy."""
     config = get_config(tenant_id).get("honeypot", {})
     if not config.get("enabled", True):
         return {"enabled": False, "action": "none", "reason": "auto response disabled"}
     from .config import settings
-    if settings.deployment == "training" and os.getenv("NYX4R4_DEPLOYMENT") == "training":
+    if settings.deployment == "training":
         return {"enabled": False, "action": "none", "reason": "training"}
     if hit.get("simulated"):
         return {"enabled": True, "action": "none", "reason": "simulated hit"}

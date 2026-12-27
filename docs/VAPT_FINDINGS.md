@@ -11,6 +11,24 @@ Scope was limited to vulnerability assessment. No penetration test, third-party 
 | Low | Calling the parser entry point with a non-text object could raise a type error before validation. | Reject non-text with ValueError. test_all_import_bounds checks all registered readers and both character and byte limits. |
 | Low | The console inferred a playbook from consecutive rule numbers, which failed for new service-specific procedures. | Resolve the explicit response hint for published rules against the current tenant's active playbooks. Navigation only filters the list. test_review_playbooks_match_linked_alerts and the browser walkthrough cover this path. |
 
+## Follow-up assessment of intake and automatic response
+
+This follow-up used local code review, synthetic fixtures and an isolated Training server. It did not include penetration testing. The fixes below apply to main after the 1.5.2 tag.
+
+| Severity | Observation | Change and verification |
+|---|---|---|
+| High | The public HTTP decoy picked the oldest tenant. On a shared node it could display that tenant’s scenario and attribute unrelated visits and response actions to it. | Return 404 on shared nodes, including when the second tenant is suspended. Tenant-specific canary callbacks keep their own routing. See [public decoy ownership](../tests/test_defense_features.py). |
+| High | The decoy configuration API accepted two switches without saving them. Even with response off, generic AI case creation could act independently. Training suppression depended on two separate values agreeing. | Store both switches and the audit entry in one transaction. Honor the effective deployment mode. Keep the AI evaluator in Detect mode for built-in sensor hits. [Policy tests](../tests/test_defense_features.py) cover disabled service, audit rollback, reevaluation, zero cases with response off and one with it on. |
+| Medium | CLI import, sample seeding and token issuance inferred the oldest tenant even with several tenants configured. | Require an explicit active tenant on shared servers. [Tenant selection tests](../tests/test_tool_parsers.py) check missing, ambiguous and suspended tenants and verify the resulting event and key belong to the chosen tenant. |
+| Medium | A parsed artifact batch could consume more than the API budget. | Reserve the parsed count before the first event. [HTTP](../tests/test_tool_parsers.py) and [MCP](../tests/test_mcp.py) tests check the shared minute limit, rejection without partial event writes, queue release and recovery. |
+| Medium | Overlapping maintenance runs could process one file twice. A long name or misconfigured archive could break the move after ingestion. Busy queues sent valid reports to the failure folder. | Check archive setup first, serialize passes within one process, shorten long archive names and retain saturated imports for retry. [Drop-folder tests](../tests/test_tool_parsers.py) also check receipts, non-overwrite and UTF-8 validation. |
+| Medium | MCP token writes could survive a failed audit append. Invalid Unicode and nonfinite JSON values could reach storage or reply serialization. | Commit key and audit together, validate message depth, strings and numbers before dispatch. [MCP tests](../tests/test_mcp.py) verify rollback and controlled rejection. |
+| Low | MCP examples always used plain HTTP on port 9999. The file picker used a different size limit from the server and retained stale text after rejected file selections. | Generate loopback client settings from server configuration. A local bridge check negotiated HTTPS on a non-default port. Chromium verified strict file decoding, byte limits, duplicate-click handling, responsive layout and saved decoy switches. |
+
+### Operator checks after updating
+
+Reapply and read back any decoy switches previously set to off. Earlier versions could record the requested change without storing it. Review existing cases and local blocks separately. This update does not remove historical actions. If the node hosts several tenants, move public HTTP decoy traffic to a dedicated node or use [scoped canaries](deception.md). Configure the [import directory](tool-integrations.md#check-the-drop-folder) for one scheduler process. Filesystem archival and database ingestion do not form one transaction.
+
 ## Evidence and scope
 
 - [Source tests](../tests/test_service_evidence.py), [library and malformed-input controls](../tests/test_quality.py), [report import](../tests/test_expansion.py) and [saved artifacts](../tests/test_tool_parsers.py) cover parser limits, labeled results, tenant ingestion, previews and execution on disposable records.

@@ -377,3 +377,122 @@ def test_auto_detect_list_and_ndjson_shapes():
                             for _ in range(2))
     assert detect_tool(ndjson_velo)[0] == "velociraptor"
     # Ingesting the MISP list through the API works end to end.
+
+
+def test_artifacts_share_event_budget(api, monkeypatch):
+    from nyx4r4 import operations, pipeline
+    monkeypatch.setattr(operations, "utcnow", lambda: "2026-12-27T13:10:00Z")
+    tenant = api.user["tenant_id"]
+    key = make_key(api)
+    assert api.patch("/tenants/" + tenant, {"settings": {"api_events_per_minute": 1}}).status_code == 200
+    two = NMAP_AUTO.replace("</ports>", "<port portid='22'><state state='open'/></port></ports>")
+    rejected = api.post("/artifacts/import", {"content": two})
+    assert rejected.status_code == 429 and rejected.headers["Retry-After"] == "60"
+    assert api.get("/overview").json()["stats"]["events"] == 0
+    assert api.post("/artifacts/import", {"content": NMAP_AUTO}).json()["ingested"] == 1
+    assert api.raw().post("/api/ingest", json={"events": [{}]}, headers={"X-API-Key": key}).status_code == 429
+    assert api.get("/overview").json()["stats"]["events"] == 1
+    assert pipeline.metrics.queue_depth == 0
+    assert any(row["action"] == "ingest.quota" and row["outcome"] == "denied"
+               for row in api.get("/audit?limit=20").json()["events"])
+
+
+def test_cli_requires_active_tenant(api, tmp_path, capsys, monkeypatch):
+    from nyx4r4.config import settings
+    monkeypatch.setattr(settings, "demo_mode", True)
+    from nyx4r4.__main__ import main
+    from nyx4r4.db import get_db
+    db = get_db()
+    second = api.post("/tenants", {"name": "Secondary", "slug": "secondary"}).json()["id"]
+    path = tmp_path / "scan.xml"
+    path.write_text(NMAP_AUTO, encoding="utf-8-sig")
+    commands = [["import-artifact", "--file", str(path)], ["mcp-token", "--name", "scoped"]]
+    for command in commands + [["seed-demo"]]:
+        assert main(command) == 2
+        assert "--tenant" in capsys.readouterr().out
+        assert main(command + ["--tenant", "missing"]) == 2
+    db.execute("UPDATE tenants SET status='suspended' WHERE id=?", (second,))
+    for command in commands + [["seed-demo"]]:
+        assert main(command) == 2
+        assert main(command + ["--tenant", second]) == 2
+    assert "Token (shown once)" not in capsys.readouterr().out
+    assert not db.one("SELECT id FROM api_keys WHERE name='scoped'")
+    assert not db.one("SELECT id FROM events")
+    db.execute("UPDATE tenants SET status='active' WHERE id=?", (second,))
+    for command in commands:
+        assert main(command + ["--tenant", second]) == 0
+        capsys.readouterr()
+    assert db.query("SELECT tenant_id FROM api_keys WHERE name='scoped'") == [{"tenant_id": second}]
+    assert db.query("SELECT tenant_id FROM events") == [{"tenant_id": second}]
+
+
+def test_drop_retries_busy_and_archives_long_names(api, admin, monkeypatch):
+    from nyx4r4 import autoimport
+    drop = admin["data_dir"] / "import"
+    drop.mkdir(exist_ok=True)
+    path = drop / ("a" * 230 + ".xml")
+    path.write_text(NMAP_AUTO, encoding="utf-8-sig")
+    with monkeypatch.context() as scoped:
+        scoped.setattr(autoimport, "queue_slot", lambda limit: False)
+        assert api.post("/artifacts/import", {"content": NMAP_AUTO}).status_code == 429
+        busy = autoimport.import_drop_folder()
+        assert "queue full" in busy["error"] and busy["failed"] == 0 and path.exists()
+    assert autoimport.import_drop_folder()["imported"] == 1
+    assert autoimport.import_drop_folder()["imported"] == 0
+    receipt, = (drop / "done").glob("*.result.json")
+    assert json.loads(receipt.read_text())["file"] == path.name
+    assert receipt.with_name(receipt.name.removesuffix(".result.json")).read_bytes() == NMAP_AUTO.encode("utf-8-sig")
+    assert api.get("/overview").json()["stats"]["events"] == 1
+
+
+def test_drop_misconfigured_archives_and_bad_text(api, admin):
+    import pytest
+    from nyx4r4 import autoimport
+    from nyx4r4.__main__ import main
+    drop = admin["data_dir"] / "import"
+    drop.mkdir(exist_ok=True)
+    path = drop / "scan.xml"
+    path.write_text(NMAP_AUTO)
+    (drop / "done").write_text("existing file")
+    assert "error" in autoimport.import_drop_folder()
+    assert path.exists() and (drop / "done").read_text() == "existing file"
+    (drop / "done").unlink()
+    path.write_bytes(NMAP_AUTO.encode().replace(b"ms-wbt-server", b"\xff"))
+    assert main(["import-artifact", "--file", str(path)]) == 1
+    (drop / "failed").mkdir(exist_ok=True)
+    prior = drop / "failed" / "scan.xml.error.txt"
+    prior.write_text("original")
+    assert autoimport.import_drop_folder()["failed"] == 1
+    assert prior.read_text() == "original"
+    assert len(list((drop / "failed").glob("*-scan.xml.error.txt"))) == 1
+    assert api.get("/overview").json()["stats"]["events"] == 0
+    with pytest.raises(ValueError, match="must be text"):
+        autoimport.detect_tool(None)
+
+
+def test_drop_excludes_simultaneous_runs(api, admin, monkeypatch):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from nyx4r4 import autoimport
+    drop = admin["data_dir"] / "import"
+    drop.mkdir(exist_ok=True)
+    (drop / "scan.xml").write_text(NMAP_AUTO)
+    entered, resume = threading.Event(), threading.Event()
+    original = autoimport.import_artifact_content
+
+    def pause_import(*args, **kwargs):
+        entered.set()
+        assert resume.wait(10)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(autoimport, "import_artifact_content", pause_import)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(autoimport.import_drop_folder)
+        try:
+            assert entered.wait(10)
+            assert "already running" in autoimport.import_drop_folder()["error"]
+        finally:
+            resume.set()
+        assert first.result(timeout=10)["imported"] == 1
+    assert autoimport.import_drop_folder()["imported"] == 0
+    assert api.get("/overview").json()["stats"]["events"] == 1

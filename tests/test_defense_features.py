@@ -9,7 +9,9 @@ def _tenant_id():
     return get_db().one("SELECT id FROM tenants ORDER BY created_at LIMIT 1")["id"]
 
 
-def test_honeypot_scenarios_and_auto_block(api):
+def test_honeypot_scenarios_and_auto_block(api, monkeypatch):
+    from nyx4r4.config import settings
+    monkeypatch.setattr(settings, "deployment", "in-house")
     from nyx4r4 import honeypot
     r = api.patch("/defense/honeypot/config", {"scenario": "banking", "organization": "Test Bank Ltd",
                                                "city": "Dhaka", "country": "Bangladesh"})
@@ -37,7 +39,7 @@ def test_honeypot_scenarios_and_auto_block(api):
     db_rows = api.get("/defense/overview").json()
     assert db_rows["blocked_indicators"] >= 1
     incidents = api.get("/incidents").json()["incidents"]
-    assert any("Honeypot interaction" in (i.get("title") or "") for i in incidents)
+    assert len(incidents) == 1 and "Honeypot interaction" in incidents[0]["title"]
     from nyx4r4 import defense
     assert defense.is_blocked_ip("203.0.113.7") is True
 
@@ -294,3 +296,68 @@ def test_audit_edge_cases(api):
         assert uc["skipped"] is True and uc["latest"] == "9.9.9" and uc["available"] is True
     finally:
         updater.weekly_update_check = orig
+
+
+def test_public_decoy_requires_unambiguous_active_owner(api):
+    from nyx4r4.db import get_db
+    raw = api.raw()
+    path = "/honeypot/hr/payroll-2026.xlsx"
+    assert api.get("/honeypot").json()["base_path"] == "/honeypot"
+    assert api.patch("/defense/honeypot/config", {"enabled": False}).status_code == 200
+    assert raw.get(path).status_code == 404
+    assert not api.get("/defense/honeypot").json()["base_path"]
+    assert api.patch("/defense/honeypot/config", {"enabled": True}).status_code == 200
+    other = api.post("/tenants", {"name": "Second", "slug": "second"}).json()["id"]
+    for status in ("active", "suspended"):
+        get_db().execute("UPDATE tenants SET status=? WHERE id=?", (status, other))
+        assert raw.get(path).status_code == 404
+        assert raw.post(path, json={}).status_code == 404
+        assert not api.get("/honeypot").json()["base_path"]
+    assert not get_db().one("SELECT id FROM events WHERE source='honeypot'")
+    assert not get_db().one("SELECT id FROM incidents")
+    # A token identifies its tenant even when a bare decoy path cannot.
+    token = api.post("/deception/tokens", {"kind": "fake_credential"}).json()["token"]
+    assert raw.post("/deception", headers={"X-API-Key": token}).status_code == 404
+    assert get_db().query("SELECT tenant_id FROM events WHERE source='deception'") == [
+        {"tenant_id": api.user["tenant_id"]}]
+
+
+def test_training_suppresses_decoy_response(api, monkeypatch):
+    from nyx4r4 import honeypot
+    from nyx4r4.config import settings
+    monkeypatch.setenv("NYX4R4_DEPLOYMENT", "in-house")
+    monkeypatch.setattr(settings, "deployment", "training")
+    hit = honeypot.record_hit(api.user["tenant_id"], "example", "GET", "203.0.113.7", "fixture")
+    assert hit["alert_id"] and hit["auto_response"]["reason"] == "training"
+    assert not api.get("/incidents").json()["incidents"]
+    assert api.get("/defense/overview").json()["blocked_indicators"] == 0
+
+
+def test_decoy_policy_persists_and_audit_is_atomic(api, monkeypatch):
+    import pytest
+    from nyx4r4 import honeypot
+    from nyx4r4.config import settings
+    from nyx4r4.security import verify_audit_chain
+
+    tenant = api.user["tenant_id"]
+    monkeypatch.setattr(settings, "deployment", "in-house")
+    route = "/defense/honeypot/config"
+    assert api.patch(route, {"auto_respond": "false"}).status_code == 422
+    assert api.patch(route, {"auto_respond": False}).json()["config"]["auto_respond"] is False
+    assert api.patch(route, {"city": "Lab"}).json()["config"]["auto_respond"] is False
+    hit = honeypot.record_hit(tenant, "test", "GET", "192.0.2.2", "fixture")
+    assert hit["alert_id"] and "auto_response" not in hit
+    from nyx4r4.ai_automation import evaluate_alert
+    evaluate_alert(tenant, hit["alert_id"], force=True)
+    assert not api.get("/incidents").json()["incidents"]
+    assert api.get("/defense/overview").json()["blocked_indicators"] == 0
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("audit unavailable")
+
+    monkeypatch.setattr(honeypot, "audit", unavailable)
+    with pytest.raises(RuntimeError, match="audit unavailable"):
+        honeypot.save_config(tenant, {"enabled": False, "auto_respond": True}, "fixture")
+    config = honeypot.get_config(tenant)
+    assert config["enabled"] is True and config["auto_respond"] is False
+    assert verify_audit_chain(tenant)[0]

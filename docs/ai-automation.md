@@ -2,6 +2,8 @@
 
 Detect records recommendations. Protect can create a case and propose containment for review. Route high-impact changes through a reviewed playbook with a different approver. Treat logs, documents, model responses and canary headers as untrusted evidence.
 
+For built-in honeypot visits and canary callbacks, the AI evaluator stays in Detect mode and skips the model. The [decoy responder](defense.md) owns automatic case creation for these sensor events. Disabling it does not stop alert generation.
+
 | Component | Provenance and version | Risk and control |
 |---|---|---|
 | Deterministic policy, guardrail and eight built-in MCP tools | NYX4R4 1.5.2 source | Review false positives, scope import separately with mcp:write |

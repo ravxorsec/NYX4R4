@@ -404,7 +404,7 @@
         ['Hunting', 'field=value, field~substring, severity>=5, -field=value, free text. Save queries for repeat use.'],
         ['Risk scores', 'Base severity × confidence × asset criticality × identity privilege × exposure × threat-intel × corroboration. Every alert shows its factors.'],
         ['Behavior analytics', 'Deterministic checks: new source IP, off-hours login, dormant account, one user on many hosts, first-seen process, and event-rate spike. Each finding explains itself.'],
-        ['Artifact import', 'Choose a supported capture or scanner report. Auto-detect picks the parser. Files in /var/lib/nyx4r4/import are imported by the scheduler. NYXARA parses the data and runs the normal detections. It never runs those tools.'],
+        ['Artifact import', 'Choose a supported capture or scanner report. Auto checks for a known format. Choose the parser if detection fails. The drop folder requires a single active tenant and a maintenance run. NYXARA parses the data and runs the normal detections. It never runs those tools.'],
       ]],
       ['Respond', [
         ['Cases', 'Tasks, evidence hashes with chain of custody, a shared timeline, comments, and closure with lessons learned.'],
@@ -415,7 +415,7 @@
       ['AI and validation', [
         ['AI & MCP', 'AI-BOM with owner and data class; MCP allowlist with per-tool permissions; guardrail verdicts list the exact patterns that fired. Blocked AI output raises an AI guardrail alert so misbehaviour is never silent. AI proactive hunt summarizes the open queue; AI playbook generation drafts typed-action YAML.'],
         ['Network monitor', 'Submit flow records as JSON. Deterministic checks find beaconing, port scans, DNS tunneling/DGA, and large outbound transfers. Raw packet capture is not included; use an agent or firewall exporter.'],
-        ['Honeypot', 'Built-in HTTP decoy with configurable business scenarios. Public path /honeypot/<decoy> logs every access and raises an alert. All decoy values are fake.'],
+        ['Honeypot', 'Built-in HTTP decoy with configurable business scenarios. The public path requires one active tenant. Accepted visits enter detection. Shared servers can use scoped canary links. All decoy values are fake.'],
         ['DLP host policies', 'Per-host file-type policies flag names and extensions reported by agents (for example .pdf, .xlsx, .sql). Contents are not read by the agent in this build.'],
         ['Threat-intel providers', 'API feeds (URLhaus, OTX, AbuseIPDB, MISP, custom CSV) are disabled by default in air-gap mode. Turn air-gap off, set an https feed URL and key, then Sync.'],
         ['Take Action', 'On any alert drawer: Isolate host (marks asset isolated), Block IP (adds a block indicator), Open case, or Assign to me. Each action is audit-logged.'],

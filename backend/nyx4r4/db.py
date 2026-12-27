@@ -423,6 +423,13 @@ class Database:
             rows = self._conn.execute(sql, tuple(params)).fetchall()
             return [dict(r) for r in rows]
 
+    def single_active_tenant(self) -> str | None:
+        """Unscoped sources are safe only on a node with one tenant, including suspended rows."""
+        rows = self.query("SELECT id, status FROM tenants LIMIT 2")
+        if len(rows) != 1 or rows[0]["status"] != "active":
+            return None
+        return rows[0]["id"]
+
     def required(self, sql: str, params: Iterable[Any] = ()) -> dict[str, Any]:
         row = self.one(sql, params)
         if row is None:

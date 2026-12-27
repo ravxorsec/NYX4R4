@@ -18,17 +18,19 @@ Security model
 from __future__ import annotations
 
 import json
+import uuid
+from pathlib import Path
 from typing import Any, Callable
 
 from . import __version__, autoimport
 from .ai_runtime import run_task
 from .config import settings
-from .db import get_db, unj
+from .db import get_db, j, unj
 from .guardrail import record_call
 from . import mcp_policy
 from .parsers import describe_tools
 from .pipeline import stats
-from .security import audit, ingest_limiter, token_hash, utcnow
+from .security import audit, ingest_limiter, new_token, token_hash, utcnow
 
 SERVER_NAME = "ravxor-nyx4r4"
 SERVER_TITLE = "RAVXOR NYXARA"
@@ -158,6 +160,40 @@ def public_tools() -> list[dict[str, Any]]:
 
 
 # ---------------------------------------------------------------- authentication
+def stdio_config(token: str) -> dict[str, Any]:
+    """Same-machine template. Never route a credential using a request host header."""
+    host = "[::1]" if settings.host in ("::", "::1") else "127.0.0.1"
+    scheme = "https" if settings.tls_cert else "http"
+    env = {"NYX4R4_URL": f"{scheme}://{host}:{settings.port}", "NYX4R4_API_KEY": token}
+    if settings.tls_cert and Path(settings.tls_cert) == settings.data_dir / "certs" / "nyx4r4.crt":
+        env["NYX4R4_CA_BUNDLE"] = settings.tls_cert
+    bridge = Path(__file__).resolve().parents[2] / "agent" / "nyx4r4_mcp_stdio.py"
+    return {"command": "python3", "args": [str(bridge)], "env": env}
+
+
+def issue_token(tenant_id: str, actor: str, name: str, write: bool) -> dict[str, Any]:
+    """Issue the credential and append its audit record in one transaction."""
+    name = name.strip()[:80] or "mcp-agent"
+    if not name.isprintable():
+        raise ValueError("token name must be printable text")
+    scopes = ["mcp:read"] + (["mcp:write"] if write else [])
+    token = "nyx_" + new_token(30)
+    key_id = str(uuid.uuid4())
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if not conn.execute("SELECT 1 FROM tenants WHERE id=? AND status='active'", (tenant_id,)).fetchone():
+            raise ValueError("no matching active tenant")
+        conn.execute(
+            "INSERT INTO api_keys (id, tenant_id, name, key_hash, scopes_json, created_by, created_at)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (key_id, tenant_id, name, token_hash(token), j(scopes), actor, utcnow()))
+        audit(tenant_id, actor, "mcp.token.create", target=key_id,
+              detail={"name": name, "scopes": scopes}, transaction=conn)
+    return {"id": key_id, "key": token, "scopes": scopes,
+            "note": "Shown once. Store it in the agent's secret store.",
+            "client_config": {"mcpServers": {"nyx4r4": stdio_config(token)}}}
+
+
 def _scopes(row: dict[str, Any]) -> set[str]:
     raw = unj(row.get("scopes_json"), [])
     return {str(s) for s in raw} if isinstance(raw, list) else set()
@@ -302,9 +338,10 @@ def _tool_explain_alert(auth: dict[str, Any], args: dict[str, Any]) -> dict[str,
 
 
 def _tool_list_artifact_tools(auth: dict[str, Any], args: dict[str, Any]) -> dict[str, Any]:
-    return {"tools": [autoimport.describe_detection()] + describe_tools(), "auto_detect": True,
-            "drop_folder": str(settings.import_dir),
-            "note": "NYXARA parses tool output. It does not run nmap, tcpdump, Ghidra, or Metasploit."}
+    detection = autoimport.describe_detection()
+    return {"tools": [detection] + describe_tools(), "auto_detect": True,
+            "drop_folder": detection["drop_folder"],
+            "note": "NYXARA reads saved reports without running the source tools. " + detection["note"]}
 
 
 def _tool_import_artifact(auth: dict[str, Any], args: dict[str, Any]) -> dict[str, Any]:

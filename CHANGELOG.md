@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased · main
+- Require an explicit active tenant for CLI imports, MCP credentials and sample data on shared nodes. Charge API and MCP artifact imports against the same tenant limit as event batches.
+- Preserve queued exports on backpressure, handle long archive names, reject invalid UTF-8 and prevent overlapping maintenance imports within a process. The console checks file sizes in bytes and shows the current drop-folder status.
+- Save decoy settings and their audit record together. Disable unscoped public decoys on shared nodes. Keep case creation for sensor hits under the decoy policy so AI evaluation cannot create an extra case.
+- Use the configured port and TLS mode for local MCP client templates. Roll back key creation if audit recording fails.
 - Add 20 service detections and eight typed investigation procedures. Preserve source-specific scanner evidence in a single alert, handle suppression dispositions explicitly and compare numeric identifiers without rounding adjacent integers.
 - Add ten detections and five review playbooks for recovery, account sharing, workload privilege, build integrity and object access. Count workflow families independently of step order.
 - Gate automatic changes with sliding limits and reversible local blocks. Add Basic navigation, shift handover, closure snapshots and optional restore and validation drills.

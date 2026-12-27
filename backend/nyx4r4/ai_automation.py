@@ -495,8 +495,17 @@ def evaluate_alert(tenant_id: str, alert_id: str, actor: str = "ai-automation", 
     if not alert:
         raise ValueError("alert not found")
     db = get_db()
-    if db.one("SELECT 1 FROM alert_events ae JOIN events e ON e.id=CAST(ae.event_id AS INTEGER) WHERE ae.alert_id=? AND e.tenant_id=? AND json_extract(e.normalized_json,'$.provenance.verdict') IN ('block','review') LIMIT 1",(alert_id,tenant_id)):
-        config={**config,"mode":"detect","use_model":False}
+    # These sensors own their response policy. Independent case creation here
+    # would bypass a disabled sensor response or open a second case for one hit.
+    if db.one(
+        "SELECT 1 FROM alert_events ae JOIN events e ON e.id=CAST(ae.event_id AS INTEGER) "
+        "WHERE ae.alert_id=? AND e.tenant_id=? AND ("
+        "json_extract(e.normalized_json,'$.provenance.verdict') IN ('block','review') "
+        "OR (e.source='honeypot' AND e.event_type='honeypot_hit') "
+        "OR (e.source='deception' AND e.event_type='honeytoken_access')) LIMIT 1",
+        (alert_id, tenant_id),
+    ):
+        config = {**config, "mode": "detect", "use_model": False}
     deployed = settings.deployment != "training"
     if (str(alert.get("rule_key","")).startswith("signal-") or alert.get("rule_key") in config.get("suggest_only_rules", [])
             or (deployed and not 0.8 <= (alert.get("confidence") or 0) <= 1)):

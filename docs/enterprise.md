@@ -1,6 +1,6 @@
 # Site acceptance and recovery
 
-Use one node per trust boundary. A bank or large SOC can evaluate a restricted log replica without delegating enforcement. Record queue drops, disk growth, search p95 and alert delay under replay at twice expected peak. Stop onboarding when retention or latency targets fail. For a tenant, a super admin can PATCH /api/tenants/{id} with `{"settings":{"api_events_per_minute":30000}}`. This shared UTC-minute budget covers /api/ingest only. Retry a 429 after Retry-After. Restrict other sources upstream.
+Use one node per trust boundary. A bank or large SOC can evaluate a restricted log replica without delegating enforcement. Record queue drops, disk growth, search p95 and alert delay under replay at twice expected peak. Stop onboarding when retention or latency targets fail. For a tenant, a super admin can PATCH /api/tenants/{id} with `{"settings":{"api_events_per_minute":30000}}`. The UTC-minute limit applies across `/api/ingest`, console and API artifact imports, and MCP imports. Count parsed events, not files. Retry HTTP 429 after `Retry-After`. Restrict other sources upstream.
 
 ## Scale rehearsal
 

@@ -40,6 +40,8 @@ def test_kill_switch_keeps_detection(api, monkeypatch):
 
 
 def test_canaries(api, monkeypatch, tmp_path):
+    from nyx4r4.config import settings
+    monkeypatch.setattr(settings, "deployment", "in-house")
     context = tmp_path / "context.json"
     context.write_text(json.dumps({"192.0.2.1": {"region": "lab", "tor_exit": True}}))
     monkeypatch.setenv("NYX4R4_IP_CONTEXT", str(context))

@@ -761,44 +761,97 @@ response: Check the parent process, then review what the process did.
   // ---------------- artifact import ----------------
   V.artifacts = { title: 'Artifact import', async render(root) {
     const data = await api('/artifacts/tools');
-    root.innerHTML = N.pageHead('Artifact import', 'Import saved evidence with 31 parsers. Select Auto to detect a supported report. Scanner imports retain identifiers and ratings. Keep original files in a protected location.') + `
+    const detector = data.tools.find(t => t.tool === 'auto');
+    const limit = detector.max_bytes || 2000000;
+    root.innerHTML = N.pageHead('Artifact import', 'Import saved evidence with 31 parsers. Select Auto or choose the report format. Keep the original file in a protected location.') + `
       <div class="split"><div class="card"><h3>Import output</h3>
         <div class="grid cols-2">
-          <div><label>Tool / format</label><select id="art-tool">${data.tools.map((t) => `<option value="${esc(t.tool)}"${t.tool === 'auto' ? ' selected' : ''}>${esc(t.tool)} — ${esc(t.description)}</option>`).join('')}</select>
-            <label>Target label (optional)</label><input id="art-target" placeholder="host or file name for attribution">
-            <label>Load a file</label><input id="art-file" type="file">
-            <p class="hint-inline">Auto-detect is the default: paste or load any supported output and NYXARA picks the parser. Limit 2 MB and 500 events per import. Only import logs from systems you own or are authorised to test.</p></div>
-          <div><label>Captured output</label><textarea id="art-content" placeholder="Paste tool output here…" style="min-height:180px" class="mono"></textarea></div>
+          <div><label for="art-tool">Tool / format</label><select id="art-tool">${data.tools.map((t) => `<option value="${esc(t.tool)}"${t.tool === 'auto' ? ' selected' : ''}>${esc(t.tool)} — ${esc(t.description)}</option>`).join('')}</select>
+            <label for="art-target">Target label (optional)</label><input id="art-target" placeholder="host or file name for attribution">
+            <label for="art-file">Load a file</label><input id="art-file" type="file">
+            <p class="hint-inline">Use UTF-8 text up to 2 MB and 500 events. Each parsed event uses your tenant’s API budget. Only import reports you are authorised to review.</p></div>
+          <div><label for="art-content">Captured output</label><textarea id="art-content" spellcheck="false" placeholder="Paste tool output here…" style="min-height:180px" class="mono"></textarea></div>
         </div>
         <button class="btn primary" id="art-go" style="margin-top:10px">Parse and ingest</button>
-        <div id="art-out" style="margin-top:10px"></div></div>
+        <div id="art-out" role="status" aria-live="polite" style="margin-top:10px"></div></div>
         <div class="card"><h3>Supported formats</h3>
           <div class="table-wrap"><table><thead><tr><th>Tool</th><th>Input</th><th>Runs tool?</th></tr></thead><tbody>
             ${data.tools.map((t) => `<tr><td class="mono small">${esc(t.tool)}</td><td class="small">${esc(t.description)}</td><td><span class="chip">no</span></td></tr>`).join('')}
           </tbody></table></div>
           <div class="callout warn" style="margin-top:10px">${esc(data.note)}</div>
-          <p class="hint-inline" style="margin-top:8px">Examples: <span class="mono">nmap -oX scan.xml</span> · <span class="mono">tshark -r cap.pcap -t ad</span> · <span class="mono">tcpdump -nn -r cap.pcap &gt; out.txt</span> · <span class="mono">cat conn.log</span> · <span class="mono">cat eve.json</span> · <span class="mono">clamscan -r /path</span> · OpenVAS XML · search export · YARA output · Ghidra export · Metasploit console log from an authorised test.</p>
-          <p class="hint-inline" style="margin-top:6px">Automatic drop folder: copy an export into <span class="mono">${esc(data.tools[0] && data.tools[0].drop_folder || '')}</span>. The scheduler imports it and moves it to <span class="mono">done/</span> or <span class="mono">failed/</span>.</p></div>
+          <p class="hint-inline" style="margin-top:8px">Try a saved scanner JSON report, XML export or connection log. Check the format and review any parser notes before relying on the result.</p>
+          ${detector.drop_folder ? `<p class="hint-inline" style="margin-top:6px">Single-tenant drop folder <span class="mono">${esc(detector.drop_folder)}</span>. Check <span class="mono">done/</span> for receipts and <span class="mono">failed/</span> for errors.</p>` : ''}</div>
       </div>`;
-    document.getElementById('art-file').addEventListener('change', (e) => {
-      const f = e.target.files && e.target.files[0]; if (!f) return;
-      if (f.size > 2 * 1024 * 1024) { N.toast('File is larger than 2 MB', 'bad'); return; }
-      const reader = new FileReader();
-      reader.onload = () => { document.getElementById('art-content').value = String(reader.result || ''); };
-      reader.readAsText(f);
+    const file = root.querySelector('#art-file');
+    const content = root.querySelector('#art-content');
+    const submit = root.querySelector('#art-go');
+    const out = root.querySelector('#art-out');
+    const encoder = new TextEncoder();
+    const exceedsLimit = text => text.length > limit || encoder.encode(text).length > limit;
+    content.addEventListener('paste', event => {
+      if (!event.clipboardData) return;
+      const paste = event.clipboardData.getData('text/plain');
+      const value = content.value;
+      if (paste.length > limit || exceedsLimit(value.slice(0, content.selectionStart) + paste + value.slice(content.selectionEnd))) {
+        event.preventDefault();
+        out.textContent = 'Paste exceeds 2 MB. Existing text is unchanged.';
+      }
     });
-    document.getElementById('art-go').addEventListener('click', async () => {
-      const out = document.getElementById('art-out');
-      out.innerHTML = '<span class="muted small">Parsing…</span>';
+    function validate() {
+      const tooLarge = exceedsLimit(content.value);
+      submit.disabled = file.disabled || content.readOnly || tooLarge || !content.value.trim();
+      if (tooLarge) out.textContent = 'Report exceeds 2 MB. Split it into smaller reports.';
+    }
+    content.addEventListener('input', () => {
+      file.value = '';
+      out.textContent = '';
+      validate();
+    });
+    validate();
+    file.addEventListener('change', async () => {
+      const report = file.files[0];
+      if (!report) return;
+      content.value = '';
+      out.textContent = '';
+      file.disabled = content.readOnly = submit.disabled = true;
+      try {
+        if (report.size > limit) {
+          out.textContent = 'File exceeds 2 MB. Split it into smaller reports.';
+          file.value = '';
+          return;
+        }
+        const bytes = await report.arrayBuffer();
+        content.value = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        if (!content.value.trim()) out.textContent = 'This file contains no text to import.';
+      } catch {
+        file.value = '';
+        out.textContent = 'Cannot read this file. Export the report as UTF-8 text and try again.';
+      } finally {
+        file.disabled = content.readOnly = false;
+        validate();
+      }
+    });
+    submit.addEventListener('click', async () => {
+      if (submit.disabled) return;
+      const tool = root.querySelector('#art-tool');
+      const target = root.querySelector('#art-target');
+      file.disabled = content.readOnly = submit.disabled = tool.disabled = target.disabled = true;
+      out.textContent = 'Parsing…';
       try {
         const r = await api('/artifacts/import', { method: 'POST', body: {
-          tool: document.getElementById('art-tool').value, target: document.getElementById('art-target').value || null,
-          content: document.getElementById('art-content').value } });
-        out.innerHTML = `<div class="callout ${r.alert_ids.length ? 'warn' : ''}"><strong>Detected ${esc(r.detected_tool)} (${Number(r.confidence || 1).toFixed(2)}) · ${r.parsed} events parsed · ${r.ingested} ingested · ${r.alert_ids.length} alert(s)</strong>
+          tool: tool.value, target: target.value || null, content: content.value } });
+        out.innerHTML = `<div class="callout ${r.alert_ids.length ? 'warn' : ''}"><strong>${tool.value === 'auto' ? 'Detected' : 'Selected'} ${esc(r.detected_tool)}${tool.value === 'auto' ? ' (' + Number(r.confidence).toFixed(2) + ')' : ''} · ${r.parsed} events parsed · ${r.ingested} ingested · ${r.alert_ids.length} alert(s)</strong>
           ${r.notes.length ? '<br>' + r.notes.map(esc).join('<br>') : ''}</div>
           ${r.alert_ids.length ? `<p class="small" style="margin-top:8px">Open the new alerts in the <a href="#/alerts">alert queue</a>.</p>` : ''}`;
         N.toast(r.ingested + ' events ingested', 'ok'); N.refreshCounts();
-      } catch (e) { out.innerHTML = `<div class="callout bad">${esc(e.message)}</div>`; }
+      } catch (e) {
+        out.textContent = e.status === 429
+          ? e.message + '. Wait one minute before retrying. Split reports that exceed the tenant limit.'
+          : e.message;
+      } finally {
+        file.disabled = content.readOnly = tool.disabled = target.disabled = false;
+        validate();
+      }
     });
   } };
 })();

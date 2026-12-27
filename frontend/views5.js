@@ -57,7 +57,7 @@
           <label class="small">Honeypot auto action <select id="df-hp" class="input"><option value="true" ${hp.enabled ? 'selected' : ''}>on</option><option value="false" ${!hp.enabled ? 'selected' : ''}>off</option></select></label>
           <button class="btn primary" id="df-save">Save controls</button>
         </div>
-        <div class="callout small" style="margin-top:8px">Zero trust denies unmanaged assets by default. Honeypot auto action blocks the source IP and opens a case at once.</div>
+        <div class="callout small" style="margin-top:8px">Honeypot auto action permits local blocks and cases when the scenario and safety controls allow them. Training skips this response.</div>
       </div>
       <div class="grid cols-2" style="margin-top:14px">
         <div class="card"><h3>Zero-trust check</h3>
@@ -107,13 +107,15 @@
       <div class="grid cols-2" style="margin-top:14px">
         <div class="card"><h3>Honeypot scenario</h3>
           <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
-            <select id="hp-scenario" class="input" style="max-width:240px">${scenarioOptions}</select>
-            <input id="hp-org" class="input" placeholder="organization name" value="${esc((hpData.config && hpData.config.organization) || '')}" style="max-width:200px">
-            <input id="hp-city" class="input" placeholder="city" value="${esc((hpData.config && hpData.config.city) || '')}" style="max-width:140px">
-            <input id="hp-country" class="input" placeholder="country" value="${esc((hpData.config && hpData.config.country) || '')}" style="max-width:160px">
-            <button class="btn primary" id="hp-save">Apply scenario</button>
+            <label class="small"><input type="checkbox" id="hp-enabled" ${hpData.config?.enabled ? 'checked' : ''} ${hpData.can_configure ? '' : 'disabled'}> Enable public decoy</label>
+            <label class="small"><input type="checkbox" id="hp-respond" ${hpData.config?.auto_respond ? 'checked' : ''} ${hpData.can_configure ? '' : 'disabled'}> Allow automatic response for this scenario</label>
+            <select aria-label="Decoy scenario" id="hp-scenario" class="input" style="max-width:240px">${scenarioOptions}</select>
+            <input id="hp-org" aria-label="Organization" class="input" placeholder="organization name" value="${esc((hpData.config && hpData.config.organization) || '')}" style="max-width:200px">
+            <input id="hp-city" aria-label="City" class="input" placeholder="city" value="${esc((hpData.config && hpData.config.city) || '')}" style="max-width:140px">
+            <input id="hp-country" aria-label="Country" class="input" placeholder="country" value="${esc((hpData.config && hpData.config.country) || '')}" style="max-width:160px">
+            <button class="btn primary" id="hp-save" ${hpData.can_configure ? '' : 'disabled'}>Apply scenario</button>
           </div>
-          <p class="small muted" style="margin-top:8px">The scenario changes the fake files and the location context shown to an attacker. Real hits block the IP and open a case.</p>
+          <p class="small muted" style="margin-top:8px">${esc(hpData.note || 'Cannot read the server configuration. Reload to try again.')} Use synthetic details only.</p>
           <div class="small muted">Decoy paths: ${esc((hpData.decoys || []).map((d) => d.path).slice(0, 8).join(', '))}</div>
         </div>
         <div class="card"><h3>CA certificate for browsers</h3>
@@ -190,6 +192,7 @@
     $('#hp-save').addEventListener('click', async () => {
       try {
         await api('/defense/honeypot/config', { method: 'PATCH', body: {
+          enabled: $('#hp-enabled').checked, auto_respond: $('#hp-respond').checked,
           scenario: $('#hp-scenario').value, organization: $('#hp-org').value.trim(),
           city: $('#hp-city').value.trim(), country: $('#hp-country').value.trim(),
         } });

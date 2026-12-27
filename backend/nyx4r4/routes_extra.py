@@ -253,11 +253,9 @@ def import_indicators(payload: dict, request: Request) -> dict:
 @router.get("/artifacts/tools")
 def artifact_tools(request: Request) -> dict:
     require("read")(request)
-    return {"tools": [autoimport.describe_detection()] + describe_tools(),
-            "auto_detect": True,
-            "note": "NYXARA parses tool output. It does not run nmap, tcpdump, Ghidra, or Metasploit. "
-                    "tool='auto' (or empty) detects the format from the content. "
-                    f"Files copied into the drop folder {settings.import_dir} are imported by the scheduler."}
+    detection = autoimport.describe_detection()
+    return {"tools": [detection] + describe_tools(), "auto_detect": True,
+            "note": "NYXARA reads saved reports without running the source tools. " + detection["note"]}
 
 
 @router.post("/artifacts/import")
@@ -279,11 +277,11 @@ def import_artifact(payload: dict, request: Request, x_api_key: str | None = Hea
     content = payload.get("content")
     if not isinstance(content, str):
         raise HTTPException(status_code=422, detail="content must be a string")
-    if len(content) > 2_000_000:
-        raise HTTPException(status_code=422, detail="content exceeds the 2 MB import limit")
     target = str(payload.get("target") or "")[:200] or None
     try:
         result = autoimport.import_artifact_content(tenant_id, tool, content, target, actor=f"artifact:{actor}")
+    except autoimport.IntakeBusy as exc:
+        raise HTTPException(status_code=429, detail=str(exc), headers={"Retry-After": "60"}) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     audit(tenant_id, actor, "artifact.import", target=result["tool"],
