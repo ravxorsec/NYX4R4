@@ -5,22 +5,18 @@ All automatic actions are written to the defense action list and the hash-chaine
 
 ## Honeypot: detect, monitor, block
 
-The built-in honeypot serves fake files under `/honeypot/<path>`. Any GET or POST is recorded as a
-`honeypot_hit` event, raises rule `nyx-1027`, and (for a real hit) runs the auto responder in the
-same request:
+The public path `/honeypot/<path>` has no tenant identifier. It serves synthetic records only when the module and the public decoy are enabled and the database has exactly one tenant with active status. A second tenant, including a suspended one, turns the path off. It then returns 404. On a shared node use [tenant-scoped canary links](deception.md).
 
-1. The source IP is added to the block-indicator list. The app middleware returns 403 to that IP.
-2. A case is opened (or linked) with the honeypot alerts.
-3. The action is recorded in the defense action log and the audit chain.
-
-Loopback and simulated hits are not blocked. Configure it in **Defense & zero trust → Honeypot scenario**:
+1. In **Defense & zero trust → Honeypot scenario**, select the scenario and enter synthetic details. Set **Enable public decoy** and **Allow automatic response for this scenario** separately. Select **Apply scenario**. Changes and their audit record commit together.
+2. Open **Honeypot** to check the current public path and up to 100 recent interactions. Accepted GET and POST visits produce `honeypot_hit` events for rule `nyx-1027`. The sensor rate limits event recording by source. A successful HTTP response alone does not prove ingestion.
+3. The defense policy and circuit breaker also apply. An eligible visit can trigger a local IP block or open or link a case. Check the action log and case before relying on the result. The block applies at the NYXARA service. Training and simulated visits skip the decoy responder. AI automation can record recommendations for the sensor alert but leaves automatic case creation to that responder.
 
 | Setting | Meaning |
 |---|---|
 | `scenario` | `generic` (default), `banking`, `retail`, `healthcare`, `education`, `government`, `manufacturing`, `bangladesh` (regional option), or `auto` (choose by country) |
 | `organization` | Company or office name used in the fake files |
 | `city`, `country` | Location context used in titles and text |
-| `auto_respond` | Run the immediate block and case action for real hits |
+| `auto_respond` | Permit the responder to evaluate eligible visits under the defense policy |
 | `enabled` | Serve and log decoys |
 
 All decoy values are fake. Do not put real data in a decoy.

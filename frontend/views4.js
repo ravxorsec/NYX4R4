@@ -68,25 +68,25 @@
 
   V.honeypot = { title: 'Honeypot', async render(root) {
     const data = await api('/honeypot');
-    root.innerHTML = N.pageHead('Built-in honeypot', 'HTTP decoy with configurable business scenarios. Any access is logged and raises a high-confidence alert through the normal detection pipeline.',
+    root.innerHTML = N.pageHead('Built-in honeypot', esc(data.note),
       data.simulate ? '<button class="btn primary" id="hp-sim">Simulate a hit</button>' : '') + `
       <div class="grid cols-3">
         <div class="card kpi"><div class="label">Decoy files</div><div class="value">${data.decoys.length}</div><div class="sub">seeded automatically</div></div>
-        <div class="card kpi"><div class="label">Recorded hits</div><div class="value">${data.hits.length}</div><div class="sub">from events store</div></div>
-        <div class="card kpi"><div class="label">Public base path</div><div class="value" style="font-size:18px">/honeypot</div><div class="sub">interaction logged</div></div>
+        <div class="card kpi"><div class="label">Recent hits</div><div class="value">${data.hits.length}</div><div class="sub">up to 100 events</div></div>
+        <div class="card kpi"><div class="label">Public base path</div><div class="value" style="font-size:18px">${esc(data.base_path || 'Off')}</div><div class="sub">${data.base_path ? 'rate limited' : 'no public decoy'}</div></div>
       </div>
       <div class="card" style="margin-top:14px"><div class="spread"><h3>Interactions (${data.hits.length})</h3><span class="hint-inline">source is shown on the event</span></div>
         ${data.hits.length ? `<div class="table-wrap"><table><thead><tr><th>When</th><th>Path</th><th>Decoy</th><th>Method</th><th>Source IP</th><th>Simulated</th></tr></thead><tbody>
-          ${data.hits.map((h) => `<tr><td class="small muted">${fmtAgo(h.ts)}</td><td class="mono small">/${esc(h.path)}</td><td class="small">${esc(h.decoy || '—')}</td>
+          ${data.hits.map((h) => `<tr><td class="small muted">${fmtAgo(h.ts)}</td><td class="mono small">/${esc(String(h.path || '').replace(/^\/+/, ''))}</td><td class="small">${esc(h.decoy || '—')}</td>
             <td class="small">${esc(h.method || '')}</td><td class="mono small">${esc(h.src_ip || '—')}</td><td class="small">${h.simulated ? 'yes' : 'no'}</td></tr>`).join('')}</tbody></table></div>`
-          : empty('No hits yet', 'Waiting for a request to a configured decoy.')}</div>
+          : empty('No recent hits', data.base_path ? 'Waiting for a request to a configured decoy.' : 'The public decoy is off.')}</div>
       <div class="card" style="margin-top:14px"><h3>Decoy records</h3>
-        <p class="small muted">All values below are fake. They are served only on the honeypot paths. Links open a page that looks like a leaked internal file and log the visit.</p>
+        <p class="small muted">Preview the configured scenario. Use synthetic organization and location names before enabling the public decoy.</p>
         <div class="grid cols-2" style="margin-top:10px">${data.decoys.map((d) => `<div class="card" style="padding:12px"><div class="spread"><strong class="small">${esc(d.title)}</strong><span class="chip">decoy</span></div>
           <div class="small muted" style="margin-top:4px">${esc(d.description)}</div>
           <div class="mono small" style="margin-top:6px">/${esc(d.path)}</div>
           <pre class="pre" style="max-height:130px;overflow:auto;margin-top:6px">${esc(JSON.stringify(d.fake_data, null, 2))}</pre></div>`).join('')}</div>
-        <p class="hint-inline" style="margin-top:8px">Public entry: <span class="mono">/honeypot/&lt;path&gt;</span>. Every GET or POST feeds <span class="mono">honeypot_hit</span> events to rule nyx-1027 and raises an alert.</p></div>`;
+        <p class="hint-inline" style="margin-top:8px">Accepted visits produce <span class="mono">honeypot_hit</span> events. Review rule <span class="mono">nyx-1027</span> and the response policy before enabling access.</p></div>`;
     document.getElementById('hp-sim')?.addEventListener('click', async () => {
       try { const r = await api('/honeypot/simulate', { method: 'POST', body: { path: data.decoys[0] ? data.decoys[0].path : 'hr/payroll-2026.xlsx' } });
         N.toast(r.alert_id ? 'Honeypot hit recorded and alert raised' : 'Honeypot hit recorded', 'ok'); N.reload(); N.refreshCounts();

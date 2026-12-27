@@ -54,7 +54,7 @@ For a restricted network, use the [offline installation instructions](docs/insta
 
 - **Endpoint and API.** Use scoped ingest keys or enroll the Python agent with a single-use token. The agent reports heartbeats, process, authentication, file and network observations where the host permits. It buffers events locally for retries. Generated shell and PowerShell installers support static or changing addresses.
 - **Network devices.** Map UDP or TCP syslog senders to tenants on a trusted network. Inspect raw events, normalized fields, asset and identity context, and drop counters. For industrial devices, forward copied sensor records and keep assets in monitor-only scope.
-- **Artifact import.** Choose from [31 parser profiles](docs/tool-integrations.md) for captured output, including Zeek, Suricata, host IDS alerts, MISP, YARA and sandbox reports. Check the detected format or select one explicitly. Single-tenant installations can use the scheduled drop folder. On shared servers, submit artifacts through the scoped API. The importer never launches the source tools.
+- **Artifact import.** Choose from [31 parser profiles](docs/tool-integrations.md) for captured output, including Zeek, Suricata, host IDS alerts, MISP, YARA and sandbox reports. Check the detected format or select one explicitly. Single-tenant installations can use the scheduled drop folder. Shared servers require a scoped import. Console, API and MCP imports count toward the tenant’s API event limit. The importer never launches the source tools.
 - **Business systems.** Forward payment or ERP events to the integration webhook. Inventory records and provider settings alone do not collect transactions.
 
 ### Detect and investigate
@@ -75,7 +75,7 @@ Use the 113 bundled SOAR playbooks to look up context, create cases, record noti
 
 - **Investigation tasks.** The 52 paired workflows open a case with a verification task and a follow-up task, then generate a tenant report. Find the rule input and playbook together in the [scenario index](docs/MASSIVE_EXPANSION_REPORT.md#scenario-index).
 - **AI Actions.** Filter the decision feed by opened cases, declined evaluations or review. Separate oversight alerts flag unusual case volume, repeated low-confidence openings and unexpected action types. Model text cannot authorize containment.
-- **Local controls.** Posture checks, block indicators and isolation tags affect NYXARA policy. The HTTP honeypot uses synthetic content. Eligible hits can trigger a local block and case under the configured policy. Canary links and tokens record observed access.
+- **Local controls.** Posture checks, block indicators and isolation tags affect NYXARA policy. The [HTTP honeypot](docs/defense.md) serves synthetic records on single-tenant nodes. Eligible visits can trigger a local block and case under the configured policy. On shared nodes, use scoped canary links or tokens.
 - **Sensitive data.** DLP classifies submitted text and supports filename policies. Exposure checks compare authorized identifiers with local records. Public profile reads and Have I Been Pwned lookups require [explicit scope and authorization](docs/osint.md).
 - **Detection validation.** Map published rules to ATT&CK, generate a scoped checklist and replay examples on your instance.
 

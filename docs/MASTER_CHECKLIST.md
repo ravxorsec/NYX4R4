@@ -148,7 +148,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 
 ## Scenario evidence
 
-407 pytest executions on main, including ingestion and playbook library checks. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
+419 pytest executions on main, including ingestion and playbook library checks. Names identify local tests, including compatibility identifiers. A denial or rejected input is the expected result in negative tests.
 
 | Scenario | Status | Test file | Runs |
 |---|---|---|---:|
@@ -184,6 +184,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | telemetry visibility | verified working | [test_dashboard_health](../tests/test_dashboard_health.py) | 1 |
 | audit edge cases | verified working | [test_defense_features](../tests/test_defense_features.py) | 1 |
 | ca certificate download and update helpers | verified working | [test_defense_features](../tests/test_defense_features.py) | 1 |
+| Public decoy ownership, disable control, audit rollback and Training response | verified working | [test_defense_features](../tests/test_defense_features.py) | 3 |
 | honeypot scenarios and auto block | verified working | [test_defense_features](../tests/test_defense_features.py) | 1 |
 | ids ips block and email block | verified working | [test_defense_features](../tests/test_defense_features.py) | 1 |
 | osint social breach darkweb and employee check | verified working | [test_defense_features](../tests/test_defense_features.py) | 1 |
@@ -247,6 +248,8 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | unrelated missing groups | verified working | [test_master](../tests/test_master.py) | 2 |
 | utc and backfill | verified working | [test_master](../tests/test_master.py) | 1 |
 | watch utf16 same metadata | verified working | [test_master](../tests/test_master.py) | 1 |
+| MCP import budget and drop-folder visibility | verified working | [test_mcp](../tests/test_mcp.py) | 2 |
+| MCP transport generation and credential audit rollback | verified working | [test_mcp](../tests/test_mcp.py) | 2 |
 | mcp import auto detects | verified working | [test_mcp](../tests/test_mcp.py) | 1 |
 | mcp initialize and tools list | verified working | [test_mcp](../tests/test_mcp.py) | 1 |
 | mcp key cannot use ingest endpoint | verified working | [test_mcp](../tests/test_mcp.py) | 1 |
@@ -382,6 +385,7 @@ This is a consolidated register of requirements recoverable from the supplied pa
 | anyrun and cuckoo | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
 | auto detect formats | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
 | auto detect list and ndjson shapes | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
+| Artifact quota, active tenant selection, archive safety, retry and concurrent maintenance | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 5 |
 | cli import artifact auto | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
 | drop folder auto import | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |
 | elk nested ecs document | verified working | [test_tool_parsers](../tests/test_tool_parsers.py) | 1 |

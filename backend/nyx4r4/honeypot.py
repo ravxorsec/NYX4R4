@@ -1,9 +1,7 @@
 """Built-in lightweight web honeypot with selectable scenarios and geo context.
 
-The decoy is a stdlib-only HTTP trap. It serves fake business files on paths such
-as /honeypot/payroll. Every GET or POST to a honeypot path records a
-``honeypot_hit`` event through the normal ingest pipeline. For real hits, the
-defense auto responder blocks the source IP and opens a case at once.
+Single-tenant HTTP decoys send accepted interactions to the normal detection
+pipeline. Response policy and safety limits govern local blocks and cases.
 
 Scenario data is fake. The organization, city, and country fields fill the
 templates so a decoy fits the business and location where it is deployed.
@@ -300,7 +298,7 @@ def ensure_defaults(tenant_id: str) -> None:
     db = get_db()
     row = db.one("SELECT value_json FROM settings WHERE tenant_id=? AND key='honeypot_config'", (tenant_id,))
     if not row:
-        db.execute("INSERT OR REPLACE INTO settings (tenant_id, key, value_json, updated_at) VALUES (?,?,?,?)",
+        db.execute("INSERT OR IGNORE INTO settings (tenant_id, key, value_json, updated_at) VALUES (?,?,?,?)",
                    (tenant_id, "honeypot_config", j(DEFAULT_CONFIG), utcnow()))
 
 
@@ -319,16 +317,31 @@ def get_config(tenant_id: str) -> dict[str, Any]:
 def save_config(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
     if not isinstance(payload, dict) or not payload:
         raise ValueError("config patch must be a non-empty object")
-    current = get_config(tenant_id)
+    with get_db().tx() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT value_json FROM settings WHERE tenant_id=? AND key='honeypot_config'",
+                           (tenant_id,)).fetchone()
+        previous = unj(row["value_json"], {}) if row else {}
+        current = {**DEFAULT_CONFIG, **(previous if isinstance(previous, dict) else {})}
+        stored = _merge_config(current, payload)
+        conn.execute("INSERT OR REPLACE INTO settings (tenant_id, key, value_json, updated_at) VALUES (?,?,?,?)",
+                     (tenant_id, "honeypot_config", j(stored), utcnow()))
+        audit(tenant_id, actor, "honeypot.config.update",
+              detail={key: stored[key] for key in payload}, transaction=conn)
+    return get_config(tenant_id)
+
+
+def _merge_config(current: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
     old_scenario = str(current.get("scenario") or "generic")
     allowed = ("enabled", "scenario", "organization", "country", "city", "hostname", "auto_respond", "name")
     for key in payload:
         if key not in allowed:
             raise ValueError(f"unknown honeypot setting '{key}'")
-    if "enabled" in payload and not isinstance(payload["enabled"], bool):
-        raise ValueError("enabled must be true or false")
-    if "auto_respond" in payload and not isinstance(payload["auto_respond"], bool):
-        raise ValueError("auto_respond must be true or false")
+    for key in ("enabled", "auto_respond"):
+        if key in payload:
+            if not isinstance(payload[key], bool):
+                raise ValueError(f"{key} must be true or false")
+            current[key] = payload[key]
     if "scenario" in payload:
         scenario = str(payload["scenario"] or "").strip().lower()
         if scenario not in SCENARIOS and scenario != "auto":
@@ -367,11 +380,22 @@ def save_config(tenant_id: str, payload: Any, actor: str) -> dict[str, Any]:
                                           "hostname", "auto_respond")}
     decoys = scenario_decoys(stored)
     stored["paths"] = [d["path"] for d in decoys]
-    get_db().execute("INSERT OR REPLACE INTO settings (tenant_id, key, value_json, updated_at) VALUES (?,?,?,?)",
-                     (tenant_id, "honeypot_config", j(stored), utcnow()))
-    audit(tenant_id, actor, "honeypot.config.update",
-          detail={k: payload[k] for k in payload if k in allowed})
-    return get_config(tenant_id)
+    return stored
+
+
+def public_status(tenant_id: str, config: dict[str, Any]) -> dict[str, str]:
+    from .config import settings
+
+    if "honeypot" not in settings.modules:
+        reason = "The honeypot module is off on this server."
+    elif not config.get("enabled", True):
+        reason = "The public decoy is off in the honeypot settings."
+    elif get_db().single_active_tenant() != tenant_id:
+        reason = "The public decoy requires a single active tenant. Use scoped canary links on shared servers."
+    else:
+        return {"base_path": "/honeypot", "note": "Rate-limited HTTP visits feed detection. "
+                "Local blocks and cases depend on deployment mode, response policy and safety limits."}
+    return {"base_path": "", "note": reason}
 
 
 def match_decoy(path: str, decoys: list[dict[str, Any]] | None = None) -> dict[str, Any] | None:

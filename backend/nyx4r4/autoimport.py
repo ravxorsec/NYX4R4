@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import stat
+import threading
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -18,6 +19,21 @@ from .db import get_db
 from .parsers import MAX_TEXT, PARSERS, parse_artifact
 from .pipeline import ingest_event, queue_release, queue_slot
 from .security import audit
+
+
+class IntakeBusy(ValueError):
+    """A transient queue or API budget limit prevented any writes."""
+
+
+_drop_lock = threading.Lock()
+
+
+def _archive_name(name: str) -> str:
+    # Reserve room for a timestamp, unique prefix and metadata sidecar.
+    if len(os.fsencode(name)) <= 180:
+        return name
+    return hashlib.sha256(os.fsencode(name)).hexdigest() + ".artifact"
+
 
 TOOL_KEYS = sorted(PARSERS)
 TOOL_ALIASES = {
@@ -47,6 +63,8 @@ def detect_tool(content: str) -> tuple[str, float]:
     of independent signatures that matched; confidence is capped at 1.0.
     """
     from .review_formats import identify
+    if not isinstance(content, str):
+        raise ValueError("artifact content must be text")
     if len(content) > MAX_TEXT or len(content.encode("utf-8")) > MAX_TEXT:
         raise ValueError("artifact exceeds the 2 MB import limit")
     text = content.strip()
@@ -237,14 +255,21 @@ def resolve_tool(tool: str | None, content: str) -> tuple[str, str, float]:
 
 
 def import_artifact_content(tenant_id: str, tool: str | None, content: str, target: str | None = None,
-                            *, actor: str = "artifact:auto", source_prefix: str = "artifact") -> dict[str, Any]:
+                            *, actor: str = "artifact:auto", source_prefix: str = "artifact",
+                            api_intake: bool = True) -> dict[str, Any]:
     """Parse (with auto-detection when tool is 'auto') and ingest. Raises ValueError on bad input."""
     resolved, detected, confidence = resolve_tool(tool, content)
     events, notes = parse_artifact(resolved, content, target)
     if not queue_slot(settings.ingest_queue_limit):
-        raise ValueError("ingest queue full; retry later")
+        raise IntakeBusy("ingest queue full; retry later")
     results = []
     try:
+        if api_intake:
+            from .operations import reserve
+            if not reserve(tenant_id, len(events)):
+                audit(tenant_id, actor, "ingest.quota", outcome="denied",
+                      detail={"count": len(events), "tool": resolved})
+                raise IntakeBusy("tenant API intake limit reached")
         for event in events:
             event.setdefault("source", f"{source_prefix}:{resolved}")
             results.append(ingest_event(tenant_id, event["source"], event, actor=actor))
@@ -266,27 +291,44 @@ def import_artifact_content(tenant_id: str, tool: str | None, content: str, targ
 
 def import_drop_folder(tenant_id: str | None = None) -> dict[str, Any]:
     """Import files placed in <data>/import. Done files move to done/, errors to failed/."""
+    if not _drop_lock.acquire(blocking=False):
+        return {"imported": 0, "failed": 0, "files": [], "error": "Drop import already running"}
+    try:
+        return _process_drop(tenant_id)
+    finally:
+        _drop_lock.release()
+
+
+def _process_drop(tenant_id: str | None) -> dict[str, Any]:
     drop = settings.import_dir
-    drop.mkdir(parents=True, exist_ok=True)
     done = drop / "done"
     failed = drop / "failed"
     summary: dict[str, Any] = {"imported": 0, "failed": 0, "files": []}
-    if any(p.is_symlink() for p in (drop, done, failed)):
+    if any(p.is_symlink() or (p.exists() and not p.is_dir()) for p in (drop, done, failed)):
         return {**summary, "error": "Use local import and archive directories without symlinks"}
+    drop.mkdir(mode=0o700, parents=True, exist_ok=True)
     candidates = sorted(p for p in drop.iterdir()
                         if not p.is_symlink() and p.is_file() and not p.name.startswith(".") and p.suffix.lower() not in (".tmp", ".part"))
     if not candidates:
         return summary
     db = get_db()
     if tenant_id is None:
-        tenants = db.query("SELECT id,status FROM tenants LIMIT 2")
-        if len(tenants) != 1:
+        tenant_id = db.single_active_tenant()
+        if tenant_id is None:
             return {**summary, "error": "Shared drop disabled. Import through a tenant-scoped API key."}
-        tenant_id = tenants[0]["id"]
-    if not db.one("SELECT id FROM tenants WHERE id=? AND status='active'", (tenant_id,)):
+    elif not db.one("SELECT id FROM tenants WHERE id=? AND status='active'", (tenant_id,)):
         return {**summary, "error": "no active tenant"}
+    # A broken archive configuration must stop the pass before the first write.
+    try:
+        for directory in (done, failed):
+            directory.mkdir(mode=0o700, exist_ok=True)
+            if not os.access(directory, os.W_OK | os.X_OK) or directory.stat().st_dev != drop.stat().st_dev:
+                return {**summary, "error": "Archives must be writable on the import filesystem"}
+    except OSError:
+        return {**summary, "error": "Cannot prepare import archives"}
     for path in candidates:
-        name = path.name
+        name = path.name.encode("utf-8", "backslashreplace").decode("utf-8")
+        archive_name = _archive_name(path.name)
         try:
             flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
             with os.fdopen(os.open(path, flags), "rb") as stream:
@@ -296,30 +338,32 @@ def import_drop_folder(tenant_id: str | None = None) -> dict[str, Any]:
                 raw = stream.read(MAX_TEXT + 1)
             if len(raw) > MAX_TEXT:
                 raise ValueError("file exceeds the 2 MB import limit")
-            content = raw.decode("utf-8-sig", errors="replace")
+            content = raw.decode("utf-8-sig")
             result = import_artifact_content(tenant_id, "auto", content, None,
-                                             actor="drop", source_prefix="artifact")
+                                             actor="drop", source_prefix="artifact", api_intake=False)
             result["file_sha256"] = hashlib.sha256(raw).hexdigest()
-            done.mkdir(mode=0o700, exist_ok=True)
             stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-            dest = done / f"{stamp}-{uuid.uuid4().hex}-{name}"
+            dest = done / f"{stamp}-{uuid.uuid4().hex}-{archive_name}"
             path.replace(dest)
-            dest.with_suffix(dest.suffix + ".result.json").write_text(
-                json.dumps({"file": name, **result}, indent=2))
+            with dest.with_name(dest.name + ".result.json").open("x", encoding="utf-8") as receipt:
+                json.dump({"file": name, **result}, receipt, indent=2)
             audit(tenant_id, "drop", "artifact.drop.import", target=name,
                   detail={"tool": result["tool"], "parsed": result["parsed"],
                           "ingested": result["ingested"], "alerts": len(result["alert_ids"])})
             summary["imported"] += 1
             summary["files"].append({"file": name, "tool": result["tool"], "ingested": result["ingested"],
                                      "alert_ids": result["alert_ids"]})
+        except IntakeBusy as exc:
+            # No writes were attempted. Leave all pending files for the next pass.
+            summary["error"] = str(exc)
+            break
         except Exception as exc:  # keep going with other files
-            failed.mkdir(mode=0o700, exist_ok=True)
             try:
-                dest = failed / name
-                if dest.exists() or dest.is_symlink():
-                    dest = failed / f"{uuid.uuid4().hex}-{name}"
+                dest = failed / archive_name
+                if os.path.lexists(dest) or os.path.lexists(dest.with_name(dest.name + ".error.txt")):
+                    dest = failed / f"{uuid.uuid4().hex}-{archive_name}"
                 path.replace(dest)
-                with dest.with_suffix(dest.suffix + ".error.txt").open("x", encoding="utf-8") as error_file:
+                with dest.with_name(dest.name + ".error.txt").open("x", encoding="utf-8") as error_file:
                     error_file.write(str(exc) + "\n")
             except OSError:
                 pass
@@ -331,7 +375,13 @@ def import_drop_folder(tenant_id: str | None = None) -> dict[str, Any]:
 
 
 def describe_detection() -> dict[str, Any]:
+    single = get_db().single_active_tenant() is not None
+    if not single:
+        note = "Shared drop folder disabled. Use the console or a tenant-scoped key for this import."
+    elif settings.scheduler_enabled:
+        note = "The maintenance scheduler processes saved files in the drop folder."
+    else:
+        note = "The scheduler is off. An administrator can run maintenance to process the drop folder."
     return {"tool": "auto", "description": "auto-detect the tool format from the content", "parses": True,
-            "executes": False, "supported": TOOL_KEYS,
-            "drop_folder": str(settings.import_dir),
-            "note": f"Copy an export file into {settings.import_dir}; the scheduler imports it and moves it to done/ or failed/."}
+            "executes": False, "supported": TOOL_KEYS, "max_bytes": MAX_TEXT,
+            "drop_folder": str(settings.import_dir) if single else "", "note": note}

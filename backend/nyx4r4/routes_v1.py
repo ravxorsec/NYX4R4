@@ -489,9 +489,9 @@ def honeypot_status(request: Request) -> dict:
     config = honeypot.get_config(tenant_id)
     return {"config": config, "decoys": honeypot.scenario_decoys(config)[:50],
             "scenarios": honeypot.scenario_catalog(), "hits": honeypot.list_hits(tenant_id),
-            "base_path": "/honeypot", "simulate": settings.deployment == "training" and "honeypot" in settings.modules,
-            "note": "Built-in HTTP decoy. Every access is logged through the detection pipeline. "
-                    "A real hit blocks the source IP and opens a case at once."}
+            "simulate": (settings.deployment == "training" and "honeypot" in settings.modules
+                         and "investigate" in capabilities_for(user["role"])),
+            **honeypot.public_status(tenant_id, config)}
 
 
 @router.post("/honeypot/simulate")
@@ -512,11 +512,16 @@ def honeypot_simulate(payload: dict, request: Request) -> dict:
 @public_router.get("/honeypot/{path:path}")
 @public_router.post("/honeypot/{path:path}")
 async def honeypot_entry(request: Request, path: str = "") -> HTMLResponse:
-    db = get_db()
-    tenant = db.one("SELECT id FROM tenants ORDER BY created_at LIMIT 1")
+    tenant_id = get_db().single_active_tenant()
+    if not tenant_id:
+        raise HTTPException(404, "Not found")
+    config = honeypot.get_config(tenant_id)
+    if not config.get("enabled", True):
+        raise HTTPException(404, "Not found")
     submitted: dict[str, Any] = {}
     client_ip = request.client.host if request.client else "unknown"
-    if request.method == "POST":
+    accepted = honeypot.allow_hit(client_ip)
+    if accepted and request.method == "POST":
         try:
             body = await request.body()
             if body and len(body) <= 65536:
@@ -532,22 +537,15 @@ async def honeypot_entry(request: Request, path: str = "") -> HTMLResponse:
                         submitted = data
         except Exception:
             submitted = {}
-    if tenant and honeypot.allow_hit(client_ip):
+    if accepted:
         try:
-            config = honeypot.get_config(tenant["id"])
-            if config.get("enabled", True):
-                honeypot.record_hit(tenant["id"], path or "", request.method,
-                                    client_ip, request.headers.get("user-agent", ""), submitted)
-        except Exception:
-            pass
-    decoy = None
-    if tenant:
-        try:
-            decoy = honeypot.match_decoy(path or "", honeypot.scenario_decoys(honeypot.get_config(tenant["id"])))
-        except Exception:
-            decoy = honeypot.match_decoy(path or "")
-    else:
-        decoy = honeypot.match_decoy(path or "")
+            honeypot.record_hit(tenant_id, path or "", request.method, client_ip,
+                                request.headers.get("user-agent", ""), submitted)
+        except Exception as exc:
+            # Keep the decoy response independent of pipeline health. Avoid logging the payload.
+            import logging
+            logging.getLogger(__name__).error("Decoy event recording failed (%s)", type(exc).__name__)
+    decoy = honeypot.match_decoy(path or "", honeypot.scenario_decoys(config))
     return HTMLResponse(honeypot.decoy_page(decoy), status_code=200)
 
 

@@ -99,7 +99,7 @@ export PYTHONPATH=backend NYX4R4_DATA="$PWD/data"
 .venv/bin/python tools/doctor.py --url http://127.0.0.1:9999
 ```
 
-Optional read-only MCP token for the selected data directory. Keep the printed token private. Add `--write` only for authorized artifact imports.
+The following command creates a read-only MCP token for the selected data directory. Keep the output private. Add `--write` only for authorized artifact imports. On shared installations pass `--tenant <id>` to `mcp-token`, `import-artifact` and the Training-only `seed-demo`. Use an active tenant ID. Run the CLI with the service environment to pick up its TLS and port settings.
 
 ```bash
 .venv/bin/python -m nyx4r4 mcp-token --name my-agent

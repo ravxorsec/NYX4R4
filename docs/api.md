@@ -170,11 +170,11 @@ Tools: `nyx4r4_health`, `nyx4r4_stats`, `nyx4r4_search_alerts`, `nyx4r4_get_aler
 `detected_tool` and `confidence`; when auto-detection finds no signature the API returns 422.
 Legacy parser keys include `nmap_xml`, `nmap_text`, `tcpdump`, `wireshark`, `zeek_conn`, `suricata_eve`, `snort`, `ossec`, `security_onion`, `splunk`, `elk`, `openvas`, `yara`, `clamav`, `misp`, `anyrun`, `cuckoo`, `velociraptor`, `autopsy`, `ghidra`, `msf_log`. For scanner JSON keys and import limits, see [report formats](tool-integrations.md#saved-scanner-reports).
 Session user needs `investigate`; `X-API-Key` also works. Returns `parsed, ingested, alert_ids, notes, executes_tools`.
-Limits: 2 MB, 500 events. Errors: 422 for unknown tool, empty content, or invalid format.
+Use up to 2,000,000 UTF-8 bytes and 500 events. Invalid input returns 422. Queue saturation or insufficient tenant budget returns 429 with `Retry-After: 60` before ingestion. The budget counts parsed events across this endpoint, `/api/ingest` and the MCP import tool. The `auto` descriptor includes `max_bytes`. Its `drop_folder` is empty when unscoped imports are disabled.
 
 ### Automatic artifact drop folder
 
-The scheduler requires exactly one active tenant with no other tenants in the database. On shared servers use the authenticated import endpoint. Check artifacts_error if processing pauses. Use ordinary files in service-owned directories. The scheduler ignores symlinks. The result records file_sha256 for original bytes and content_sha256 for decoded text.
+The [drop folder](tool-integrations.md#check-the-drop-folder) requires exactly one active tenant with no other tenants in the database. On shared servers use the authenticated import endpoint. Check artifacts_error if processing pauses. Use ordinary files in service-owned directories. The scheduler ignores symlinks. The result records file_sha256 for original bytes and content_sha256 for decoded text.
 
 Files copied into `<NYX4R4_DATA>/import/` (default `/var/lib/nyx4r4/import`) are detected and
 imported by the maintenance scheduler. Results: `POST /api/maintenance/run` summary fields

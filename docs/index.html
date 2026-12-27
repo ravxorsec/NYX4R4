@@ -659,7 +659,7 @@
     </article>
     <article class="chapter" id="view-deception" aria-labelledby="title-deception">
       <div><span class="tag">08 / 11 · Deception</span>
-      <h3 id="title-deception">Know where a decoy was placed</h3><p>Record the host and location for a link or fake API key. An observed callback links the decoy to its alert. An offline file open without a callback is invisible.</p>
+      <h3 id="title-deception">Know where a decoy was placed</h3><p>Use a scoped link or fake API key to connect an observed callback to a host and placement. Opening a file offline leaves no signal. The public HTTP honeypot requires a single-tenant installation.</p>
       <a href="#view-dlp">Next topic →</a> · <a href="#tour-title">Index</a></div>
       <a class="capture" href="assets/deception.png"><img src="assets/deception.png" loading="lazy" width="1440" height="920" alt="Deception console with a synthetic workbook placement"></a>
     </article>
@@ -707,7 +707,7 @@
   </div>
   <h2>What to check in the shift report</h2>
   <div class="grid">
-    <div class="card"><h3>Collection</h3><p>Review source counts over 24 hours, invalid timestamps and clock differences over an hour. Delayed imports also cause skew. Shared servers require tenant-scoped artifact import.</p></div>
+    <div class="card"><h3>Collection</h3><p>Review 24-hour source counts and clock skew. On shared servers, import saved reports for a specific tenant. Console and MCP imports share its event budget with the ingestion API.</p></div>
     <div class="card"><h3>Detection</h3><p>Check 265 bundled rules and 26 synthetic behavior observations. Missing grouping fields prevent account correlation. Synthetic replay cannot establish production error rates or malware authorship.</p></div>
     <div class="card"><h3>Response</h3><p>Review unassigned alerts, case deadlines, failed runs and pending approvals. A request for quarantine does not prove a file moved.</p></div>
     <div class="card"><h3>Governance</h3><p>Review AI decisions, tool outcomes, expiring indicators and selected framework gaps. An inventory record cannot establish certification.</p></div>

@@ -2,8 +2,7 @@
 from __future__ import annotations
 
 import json
-import uuid
-from pathlib import Path
+import math
 from typing import Any
 
 from fastapi import APIRouter, Header, HTTPException, Request, Response
@@ -11,18 +10,33 @@ from fastapi.responses import JSONResponse
 
 from . import mcp
 from .auth import require
-from .db import get_db, j, unj
-from .security import audit, new_token, token_hash, utcnow
+from .db import get_db, unj
 
 router = APIRouter(tags=["mcp"])
 
 STATUS_FOR_CODE = {-32001: 401, -32002: 429, -32003: 403, -32600: 400, -32601: 400, -32602: 400}
-_STDIO_BRIDGE = Path(__file__).resolve().parents[2] / "agent" / "nyx4r4_mcp_stdio.py"
 
 
 def _rpc_error(request_id: Any, code: int, message: str) -> JSONResponse:
     return JSONResponse({"jsonrpc": "2.0", "id": request_id, "error": {"code": code, "message": message}},
                         status_code=STATUS_FOR_CODE.get(code, 400))
+
+
+def _validate_message(value: Any, depth: int = 0) -> None:
+    """Bound nesting before processing tools and reject non-interoperable JSON."""
+    if depth > 32:
+        raise ValueError("nesting limit")
+    if isinstance(value, dict):
+        for key, item in value.items():
+            key.encode("utf-8")
+            _validate_message(item, depth + 1)
+    elif isinstance(value, list):
+        for item in value:
+            _validate_message(item, depth + 1)
+    elif isinstance(value, str):
+        value.encode("utf-8")
+    elif isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("non-finite number")
 
 
 @router.post("/mcp")
@@ -43,8 +57,9 @@ async def mcp_endpoint(request: Request, authorization: str | None = Header(defa
     raw = b"".join(parts)
     try:
         payload = json.loads(raw or b"null")
-    except ValueError:
-        return _rpc_error(None, -32700, "parse error: body is not valid JSON")
+        _validate_message(payload)
+    except (ValueError, RecursionError):
+        return _rpc_error(None, -32700, "parse error: use finite JSON values, valid Unicode and at most 32 levels of nesting")
     if isinstance(payload, list):
         return _rpc_error(None, -32600, "batch requests are not supported; send one message per request")
     response = mcp.handle(payload, auth)
@@ -70,8 +85,7 @@ def mcp_info(request: Request) -> dict:
     info = mcp.server_info()
     info["client_config"] = {
         "http": {"url": "/mcp", "headers": {"Authorization": "Bearer <nyx_...>"}},
-        "stdio": {"command": "python3", "args": [str(_STDIO_BRIDGE)],
-                  "env": {"NYX4R4_URL": "http://127.0.0.1:9999", "NYX4R4_API_KEY": "<nyx_...>"}},
+        "stdio": mcp.stdio_config("<nyx_...>"),
     }
     return info
 
@@ -95,31 +109,10 @@ def mcp_token(payload: dict, request: Request) -> dict:
     write = payload.get("write", False)
     if not isinstance(write, bool):
         raise HTTPException(status_code=422, detail="value must be true or false")
-    scopes = ["mcp:read"] + (["mcp:write"] if write else [])
-    token = "nyx_" + new_token(30)
-    key_id = str(uuid.uuid4())
-    db = get_db()
-    db.execute(
-        "INSERT INTO api_keys (id, tenant_id, name, key_hash, scopes_json, created_by, created_at)"
-        " VALUES (?,?,?,?,?,?,?)",
-        (key_id, user["tenant_id"], name, token_hash(token), j(scopes), user["email"], utcnow()))
-    audit(user["tenant_id"], user["email"], "mcp.token.create", target=key_id,
-          detail={"name": name, "scopes": scopes})
-    return {
-        "id": key_id,
-        "key": token,
-        "scopes": scopes,
-        "note": "Shown once. Store it in the agent's secret store.",
-        "client_config": {
-            "mcpServers": {
-                "nyx4r4": {
-                    "command": "python3",
-                    "args": [str(_STDIO_BRIDGE)],
-                    "env": {"NYX4R4_URL": "http://127.0.0.1:9999", "NYX4R4_API_KEY": token},
-                }
-            }
-        },
-    }
+    try:
+        return mcp.issue_token(user["tenant_id"], user["email"], name, write)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @router.get("/api/mcp/tokens")

@@ -6,8 +6,7 @@ import sys
 from pathlib import Path
 
 from .config import settings
-
-STDIO_BRIDGE = Path(__file__).resolve().parents[2] / "agent" / "nyx4r4_mcp_stdio.py"
+from .db import Database
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -20,7 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--reload", action="store_true")
 
     sub.add_parser("init", help="create the database, admin, and baseline content")
-    sub.add_parser("seed-demo", help="add synthetic demo events (Training only, needs NYX4R4_DEMO_MODE=1)")
+    demo = sub.add_parser("seed-demo", help="add synthetic demo events (Training only, needs NYX4R4_DEMO_MODE=1)")
     sub.add_parser("verify", help="check the audit chain and content integrity")
     sub.add_parser("backup", help="write a zip backup and prune older archives")
     sub.add_parser("update-check", help="ask GitHub for the latest release and SHA256 list")
@@ -29,12 +28,12 @@ def main(argv: list[str] | None = None) -> int:
     imp.add_argument("--file", required=True, help="path to the exported file (max 2 MB)")
     imp.add_argument("--tool", default="auto", help="parser key or 'auto' (default)")
     imp.add_argument("--target", default="", help="optional asset or host label")
-    imp.add_argument("--tenant", default="", help="tenant id (default: first tenant)")
 
     mcp_token = sub.add_parser("mcp-token", help="create a scoped API key for an AI agent (MCP)")
     mcp_token.add_argument("--name", default="mcp-agent", help="label shown in the audit log")
     mcp_token.add_argument("--write", action="store_true", help="also allow artifact import (mcp:write)")
-    mcp_token.add_argument("--tenant", default="", help="tenant id (default: first tenant)")
+    for command in (demo, imp, mcp_token):
+        command.add_argument("--tenant", default="", help="active tenant ID (required when more than one tenant exists)")
 
     args = parser.parse_args(argv)
     if args.command == "serve":
@@ -42,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "init":
         return init_command()
     if args.command == "seed-demo":
-        return seed_demo_command()
+        return seed_demo_command(args.tenant)
     if args.command == "verify":
         return verify_command()
     if args.command == "backup":
@@ -106,15 +105,19 @@ def init_command() -> int:
     return 0
 
 
-def seed_demo_command() -> int:
+def seed_demo_command(tenant_id: str = "") -> int:
     from .db import get_db
     from .seed import ensure_bootstrap, seed_demo
 
     if settings.deployment != "training" or not settings.demo_mode:
         print("Training requires NYX4R4_DEPLOYMENT=training and NYX4R4_DEMO_MODE=1 for synthetic demo data.")
         return 2
-    ensure_bootstrap()
-    tenant = get_db().required("SELECT id, name FROM tenants ORDER BY created_at LIMIT 1")
+    db = get_db()
+    if not db.one("SELECT id FROM tenants LIMIT 1"):
+        ensure_bootstrap()
+    tenant = _cli_tenant(db, tenant_id)
+    if not tenant:
+        return 2
     result = seed_demo(tenant["id"])
     print(f"Synthetic demo data added to tenant {tenant['name']}: {result}")
     return 0
@@ -137,9 +140,27 @@ def backup_command() -> int:
     return 0
 
 
+def _cli_tenant(db: Database, tenant_id: str) -> dict | None:
+    """Only infer a tenant on a single-tenant installation."""
+    if tenant_id:
+        tenant = db.one("SELECT id, name, status FROM tenants WHERE id=?", (tenant_id,))
+    else:
+        tenants = db.query("SELECT id, name, status FROM tenants LIMIT 2")
+        if not tenants:
+            print("No tenants found. Run `python -m nyx4r4 init` first.")
+            return None
+        if len(tenants) != 1:
+            print("Multiple tenants configured. Specify --tenant with an active tenant ID.")
+            return None
+        tenant = tenants[0]
+    if not tenant or tenant["status"] != "active":
+        print("No matching active tenant. Check the --tenant ID and tenant status.")
+        return None
+    return tenant
+
+
 def import_artifact_command(args: argparse.Namespace) -> int:
     import json
-    from pathlib import Path
 
     from .autoimport import import_artifact_content
     from .db import get_db
@@ -149,20 +170,20 @@ def import_artifact_command(args: argparse.Namespace) -> int:
     if not path.is_file():
         print(f"File not found: {path}")
         return 2
-    if path.stat().st_size > MAX_TEXT:
-        print("File exceeds the 2 MB import limit; split it into smaller files.")
-        return 2
     db = get_db()
-    tenant = db.one("SELECT id, name FROM tenants WHERE id=?", (args.tenant,)) if args.tenant else \
-        db.one("SELECT id, name FROM tenants ORDER BY created_at LIMIT 1")
+    tenant = _cli_tenant(db, args.tenant)
     if not tenant:
-        print("No tenant found. Run `python -m nyx4r4 init` first.")
         return 2
-    content = path.read_text(encoding="utf-8", errors="replace")
     try:
+        with path.open("rb") as source:
+            raw = source.read(MAX_TEXT + 1)
+        if len(raw) > MAX_TEXT:
+            print("File exceeds the 2 MB import limit. Split it into smaller files.")
+            return 2
+        content = raw.decode("utf-8-sig")
         result = import_artifact_content(tenant["id"], args.tool, content, args.target or None,
-                                         actor="cli")
-    except ValueError as exc:
+                                         actor="cli", api_intake=False)
+    except (OSError, ValueError) as exc:
         print(f"Import failed: {exc}")
         return 1
     print(json.dumps({"tenant": tenant["name"], "file": path.name, **result}, indent=2))
@@ -171,36 +192,24 @@ def import_artifact_command(args: argparse.Namespace) -> int:
 
 def mcp_token_command(args: argparse.Namespace) -> int:
     import json
-    import uuid
 
-    from .db import get_db, j
-    from .security import audit, new_token, token_hash, utcnow
+    from .db import get_db
+    from .mcp import issue_token
 
     settings.ensure_dirs()
-    db = get_db()
-    tenant = db.one("SELECT id, name FROM tenants WHERE id=?", (args.tenant,)) if args.tenant else \
-        db.one("SELECT id, name FROM tenants ORDER BY created_at LIMIT 1")
+    tenant = _cli_tenant(get_db(), args.tenant)
     if not tenant:
-        print("No tenant found. Run `python -m nyx4r4 init` first.")
         return 2
-    name = (args.name or "mcp-agent").strip()[:80]
-    scopes = ["mcp:read"] + (["mcp:write"] if args.write else [])
-    token = "nyx_" + new_token(30)
-    key_id = str(uuid.uuid4())
-    db.execute(
-        "INSERT INTO api_keys (id, tenant_id, name, key_hash, scopes_json, created_by, created_at)"
-        " VALUES (?,?,?,?,?,?,?)",
-        (key_id, tenant["id"], name, token_hash(token), j(scopes), "cli", utcnow()))
-    audit(tenant["id"], "cli", "mcp.token.create", target=key_id, detail={"name": name, "scopes": scopes})
+    try:
+        issued = issue_token(tenant["id"], "cli", args.name, args.write)
+    except ValueError as exc:
+        print(f"Cannot issue token: {exc}")
+        return 2
     print(f"Tenant: {tenant['name']} ({tenant['id']})")
-    print(f"Scopes: {', '.join(scopes)}")
-    print(f"Token (shown once): {token}")
+    print(f"Scopes: {', '.join(issued['scopes'])}")
+    print(f"Token (shown once): {issued['key']}")
     print("Client config (stdio bridge):")
-    print(json.dumps({"mcpServers": {"nyx4r4": {
-        "command": "python3",
-        "args": [str(STDIO_BRIDGE)],
-        "env": {"NYX4R4_URL": "http://127.0.0.1:9999", "NYX4R4_API_KEY": token},
-    }}}, indent=2))
+    print(json.dumps(issued["client_config"], indent=2))
     return 0
 
 

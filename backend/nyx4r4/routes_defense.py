@@ -6,7 +6,7 @@ from fastapi import APIRouter, Body, Header, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 
 from . import defense, honeypot, updater
-from .auth import require
+from .auth import capabilities_for, require
 from .security import audit
 
 router = APIRouter(prefix="/api/defense", tags=["defense"])
@@ -231,7 +231,7 @@ def honeypot_defense(request: Request) -> dict:
     actions = [a for a in defense.list_actions(tenant_id, limit=200) if a.get("kind") == "honeypot"]
     return {"config": config, "scenarios": honeypot.scenario_catalog(),
             "decoys": honeypot.scenario_decoys(config), "auto_actions": actions[:50],
-            "note": "A real hit records an event, blocks the source IP, and opens a case at once."}
+            "can_configure": "admin" in capabilities_for(user["role"]), **honeypot.public_status(tenant_id, config)}
 
 
 @router.patch("/honeypot/config")

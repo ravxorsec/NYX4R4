@@ -5,11 +5,13 @@ Use the [operator hub](README.md) to install, configure monitoring and investiga
 ## Connect an AI agent through MCP (optional)
 
 ```bash
-# Create a read-only or read+write token
+# Create a read-only token in a single-tenant installation
 sudo -u nyx4r4 bash -c 'set -a; . /etc/nyx4r4.env; set +a; \
   PYTHONPATH=/opt/nyx4r4/app/backend /opt/nyx4r4/venv/bin/python -m nyx4r4 \
-  mcp-token --name my-agent --write'
+  mcp-token --name my-agent'
 ```
+
+On a shared server, add `--tenant <id>` inside the quoted command. Use `--write` only for authorized imports. See [MCP connection settings](mcp.md#5-connect-an-agent).
 
 Endpoint: `POST /mcp` (Streamable HTTP, JSON-RPC 2.0, protocol 2025-06-18).
 Auth header: `Authorization: Bearer nyx_...` or `X-API-Key: nyx_...`.
@@ -110,7 +112,8 @@ anything other than local evaluation.
 | 403 on create/update requests | The `X-CSRF-Token` header is missing. Reload the page |
 | 403 `password change required` | Finish the first-login password change and setup wizard |
 | 429 on login or ingest | Rate limit reached. Wait and retry with backoff |
-| 422 on artifact import | The content did not match a supported tool format; pick the parser explicitly |
+| 429 on artifact import | Wait one minute. Split the export if its event count exceeds the [shared budget](enterprise.md). |
+| 422 on artifact import | Check the UTF-8 size and format. Pick a parser explicitly if Auto could not identify it. |
 | Cannot reach console remotely | Check binding, TLS, allowlist and host firewall. Training uses loopback by default. |
 | Agent enroll fails with certificate error | Use a trusted certificate/proxy, or loopback with `--no-tls` |
 

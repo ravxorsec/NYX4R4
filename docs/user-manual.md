@@ -445,11 +445,10 @@ In SOAR search for the matching rule ID in the [scenario index](MASSIVE_EXPANSIO
 Open **AI automation → AI Actions**. Filter by case creation, declined evaluation or review. Read the UTC timestamp and distinguish suggestions from completed case openings. For a separate **AI misbehavior** alert, inspect recent decisions and the contributing alert. Disable automation in its policy if unexpected actions continue. A monitoring alert cannot initiate another automatic case. See [oversight thresholds](MASSIVE_EXPANSION_REPORT.md#oversight).
 
 **Artifact import (automatic).** The console accepts [31 parser profiles](tool-integrations.md), including saved scanner reports. It does not run the tools.
-The default format is **auto**: paste or load any supported export and NYXARA picks the
-parser, then shows the detected tool and confidence. On single-tenant servers you can also copy an export file into
+Use **Auto** for a recognized export or pick the parser explicitly. Check the format and event count. The console accepts up to 2,000,000 bytes of UTF-8 text. A busy queue or exhausted tenant API budget can delay imports. Read the [retry and archive guide](tool-integrations.md#choose-an-import-method). On single-tenant servers you can also copy an export file into
 `/var/lib/nyx4r4/import` (the **drop folder**). The scheduler imports it on the next
 maintenance pass and moves it to `done/` (with a result file) or `failed/` (with the error).
-Eight artifact rules cover exposed remote-access ports (`nyx-1019`), high-severity IDS
+Examples of artifact detections include exposed remote-access ports (`nyx-1019`), high-severity IDS
 signatures (`nyx-1020`), risky APIs in a binary export (`nyx-1021`), exploitation framework
 activity (`nyx-1022`), malicious or suspicious sandbox verdicts (`nyx-1023`), ClamAV/YARA
 malware matches (`nyx-1024`), critical OpenVAS findings (`nyx-1025`), and high-level
@@ -491,9 +490,7 @@ dynamic mode accepts an IP change. Enrollment runs an automatic host posture che
 saves a `host_onboarding` report. Settings → Network manages the IP allowlist
 and the agent server URL. The top bar has **Displays** (open any view or preset wall in a
 separate window in presentation mode) and a bell for alert sound; a telemetry strip shows
-disk, memory, data size, hot/cold backups, AI status, and honeypot hits. In Alerts, **Take Action** supports case creation and assignment. Request containment through SOAR. **Network monitor**
-and **Honeypot** views analyze submitted flows and serve configurable business decoys at
-`/honeypot/...`. **AI & MCP** has an AI hunt button; **SOAR** can draft a playbook with AI;
+disk, memory, data size, hot/cold backups, AI status, and honeypot hits. In Alerts, **Take Action** supports case creation and assignment. Request containment through SOAR. **Network monitor** analyzes submitted flows. On single-tenant nodes the [honeypot](defense.md) can serve a synthetic business scenario. Shared nodes support [scoped canaries](deception.md). **AI & MCP** has an AI hunt button; **SOAR** can draft a playbook with AI;
 blocked AI output raises an alert. Threat-intel providers (URLhaus, OTX, AbuseIPDB, MISP,
 custom CSV) are configured under **Threat intelligence** and are off by default in
 air-gap mode. Six new roles join RBAC; reports add executive, SOC shift, host onboarding,
